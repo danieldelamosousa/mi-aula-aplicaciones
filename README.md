@@ -21,7 +21,7 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   - Control de visibilidad de aplicaciones y alta de recursos externos.
   - Exportación a CSV (compatible con Excel/LibreOffice) e impresión limpia.
 - `public/registro.js` — Puente `window.Aula` compatible con todas las aplicaciones integradas, con barra superior de estado, cronómetro activo, contador de aciertos, pantalla completa y cola offline.
-- `public/apps/` — Las 10 aplicaciones interactivas integradas, limpias de scripts externos:
+- `public/apps/` — Las 11 aplicaciones interactivas integradas, limpias de scripts externos:
   1. `mercadito` — El mercadito
   2. `palabras` — Taller de palabras
   3. `ortografia` — Taller de ortografía
@@ -32,3 +32,4 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   8. `penaltis-tablas` — Penaltis de las tablas
   9. `taller-problemas` — Taller de problemas paso a paso
   10. `clases-palabras` — Clases de palabras y oraciones
+  11. `calculo-mental` — Cálculo mental exprés

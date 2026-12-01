@@ -111,6 +111,17 @@ export const BUILT_IN_APPS = [
     description: 'Identifica sustantivos, adjetivos, verbos, determinantes y pronombres con código de color DUA, practica concordancia y construye oraciones.',
     coverType: 'grammar',
     position: 10
+  },
+  {
+    id: 'calculo-mental',
+    title: 'Cálculo mental exprés',
+    area: 'Matemáticas',
+    cycle: '2.º ciclo',
+    courses: ['3.º', '4.º'],
+    unit: 'Cálculo mental',
+    description: 'Entrena estrategias de cálculo mental en tres niveles con trucos visuales paso a paso, teclado táctil u opciones y repaso de fallos.',
+    coverType: 'mental',
+    position: 11
   }
 ];
 

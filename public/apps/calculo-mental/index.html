@@ -1,0 +1,2738 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#143b34">
+<title>Cálculo mental exprés · Matemáticas</title>
+<style>
+:root {
+  font-family: Arial, "Liberation Sans", system-ui, -apple-system, sans-serif;
+  color: #162e29;
+  background: #f4f7f5;
+  --ink: #162e29;
+  --muted: #4a635d;
+  --line: #d4e0dc;
+  --navy: #143b34;
+  --accent: #1d5799;
+  --soft: #e6f0fc;
+  --glow: #a6cbf2;
+  --wash: #f2f7fe;
+  --white: #ffffff;
+  --good-bg: #e2f6ea;
+  --good: #14532d;
+  --warn-bg: #fff2e4;
+  --warn: #8a3a0e;
+  --hint-bg: #ebf3fc;
+  --hint: #1b4275;
+}
+body[data-level="facil"] {
+  --navy: #183d6a;
+  --accent: #1d5799;
+  --soft: #e6f0fc;
+  --glow: #9bc4f0;
+  --wash: #f2f7fe;
+}
+body[data-level="medio"] {
+  --navy: #14402c;
+  --accent: #176641;
+  --soft: #e4f6ec;
+  --glow: #9edbb9;
+  --wash: #f1fbf5;
+}
+body[data-level="dificil"] {
+  --navy: #5c310d;
+  --accent: #8c4810;
+  --soft: #fff0d9;
+  --glow: #f0bf77;
+  --wash: #fffaf0;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 280px;
+  background: var(--wash);
+  color: var(--ink);
+  line-height: 1.5;
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid #1d64c2;
+  outline-offset: 2px;
+}
+[hidden] { display: none !important; }
+
+/* Header */
+.top {
+  background: var(--navy);
+  color: #fff;
+}
+.top-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.08rem;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  padding: 4px 6px;
+  border-radius: 10px;
+}
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #ffd166;
+  color: #16332d;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 1.25rem;
+}
+.level-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.level-btn {
+  border: 1.5px solid rgba(255,255,255,.35);
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  border-radius: 12px;
+  padding: 10px 16px;
+  min-height: 48px;
+  font-weight: 800;
+  font-size: .95rem;
+  transition: transform .12s ease, background .15s ease;
+}
+.level-btn:hover { background: rgba(255,255,255,.22); }
+.level-btn[data-pick="facil"][aria-pressed="true"] {
+  background: #cfe5ff;
+  border-color: #cfe5ff;
+  color: #133968;
+}
+.level-btn[data-pick="medio"][aria-pressed="true"] {
+  background: #c9f2d8;
+  border-color: #c9f2d8;
+  color: #12472b;
+}
+.level-btn[data-pick="dificil"][aria-pressed="true"] {
+  background: #ffe0ae;
+  border-color: #ffe0ae;
+  color: #5c310d;
+}
+
+.wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 20px 18px 48px;
+}
+
+/* Welcome Card */
+.card-shell {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: clamp(20px, 3.8vw, 34px);
+  box-shadow: 0 10px 28px rgba(20,59,52,.07);
+}
+.welcome-head h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.7rem, 4vw, 2.4rem);
+  letter-spacing: -.03em;
+  line-height: 1.15;
+}
+.welcome-lead {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 1.03rem;
+  max-width: 68ch;
+}
+.section-label {
+  font-size: .84rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+
+/* Level picker cards */
+.level-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.pick-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  padding: 18px;
+  border-radius: 16px;
+  border: 2.5px solid #a9cdf2;
+  background: #eef5ff;
+  color: #164173;
+  min-height: 148px;
+  transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+}
+.pick-card[data-level="medio"] {
+  border-color: #9ad8b3;
+  background: #edf9f1;
+  color: #145032;
+}
+.pick-card[data-level="dificil"] {
+  border-color: #ecc07d;
+  background: #fff6e6;
+  color: #70370a;
+}
+.pick-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(20,59,52,.11); }
+.pick-card[aria-pressed="true"] {
+  box-shadow: 0 0 0 4px rgba(29,87,153,.22);
+  border-color: #1d5799;
+}
+.pick-card[data-level="medio"][aria-pressed="true"] {
+  box-shadow: 0 0 0 4px rgba(23,102,65,.22);
+  border-color: #176641;
+}
+.pick-card[data-level="dificil"][aria-pressed="true"] {
+  box-shadow: 0 0 0 4px rgba(140,72,16,.22);
+  border-color: #8c4810;
+}
+.pick-badge {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.85);
+  font-size: .78rem;
+  font-weight: 800;
+}
+.pick-card strong { font-size: 1.3rem; line-height: 1.15; }
+.pick-card span { font-size: .92rem; line-height: 1.42; }
+
+/* Mode selector grid (used in welcome & practice) */
+.mode-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.mode-chip {
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 10px 14px;
+  min-height: 48px;
+  font-weight: 700;
+  font-size: .93rem;
+  transition: background .14s ease, border-color .14s ease, color .14s ease;
+}
+.mode-chip:hover {
+  border-color: var(--accent);
+  background: var(--wash);
+}
+.mode-chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* Setup bottom bar */
+.setup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.seg-switch {
+  display: inline-flex;
+  gap: 4px;
+  background: #e5eeeb;
+  padding: 4px;
+  border-radius: 14px;
+  flex-wrap: wrap;
+}
+.seg-btn {
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-height: 48px;
+  font-weight: 800;
+  font-size: .92rem;
+}
+.seg-btn[aria-pressed="true"] {
+  background: #fff;
+  color: var(--accent);
+  box-shadow: 0 2px 6px rgba(20,59,52,.13);
+}
+
+/* Primary & Secondary tactile buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: 13px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: .96rem;
+  transition: transform .1s ease, background .14s ease, border-color .14s ease;
+}
+.btn:hover:not(:disabled) {
+  background: var(--wash);
+  border-color: var(--accent);
+}
+.btn:active:not(:disabled) { transform: scale(.98); }
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--navy);
+  border-color: var(--navy);
+}
+.btn-lg {
+  min-height: 54px;
+  padding: 12px 26px;
+  font-size: 1.05rem;
+}
+.btn-hint {
+  background: var(--hint-bg);
+  border-color: #9ec0e8;
+  color: var(--hint);
+}
+.btn-hint.pulse-tip {
+  box-shadow: 0 0 0 4px rgba(29,87,153,.24);
+  border-color: #1d5799;
+}
+
+/* Practice toolbar */
+.practice-modes {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.practice-modes .mode-grid { margin-bottom: 0; }
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.status-left, .status-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 8px 14px;
+  border-radius: 13px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  font-weight: 800;
+  font-size: .94rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.stat-pill.accent {
+  background: var(--soft);
+  border-color: var(--glow);
+  color: var(--accent);
+}
+.stat-pill.timer-low {
+  background: var(--warn-bg);
+  border-color: #e6a870;
+  color: var(--warn);
+}
+.stat-pill.review-pill {
+  background: #fff4dd;
+  border-color: #e8be6c;
+  color: #7c4709;
+}
+
+/* Progress track */
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background: #dde7e3;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width .25s ease;
+}
+
+/* Challenge Card */
+.challenge-card {
+  background: var(--wash);
+  border: 2px solid var(--glow);
+  border-radius: 20px;
+  padding: clamp(18px, 3vw, 28px);
+  margin-bottom: 18px;
+  text-align: center;
+}
+.challenge-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.strategy-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--glow);
+  color: var(--accent);
+  font-size: .84rem;
+  font-weight: 800;
+}
+.adaptive-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: var(--good-bg);
+  color: var(--good);
+  font-size: .8rem;
+  font-weight: 800;
+}
+.adaptive-tag.soft-help {
+  background: var(--warn-bg);
+  color: var(--warn);
+}
+.challenge-instruction {
+  margin: 0 0 8px;
+  font-size: 1.06rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.challenge-expr {
+  margin: 4px 0 8px;
+  font-size: clamp(2.1rem, 6.2vw, 3.35rem);
+  font-weight: 900;
+  letter-spacing: -.02em;
+  line-height: 1.15;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  word-break: break-word;
+}
+
+/* Visual Hint Box */
+.hint-box {
+  margin-top: 16px;
+  text-align: left;
+  background: #fff;
+  border: 2px solid #9ec0e8;
+  border-radius: 16px;
+  padding: 16px 18px;
+}
+.hint-title {
+  margin: 0 0 10px;
+  font-size: .95rem;
+  font-weight: 800;
+  color: var(--hint);
+}
+.hint-steps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hint-step {
+  background: var(--hint-bg);
+  color: var(--hint);
+  border: 1px solid #bcd4f0;
+  border-radius: 11px;
+  padding: 8px 12px;
+  font-weight: 800;
+  font-size: .98rem;
+}
+.hint-arrow {
+  font-weight: 900;
+  color: #5b7da8;
+}
+
+/* Easy-level visual aids inside Hint */
+.easy-visual {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #f6f9fd;
+  border: 1px dashed #a9c7ea;
+}
+.easy-visual-cap {
+  font-size: .84rem;
+  font-weight: 700;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.ten-frame {
+  display: grid;
+  grid-template-columns: repeat(5, 34px);
+  gap: 6px;
+  justify-content: start;
+}
+.tf-cell {
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  border: 2px solid #6b8eb8;
+  background: #fff;
+  display: grid;
+  place-items: center;
+}
+.tf-dot {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #1d5799;
+}
+.tf-dot.missing {
+  background: transparent;
+  border: 2px dashed #c87a19;
+}
+.bars-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+}
+.bars-group {
+  display: flex;
+  align-items: flex-end;
+  gap: 5px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #fff;
+  border: 1px solid #cddded;
+}
+.bar-ten {
+  width: 16px;
+  height: 52px;
+  border-radius: 4px;
+  background: #1d5799;
+  border: 1px solid #123b6b;
+}
+.bar-ten.second { background: #1c8556; border-color: #135e3c; }
+.bar-ten.cross { background: #e8c7be; border-color: #b84a36; opacity: .65; position: relative; }
+.bar-one {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  background: #e69d2c;
+  border: 1px solid #a8680a;
+}
+.bars-op {
+  font-size: 1.35rem;
+  font-weight: 900;
+  color: var(--accent);
+  align-self: center;
+}
+.num-line-svg {
+  width: 100%;
+  max-width: 520px;
+  height: auto;
+  display: block;
+}
+
+/* Feedback Banner */
+.feedback {
+  margin-top: 14px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 1rem;
+  text-align: left;
+}
+.feedback.ok {
+  background: var(--good-bg);
+  color: var(--good);
+  border: 1.5px solid #96d8b0;
+}
+.feedback.err {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1.5px solid #e8b382;
+}
+.feedback.info {
+  background: var(--hint-bg);
+  color: var(--hint);
+  border: 1.5px solid #9ec0e8;
+}
+
+/* Multiple Choice Grid */
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.options-grid.cols-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.opt-btn {
+  min-height: 68px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: clamp(1.35rem, 3.2vw, 1.75rem);
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  transition: transform .1s ease, border-color .14s ease, background .14s ease;
+}
+.opt-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--wash);
+  transform: translateY(-2px);
+}
+.opt-btn.correct {
+  background: var(--good-bg);
+  border-color: #1f8a4c;
+  color: var(--good);
+}
+.opt-btn.wrong {
+  background: var(--warn-bg);
+  border-color: #c85a19;
+  color: var(--warn);
+}
+
+/* Numeric Keypad */
+.keypad-shell {
+  max-width: 400px;
+  margin: 0 auto 18px;
+}
+.answer-screen {
+  min-height: 66px;
+  padding: 10px 18px;
+  border-radius: 16px;
+  border: 2.5px solid var(--accent);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.answer-value {
+  font-size: 2rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .02em;
+  color: var(--ink);
+}
+.answer-placeholder {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #7c948d;
+}
+.keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+.key-btn {
+  min-height: 58px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.4rem;
+  font-weight: 900;
+  box-shadow: 0 3px 0 rgba(20,59,52,.08);
+  transition: transform .08s ease, background .12s ease;
+}
+.key-btn:hover:not(:disabled) {
+  background: var(--wash);
+  border-color: var(--accent);
+}
+.key-btn:active:not(:disabled) { transform: translateY(2px); }
+.key-btn.key-del {
+  background: #f3f6f4;
+  font-size: 1.05rem;
+}
+.key-btn.key-ok {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-size: 1.05rem;
+}
+.key-btn.key-ok:hover:not(:disabled) {
+  background: var(--navy);
+  border-color: var(--navy);
+}
+
+/* Action Row */
+.action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.action-left, .action-right {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Summary Screen */
+.summary-header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+.summary-star {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  background: var(--soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+}
+.summary-header h2 {
+  margin: 0 0 6px;
+  font-size: clamp(1.5rem, 3.6vw, 2.1rem);
+}
+.summary-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+.summary-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.kpi-box {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--wash);
+  border: 1.5px solid var(--glow);
+  text-align: center;
+}
+.kpi-label {
+  font-size: .8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+.kpi-val {
+  font-size: 1.9rem;
+  font-weight: 900;
+  color: var(--ink);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.insight-card {
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+}
+.insight-card.best {
+  background: var(--good-bg);
+  border-color: #9bdab3;
+  color: var(--good);
+}
+.insight-card.focus {
+  background: var(--warn-bg);
+  border-color: #e9b98b;
+  color: var(--warn);
+}
+.insight-label {
+  font-size: .8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  opacity: .88;
+}
+.insight-name {
+  font-size: 1.15rem;
+  font-weight: 900;
+  margin-top: 4px;
+}
+.insight-sub {
+  font-size: .9rem;
+  margin-top: 2px;
+}
+.strategy-list {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.strategy-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #f8faf9;
+  border: 1px solid var(--line);
+  font-weight: 700;
+  font-size: .94rem;
+}
+.summary-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@media (max-width: 760px) {
+  .level-cards,
+  .summary-kpis,
+  .insights-grid {
+    grid-template-columns: 1fr;
+  }
+  .options-grid {
+    grid-template-columns: 1fr;
+  }
+  .options-grid.cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .top-inner {
+    padding: 10px 14px;
+  }
+  .wrap {
+    padding: 14px 12px 36px;
+  }
+}
+</style>
+</head>
+<body data-level="facil">
+  <header class="top">
+    <div class="top-inner">
+      <button id="homeBrandBtn" class="brand" type="button" title="Volver al inicio del taller">
+        <span class="brand-icon" aria-hidden="true">⚡</span>
+        <span>Cálculo mental exprés</span>
+      </button>
+      <div class="level-pills" role="group" aria-label="Elegir nivel">
+        <button class="level-btn" type="button" data-pick="facil" aria-pressed="true">Fácil</button>
+        <button class="level-btn" type="button" data-pick="medio" aria-pressed="false">Medio</button>
+        <button class="level-btn" type="button" data-pick="dificil" aria-pressed="false">Difícil</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- WELCOME / SETUP -->
+    <section id="welcomeScreen" class="card-shell">
+      <div class="welcome-head">
+        <h1 data-aula-read="1">Cálculo mental exprés</h1>
+        <p class="welcome-lead" data-aula-read="2">
+          Entrena estrategias mentales con trucos visuales paso a paso. Elige un nivel, selecciona la estrategia y practica a tu ritmo o en modo reto.
+        </p>
+      </div>
+
+      <p class="section-label">1. Elige tu nivel</p>
+      <div class="level-cards" role="group" aria-label="Niveles de práctica">
+        <button class="pick-card" type="button" data-level="facil" aria-pressed="true">
+          <span class="pick-badge">Hasta 100</span>
+          <strong>Fácil</strong>
+          <span>Amigos del 10, decenas exactas, +1/+2/+10, dobles sencillos, series cortas y redondeo a la decena.</span>
+        </button>
+        <button class="pick-card" type="button" data-level="medio" aria-pressed="false">
+          <span class="pick-badge">Hasta 1.000</span>
+          <strong>Medio</strong>
+          <span>Amigos del 100, trucos +9/−9 y +11/−11, dobles y mitades, ×10 y ×100, series y redondeo.</span>
+        </button>
+        <button class="pick-card" type="button" data-level="dificil" aria-pressed="false">
+          <span class="pick-badge">Hasta 10.000</span>
+          <strong>Difícil</strong>
+          <span>Amigos del 1.000, descomposición, dobles y mitades hasta 500, ×10/100/1.000, :10/:100, series y estimación.</span>
+        </button>
+      </div>
+
+      <p class="section-label">2. Elige qué practicar</p>
+      <div id="welcomeModeGrid" class="mode-grid" role="group" aria-label="Modos de práctica"></div>
+
+      <div class="setup-footer">
+        <div>
+          <p class="section-label" style="margin-bottom:6px;">3. Ritmo de la ronda</p>
+          <div class="seg-switch" role="group" aria-label="Ritmo de práctica">
+            <button id="setupCalmBtn" class="seg-btn" type="button" aria-pressed="true">Modo tranquilo (10 retos)</button>
+            <button id="setupTimedBtn" class="seg-btn" type="button" aria-pressed="false">Modo reto (2 min)</button>
+          </div>
+        </div>
+        <button id="startRoundBtn" class="btn btn-primary btn-lg" type="button">Empezar ronda →</button>
+      </div>
+    </section>
+
+    <!-- PRACTICE WORKSPACE -->
+    <section id="practiceScreen" hidden>
+      <div class="practice-modes">
+        <div id="practiceModeGrid" class="mode-grid" role="group" aria-label="Cambiar modo de práctica"></div>
+      </div>
+
+      <div class="status-bar">
+        <div class="status-left">
+          <div class="seg-switch" role="group" aria-label="Conmutar modo tranquilo o reto">
+            <button id="paceCalmBtn" class="seg-btn" type="button" aria-pressed="true">Modo tranquilo</button>
+            <button id="paceTimedBtn" class="seg-btn" type="button" aria-pressed="false">Modo reto 2 min</button>
+          </div>
+          <button id="toggleFormatBtn" class="btn" type="button">Cambiar a teclado numérico</button>
+        </div>
+        <div class="status-right">
+          <span id="reviewBadge" class="stat-pill review-pill" hidden>Repaso de fallos</span>
+          <span id="progressPill" class="stat-pill accent">Reto 1 / 10</span>
+          <span id="scorePill" class="stat-pill">✓ 0 · Racha 0</span>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div class="card-shell">
+        <div class="challenge-card">
+          <div class="challenge-top">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <span id="strategyBadge" class="strategy-tag">Reto mixto</span>
+              <span id="adaptiveBadge" class="adaptive-tag" hidden></span>
+            </div>
+            <button id="speakBtn" class="btn" type="button">🔊 Escuchar reto</button>
+          </div>
+
+          <p id="challengeInstruction" class="challenge-instruction" data-aula-read="1">Calcula mentalmente</p>
+          <div id="challengeExpr" class="challenge-expr" data-aula-read="2" aria-live="polite">7 + ? = 10</div>
+
+          <div id="hintBox" class="hint-box" data-aula-read="3" hidden>
+            <p class="hint-title">💡 Truco paso a paso</p>
+            <ol id="hintSteps" class="hint-steps"></ol>
+            <div id="easyVisual" class="easy-visual" hidden></div>
+          </div>
+
+          <div id="feedbackBox" class="feedback" role="status" aria-live="polite" hidden></div>
+        </div>
+
+        <!-- Multiple choice area -->
+        <div id="optionsWrap" class="options-grid" hidden></div>
+
+        <!-- Tactile keypad area -->
+        <div id="keypadWrap" class="keypad-shell" hidden>
+          <div class="answer-screen" aria-live="polite">
+            <span id="answerDisplay" class="answer-placeholder">Escribe tu respuesta…</span>
+            <button id="clearInputBtn" class="btn" type="button" style="min-height:40px;padding:6px 12px;font-size:.86rem;">Limpiar</button>
+          </div>
+          <div class="keypad-grid" role="group" aria-label="Teclado numérico">
+            <button class="key-btn" type="button" data-key="1">1</button>
+            <button class="key-btn" type="button" data-key="2">2</button>
+            <button class="key-btn" type="button" data-key="3">3</button>
+            <button class="key-btn" type="button" data-key="4">4</button>
+            <button class="key-btn" type="button" data-key="5">5</button>
+            <button class="key-btn" type="button" data-key="6">6</button>
+            <button class="key-btn" type="button" data-key="7">7</button>
+            <button class="key-btn" type="button" data-key="8">8</button>
+            <button class="key-btn" type="button" data-key="9">9</button>
+            <button class="key-btn key-del" type="button" data-key="del" aria-label="Borrar último dígito">⌫ Borrar</button>
+            <button class="key-btn" type="button" data-key="0">0</button>
+            <button class="key-btn key-ok" type="button" data-key="ok">Comprobar ✓</button>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <div class="action-left">
+            <button id="hintBtn" class="btn btn-hint" type="button">💡 Ver truco</button>
+            <button id="revealBtn" class="btn" type="button">👁 Ver solución</button>
+          </div>
+          <div class="action-right">
+            <button id="nextBtn" class="btn btn-primary" type="button" hidden>Siguiente reto →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROUND SUMMARY -->
+    <section id="summaryScreen" class="card-shell" hidden>
+      <div class="summary-header">
+        <div class="summary-star" aria-hidden="true">★</div>
+        <h2 id="summaryTitle" data-aula-read="1">¡Ronda completada!</h2>
+        <p id="summarySub" data-aula-read="2">Buen entrenamiento de cálculo mental.</p>
+      </div>
+
+      <div class="summary-kpis">
+        <div class="kpi-box">
+          <div class="kpi-label">Aciertos</div>
+          <div id="sumCorrect" class="kpi-val">0 / 10</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Acierto</div>
+          <div id="sumAccuracy" class="kpi-val">0%</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Mejor racha</div>
+          <div id="sumStreak" class="kpi-val">0</div>
+        </div>
+      </div>
+
+      <div class="insights-grid">
+        <div class="insight-card best">
+          <div class="insight-label">Estrategia mejor dominada</div>
+          <div id="bestStrategyName" class="insight-name">—</div>
+          <div id="bestStrategySub" class="insight-sub"></div>
+        </div>
+        <div class="insight-card focus">
+          <div class="insight-label">Estrategia a reforzar</div>
+          <div id="weakStrategyName" class="insight-name">—</div>
+          <div id="weakStrategySub" class="insight-sub"></div>
+        </div>
+      </div>
+
+      <ul id="summaryStrategyList" class="strategy-list"></ul>
+
+      <div class="summary-actions">
+        <button id="reviewMissedBtn" class="btn btn-primary btn-lg" type="button" hidden>Repasar fallos (0)</button>
+        <button id="newRoundBtn" class="btn btn-primary btn-lg" type="button">Nueva ronda →</button>
+        <button id="backSetupBtn" class="btn btn-lg" type="button">Cambiar nivel o modo</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/registro.js"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    const Aula = window.Aula || { activate(){}, begin(){}, attempt(){}, hint(){}, reveal(){} };
+    const $ = id => document.getElementById(id);
+
+    /* === GENERATOR_START === */
+    const LEVELS = {
+      facil: { key: 'facil', name: 'Fácil', defaultFormat: 'options', optionsCount: 3, maxVal: 100 },
+      medio: { key: 'medio', name: 'Medio', defaultFormat: 'keypad', optionsCount: 4, maxVal: 1000 },
+      dificil: { key: 'dificil', name: 'Difícil', defaultFormat: 'keypad', optionsCount: 4, maxVal: 10000 }
+    };
+
+    const PRACTICE_MODES = [
+      { key: 'mixto', label: 'Reto mixto' },
+      { key: 'amigos', label: 'Amigos del 10/100/1.000' },
+      { key: 'trucos', label: 'Sumas y restas con truco' },
+      { key: 'dobles', label: 'Dobles y mitades' },
+      { key: 'potencias10', label: '×10, ×100 y :10', facilLabel: 'Sumar y restar 10' },
+      { key: 'series', label: 'Series y saltos' },
+      { key: 'estimacion', label: 'Estimación y redondeo' }
+    ];
+
+    const STRATEGY_KEYS = ['amigos', 'trucos', 'dobles', 'potencias10', 'series', 'estimacion'];
+
+    function getModeLabel(modeKey, levelKey) {
+      const m = PRACTICE_MODES.find(x => x.key === modeKey);
+      if (!m) return 'Reto mixto';
+      if (levelKey === 'facil' && m.facilLabel) return m.facilLabel;
+      return m.label;
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function formatNum(n) {
+      const num = Math.round(Number(n));
+      if (!Number.isFinite(num)) return '0';
+      const s = String(Math.abs(num));
+      const grouped = s.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return num < 0 ? `−${grouped}` : grouped;
+    }
+
+    function buildOptions(answer, count, candidates, minVal, maxVal) {
+      const set = new Set([answer]);
+      for (const c of shuffle(candidates)) {
+        if (set.size >= count) break;
+        if (Number.isInteger(c) && c >= minVal && c <= maxVal && c !== answer) {
+          set.add(c);
+        }
+      }
+      const stepPool = answer >= 1000
+        ? [100, -100, 10, -10, 200, -200, 50, -50]
+        : (answer >= 100 ? [10, -10, 20, -20, 100, -100, 5, -5, 1, -1]
+          : [1, -1, 2, -2, 10, -10, 5, -5, 3, -3]);
+      let guard = 0;
+      while (set.size < count && guard < 80) {
+        const delta = stepPool[guard % stepPool.length] * (1 + Math.floor(guard / stepPool.length));
+        const cand = answer + delta;
+        if (Number.isInteger(cand) && cand >= minVal && cand <= maxVal) {
+          set.add(cand);
+        }
+        guard++;
+      }
+      let extra = 1;
+      while (set.size < count) {
+        if (answer + extra <= maxVal) set.add(answer + extra);
+        else if (answer - extra >= minVal) set.add(answer - extra);
+        extra++;
+      }
+      return shuffle([...set]);
+    }
+
+    // ---- FÁCIL (hasta 20-100) ----
+    function genFacil(strategyKey, tier) {
+      if (strategyKey === 'amigos') {
+        const useTwenty = tier > 0 && Math.random() < 0.35;
+        if (!useTwenty) {
+          const a = randInt(1, 9);
+          const ans = 10 - a;
+          return {
+            instruction: 'Completa el amigo del 10',
+            expr: `${a} + ? = 10`,
+            speechText: `Completa el amigo del 10: ${a} más qué número es igual a 10`,
+            answer: ans,
+            distractors: [ans + 1, ans - 1, ans + 2, 10 - ans + 1, 10],
+            hintSteps: [
+              `Empieza en ${a}`,
+              `Cuenta cuántos faltan para llegar a 10`,
+              `${a} + ? = 10`
+            ],
+            solutionText: `${a} + ${ans} = 10, porque ${a} y ${ans} son amigos del 10.`,
+            visual: { type: 'tenframe', filled: a }
+          };
+        }
+        const a = randInt(11, 19);
+        const ans = 20 - a;
+        return {
+          instruction: 'Completa hasta 20 con los amigos del 10',
+          expr: `${a} + ? = 20`,
+          speechText: `Completa hasta 20: ${a} más qué número es igual a 20`,
+          answer: ans,
+          distractors: [ans + 1, ans - 1, ans + 10, 20 - a + 2],
+          hintSteps: [
+            `Fíjate en las unidades de ${a}: es ${a % 10}`,
+            `Busca el amigo del 10 de ${a % 10}`,
+            `${a} + ? = 20`
+          ],
+          solutionText: `${a} + ${ans} = 20, porque ${a % 10} + ${ans} = 10.`,
+          visual: { type: 'tenframe', filled: a % 10 }
+        };
+      }
+
+      if (strategyKey === 'trucos') {
+        const variant = pick(['decenasAdd', 'decenasSub', 'plus12', 'minus1', 'plus10']);
+        if (variant === 'decenasAdd') {
+          const d1 = randInt(1, tier > 0 ? 7 : 5) * 10;
+          const d2 = randInt(1, Math.min(4, (100 - d1) / 10)) * 10;
+          const ans = d1 + d2;
+          return {
+            instruction: 'Suma decenas exactas',
+            expr: `${d1} + ${d2} = ?`,
+            speechText: `Suma decenas exactas: ${d1} más ${d2}`,
+            answer: ans,
+            distractors: [ans + 10, ans - 10, d1 - d2, (d1 + d2) / 10],
+            hintSteps: [
+              `Suma las decenas: ${d1 / 10} + ${d2 / 10}`,
+              `Añade el cero al final`,
+              `${d1} + ${d2} = ?`
+            ],
+            solutionText: `${d1 / 10} decenas + ${d2 / 10} decenas = ${ans / 10} decenas, es decir, ${ans}.`,
+            visual: { type: 'bars', aTens: d1 / 10, aOnes: 0, bTens: d2 / 10, bOnes: 0, op: '+' }
+          };
+        }
+        if (variant === 'decenasSub') {
+          const d1 = randInt(4, tier > 0 ? 9 : 7) * 10;
+          const d2 = randInt(1, (d1 / 10) - 1) * 10;
+          const ans = d1 - d2;
+          return {
+            instruction: 'Resta decenas exactas',
+            expr: `${d1} − ${d2} = ?`,
+            speechText: `Resta decenas exactas: ${d1} menos ${d2}`,
+            answer: ans,
+            distractors: [ans + 10, ans - 10, d1 + d2, ans + 20],
+            hintSteps: [
+              `Resta las decenas: ${d1 / 10} − ${d2 / 10}`,
+              `Añade el cero al final`,
+              `${d1} − ${d2} = ?`
+            ],
+            solutionText: `${d1 / 10} decenas − ${d2 / 10} decenas = ${ans / 10} decenas, es decir, ${ans}.`,
+            visual: { type: 'bars', aTens: d1 / 10, aOnes: 0, subTens: d2 / 10, op: '−' }
+          };
+        }
+        if (variant === 'plus12') {
+          const maxBase = tier < 0 ? 25 : (tier > 0 ? 85 : 50);
+          const a = randInt(5, maxBase);
+          const step = pick([1, 2]);
+          const ans = a + step;
+          return {
+            instruction: `Suma +${step} mentalmente`,
+            expr: `${a} + ${step} = ?`,
+            speechText: `Calcula ${a} más ${step}`,
+            answer: ans,
+            distractors: [ans + 1, ans - 1, a + 10, ans + 2],
+            hintSteps: [
+              `Empieza en ${a}`,
+              `Da ${step === 1 ? '1 salto' : '2 saltos'} hacia adelante`,
+              `${a} + ${step} = ?`
+            ],
+            solutionText: `Al dar ${step === 1 ? '1 salto' : '2 saltos'} desde ${a} llegamos a ${ans}.`,
+            visual: { type: 'line', start: a, step, count: 1 }
+          };
+        }
+        if (variant === 'minus1') {
+          const maxBase = tier < 0 ? 30 : (tier > 0 ? 95 : 60);
+          const a = randInt(8, maxBase);
+          const ans = a - 1;
+          return {
+            instruction: 'Resta 1 (el número anterior)',
+            expr: `${a} − 1 = ?`,
+            speechText: `Calcula ${a} menos 1`,
+            answer: ans,
+            distractors: [a + 1, a - 2, a - 10, ans + 2],
+            hintSteps: [
+              `Sitúate en ${a}`,
+              `Retrocede 1 paso (el número justo anterior)`,
+              `${a} − 1 = ?`
+            ],
+            solutionText: `El número anterior a ${a} es ${ans}.`,
+            visual: { type: 'line', start: a - 2, highlight: a, targetDir: -1, step: 1, count: 3 }
+          };
+        }
+        // plus10 / minus10
+        const isAdd = Math.random() < 0.5;
+        const a = isAdd ? randInt(11, tier > 0 ? 85 : 65) : randInt(21, tier > 0 ? 95 : 75);
+        const ans = isAdd ? a + 10 : a - 10;
+        return {
+          instruction: isAdd ? 'Suma 10 (una decena más)' : 'Resta 10 (una decena menos)',
+          expr: `${a} ${isAdd ? '+' : '−'} 10 = ?`,
+          speechText: `Calcula ${a} ${isAdd ? 'más' : 'menos'} 10`,
+          answer: ans,
+          distractors: [isAdd ? a + 1 : a - 1, isAdd ? a + 20 : a - 20, isAdd ? a - 10 : a + 10, ans + 1],
+          hintSteps: [
+            `Las unidades (${a % 10}) no cambian`,
+            `${isAdd ? 'Suma' : 'Resta'} 1 a las decenas (${Math.floor(a / 10)} ${isAdd ? '+' : '−'} 1)`,
+            `${a} ${isAdd ? '+' : '−'} 10 = ?`
+          ],
+          solutionText: `Solo cambia la cifra de las decenas: ${a} ${isAdd ? '+' : '−'} 10 = ${ans}.`,
+          visual: { type: 'bars', aTens: Math.floor(a / 10), aOnes: a % 10, bTens: isAdd ? 1 : 0, subTens: isAdd ? 0 : 1, op: isAdd ? '+' : '−' }
+        };
+      }
+
+      if (strategyKey === 'dobles') {
+        const useTens = tier >= 0 && Math.random() < 0.45;
+        const n = useTens ? pick([10, 20, 30, 40, 50]) : randInt(2, 10);
+        const ans = n * 2;
+        return {
+          instruction: 'Calcula el doble',
+          expr: `Doble de ${n} = ?`,
+          speechText: `¿Cuál es el doble de ${n}?`,
+          answer: ans,
+          distractors: [n + 2, ans + (useTens ? 10 : 2), Math.max(0, ans - (useTens ? 10 : 2)), ans + (useTens ? 20 : 1)],
+          hintSteps: [
+            `El doble es sumar el número dos veces`,
+            `${n} + ${n} = ?`
+          ],
+          solutionText: `El doble de ${n} es ${n} + ${n} = ${ans}.`,
+          visual: useTens
+            ? { type: 'bars', aTens: n / 10, aOnes: 0, bTens: n / 10, bOnes: 0, op: '+' }
+            : { type: 'bars', aTens: 0, aOnes: n, bTens: 0, bOnes: n, op: '+' }
+        };
+      }
+
+      if (strategyKey === 'potencias10') {
+        // En Fácil: "Sumar y restar 10"
+        const isAdd = Math.random() < 0.55;
+        const step = tier > 0 && Math.random() < 0.3 ? 20 : 10;
+        const a = isAdd ? randInt(10, 100 - step) : randInt(step + 5, 98);
+        const ans = isAdd ? a + step : a - step;
+        return {
+          instruction: isAdd ? `Suma ${step} rápidamente` : `Resta ${step} rápidamente`,
+          expr: `${a} ${isAdd ? '+' : '−'} ${step} = ?`,
+          speechText: `Calcula ${a} ${isAdd ? 'más' : 'menos'} ${step}`,
+          answer: ans,
+          distractors: [ans + 10, Math.max(0, ans - 10), isAdd ? a - step : a + step, ans + 1],
+          hintSteps: [
+            `Deja igual las unidades (${a % 10})`,
+            `Cambia solo las decenas: ${Math.floor(a / 10)} ${isAdd ? '+' : '−'} ${step / 10}`,
+            `${a} ${isAdd ? '+' : '−'} ${step} = ?`
+          ],
+          solutionText: `${a} ${isAdd ? '+' : '−'} ${step} = ${ans}.`,
+          visual: { type: 'bars', aTens: Math.floor(a / 10), aOnes: a % 10, bTens: isAdd ? step / 10 : 0, subTens: isAdd ? 0 : step / 10, op: isAdd ? '+' : '−' }
+        };
+      }
+
+      if (strategyKey === 'series') {
+        const step = pick([2, 5, 10]);
+        let start;
+        if (step === 2) start = randInt(1, tier > 0 ? 35 : 15) * 2;
+        else if (step === 5) start = randInt(1, tier > 0 ? 15 : 10) * 5;
+        else start = randInt(1, 6) * 10 + (tier > 0 ? pick([0, 3, 5]) : 0);
+        const s1 = start, s2 = start + step, s3 = start + step * 2, ans = start + step * 3;
+        return {
+          instruction: `Sigue la serie (+${step})`,
+          expr: `${s1} · ${s2} · ${s3} · ?`,
+          speechText: `Sigue la serie: ${s1}, ${s2}, ${s3}, ¿qué número sigue?`,
+          answer: ans,
+          distractors: [ans + step, ans - 1, s3 + 1, ans + 2],
+          hintSteps: [
+            `Descubre el salto: de ${s1} a ${s2} sumamos +${step}`,
+            `Suma +${step} al último número`,
+            `${s3} + ${step} = ?`
+          ],
+          solutionText: `La serie suma +${step} cada vez: ${s3} + ${step} = ${ans}.`,
+          visual: { type: 'line', start: s1, step, count: 3 }
+        };
+      }
+
+      // estimacion (redondeo a la decena más cercana)
+      const tens = randInt(1, 8) * 10;
+      const unit = pick([1, 2, 3, 4, 6, 7, 8, 9]);
+      const n = tens + unit;
+      const ans = unit >= 6 ? tens + 10 : tens;
+      const otherTen = unit >= 6 ? tens : tens + 10;
+      return {
+        instruction: 'Redondea a la decena más cercana',
+        expr: `${n} → ?`,
+        speechText: `Redondea el número ${n} a la decena más cercana`,
+        answer: ans,
+        distractors: [otherTen, ans + 10, Math.max(0, ans - 10)],
+        hintSteps: [
+          `${n} está entre ${tens} y ${tens + 10}`,
+          `Mira las unidades (${unit}): ${unit >= 6 ? 'está más cerca de ' + (tens + 10) : 'está más cerca de ' + tens}`,
+          `${n} → ?`
+        ],
+        solutionText: `${n} está entre ${tens} y ${tens + 10}, y queda más cerca de ${ans}.`,
+        visual: { type: 'roundline', low: tens, high: tens + 10, value: n }
+      };
+    }
+
+    // ---- MEDIO (hasta 1.000) ----
+    function genMedio(strategyKey, tier) {
+      if (strategyKey === 'amigos') {
+        let a;
+        if (tier < 0) a = pick([10, 20, 25, 30, 35, 40, 45, 55, 60, 65, 70, 75, 80, 85, 90]);
+        else a = randInt(11, 89);
+        const ans = 100 - a;
+        const nextTen = Math.ceil(a / 10) * 10;
+        const toTen = nextTen - a;
+        return {
+          instruction: 'Completa el amigo del 100',
+          expr: `${a} + ? = 100`,
+          speechText: `Completa el amigo del 100: ${a} más qué número es igual a 100`,
+          answer: ans,
+          distractors: [ans + 10, Math.max(0, ans - 10), ans + 1, Math.max(0, ans - 1), 110 - a],
+          hintSteps: toTen > 0
+            ? [
+                `Llega a la decena siguiente: ${a} + ${toTen} = ${nextTen}`,
+                `De ${nextTen} a 100 faltan ${100 - nextTen}`,
+                `Junta los dos saltos: ${toTen} + ${100 - nextTen} = ?`
+              ]
+            : [
+                `Cuenta decenas desde ${a} hasta 100`,
+                `${a / 10} decenas + ? decenas = 10 decenas`
+              ],
+          solutionText: `${a} + ${ans} = 100.`,
+          visual: null
+        };
+      }
+
+      if (strategyKey === 'trucos') {
+        const variant = pick(['plus9', 'minus9', 'plus11', 'minus11', 'tensHundreds']);
+        if (variant === 'plus9') {
+          const a = randInt(14, tier > 0 ? 380 : 180);
+          const ans = a + 9;
+          return {
+            instruction: 'Usa el truco de sumar 9',
+            expr: `${formatNum(a)} + 9 = ?`,
+            speechText: `Calcula ${a} más 9`,
+            answer: ans,
+            distractors: [a + 10, a + 11, ans - 1, ans + 10],
+            hintSteps: [
+              `Suma 10 primero: ${formatNum(a)} + 10 = ${formatNum(a + 10)}`,
+              `Como sumaste 1 de más, resta 1`,
+              `${formatNum(a + 10)} − 1 = ?`
+            ],
+            solutionText: `${formatNum(a)} + 10 = ${formatNum(a + 10)}, y ${formatNum(a + 10)} − 1 = ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
+        if (variant === 'minus9') {
+          const a = randInt(22, tier > 0 ? 390 : 190);
+          const ans = a - 9;
+          return {
+            instruction: 'Usa el truco de restar 9',
+            expr: `${formatNum(a)} − 9 = ?`,
+            speechText: `Calcula ${a} menos 9`,
+            answer: ans,
+            distractors: [a - 10, a - 11, ans + 1, ans - 10],
+            hintSteps: [
+              `Resta 10 primero: ${formatNum(a)} − 10 = ${formatNum(a - 10)}`,
+              `Como quitaste 1 de más, devuelve 1`,
+              `${formatNum(a - 10)} + 1 = ?`
+            ],
+            solutionText: `${formatNum(a)} − 10 = ${formatNum(a - 10)}, y ${formatNum(a - 10)} + 1 = ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
+        if (variant === 'plus11') {
+          const a = randInt(15, tier > 0 ? 380 : 180);
+          const ans = a + 11;
+          return {
+            instruction: 'Usa el truco de sumar 11',
+            expr: `${formatNum(a)} + 11 = ?`,
+            speechText: `Calcula ${a} más 11`,
+            answer: ans,
+            distractors: [a + 10, a + 9, ans + 1, ans + 10],
+            hintSteps: [
+              `Suma 10 primero: ${formatNum(a)} + 10 = ${formatNum(a + 10)}`,
+              `Ahora suma 1 más`,
+              `${formatNum(a + 10)} + 1 = ?`
+            ],
+            solutionText: `${formatNum(a)} + 10 = ${formatNum(a + 10)}, y ${formatNum(a + 10)} + 1 = ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
+        if (variant === 'minus11') {
+          const a = randInt(25, tier > 0 ? 390 : 190);
+          const ans = a - 11;
+          return {
+            instruction: 'Usa el truco de restar 11',
+            expr: `${formatNum(a)} − 11 = ?`,
+            speechText: `Calcula ${a} menos 11`,
+            answer: ans,
+            distractors: [a - 10, a - 9, ans - 1, ans - 10],
+            hintSteps: [
+              `Resta 10 primero: ${formatNum(a)} − 10 = ${formatNum(a - 10)}`,
+              `Ahora resta 1 más`,
+              `${formatNum(a - 10)} − 1 = ?`
+            ],
+            solutionText: `${formatNum(a)} − 10 = ${formatNum(a - 10)}, y ${formatNum(a - 10)} − 1 = ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
+        // tensHundreds: 46 + 20 or 540 - 200
+        if (Math.random() < 0.5) {
+          const a = randInt(12, 84);
+          const b = randInt(2, 6) * 10;
+          const ans = a + b;
+          return {
+            instruction: 'Suma decenas completas',
+            expr: `${a} + ${b} = ?`,
+            speechText: `Calcula ${a} más ${b}`,
+            answer: ans,
+            distractors: [ans + 10, ans - 10, ans + 20, a + b / 10],
+            hintSteps: [
+              `Las unidades (${a % 10}) quedan igual`,
+              `Suma las decenas: ${Math.floor(a / 10) * 10} + ${b} = ${Math.floor(a / 10) * 10 + b}`,
+              `Junta con las unidades: ${Math.floor(a / 10) * 10 + b} + ${a % 10} = ?`
+            ],
+            solutionText: `${a} + ${b} = ${ans}.`,
+            visual: null
+          };
+        }
+        const h = randInt(3, 9) * 100;
+        const rem = randInt(1, 8) * 10;
+        const a = h + rem;
+        const b = randInt(1, (h / 100) - 1) * 100;
+        const ans = a - b;
+        return {
+          instruction: 'Resta centenas completas',
+          expr: `${formatNum(a)} − ${formatNum(b)} = ?`,
+          speechText: `Calcula ${a} menos ${b}`,
+          answer: ans,
+          distractors: [ans + 100, Math.max(0, ans - 100), ans + 10, a - b / 10],
+          hintSteps: [
+            `Resta solo las centenas: ${h} − ${b} = ${h - b}`,
+            `Conserva las decenas (${rem})`,
+            `${h - b} + ${rem} = ?`
+          ],
+          solutionText: `${formatNum(a)} − ${formatNum(b)} = ${formatNum(ans)}.`,
+          visual: null
+        };
+      }
+
+      if (strategyKey === 'dobles') {
+        const isHalf = Math.random() < 0.5;
+        if (!isHalf) {
+          const maxN = tier < 0 ? 45 : (tier > 0 ? 98 : 75);
+          const n = randInt(12, maxN);
+          const ans = n * 2;
+          const tens = Math.floor(n / 10) * 10;
+          const ones = n % 10;
+          return {
+            instruction: 'Calcula el doble descomponiendo',
+            expr: `Doble de ${n} = ?`,
+            speechText: `¿Cuál es el doble de ${n}?`,
+            answer: ans,
+            distractors: [ans + 10, ans - 10, ans + 2, Math.max(0, ans - 2), n + 20],
+            hintSteps: ones > 0
+              ? [
+                  `Descompón ${n} en ${tens} + ${ones}`,
+                  `${tens} + ${tens} = ${tens * 2} y ${ones} + ${ones} = ${ones * 2}`,
+                  `${tens * 2} + ${ones * 2} = ?`
+                ]
+              : [
+                  `Suma ${n} + ${n}`,
+                  `${n / 10} + ${n / 10} decenas = ?`
+                ],
+            solutionText: `Doble de ${tens} (${tens * 2}) + doble de ${ones} (${ones * 2}) = ${ans}.`,
+            visual: null
+          };
+        }
+        // Half of strictly EVEN number <= 100
+        const maxHalf = tier < 0 ? 30 : 50;
+        const half = randInt(6, maxHalf);
+        const n = half * 2;
+        const tens = Math.floor(n / 10) * 10;
+        const ones = n % 10;
+        const evenTens = Math.floor(tens / 20) * 20;
+        const rest = n - evenTens;
+        return {
+          instruction: 'Calcula la mitad',
+          expr: `Mitad de ${n} = ?`,
+          speechText: `¿Cuál es la mitad de ${n}?`,
+          answer: half,
+          distractors: [half + 1, Math.max(0, half - 1), half + 10, Math.max(0, half - 10), half + 2],
+          hintSteps: ones === 0
+            ? [
+                `Piensa qué número sumado consigo mismo da ${n}`,
+                `Mitad de ${n} = ?`
+              ]
+            : (tens % 20 === 0
+              ? [
+                  `Descompón ${n} en ${tens} + ${ones}`,
+                  `Mitad de ${tens} = ${tens / 2} y mitad de ${ones} = ${ones / 2}`,
+                  `${tens / 2} + ${ones / 2} = ?`
+                ]
+              : [
+                  `Separa ${n} en ${evenTens} + ${rest}`,
+                  `Mitad de ${evenTens} = ${evenTens / 2} y mitad de ${rest} = ${rest / 2}`,
+                  `${evenTens / 2} + ${rest / 2} = ?`
+                ]),
+          solutionText: `La mitad de ${n} es ${half}, porque ${half} + ${half} = ${n}.`,
+          visual: null
+        };
+      }
+
+      if (strategyKey === 'potencias10') {
+        const mult100 = Math.random() < 0.45;
+        if (mult100) {
+          const a = randInt(2, 10);
+          const ans = a * 100;
+          return {
+            instruction: 'Multiplica por 100',
+            expr: `${a} × 100 = ?`,
+            speechText: `Calcula ${a} por 100`,
+            answer: ans,
+            distractors: [a * 10, a * 100 + 100, Math.max(0, a * 100 - 100), a + 100],
+            hintSteps: [
+              `Al multiplicar por 100, añade dos ceros al número`,
+              `Empieza por ${a} y añade 00`,
+              `${a} × 100 = ?`
+            ],
+            solutionText: `${a} × 100 = ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
+        const a = randInt(11, tier > 0 ? 99 : 65);
+        const ans = a * 10;
+        return {
+          instruction: 'Multiplica por 10',
+          expr: `${a} × 10 = ?`,
+          speechText: `Calcula ${a} por 10`,
+          answer: ans,
+          distractors: [a + 10, a * 10 + 10, a * 10 - 10, Math.min(1000, a * 100)],
+          hintSteps: [
+            `Al multiplicar por 10, añade un cero al final`,
+            `Toma ${a} y coloca un 0 a la derecha`,
+            `${a} × 10 = ?`
+          ],
+          solutionText: `${a} × 10 = ${formatNum(ans)}.`,
+          visual: null
+        };
+      }
+
+      if (strategyKey === 'series') {
+        const step = pick([10, 25, 50]);
+        let start;
+        if (step === 10) start = randInt(11, 75) * 10 + pick([0, 4, 7]);
+        else if (step === 25) start = randInt(1, 25) * 25;
+        else start = randInt(1, 14) * 50;
+        const s1 = start, s2 = start + step, s3 = start + step * 2, ans = start + step * 3;
+        return {
+          instruction: `Sigue la serie (+${step})`,
+          expr: `${formatNum(s1)} · ${formatNum(s2)} · ${formatNum(s3)} · ?`,
+          speechText: `Sigue la serie: ${s1}, ${s2}, ${s3}, ¿qué número sigue?`,
+          answer: ans,
+          distractors: [ans + step, ans - step, ans + 10, Math.max(0, ans - 5)],
+          hintSteps: [
+            `El salto entre términos es +${step}`,
+            `Suma +${step} al último número`,
+            `${formatNum(s3)} + ${step} = ?`
+          ],
+          solutionText: `Sumando +${step} cada vez: ${formatNum(s3)} + ${step} = ${formatNum(ans)}.`,
+          visual: null
+        };
+      }
+
+      // estimacion: redondeo a decena o centena
+      const toHundred = Math.random() < 0.5;
+      if (toHundred) {
+        const h = randInt(1, 8) * 100;
+        const tail = pick([12, 18, 24, 32, 38, 62, 68, 75, 84, 91]);
+        const n = h + tail;
+        const ans = tail >= 60 ? h + 100 : h;
+        const other = tail >= 60 ? h : h + 100;
+        return {
+          instruction: 'Redondea a la centena más cercana',
+          expr: `${formatNum(n)} → ?`,
+          speechText: `Redondea ${n} a la centena más cercana`,
+          answer: ans,
+          distractors: [other, Math.min(1000, ans + 100), Math.max(0, ans - 100), Math.round(n / 10) * 10],
+          hintSteps: [
+            `${n} está entre ${h} y ${h + 100}`,
+            `Mira las decenas (${tail}): ${tail >= 60 ? 'pasa de 50, sube a la centena superior' : 'es menor que 50, baja a la centena inferior'}`,
+            `${n} → ?`
+          ],
+          solutionText: `${n} se redondea a la centena más cercana: ${formatNum(ans)}.`,
+          visual: null
+        };
+      }
+      const base = randInt(12, 88) * 10;
+      const unit = pick([1, 2, 3, 4, 6, 7, 8, 9]);
+      const n = base + unit;
+      const ans = unit >= 6 ? base + 10 : base;
+      const other = unit >= 6 ? base : base + 10;
+      return {
+        instruction: 'Redondea a la decena más cercana',
+        expr: `${formatNum(n)} → ?`,
+        speechText: `Redondea ${n} a la decena más cercana`,
+        answer: ans,
+        distractors: [other, ans + 10, Math.max(0, ans - 10), Math.round(n / 100) * 100],
+        hintSteps: [
+          `${n} está entre ${base} y ${base + 10}`,
+          `Fíjate en la cifra de las unidades (${unit})`,
+          `${n} → ?`
+        ],
+        solutionText: `${n} redondeado a la decena más cercana es ${formatNum(ans)}.`,
+        visual: null
+      };
+    }
+
+    // ---- DIFÍCIL (hasta 10.000) ----
+    function genDificil(strategyKey, tier) {
+      if (strategyKey === 'amigos') {
+        let a;
+        if (tier > 0 && Math.random() < 0.4) a = randInt(5, 35) * 25;
+        else a = randInt(11, 89) * 10;
+        const ans = 1000 - a;
+        const nextH = Math.ceil(a / 100) * 100;
+        const toH = nextH - a;
+        return {
+          instruction: 'Completa el amigo del 1.000',
+          expr: `${formatNum(a)} + ? = 1.000`,
+          speechText: `Completa el amigo del mil: ${a} más qué número es igual a 1.000`,
+          answer: ans,
+          distractors: [ans + 100, Math.max(0, ans - 100), ans + 10, Math.max(0, ans - 10), 1100 - a],
+          hintSteps: toH > 0
+            ? [
+                `Sube a la centena siguiente: ${a} + ${toH} = ${nextH}`,
+                `De ${nextH} a 1.000 faltan ${1000 - nextH}`,
+                `Suma los saltos: ${toH} + ${1000 - nextH} = ?`
+              ]
+            : [
+                `Piensa en centenas: ${a / 100} + ? = 10 centenas`,
+                `${a} + ? = 1.000`
+              ],
+          solutionText: `${formatNum(a)} + ${formatNum(ans)} = 1.000.`,
+          visual: null
+        };
+      }
+
+      if (strategyKey === 'trucos') {
+        const variant = pick(['add2', 'add3', 'sub3']);
+        if (variant === 'add2') {
+          const a = randInt(23, 86);
+          const b = randInt(14, 78);
+          const ans = a + b;
+          const aT = Math.floor(a / 10) * 10, aO = a % 10;
+          const bT = Math.floor(b / 10) * 10, bO = b % 10;
+          return {
+            instruction: 'Suma por descomposición',
+            expr: `${a} + ${b} = ?`,
+            speechText: `Calcula ${a} más ${b}`,
+            answer: ans,
+            distractors: [ans + 10, Math.max(0, ans - 10), ans + 1, Math.max(0, ans - 1)],
+            hintSteps: [
+              `Suma las decenas: ${aT} + ${bT} = ${aT + bT}`,
+              `Suma las unidades: ${aO} + ${bO} = ${aO + bO}`,
+              `Junta todo: ${aT + bT} + ${aO + bO} = ?`
+            ],
+            solutionText: `(${aT} + ${bT}) + (${aO} + ${bO}) = ${aT + bT} + ${aO + bO} = ${ans}.`,
+            visual: null
+          };
+        }
+        if (variant === 'add3') {
+          const a = randInt(12, 65) * 10;
+          const b = randInt(11, 32) * 10;
+          const ans = a + b;
+          const bH = Math.floor(b / 100) * 100;
+          const bT = b % 100;
+          return {
+            instruction: 'Suma descomponiendo centenas y decenas',
+            expr: `${formatNum(a)} + ${formatNum(b)} = ?`,
+            speechText: `Calcula ${a} más ${b}`,
+            answer: ans,
+            distractors: [ans + 100, Math.max(0, ans - 100), ans + 10, Math.max(0, ans - 10)],
+            hintSteps: [
+              `Suma primero las centenas: ${a} + ${bH} = ${a + bH}`,
+              `Luego suma las decenas: +${bT}`,
+              `${a + bH} + ${bT} = ?`
+            ],
+            solutionText: `${a} + ${bH} = ${a + bH}, y ${a + bH} + ${bT} = ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
+        // sub3: e.g. 620 - 180
+        const a = randInt(35, 92) * 10;
+        const b = randInt(12, Math.floor(a / 10) - 8) * 10;
+        const ans = a - b;
+        const bH = Math.floor(b / 100) * 100;
+        const bT = b % 100;
+        return {
+          instruction: 'Resta por descomposición',
+          expr: `${formatNum(a)} − ${formatNum(b)} = ?`,
+          speechText: `Calcula ${a} menos ${b}`,
+          answer: ans,
+          distractors: [ans + 100, Math.max(0, ans - 100), ans + 10, Math.max(0, ans - 10)],
+          hintSteps: bH > 0
+            ? [
+                `Resta primero las centenas: ${a} − ${bH} = ${a - bH}`,
+                `Después resta las decenas: −${bT}`,
+                `${a - bH} − ${bT} = ?`
+              ]
+            : [
+                `Resta por pasos desde ${a}`,
+                `${a} − ${b} = ?`
+              ],
+          solutionText: `${a} − ${bH} = ${a - bH}, y ${a - bH} − ${bT} = ${formatNum(ans)}.`,
+          visual: null
+        };
+      }
+
+      if (strategyKey === 'dobles') {
+        const isHalf = Math.random() < 0.5;
+        if (!isHalf) {
+          const n = randInt(11, tier > 0 ? 48 : 36) * 10 + pick([0, 5]);
+          const ans = n * 2;
+          const h = Math.floor(n / 100) * 100;
+          const rest = n % 100;
+          return {
+            instruction: 'Calcula el doble hasta 500',
+            expr: `Doble de ${formatNum(n)} = ?`,
+            speechText: `¿Cuál es el doble de ${n}?`,
+            answer: ans,
+            distractors: [ans + 100, Math.max(0, ans - 100), ans + 10, Math.max(0, ans - 10)],
+            hintSteps: rest > 0
+              ? [
+                  `Descompón ${n} en ${h} + ${rest}`,
+                  `Doble de ${h} = ${h * 2} y doble de ${rest} = ${rest * 2}`,
+                  `${h * 2} + ${rest * 2} = ?`
+                ]
+              : [
+                  `Piensa en centenas: ${n / 100} + ${n / 100} centenas`,
+                  `Suma ${n} + ${n} = ?`
+                ],
+            solutionText: `El doble de ${n} es ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
+        // Strictly even number between 120 and 500
+        const half = randInt(60, 250);
+        const n = half * 2;
+        const evenH = Math.floor(n / 200) * 200;
+        const rest = n - evenH;
+        return {
+          instruction: 'Calcula la mitad hasta 500',
+          expr: `Mitad de ${formatNum(n)} = ?`,
+          speechText: `¿Cuál es la mitad de ${n}?`,
+          answer: half,
+          distractors: [half + 10, Math.max(0, half - 10), half + 1, Math.max(0, half - 1), half + 50],
+          hintSteps: rest > 0
+            ? [
+                `Separa ${n} en ${evenH} + ${rest}`,
+                `Mitad de ${evenH} = ${evenH / 2} y mitad de ${rest} = ${rest / 2}`,
+                `${evenH / 2} + ${rest / 2} = ?`
+              ]
+            : [
+                `Mitad de ${n}: divide entre 2`,
+                `${n} : 2 = ?`
+              ],
+          solutionText: `La mitad de ${n} es ${half}, porque ${half} + ${half} = ${n}.`,
+          visual: null
+        };
+      }
+
+      if (strategyKey === 'potencias10') {
+        const variant = pick(['mul10', 'mul100', 'mul1000', 'div10', 'div100']);
+        if (variant === 'mul10') {
+          const a = randInt(105, 890);
+          const ans = a * 10;
+          return {
+            instruction: 'Multiplica por 10',
+            expr: `${formatNum(a)} × 10 = ?`,
+            speechText: `Calcula ${a} por 10`,
+            answer: ans,
+            distractors: [ans + 10, ans - 10, ans + 100, a + 10],
+            hintSteps: [
+              `Añade un cero a la derecha de ${a}`,
+              `${formatNum(a)} × 10 = ?`
+            ],
+            solutionText: `${formatNum(a)} × 10 = ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
+        if (variant === 'mul100') {
+          const a = randInt(12, 95);
+          const ans = a * 100;
+          return {
+            instruction: 'Multiplica por 100',
+            expr: `${a} × 100 = ?`,
+            speechText: `Calcula ${a} por 100`,
+            answer: ans,
+            distractors: [a * 10, ans + 100, ans - 100, ans + 1000],
+            hintSteps: [
+              `Añade dos ceros a la derecha de ${a}`,
+              `${a} × 100 = ?`
+            ],
+            solutionText: `${a} × 100 = ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
+        if (variant === 'mul1000') {
+          const a = randInt(2, 10);
+          const ans = a * 1000;
+          return {
+            instruction: 'Multiplica por 1.000',
+            expr: `${a} × 1.000 = ?`,
+            speechText: `Calcula ${a} por mil`,
+            answer: ans,
+            distractors: [a * 100, Math.min(10000, ans + 1000), Math.max(0, ans - 1000), a * 10],
+            hintSteps: [
+              `Añade tres ceros a la derecha de ${a}`,
+              `${a} × 1.000 = ?`
+            ],
+            solutionText: `${a} × 1.000 = ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
+        if (variant === 'div10') {
+          const ans = randInt(12, 650);
+          const dividend = ans * 10;
+          return {
+            instruction: 'Divide exacto entre 10',
+            expr: `${formatNum(dividend)} : 10 = ?`,
+            speechText: `Calcula ${dividend} entre 10`,
+            answer: ans,
+            distractors: [ans + 10, Math.max(0, ans - 10), Math.max(1, Math.floor(ans / 10)), dividend],
+            hintSteps: [
+              `Al dividir un número terminado en 0 entre 10, quita un cero final`,
+              `${formatNum(dividend)} sin el último 0 = ?`
+            ],
+            solutionText: `${formatNum(dividend)} : 10 = ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
+        // div100
+        const ans = randInt(12, 95);
+        const dividend = ans * 100;
+        return {
+          instruction: 'Divide exacto entre 100',
+          expr: `${formatNum(dividend)} : 100 = ?`,
+          speechText: `Calcula ${dividend} entre 100`,
+          answer: ans,
+          distractors: [ans * 10, ans + 10, Math.max(0, ans - 10), ans + 1],
+          hintSteps: [
+            `Al dividir entre 100, quita los dos ceros finales`,
+            `${formatNum(dividend)} sin los dos ceros = ?`
+          ],
+          solutionText: `${formatNum(dividend)} : 100 = ${formatNum(ans)}.`,
+          visual: null
+        };
+      }
+
+      if (strategyKey === 'series') {
+        const step = pick([-25, -50, 150, 250]);
+        let start;
+        if (step < 0) {
+          start = randInt(5, 24) * 50 + (step === -25 ? pick([0, 25]) : 0);
+          if (start + step * 3 < 0) start = Math.abs(step) * 5;
+        } else {
+          start = randInt(2, 16) * 50;
+        }
+        const s1 = start, s2 = start + step, s3 = start + step * 2, ans = start + step * 3;
+        const stepLabel = step > 0 ? `+${step}` : `−${Math.abs(step)}`;
+        return {
+          instruction: `Sigue la serie (${stepLabel})`,
+          expr: `${formatNum(s1)} · ${formatNum(s2)} · ${formatNum(s3)} · ?`,
+          speechText: `Sigue la serie: ${s1}, ${s2}, ${s3}, ¿qué número sigue?`,
+          answer: ans,
+          distractors: [ans + Math.abs(step), Math.max(0, ans - Math.abs(step)), ans + 50, Math.max(0, ans - 25)],
+          hintSteps: [
+            `Fíjate si sube o baja: el salto es ${stepLabel}`,
+            `Aplica ${stepLabel} al último número`,
+            `${formatNum(s3)} ${step > 0 ? '+' : '−'} ${Math.abs(step)} = ?`
+          ],
+          solutionText: `Con saltos de ${stepLabel}: ${formatNum(s3)} ${step > 0 ? '+' : '−'} ${Math.abs(step)} = ${formatNum(ans)}.`,
+          visual: null
+        };
+      }
+
+      // estimacion: estimación rápida de operaciones (198 + 304 ≈ 500)
+      const isAdd = Math.random() < 0.55;
+      const h1 = isAdd ? randInt(1, 5) : randInt(4, 9);
+      const h2 = isAdd ? randInt(1, 9 - h1) : randInt(1, h1 - 1);
+      const off1 = pick([-4, -3, -2, -1, 1, 2, 3, 4]);
+      const off2 = pick([-4, -3, -2, -1, 1, 2, 3, 4]);
+      const a = h1 * 100 + off1;
+      const b = h2 * 100 + off2;
+      const r1 = h1 * 100;
+      const r2 = h2 * 100;
+      const ans = isAdd ? r1 + r2 : r1 - r2;
+      return {
+        instruction: 'Estima el resultado redondeando a la centena',
+        expr: `${formatNum(a)} ${isAdd ? '+' : '−'} ${formatNum(b)} ≈ ?`,
+        speechText: `Estima el resultado de ${a} ${isAdd ? 'más' : 'menos'} ${b}`,
+        answer: ans,
+        distractors: [ans + 100, Math.max(0, ans - 100), ans + 200, Math.max(0, ans - 200)],
+        hintSteps: [
+          `Redondea cada número: ${a} ≈ ${r1} y ${b} ≈ ${r2}`,
+          `Calcula con las centenas: ${r1} ${isAdd ? '+' : '−'} ${r2} = ?`
+        ],
+        solutionText: `${a} ≈ ${r1} y ${b} ≈ ${r2}, así que ${r1} ${isAdd ? '+' : '−'} ${r2} = ${formatNum(ans)}.`,
+        visual: null
+      };
+    }
+
+    function generateChallenge(levelKey, modeKey, adaptiveTier = 0) {
+      const cfg = LEVELS[levelKey] || LEVELS.facil;
+      const strategyKey = modeKey === 'mixto' ? pick(STRATEGY_KEYS) : modeKey;
+      let raw;
+      if (cfg.key === 'facil') raw = genFacil(strategyKey, adaptiveTier);
+      else if (cfg.key === 'medio') raw = genMedio(strategyKey, adaptiveTier);
+      else raw = genDificil(strategyKey, adaptiveTier);
+
+      const options = buildOptions(raw.answer, cfg.optionsCount, raw.distractors || [], 0, cfg.maxVal);
+      return {
+        id: 'cm-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 7),
+        levelKey: cfg.key,
+        levelName: cfg.name,
+        strategyKey,
+        strategyLabel: getModeLabel(strategyKey, cfg.key),
+        instruction: raw.instruction,
+        expr: raw.expr,
+        speechText: raw.speechText,
+        answer: raw.answer,
+        options,
+        hintSteps: raw.hintSteps,
+        solutionText: raw.solutionText,
+        visual: raw.visual || null
+      };
+    }
+    /* === GENERATOR_END === */
+
+    // ---- APP STATE ----
+    const ROUND_SIZE = 10;
+    const TIMED_SECONDS = 120;
+
+    let levelKey = 'facil';
+    let modeKey = 'mixto';
+    let paceMode = 'calm'; // 'calm' | 'timed'
+    let inputFormat = 'options'; // 'options' | 'keypad'
+    let adaptiveTier = 0; // -1, 0, 1
+    let streakOk = 0;
+    let streakErr = 0;
+    let bestStreak = 0;
+
+    let roundActive = false;
+    let reviewMode = false;
+    let reviewQueue = [];
+    let currentChallenge = null;
+    let challengeDone = false;
+    let challengeMissed = false;
+    let hintUsed = false;
+    let typedValue = '';
+
+    let completedCount = 0;
+    let correctCount = 0;
+    let secondsLeft = TIMED_SECONDS;
+    let timerHandle = null;
+    let strategyStats = {};
+    let missedItems = [];
+    let recentExprs = [];
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = String(text ?? '');
+      return div.innerHTML;
+    }
+
+    function formatClock(sec) {
+      const s = Math.max(0, Math.floor(sec));
+      const m = Math.floor(s / 60);
+      const r = s % 60;
+      return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+    }
+
+    function stopTimer() {
+      if (timerHandle) {
+        clearInterval(timerHandle);
+        timerHandle = null;
+      }
+    }
+
+    function stopSpeech() {
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch {}
+    }
+
+    function speakCurrentChallenge() {
+      if (!currentChallenge || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(currentChallenge.speechText || currentChallenge.expr);
+        utter.lang = 'es-ES';
+        utter.rate = 0.94;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const esVoice = voices.find(v => /^es[-_]ES$/i.test(v.lang)) || voices.find(v => /^es/i.test(v.lang));
+        if (esVoice) utter.voice = esVoice;
+        window.speechSynthesis.speak(utter);
+      } catch {}
+    }
+
+    function renderModeSelectors() {
+      const containers = [$('welcomeModeGrid'), $('practiceModeGrid')];
+      for (const box of containers) {
+        box.replaceChildren();
+        for (const m of PRACTICE_MODES) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mode-chip';
+          btn.dataset.mode = m.key;
+          btn.textContent = getModeLabel(m.key, levelKey);
+          btn.setAttribute('aria-pressed', String(modeKey === m.key));
+          btn.addEventListener('click', () => selectMode(m.key, box === $('practiceModeGrid')));
+          box.append(btn);
+        }
+      }
+    }
+
+    function syncLevelUi() {
+      document.body.dataset.level = levelKey;
+      document.querySelectorAll('.level-btn').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.pick === levelKey));
+      });
+      document.querySelectorAll('.pick-card').forEach(card => {
+        card.setAttribute('aria-pressed', String(card.dataset.level === levelKey));
+      });
+      renderModeSelectors();
+    }
+
+    function syncPaceUi() {
+      const isCalm = paceMode === 'calm';
+      $('setupCalmBtn').setAttribute('aria-pressed', String(isCalm));
+      $('setupTimedBtn').setAttribute('aria-pressed', String(!isCalm));
+      $('paceCalmBtn').setAttribute('aria-pressed', String(isCalm));
+      $('paceTimedBtn').setAttribute('aria-pressed', String(!isCalm));
+    }
+
+    function syncFormatUi() {
+      const isOptions = inputFormat === 'options';
+      $('optionsWrap').hidden = !isOptions;
+      $('keypadWrap').hidden = isOptions;
+      const optCount = LEVELS[levelKey].optionsCount;
+      $('toggleFormatBtn').textContent = isOptions
+        ? 'Cambiar a teclado numérico'
+        : `Cambiar a ${optCount} opciones`;
+    }
+
+    function selectLevel(nextLevel, fromHeader = false) {
+      if (!LEVELS[nextLevel]) return;
+      levelKey = nextLevel;
+      inputFormat = LEVELS[levelKey].defaultFormat;
+      adaptiveTier = 0;
+      streakOk = 0;
+      streakErr = 0;
+      if (levelKey === 'facil' && !roundActive) {
+        paceMode = 'calm';
+      }
+      syncLevelUi();
+      syncPaceUi();
+      syncFormatUi();
+      if (roundActive && fromHeader) {
+        startRound(false);
+      }
+    }
+
+    function selectMode(nextMode, duringPractice) {
+      modeKey = nextMode;
+      renderModeSelectors();
+      Aula.activate(getModeLabel(modeKey, levelKey));
+      if (duringPractice && roundActive) {
+        startRound(false);
+      }
+    }
+
+    function showScreen(screenId) {
+      $('welcomeScreen').hidden = screenId !== 'welcomeScreen';
+      $('practiceScreen').hidden = screenId !== 'practiceScreen';
+      $('summaryScreen').hidden = screenId !== 'summaryScreen';
+    }
+
+    function updateStatusBar() {
+      const pill = $('progressPill');
+      pill.classList.remove('timer-low');
+      if (reviewMode) {
+        const total = completedCount + reviewQueue.length + (challengeDone ? 0 : 1);
+        const cur = Math.min(total, completedCount + 1);
+        pill.textContent = `Repaso ${cur} / ${Math.max(1, total)}`;
+        $('progressFill').style.width = `${Math.round((completedCount / Math.max(1, total)) * 100)}%`;
+      } else if (paceMode === 'timed') {
+        pill.textContent = `⏱ ${formatClock(secondsLeft)} · ${completedCount} hechos`;
+        if (secondsLeft <= 20) pill.classList.add('timer-low');
+        const pct = Math.round(((TIMED_SECONDS - secondsLeft) / TIMED_SECONDS) * 100);
+        $('progressFill').style.width = `${Math.min(100, Math.max(0, pct))}%`;
+      } else {
+        const cur = Math.min(ROUND_SIZE, completedCount + 1);
+        pill.textContent = `Reto ${cur} / ${ROUND_SIZE}`;
+        $('progressFill').style.width = `${Math.round((completedCount / ROUND_SIZE) * 100)}%`;
+      }
+      $('scorePill').textContent = `✓ ${correctCount} · Racha ${streakOk}`;
+      $('reviewBadge').hidden = !reviewMode;
+    }
+
+    function renderEasyVisual(visual) {
+      const box = $('easyVisual');
+      if (!visual || levelKey !== 'facil') {
+        box.hidden = true;
+        box.replaceChildren();
+        return;
+      }
+
+      if (visual.type === 'tenframe') {
+        let cells = '';
+        for (let i = 0; i < 10; i++) {
+          const filled = i < visual.filled;
+          cells += `<div class="tf-cell"><span class="tf-dot ${filled ? '' : 'missing'}"></span></div>`;
+        }
+        box.innerHTML = `
+          <div class="easy-visual-cap">Caja del 10: cuenta los huecos vacíos para completar 10</div>
+          <div class="ten-frame" aria-hidden="true">${cells}</div>
+        `;
+        box.hidden = false;
+        return;
+      }
+
+      if (visual.type === 'bars') {
+        const makeBars = (tens, ones, cls = '') => {
+          let html = '';
+          for (let i = 0; i < Math.min(tens, 10); i++) html += `<span class="bar-ten ${cls}"></span>`;
+          for (let i = 0; i < Math.min(ones, 10); i++) html += `<span class="bar-one"></span>`;
+          return html;
+        };
+        let content = '';
+        if (visual.op === '+') {
+          content = `
+            <div class="bars-group">${makeBars(visual.aTens || 0, visual.aOnes || 0)}</div>
+            <span class="bars-op">+</span>
+            <div class="bars-group">${makeBars(visual.bTens || 0, visual.bOnes || 0, 'second')}</div>
+          `;
+        } else {
+          const keepTens = Math.max(0, (visual.aTens || 0) - (visual.subTens || 0));
+          content = `
+            <div class="bars-group">
+              ${makeBars(keepTens, visual.aOnes || 0)}
+              ${makeBars(visual.subTens || 0, 0, 'cross')}
+            </div>
+          `;
+        }
+        box.innerHTML = `
+          <div class="easy-visual-cap">Barras de decenas (10) y cubos de unidades (1)</div>
+          <div class="bars-wrap" aria-hidden="true">${content}</div>
+        `;
+        box.hidden = false;
+        return;
+      }
+
+      if (visual.type === 'line') {
+        const pts = [];
+        for (let i = 0; i <= visual.count; i++) pts.push(visual.start + visual.step * i);
+        const w = 480;
+        const pad = 42;
+        const stepX = (w - pad * 2) / Math.max(1, pts.length - 1);
+        let svg = `<line x1="${pad}" y1="54" x2="${w - pad}" y2="54" stroke="#355d87" stroke-width="3" stroke-linecap="round"/>`;
+        for (let i = 0; i < pts.length; i++) {
+          const x = pad + stepX * i;
+          const isLast = i === pts.length - 1 && !visual.highlight;
+          const label = isLast ? '?' : String(pts[i]);
+          svg += `<line x1="${x}" y1="46" x2="${x}" y2="62" stroke="#1d5799" stroke-width="3"/>`;
+          svg += `<text x="${x}" y="82" text-anchor="middle" font-size="15" font-weight="800" fill="${isLast ? '#b45309' : '#162e29'}">${label}</text>`;
+          if (i < pts.length - 1 && !visual.highlight) {
+            const nx = pad + stepX * (i + 1);
+            const mx = (x + nx) / 2;
+            svg += `<path d="M ${x} 42 Q ${mx} 10 ${nx} 42" fill="none" stroke="#1d5799" stroke-width="2.5" stroke-dasharray="${i === pts.length - 2 ? '5 4' : 'none'}"/>`;
+            svg += `<text x="${mx}" y="18" text-anchor="middle" font-size="13" font-weight="800" fill="#1d5799">+${visual.step}</text>`;
+          }
+        }
+        box.innerHTML = `
+          <div class="easy-visual-cap">Recta numérica de saltos</div>
+          <svg class="num-line-svg" viewBox="0 0 ${w} 92" aria-hidden="true">${svg}</svg>
+        `;
+        box.hidden = false;
+        return;
+      }
+
+      if (visual.type === 'roundline') {
+        const w = 480;
+        const pad = 46;
+        const ratio = (visual.value - visual.low) / Math.max(1, visual.high - visual.low);
+        const vx = pad + ratio * (w - pad * 2);
+        const midX = (pad + (w - pad)) / 2;
+        const svg = `
+          <line x1="${pad}" y1="52" x2="${w - pad}" y2="52" stroke="#355d87" stroke-width="3" stroke-linecap="round"/>
+          <line x1="${pad}" y1="42" x2="${pad}" y2="62" stroke="#1d5799" stroke-width="3.5"/>
+          <line x1="${midX}" y1="46" x2="${midX}" y2="58" stroke="#8aa5c2" stroke-width="2"/>
+          <line x1="${w - pad}" y1="42" x2="${w - pad}" y2="62" stroke="#1d5799" stroke-width="3.5"/>
+          <circle cx="${vx}" cy="52" r="8" fill="#d97706"/>
+          <text x="${vx}" y="30" text-anchor="middle" font-size="15" font-weight="900" fill="#9a3412">${visual.value}</text>
+          <text x="${pad}" y="82" text-anchor="middle" font-size="16" font-weight="800" fill="#162e29">${visual.low}</text>
+          <text x="${w - pad}" y="82" text-anchor="middle" font-size="16" font-weight="800" fill="#162e29">${visual.high}</text>
+        `;
+        box.innerHTML = `
+          <div class="easy-visual-cap">Observa de qué decena está más cerca el punto naranja</div>
+          <svg class="num-line-svg" viewBox="0 0 ${w} 92" aria-hidden="true">${svg}</svg>
+        `;
+        box.hidden = false;
+        return;
+      }
+
+      box.hidden = true;
+    }
+
+    function updateTypedDisplay() {
+      const el = $('answerDisplay');
+      if (!typedValue) {
+        el.className = 'answer-placeholder';
+        el.textContent = 'Escribe tu respuesta…';
+      } else {
+        el.className = 'answer-value';
+        el.textContent = formatNum(Number(typedValue));
+      }
+    }
+
+    function renderOptions() {
+      const wrap = $('optionsWrap');
+      wrap.replaceChildren();
+      wrap.className = currentChallenge.options.length === 4 ? 'options-grid cols-4' : 'options-grid';
+      currentChallenge.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.dataset.val = String(opt);
+        btn.textContent = formatNum(opt);
+        btn.addEventListener('click', () => submitAnswer(opt, btn));
+        wrap.append(btn);
+      });
+    }
+
+    function nextProceduralChallenge() {
+      let candidate = null;
+      for (let i = 0; i < 8; i++) {
+        candidate = generateChallenge(levelKey, modeKey, adaptiveTier);
+        if (!recentExprs.includes(candidate.expr)) break;
+      }
+      recentExprs.push(candidate.expr);
+      if (recentExprs.length > 6) recentExprs.shift();
+      return candidate;
+    }
+
+    function loadNextChallenge() {
+      stopSpeech();
+      if (reviewMode) {
+        if (!reviewQueue.length) {
+          finishRound();
+          return;
+        }
+        currentChallenge = reviewQueue.shift();
+      } else {
+        if (paceMode === 'calm' && completedCount >= ROUND_SIZE) {
+          finishRound();
+          return;
+        }
+        currentChallenge = nextProceduralChallenge();
+      }
+
+      challengeDone = false;
+      challengeMissed = false;
+      hintUsed = false;
+      typedValue = '';
+
+      $('strategyBadge').textContent = currentChallenge.strategyLabel;
+      const adBadge = $('adaptiveBadge');
+      if (adaptiveTier > 0) {
+        adBadge.textContent = 'Ritmo subiendo ↑';
+        adBadge.className = 'adaptive-tag';
+        adBadge.hidden = false;
+      } else if (adaptiveTier < 0) {
+        adBadge.textContent = 'Consejo: usa el truco';
+        adBadge.className = 'adaptive-tag soft-help';
+        adBadge.hidden = false;
+      } else {
+        adBadge.hidden = true;
+      }
+
+      $('challengeInstruction').textContent = currentChallenge.instruction;
+      $('challengeExpr').textContent = currentChallenge.expr;
+
+      $('hintBox').hidden = true;
+      $('hintSteps').replaceChildren();
+      $('easyVisual').hidden = true;
+      $('hintBtn').classList.toggle('pulse-tip', streakErr >= 2);
+      $('hintBtn').disabled = false;
+      $('revealBtn').disabled = false;
+      $('nextBtn').hidden = true;
+
+      $('feedbackBox').hidden = true;
+      updateTypedDisplay();
+      renderOptions();
+      syncFormatUi();
+      updateStatusBar();
+
+      const promptText = `${currentChallenge.instruction}: ${currentChallenge.expr}`;
+      Aula.activate(currentChallenge.strategyLabel);
+      Aula.begin(currentChallenge.strategyLabel, promptText, currentChallenge.levelName);
+    }
+
+    function recordStrategyOutcome(key, label, isCorrect) {
+      if (!strategyStats[key]) {
+        strategyStats[key] = { key, label, attempts: 0, correct: 0 };
+      }
+      strategyStats[key].attempts++;
+      if (isCorrect) strategyStats[key].correct++;
+    }
+
+    function queueMissed(ch) {
+      if (!missedItems.some(m => m.expr === ch.expr)) {
+        missedItems.push({ ...ch });
+      }
+    }
+
+    function submitAnswer(userVal, clickedBtn = null) {
+      if (challengeDone || !currentChallenge) return;
+      const numeric = Number(userVal);
+      if (!Number.isFinite(numeric)) return;
+
+      const ok = numeric === currentChallenge.answer;
+      const fb = $('feedbackBox');
+
+      Aula.attempt(currentChallenge.strategyLabel, ok, formatNum(numeric));
+
+      if (ok) {
+        challengeDone = true;
+        completedCount++;
+        if (!challengeMissed) {
+          correctCount++;
+          streakOk++;
+          streakErr = 0;
+          if (streakOk > bestStreak) bestStreak = streakOk;
+          recordStrategyOutcome(currentChallenge.strategyKey, currentChallenge.strategyLabel, true);
+          if (streakOk > 0 && streakOk % 3 === 0) {
+            adaptiveTier = Math.min(1, adaptiveTier + 1);
+          }
+        } else {
+          streakOk = 0;
+        }
+
+        if (clickedBtn) clickedBtn.classList.add('correct');
+        document.querySelectorAll('#optionsWrap .opt-btn').forEach(b => {
+          b.disabled = true;
+          if (Number(b.dataset.val) === currentChallenge.answer) b.classList.add('correct');
+        });
+
+        fb.className = 'feedback ok';
+        fb.textContent = `✓ ¡Correcto! ${currentChallenge.solutionText}`;
+        fb.hidden = false;
+        $('hintBtn').disabled = true;
+        $('revealBtn').disabled = true;
+        $('nextBtn').hidden = false;
+        updateStatusBar();
+
+        const isLastCalm = !reviewMode && paceMode === 'calm' && completedCount >= ROUND_SIZE;
+        const isLastReview = reviewMode && reviewQueue.length === 0;
+        $('nextBtn').textContent = (isLastCalm || isLastReview) ? 'Ver resumen →' : 'Siguiente reto →';
+        $('nextBtn').focus();
+      } else {
+        if (!challengeMissed) {
+          challengeMissed = true;
+          streakOk = 0;
+          streakErr++;
+          recordStrategyOutcome(currentChallenge.strategyKey, currentChallenge.strategyLabel, false);
+          queueMissed(currentChallenge);
+          if (streakErr >= 2) {
+            adaptiveTier = Math.max(-1, adaptiveTier - 1);
+          }
+        }
+        if (clickedBtn) {
+          clickedBtn.classList.add('wrong');
+          clickedBtn.disabled = true;
+        }
+        typedValue = '';
+        updateTypedDisplay();
+        $('hintBtn').classList.toggle('pulse-tip', streakErr >= 2);
+        fb.className = 'feedback err';
+        fb.textContent = streakErr >= 2
+          ? `✗ ${formatNum(numeric)} no es correcto. Prueba a pulsar «Ver truco» para verlo paso a paso.`
+          : `✗ ${formatNum(numeric)} no coincide. Inténtalo otra vez o pulsa «Ver truco».`;
+        fb.hidden = false;
+        updateStatusBar();
+      }
+    }
+
+    function showHint() {
+      if (!currentChallenge || challengeDone) return;
+      if (!hintUsed) {
+        hintUsed = true;
+        Aula.hint(currentChallenge.strategyLabel);
+      }
+      const list = $('hintSteps');
+      list.replaceChildren();
+      currentChallenge.hintSteps.forEach((step, idx) => {
+        if (idx > 0) {
+          const arr = document.createElement('span');
+          arr.className = 'hint-arrow';
+          arr.setAttribute('aria-hidden', 'true');
+          arr.textContent = '→';
+          list.append(arr);
+        }
+        const li = document.createElement('li');
+        li.className = 'hint-step';
+        li.textContent = step;
+        list.append(li);
+      });
+      renderEasyVisual(currentChallenge.visual);
+      $('hintBox').hidden = false;
+      $('hintBtn').classList.remove('pulse-tip');
+    }
+
+    function revealSolution() {
+      if (!currentChallenge || challengeDone) return;
+      challengeDone = true;
+      completedCount++;
+      if (!challengeMissed) {
+        challengeMissed = true;
+        streakOk = 0;
+        streakErr++;
+        recordStrategyOutcome(currentChallenge.strategyKey, currentChallenge.strategyLabel, false);
+        queueMissed(currentChallenge);
+        if (streakErr >= 2) adaptiveTier = Math.max(-1, adaptiveTier - 1);
+      }
+      Aula.reveal(currentChallenge.strategyLabel);
+
+      document.querySelectorAll('#optionsWrap .opt-btn').forEach(b => {
+        b.disabled = true;
+        if (Number(b.dataset.val) === currentChallenge.answer) b.classList.add('correct');
+      });
+
+      const fb = $('feedbackBox');
+      fb.className = 'feedback info';
+      fb.textContent = `Solución: ${currentChallenge.solutionText}`;
+      fb.hidden = false;
+      $('hintBtn').disabled = true;
+      $('revealBtn').disabled = true;
+      const isLastCalm = !reviewMode && paceMode === 'calm' && completedCount >= ROUND_SIZE;
+      const isLastReview = reviewMode && reviewQueue.length === 0;
+      $('nextBtn').textContent = (isLastCalm || isLastReview) ? 'Ver resumen →' : 'Siguiente reto →';
+      $('nextBtn').hidden = false;
+      updateStatusBar();
+      $('nextBtn').focus();
+    }
+
+    function startRound(isReview = false) {
+      stopTimer();
+      stopSpeech();
+      roundActive = true;
+      reviewMode = isReview;
+      completedCount = 0;
+      correctCount = 0;
+      streakOk = 0;
+      bestStreak = 0;
+      strategyStats = {};
+      recentExprs = [];
+
+      if (isReview) {
+        reviewQueue = missedItems.map(item => ({ ...item }));
+        missedItems = [];
+      } else {
+        reviewQueue = [];
+        missedItems = [];
+      }
+
+      if (!isReview && paceMode === 'timed') {
+        secondsLeft = TIMED_SECONDS;
+        timerHandle = setInterval(() => {
+          secondsLeft--;
+          updateStatusBar();
+          if (secondsLeft <= 0) {
+            stopTimer();
+            finishRound();
+          }
+        }, 1000);
+      }
+
+      showScreen('practiceScreen');
+      Aula.activate(getModeLabel(modeKey, levelKey));
+      loadNextChallenge();
+    }
+
+    function finishRound() {
+      stopTimer();
+      stopSpeech();
+      roundActive = false;
+
+      const total = completedCount;
+      const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+      $('summaryTitle').textContent = reviewMode
+        ? '¡Repaso de fallos completado!'
+        : (pct >= 80 ? '¡Excelente agilidad mental!' : '¡Ronda completada!');
+      $('summarySub').textContent = `Nivel ${LEVELS[levelKey].name} · ${getModeLabel(modeKey, levelKey)}${paceMode === 'timed' && !reviewMode ? ' · Modo reto 2 min' : ''}`;
+      $('sumCorrect').textContent = `${correctCount} / ${total}`;
+      $('sumAccuracy').textContent = `${pct}%`;
+      $('sumStreak').textContent = String(bestStreak);
+
+      const statsArr = Object.values(strategyStats).map(s => ({
+        ...s,
+        pct: s.attempts > 0 ? Math.round((s.correct / s.attempts) * 100) : 0
+      }));
+
+      if (statsArr.length) {
+        const best = [...statsArr].sort((a, b) => b.pct - a.pct || b.correct - a.correct)[0];
+        $('bestStrategyName').textContent = best.label;
+        $('bestStrategySub').textContent = `${best.correct} de ${best.attempts} aciertos (${best.pct}%)`;
+
+        const weakCandidates = statsArr.filter(s => s.pct < 100).sort((a, b) => a.pct - b.pct || b.attempts - a.attempts);
+        if (weakCandidates.length) {
+          const weak = weakCandidates[0];
+          $('weakStrategyName').textContent = weak.label;
+          $('weakStrategySub').textContent = `${weak.correct} de ${weak.attempts} aciertos (${weak.pct}%)`;
+        } else {
+          $('weakStrategyName').textContent = '¡Todas superadas!';
+          $('weakStrategySub').textContent = 'Has acertado todas las estrategias de esta ronda.';
+        }
+      } else {
+        $('bestStrategyName').textContent = '—';
+        $('bestStrategySub').textContent = 'Sin retos completados todavía.';
+        $('weakStrategyName').textContent = '—';
+        $('weakStrategySub').textContent = '';
+      }
+
+      const list = $('summaryStrategyList');
+      list.replaceChildren();
+      statsArr.sort((a, b) => b.pct - a.pct).forEach(s => {
+        const li = document.createElement('li');
+        li.className = 'strategy-item';
+        li.innerHTML = `<span>${escapeHtml(s.label)}</span><span>${s.correct}/${s.attempts} (${s.pct}%)</span>`;
+        list.append(li);
+      });
+
+      const revBtn = $('reviewMissedBtn');
+      if (missedItems.length > 0) {
+        revBtn.textContent = `Repasar fallos (${missedItems.length})`;
+        revBtn.hidden = false;
+      } else {
+        revBtn.hidden = true;
+      }
+
+      showScreen('summaryScreen');
+    }
+
+    // ---- EVENT WIRING ----
+    $('homeBrandBtn').addEventListener('click', () => {
+      stopTimer();
+      stopSpeech();
+      roundActive = false;
+      showScreen('welcomeScreen');
+    });
+
+    document.querySelectorAll('.level-btn').forEach(btn => {
+      btn.addEventListener('click', () => selectLevel(btn.dataset.pick, true));
+    });
+    document.querySelectorAll('.pick-card').forEach(card => {
+      card.addEventListener('click', () => selectLevel(card.dataset.level, false));
+    });
+
+    $('setupCalmBtn').addEventListener('click', () => { paceMode = 'calm'; syncPaceUi(); });
+    $('setupTimedBtn').addEventListener('click', () => { paceMode = 'timed'; syncPaceUi(); });
+
+    $('paceCalmBtn').addEventListener('click', () => {
+      if (paceMode === 'calm') return;
+      paceMode = 'calm';
+      syncPaceUi();
+      if (roundActive) startRound(false);
+    });
+    $('paceTimedBtn').addEventListener('click', () => {
+      if (paceMode === 'timed') return;
+      paceMode = 'timed';
+      syncPaceUi();
+      if (roundActive) startRound(false);
+    });
+
+    $('toggleFormatBtn').addEventListener('click', () => {
+      inputFormat = inputFormat === 'options' ? 'keypad' : 'options';
+      syncFormatUi();
+    });
+
+    $('startRoundBtn').addEventListener('click', () => startRound(false));
+    $('speakBtn').addEventListener('click', speakCurrentChallenge);
+    $('hintBtn').addEventListener('click', showHint);
+    $('revealBtn').addEventListener('click', revealSolution);
+    $('nextBtn').addEventListener('click', loadNextChallenge);
+
+    $('reviewMissedBtn').addEventListener('click', () => startRound(true));
+    $('newRoundBtn').addEventListener('click', () => startRound(false));
+    $('backSetupBtn').addEventListener('click', () => showScreen('welcomeScreen'));
+
+    $('clearInputBtn').addEventListener('click', () => {
+      if (challengeDone) return;
+      typedValue = '';
+      updateTypedDisplay();
+    });
+
+    document.querySelectorAll('#keypadWrap .key-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (challengeDone) return;
+        const k = btn.dataset.key;
+        if (k === 'del') {
+          typedValue = typedValue.slice(0, -1);
+          updateTypedDisplay();
+        } else if (k === 'ok') {
+          if (typedValue.length > 0) submitAnswer(Number(typedValue));
+        } else if (typedValue.length < 5) {
+          typedValue = typedValue === '0' ? k : typedValue + k;
+          updateTypedDisplay();
+        }
+      });
+    });
+
+    // Physical keyboard support (digits, Backspace, Enter, and 1-4 in options mode)
+    document.addEventListener('keydown', e => {
+      if ($('practiceScreen').hidden) return;
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+      if (e.key === 'Enter') {
+        if (challengeDone) {
+          e.preventDefault();
+          loadNextChallenge();
+        } else if (inputFormat === 'keypad' && typedValue.length > 0) {
+          e.preventDefault();
+          submitAnswer(Number(typedValue));
+        }
+        return;
+      }
+
+      if (challengeDone) return;
+
+      if (inputFormat === 'keypad') {
+        if (/^[0-9]$/.test(e.key) && typedValue.length < 5) {
+          e.preventDefault();
+          typedValue = typedValue === '0' ? e.key : typedValue + e.key;
+          updateTypedDisplay();
+        } else if (e.key === 'Backspace' || e.key === 'Delete') {
+          e.preventDefault();
+          typedValue = typedValue.slice(0, -1);
+          updateTypedDisplay();
+        }
+      }
+    });
+
+    // Init
+    syncLevelUi();
+    syncPaceUi();
+    syncFormatUi();
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.getVoices(); } catch {}
+    }
+  })();
+  </script>
+</body>
+</html>

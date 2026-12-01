@@ -143,6 +143,17 @@
             </div>
             <span class="cover-caption">Sustantivo · Adjetivo · Verbo · Oración</span>
           </div>`;
+      case 'mental':
+        return `
+          <div class="card-cover cover-mental" aria-hidden="true">
+            <div class="mental-preview">
+              <span class="mental-bolt">⚡</span>
+              <span class="mental-chip op">38 + 9</span>
+              <span class="mental-arrow">→</span>
+              <span class="mental-chip trick">48 − 1</span>
+            </div>
+            <span class="cover-caption">Trucos · Dobles · Series · Estimación</span>
+          </div>`;
       default: {
         const initial = (app.title || 'A').trim().charAt(0).toUpperCase();
         return `
