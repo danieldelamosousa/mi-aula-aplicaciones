@@ -200,11 +200,11 @@
   async function flushOtherStoredQueues() {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     try {
-      const prefix = 'mi-aula:';
+      const prefix = 'aula-pendiente:';
       const keys = [];
       for (let i = 0; i < localStorage.length; i++) {
         const k = localStorage.key(i);
-        if (k && k.startsWith(prefix) && k !== storeKey && !k.includes('dua') && !k.includes('favoritas') && !k.includes('recientes')) {
+        if (k && k.startsWith(prefix) && k !== storeKey) {
           keys.push(k);
         }
       }
@@ -213,7 +213,10 @@
         if (!raw) continue;
         let saved;
         try { saved = JSON.parse(raw); } catch { continue; }
-        if (!saved || !Array.isArray(saved.queue) || !saved.queue.length) continue;
+        if (!saved || !Array.isArray(saved.queue) || !saved.queue.length) {
+          localStorage.removeItem(k);
+          continue;
+        }
         const otherToken = k.slice(prefix.length);
         if (!otherToken || otherToken.length < 8) continue;
         const res = await fetch('/api/events', {
@@ -222,15 +225,18 @@
           body: JSON.stringify({ token: otherToken, events: saved.queue.slice(0, 30) })
         });
         if (res.status === 403 || res.status === 404) {
-          saved.queue = [];
-          localStorage.setItem(k, JSON.stringify(saved));
+          localStorage.removeItem(k);
           continue;
         }
         if (!res.ok) continue;
         const data = await res.json();
         const ids = new Set(data.saved || []);
         saved.queue = saved.queue.filter(e => !ids.has(e.id));
-        localStorage.setItem(k, JSON.stringify(saved));
+        if (!saved.queue.length) {
+          localStorage.removeItem(k);
+        } else {
+          localStorage.setItem(k, JSON.stringify(saved));
+        }
       }
     } catch {
       // Offline or storage unavailable
@@ -254,7 +260,7 @@
 
   function isVisibleElement(el) {
     if (!el || el.hidden) return false;
-    if (el.closest('#aula-bar, #aula-summary-overlay, [hidden], .hidden')) return false;
+    if (el.closest('#aula-bar, #aula-summary-overlay, #aula-confirm-overlay, [hidden], .hidden')) return false;
     const style = window.getComputedStyle(el);
     if (style.display === 'none' || style.visibility === 'hidden') return false;
     const rect = el.getBoundingClientRect();
@@ -477,6 +483,56 @@
     if (homeBtn) homeBtn.focus();
   }
 
+  function confirmEndSession() {
+    return new Promise(resolve => {
+      const existing = document.getElementById('aula-confirm-overlay');
+      if (existing) existing.remove();
+
+      const overlay = document.createElement('div');
+      overlay.id = 'aula-confirm-overlay';
+      overlay.setAttribute('role', 'dialog');
+      overlay.setAttribute('aria-modal', 'true');
+      overlay.setAttribute('aria-labelledby', 'aula-confirm-title');
+
+      const progressLine = attemptCount > 0
+        ? `Llevas ${correctCount} de ${attemptCount} aciertos y ${formatClock(activeMs)} de trabajo activo.`
+        : `Llevas ${formatClock(activeMs)} de trabajo activo (todavía sin respuestas registradas).`;
+
+      overlay.innerHTML = `
+        <div class="aula-summary-card aula-confirm-card">
+          <h2 id="aula-confirm-title">¿Terminar esta sesión?</h2>
+          <p class="aula-summary-sub">Se guardará tu trabajo para el docente y la sesión quedará cerrada en este dispositivo.</p>
+          <div class="aula-confirm-meta">${escapeHtml(progressLine)}</div>
+          <div class="aula-summary-actions">
+            <button type="button" id="aula-confirm-cancel" class="aula-sum-btn">Seguir trabajando</button>
+            <button type="button" id="aula-confirm-ok" class="aula-sum-btn primary">Sí, terminar y enviar</button>
+          </div>
+        </div>
+      `;
+
+      const close = answer => {
+        document.removeEventListener('keydown', onKey);
+        overlay.remove();
+        resolve(answer);
+      };
+      const onKey = e => {
+        if (e.key === 'Escape') close(false);
+      };
+
+      overlay.addEventListener('click', e => {
+        if (e.target === overlay) close(false);
+      });
+      document.addEventListener('keydown', onKey);
+      document.body.append(overlay);
+
+      const cancelBtn = document.getElementById('aula-confirm-cancel');
+      const okBtn = document.getElementById('aula-confirm-ok');
+      if (cancelBtn) cancelBtn.onclick = () => close(false);
+      if (okBtn) okBtn.onclick = () => close(true);
+      if (cancelBtn) cancelBtn.focus();
+    });
+  }
+
   window.Aula = {
     begin(m, prompt, level = '') {
       tick();
@@ -689,8 +745,9 @@
         line-height: 1.6 !important;
       }
 
-      /* End-of-session motivating summary overlay */
-      #aula-summary-overlay {
+      /* End-of-session motivating summary & confirmation overlays */
+      #aula-summary-overlay,
+      #aula-confirm-overlay {
         position: fixed;
         inset: 0;
         z-index: 10000;
@@ -700,6 +757,16 @@
         place-items: center;
         padding: 20px;
         font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+      }
+      .aula-confirm-meta {
+        margin: 0 0 20px;
+        padding: 10px 14px;
+        border-radius: 12px;
+        background: #f8faf5;
+        border: 1px solid #dde6da;
+        font-size: 13.5px;
+        font-weight: 600;
+        color: #2f554c;
       }
       .aula-summary-card {
         width: 100%;
@@ -827,7 +894,7 @@
         background: #134d42;
       }
       @media print {
-        #aula-bar, #aula-summary-overlay { display: none !important; }
+        #aula-bar, #aula-summary-overlay, #aula-confirm-overlay { display: none !important; }
       }
     `;
     document.head.append(css);
@@ -891,12 +958,13 @@
     endBtn.onclick = async () => {
       stopSpeech();
       if (!free) {
+        if (finished || ending) return;
+        const confirmed = await confirmEndSession();
+        if (!confirmed) return;
         endBtn.disabled = true;
         endBtn.textContent = 'Guardando…';
-        if (!ending) {
-          ending = true;
-          enqueue('end', null);
-        }
+        ending = true;
+        enqueue('end', null);
         while (sending) await new Promise(resolve => setTimeout(resolve, 100));
         await flush();
         if (queue.length && !blocked) {

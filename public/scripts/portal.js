@@ -264,13 +264,65 @@
 
   function matchesCourse(app, course) {
     if (!course) return true;
-    const text = normalize([app.cycle, app.description, app.unit, app.title].join(' '));
-    if (text.includes('2.º ciclo') || text.includes('2.o ciclo') || text.includes('2º ciclo') || text.includes('3.º y 4.º') || text.includes('3º y 4º')) {
+    const target = `${course}.º`;
+    if (Array.isArray(app.courses) && app.courses.length) {
+      return app.courses.some(c => {
+        const clean = normalize(c).replace(/[º°o.]/g, '');
+        return clean === String(course);
+      });
+    }
+    const text = normalize([app.cycle, app.unit, app.title, app.description].join(' '));
+    if (
+      text.includes('2.º ciclo') ||
+      text.includes('2.o ciclo') ||
+      text.includes('2º ciclo') ||
+      text.includes('3.º y 4.º') ||
+      text.includes('3º y 4º') ||
+      text.includes(normalize(target))
+    ) {
       return true;
     }
-    if (course === '3') return /\b3[.ºo]/.test(text) || !/\b4[.ºo]/.test(text);
-    if (course === '4') return /\b4[.ºo]/.test(text) || !/\b3[.ºo]/.test(text);
+    if (course === '3') return /\b3[.º°o]/.test(text) || !/\b4[.º°o]/.test(text);
+    if (course === '4') return /\b4[.º°o]/.test(text) || !/\b3[.º°o]/.test(text);
     return true;
+  }
+
+  function syncUrlWithFilters() {
+    const params = new URLSearchParams();
+    const q = $('searchInput').value.trim();
+    if (q) params.set('q', q);
+    if (onlyFavorites) params.set('fav', '1');
+    else if (selectedArea) params.set('area', selectedArea);
+    if (selectedCourse) params.set('curso', selectedCourse);
+    if (selectedUnit) params.set('unidad', selectedUnit);
+    const qs = params.toString();
+    const nextUrl = qs ? `/?${qs}` : '/';
+    if (location.pathname + location.search !== nextUrl) {
+      history.replaceState(null, '', nextUrl);
+    }
+  }
+
+  function hydrateFiltersFromUrl() {
+    const params = new URLSearchParams(location.search);
+    const q = params.get('q');
+    const area = params.get('area');
+    const curso = params.get('curso');
+    const unidad = params.get('unidad');
+    const fav = params.get('fav');
+
+    if (q) $('searchInput').value = q;
+    if (fav === '1' && favorites.size > 0) {
+      onlyFavorites = true;
+      selectedArea = '';
+    } else if (area && allApps.some(a => a.area === area)) {
+      selectedArea = area;
+    }
+    if (curso === '3' || curso === '4') {
+      selectedCourse = curso;
+    }
+    if (unidad && allApps.some(a => (a.unit || '').trim() === unidad)) {
+      selectedUnit = unidad;
+    }
   }
 
   function renderCards(filtered) {
@@ -377,6 +429,7 @@
     const suffix = parts.length ? ' · ' + parts.join(' · ') : '';
     $('resultCount').textContent = `${n} ${n === 1 ? 'aplicación' : 'aplicaciones'}${suffix}`;
     $('emptyState').hidden = n !== 0;
+    syncUrlWithFilters();
   }
 
   // Session Code Dialog
@@ -394,8 +447,9 @@
   });
 
   $('sessionCodeInput').addEventListener('input', e => {
-    const clean = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
-    e.target.value = clean;
+    const raw = e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    const alnum = raw.replace(/-/g, '').slice(0, 6);
+    e.target.value = alnum.length > 3 ? `${alnum.slice(0, 3)}-${alnum.slice(3)}` : alnum;
     $('codeError').hidden = true;
   });
 
@@ -464,6 +518,7 @@
       }
       if (data.subtitle) $('aulaSubtitle').textContent = data.subtitle;
       allApps = Array.isArray(data.apps) ? data.apps : [];
+      hydrateFiltersFromUrl();
       renderRecents();
       renderFilters();
       applyFilters();

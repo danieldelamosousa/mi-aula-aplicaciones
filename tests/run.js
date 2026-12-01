@@ -77,6 +77,10 @@ async function runTests() {
         standaloneText.includes(`'${app.id}'`),
         `App ${app.id} missing from build-standalone.js APP_IDS`
       );
+      assert.ok(
+        standaloneText.includes(`id: '${app.id}'`),
+        `App ${app.id} missing from build-standalone.js DEFAULT_APPS`
+      );
 
       // Parse every inline <script> block with vm.Script
       const re = /<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi;
@@ -87,6 +91,27 @@ async function runTests() {
         new vm.Script(match[1], { filename: `${app.id}#script-${scriptCount}` });
       }
     }
+
+    // Verify Phase 1 fixes in registro.js and portal.js
+    const registroText = fs.readFileSync(path.join(ROOT, 'public/registro.js'), 'utf8');
+    assert.ok(
+      registroText.includes("const prefix = 'aula-pendiente:';"),
+      'registro.js flushOtherStoredQueues must scan aula-pendiente: keys'
+    );
+    assert.ok(
+      registroText.includes('function confirmEndSession()'),
+      'registro.js must confirm before ending a recorded classroom session'
+    );
+
+    const portalText = fs.readFileSync(path.join(ROOT, 'public/scripts/portal.js'), 'utf8');
+    assert.ok(
+      portalText.includes('Array.isArray(app.courses)'),
+      'portal.js matchesCourse must evaluate structured app.courses'
+    );
+    assert.ok(
+      portalText.includes('syncUrlWithFilters') && portalText.includes('hydrateFiltersFromUrl'),
+      'portal.js must synchronize filters with URL query parameters'
+    );
   }));
 
   // 4. Stress-test procedural problem generator in taller-problemas (45 templates x 50 runs = 2,250 instances)
