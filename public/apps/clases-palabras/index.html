@@ -153,6 +153,40 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 .tag.ver, .tok.cls-ver { background: var(--ver-bg); color: var(--ver-fg); border-color: var(--ver-bd); }
 .tag.det, .tok.cls-det { background: var(--det-bg); color: var(--det-fg); border-color: var(--det-bd); }
 .tag.pro, .tok.cls-pro { background: var(--pro-bg); color: var(--pro-fg); border-color: var(--pro-bd); }
+.legend-toggle {
+  margin-left: auto;
+  border: 1.5px solid #cbbcf0;
+  background: #faf7ff;
+  color: var(--accent);
+  border-radius: 10px;
+  padding: 5px 11px;
+  min-height: 36px;
+  font-weight: 800;
+  font-size: .82rem;
+}
+.legend-toggle:hover { background: var(--soft); }
+.legend-toggle[aria-pressed="false"] {
+  background: #f3f2f7;
+  border-color: var(--line);
+  color: var(--muted);
+}
+.no-dua-color .tag.sus,
+.no-dua-color .tag.adj,
+.no-dua-color .tag.ver,
+.no-dua-color .tag.det,
+.no-dua-color .tag.pro {
+  background: #f5f3fa;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.no-dua-color .bin-card.sus,
+.no-dua-color .bin-card.adj,
+.no-dua-color .bin-card.ver,
+.no-dua-color .bin-card.det,
+.no-dua-color .bin-card.pro {
+  border-color: #c6bbd9;
+  background: #fff;
+}
 
 /* Tabs & Score */
 .toolbar {
@@ -164,6 +198,23 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
   margin-bottom: 16px;
 }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.toolbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.review-btn {
+  min-height: 40px;
+  padding: 7px 12px;
+  border-radius: 11px;
+  border: 1.5px solid #e0a672;
+  background: var(--warn-bg);
+  color: var(--warn);
+  font-weight: 800;
+  font-size: .88rem;
+}
+.review-btn:hover { background: #ffe4ca; }
+.review-btn[aria-pressed="true"] {
+  background: #8a3a0e;
+  border-color: #8a3a0e;
+  color: #fff;
+}
 .tab-btn {
   min-height: 44px;
   padding: 8px 14px;
@@ -376,6 +427,37 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 .sp-box.pred { border-color: var(--ver-bd); background: #fff6f6; }
 .sp-box strong { display: block; margin-bottom: 4px; font-size: .95rem; }
 .sp-box small { display: block; color: var(--muted); margin-bottom: 8px; font-size: .82rem; }
+.sp-guide {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #eef4ff;
+  border: 1px solid #c7dafc;
+  color: var(--hint);
+  font-size: .92rem;
+  font-weight: 700;
+  margin-bottom: 14px;
+}
+.sp-guide-btn {
+  min-height: 38px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #93b4f5;
+  background: #fff;
+  color: var(--hint);
+  font-weight: 800;
+  font-size: .86rem;
+}
+.sp-guide-btn:hover { background: #e1ecff; }
+.tok.is-verb-cue {
+  background: var(--ver-bg);
+  border-color: var(--ver-bd);
+  color: var(--ver-fg);
+}
 
 /* Actions & Feedback */
 .actions { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 16px; }
@@ -469,7 +551,10 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
           <button class="tab-btn" role="tab" data-tab="agree" aria-selected="false" type="button">⚖️ Concordancia</button>
           <button class="tab-btn" role="tab" data-tab="sentence" aria-selected="false" type="button">🧩 Oraciones</button>
         </div>
-        <div class="score-pill" id="scorePill">0 aciertos</div>
+        <div class="toolbar-right">
+          <button type="button" class="review-btn" id="reviewMissedBtn" aria-pressed="false" hidden>🔁 Repasar fallos (0)</button>
+          <div class="score-pill" id="scorePill">0 aciertos</div>
+        </div>
       </div>
 
       <article class="sheet">
@@ -595,7 +680,19 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
           { kind: 'order', tokens: [['La','det'],['perra','sus'],['alegre','adj'],['corre','ver'],['por','prep'],['el','det'],['parque.','sus']], hint: 'Empieza con «La perra alegre» y sigue con el verbo «corre».' },
           { kind: 'order', tokens: [['Hugo','sus'],['y','conj'],['Nora','sus'],['visitan','ver'],['la','det'],['biblioteca','sus'],['nueva.','adj']], hint: 'Primero las personas (Hugo y Nora), luego la acción (visitan).' },
           { kind: 'order', tokens: [['Las','det'],['estrellas','sus'],['brillan','ver'],['en','prep'],['el','det'],['cielo','sus'],['oscuro.','adj']], hint: 'Empieza con «Las estrellas brillan».' },
-          { kind: 'order', tokens: [['Nuestro','det'],['colegio','sus'],['celebra','ver'],['una','det'],['fiesta','sus'],['divertida.','adj']], hint: '¿Quién celebra? Nuestro colegio.' }
+          { kind: 'order', tokens: [['Nuestro','det'],['colegio','sus'],['celebra','ver'],['una','det'],['fiesta','sus'],['divertida.','adj']], hint: '¿Quién celebra? Nuestro colegio.' },
+          {
+            kind: 'sp',
+            words: ['El','perro','blanco','corre','por','el','parque.'],
+            subjectEnd: 3,
+            hint: 'Pregunta al verbo «corre»: ¿quién corre por el parque? → «El perro blanco».'
+          },
+          {
+            kind: 'sp',
+            words: ['Vera','y','Hugo','pintan','un','mural','en','clase.'],
+            subjectEnd: 3,
+            hint: 'Pregunta al verbo «pintan»: ¿quiénes pintan un mural? → «Vera y Hugo».'
+          }
         ],
         '4': [
           {
@@ -649,6 +746,10 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
     let selectedWordIdx = null;
     let placedBins = {};
     let chosenOrder = [];
+    let duaColorEnabled = true;
+    let missedByBucket = {};
+    let reviewingMissed = false;
+    let activeItemIdx = 0;
 
     function shuffle(arr) {
       const c = [...arr];
@@ -684,6 +785,49 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       $('hintBox').textContent = text;
     }
 
+    function bucketKey() {
+      return `${currentLevel}|${currentTab}`;
+    }
+
+    function getMissedSet() {
+      const key = bucketKey();
+      if (!missedByBucket[key]) missedByBucket[key] = new Set();
+      return missedByBucket[key];
+    }
+
+    function recordMiss() {
+      getMissedSet().add(activeItemIdx);
+      updateReviewBtn();
+    }
+
+    function clearMiss() {
+      const set = getMissedSet();
+      if (set.has(activeItemIdx)) {
+        set.delete(activeItemIdx);
+        updateReviewBtn();
+      }
+    }
+
+    function updateReviewBtn() {
+      const btn = $('reviewMissedBtn');
+      if (!btn || !currentLevel) return;
+      const count = getMissedSet().size;
+      btn.hidden = count === 0 && !reviewingMissed;
+      btn.setAttribute('aria-pressed', String(reviewingMissed));
+      btn.textContent = reviewingMissed
+        ? `Salir del repaso (${count})`
+        : `🔁 Repasar fallos (${count})`;
+    }
+
+    function applyDuaColorMode() {
+      $('workView').classList.toggle('no-dua-color', !duaColorEnabled);
+      const toggle = $('duaColorToggle');
+      if (toggle) {
+        toggle.setAttribute('aria-pressed', String(duaColorEnabled));
+        toggle.textContent = duaColorEnabled ? '🎨 Apoyo de color: Sí' : '🎨 Apoyo de color: No';
+      }
+    }
+
     function renderLegend() {
       const cats = LEVEL_CATS[currentLevel];
       $('activeLegend').innerHTML =
@@ -691,11 +835,22 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
         cats.map(code => {
           const c = CATS[code];
           return `<span class="tag ${code}" title="${escapeHtml(c.desc)}">${c.icon} ${c.name}</span>`;
-        }).join('');
+        }).join('') +
+        `<button type="button" class="legend-toggle" id="duaColorToggle" aria-pressed="${duaColorEnabled}">${duaColorEnabled ? '🎨 Apoyo de color: Sí' : '🎨 Apoyo de color: No'}</button>`;
+      $('duaColorToggle').addEventListener('click', () => {
+        duaColorEnabled = !duaColorEnabled;
+        applyDuaColorMode();
+        if (currentTab === 'sentence' && !solved) {
+          const item = currentItem();
+          if (item.kind === 'order') loadCurrentActivity();
+        }
+      });
+      applyDuaColorMode();
     }
 
     function selectLevel(lvl) {
       currentLevel = lvl;
+      reviewingMissed = false;
       document.querySelectorAll('.level-btn').forEach(b => {
         b.setAttribute('aria-pressed', String(b.dataset.pick === lvl));
       });
@@ -708,6 +863,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 
     function selectTab(tab) {
       currentTab = tab;
+      reviewingMissed = false;
       document.querySelectorAll('.tab-btn').forEach(b => {
         b.setAttribute('aria-selected', String(b.dataset.tab === tab));
       });
@@ -716,12 +872,23 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 
     function currentItem() {
       const list = DATA[currentTab][currentLevel];
-      return list[idxByTab[currentTab] % list.length];
+      return list[activeItemIdx % list.length];
     }
 
     function nextItem() {
       const list = DATA[currentTab][currentLevel];
+      if (reviewingMissed) {
+        const missed = [...getMissedSet()];
+        if (missed.length) {
+          const nextMissed = missed.find(i => i !== activeItemIdx) ?? missed[0];
+          activeItemIdx = nextMissed;
+          loadCurrentActivity();
+          return;
+        }
+        reviewingMissed = false;
+      }
       idxByTab[currentTab] = (idxByTab[currentTab] + 1) % list.length;
+      activeItemIdx = idxByTab[currentTab];
       loadCurrentActivity();
     }
 
@@ -731,17 +898,25 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
         score++;
         $('scorePill').textContent = `${score} ${score === 1 ? 'acierto' : 'aciertos'}`;
       }
+      clearMiss();
     }
 
     function loadCurrentActivity() {
+      const list = DATA[currentTab][currentLevel];
+      if (!reviewingMissed) activeItemIdx = idxByTab[currentTab] % list.length;
       solved = false;
       setFeedback('');
       setHint('');
+      updateReviewBtn();
 
       if (currentTab === 'detect') renderDetect();
       else if (currentTab === 'classify') renderClassify();
       else if (currentTab === 'agree') renderAgree();
       else renderSentence();
+    }
+
+    function eyebrowText(label) {
+      return `${LEVEL_LABELS[currentLevel]} · ${label}${reviewingMissed ? ' · Repaso de fallo' : ''}`;
     }
 
     // ---- TAB 1: DETECT IN SENTENCE ----
@@ -759,7 +934,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       area.innerHTML = `
         <div class="prompt-card" data-aula-read>
           <div class="prompt-head">
-            <span class="prompt-eyebrow">${LEVEL_LABELS[currentLevel]} · Detecta en la oración</span>
+            <span class="prompt-eyebrow">${eyebrowText('Detecta en la oración')}</span>
             <button type="button" class="read-btn" id="readSentenceBtn">🔊 Escuchar oración</button>
           </div>
           <p class="prompt-title">Toca todas las palabras que son: <span class="tag ${cat.code}">${cat.icon} ${cat.name}</span></p>
@@ -820,6 +995,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
           setFeedback(`¡Muy bien! Has encontrado ${expected.length === 1 ? 'la palabra correcta' : 'todas las palabras correctas'}. Mira los colores de toda la oración.`, 'good');
           $('nextBtn').hidden = false;
         } else {
+          recordMiss();
           area.querySelectorAll('[data-tok]').forEach(btn => {
             const i = Number(btn.dataset.tok);
             if (!selected.has(i)) return;
@@ -835,6 +1011,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       });
 
       $('revealBtn').addEventListener('click', () => {
+        if (!solved) recordMiss();
         const expectedWords = item.tokens.filter(t => t[1] === item.target).map(t => t[0]).join(', ');
         Aula.reveal(modeName);
         paintSolutionColors();
@@ -863,7 +1040,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
         area.innerHTML = `
           <div class="prompt-card" data-aula-read>
             <div class="prompt-head">
-              <span class="prompt-eyebrow">${LEVEL_LABELS[currentLevel]} · Clasifica palabras</span>
+              <span class="prompt-eyebrow">${eyebrowText('Clasifica palabras')}</span>
               <button type="button" class="read-btn" id="readBankBtn">🔊 Escuchar palabras</button>
             </div>
             <p class="prompt-title">Toca una palabra y después toca la caja de su clase.</p>
@@ -953,6 +1130,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
             setFeedback('¡Fantástico! Has clasificado todas las palabras correctamente.', 'good');
             $('nextBtn').hidden = false;
           } else {
+            recordMiss();
             setFeedback('Algunas palabras marcadas en naranja pertenecen a otra caja. Tócalas para cambiarlas.', 'try');
           }
         });
@@ -963,6 +1141,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
         });
 
         $('revealBtn').addEventListener('click', () => {
+          if (!solved) recordMiss();
           words.forEach(w => { placedBins[w.id] = w.cat; });
           selectedWordIdx = null;
           Aula.reveal(modeName);
@@ -991,7 +1170,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       area.innerHTML = `
         <div class="prompt-card" data-aula-read>
           <div class="prompt-head">
-            <span class="prompt-eyebrow">${LEVEL_LABELS[currentLevel]} · Concordancia</span>
+            <span class="prompt-eyebrow">${eyebrowText('Concordancia')}</span>
             <button type="button" class="read-btn" id="readAgreeBtn">🔊 Escuchar oración</button>
           </div>
           <p class="prompt-title" id="agreeSentence">${escapeHtml(fullPreview)}</p>
@@ -1029,6 +1208,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
             $('nextBtn').hidden = false;
             area.querySelectorAll('[data-opt]').forEach(b => { b.disabled = true; });
           } else {
+            recordMiss();
             setFeedback(`Prueba otra opción. Pista de concordancia: ${item.cue}.`, 'try');
           }
         });
@@ -1040,6 +1220,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       });
 
       $('revealBtn').addEventListener('click', () => {
+        if (!solved) recordMiss();
         const completed = `${item.before ? item.before + ' ' : ''}${item.correct}${item.after ? ' ' + item.after : ''}`;
         Aula.reveal(modeName);
         $('agreeSentence').textContent = completed;
@@ -1069,12 +1250,12 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       function paint() {
         const area = $('activityArea');
         const remaining = pieces.filter(p => !chosenOrder.includes(p.id));
-        const showColorAid = currentLevel === 'inicial';
+        const showColorAid = duaColorEnabled && currentLevel === 'inicial';
 
         area.innerHTML = `
           <div class="prompt-card" data-aula-read>
             <div class="prompt-head">
-              <span class="prompt-eyebrow">${LEVEL_LABELS[currentLevel]} · Construye la oración</span>
+              <span class="prompt-eyebrow">${eyebrowText('Construye la oración')}</span>
               <button type="button" class="read-btn" id="readOrderBtn">🔊 Escuchar lo construido</button>
             </div>
             <p class="prompt-title">Ordena las fichas para formar una oración con sentido.</p>
@@ -1149,6 +1330,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
             setFeedback(`¡Oración perfecta! «${built}»`, 'good');
             $('nextBtn').hidden = false;
           } else {
+            recordMiss();
             setFeedback('El orden todavía no coincide. Fíjate en la mayúscula inicial y en el punto final.', 'try');
           }
         });
@@ -1159,6 +1341,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
         });
 
         $('revealBtn').addEventListener('click', () => {
+          if (!solved) recordMiss();
           chosenOrder = item.tokens.map((_, i) => i);
           Aula.reveal(modeName);
           paint();
@@ -1176,6 +1359,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       const sentenceText = item.words.join(' ');
       const selectedSuj = new Set();
       const modeName = 'Sujeto y predicado';
+      const verbIdx = item.verbIdx ?? item.subjectEnd;
 
       Aula.activate(modeName);
       Aula.begin(modeName, `Identifica el sujeto: ${sentenceText}`, LEVEL_LABELS[currentLevel]);
@@ -1184,11 +1368,16 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       area.innerHTML = `
         <div class="prompt-card" data-aula-read>
           <div class="prompt-head">
-            <span class="prompt-eyebrow">4.º Primaria · Sujeto y predicado</span>
+            <span class="prompt-eyebrow">${eyebrowText('Sujeto y predicado')}</span>
             <button type="button" class="read-btn" id="readSpBtn">🔊 Escuchar oración</button>
           </div>
           <p class="prompt-title">Toca todas las palabras que forman el <strong>SUJETO</strong> de la oración.</p>
           <p class="prompt-sub">El resto de la oración será el <strong>predicado</strong> (incluye el verbo).</p>
+        </div>
+
+        <div class="sp-guide">
+          <span>🧭 Truco en 2 pasos: <strong>1.</strong> Busca el verbo · <strong>2.</strong> Pregúntale «¿quién?» o «¿qué?» para hallar el sujeto.</span>
+          <button type="button" class="sp-guide-btn" id="verbHintBtn">🔍 Resaltar el verbo</button>
         </div>
 
         <div class="sentence-box" id="spBox">
@@ -1216,6 +1405,17 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 
       $('readSpBtn').addEventListener('click', () => speakText(sentenceText));
 
+      $('verbHintBtn').addEventListener('click', () => {
+        if (solved) return;
+        Aula.hint(modeName);
+        const verbBtn = area.querySelector(`[data-sp="${verbIdx}"]`);
+        if (verbBtn) {
+          verbBtn.classList.add('is-verb-cue');
+          verbBtn.innerHTML = `${escapeHtml(item.words[verbIdx])}<small>Verbo</small>`;
+        }
+        setHint(`El verbo es «${item.words[verbIdx]}» (va dentro del predicado). Pregúntale: ¿quién o qué ${item.words[verbIdx]}?`);
+      });
+
       area.querySelectorAll('[data-sp]').forEach(btn => {
         btn.addEventListener('click', () => {
           if (solved) return;
@@ -1231,6 +1431,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
         area.querySelectorAll('[data-sp]').forEach(btn => {
           const i = Number(btn.dataset.sp);
           btn.className = i < item.subjectEnd ? 'tok cls-sus' : 'tok cls-ver';
+          btn.innerHTML = `${escapeHtml(item.words[i])}<small>${i < item.subjectEnd ? 'Sujeto' : (i === verbIdx ? 'Verbo' : 'Predicado')}</small>`;
         });
         $('spResult').hidden = false;
       }
@@ -1250,6 +1451,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
           setFeedback('¡Excelente! Has separado perfectamente el sujeto y el predicado.', 'good');
           $('nextBtn').hidden = false;
         } else {
+          recordMiss();
           area.querySelectorAll('[data-sp]').forEach(btn => {
             const i = Number(btn.dataset.sp);
             if (!selectedSuj.has(i)) return;
@@ -1265,6 +1467,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       });
 
       $('revealBtn').addEventListener('click', () => {
+        if (!solved) recordMiss();
         const sujStr = item.words.slice(0, item.subjectEnd).join(' ');
         Aula.reveal(modeName);
         showSplit();
@@ -1274,6 +1477,18 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 
       $('nextBtn').addEventListener('click', nextItem);
     }
+
+    $('reviewMissedBtn').addEventListener('click', () => {
+      const missed = [...getMissedSet()];
+      if (reviewingMissed || !missed.length) {
+        reviewingMissed = false;
+        loadCurrentActivity();
+        return;
+      }
+      reviewingMissed = true;
+      activeItemIdx = missed[0];
+      loadCurrentActivity();
+    });
 
     document.querySelectorAll('.pick-card').forEach(btn => {
       btn.addEventListener('click', () => selectLevel(btn.dataset.level));

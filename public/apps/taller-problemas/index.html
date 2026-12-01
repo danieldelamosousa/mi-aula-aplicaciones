@@ -604,12 +604,46 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   color: #164e31;
 }
 .checklist strong { display: block; margin-bottom: 4px; }
+.toolbar-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tool-btn {
+  border: 1.5px solid var(--glow); background: #fff; color: var(--accent);
+  border-radius: 10px; padding: 8px 12px; min-height: 40px; font-weight: 800; font-size: .88rem;
+}
+.tool-btn:hover { background: var(--soft); }
+.tool-btn.warn-pill { border-color: #e4b07d; background: #fff4e8; color: #8a3a0e; }
+.scratchpad {
+  margin-top: 12px; padding: 12px 14px; border-radius: 12px;
+  border: 1.5px dashed #9eb8b1; background: #f8fbfa;
+}
+.scratchpad label { display: block; font-size: .86rem; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+.scratchpad textarea {
+  width: 100%; min-height: 76px; padding: 8px 10px; border-radius: 9px;
+  border: 1.5px solid #bfd2cc; background: #fff; color: var(--ink);
+  font-family: Consolas, monospace; font-size: 1rem; line-height: 1.5; resize: vertical;
+}
+.custom-dialog {
+  width: min(560px, calc(100% - 28px)); max-height: 90dvh; overflow: auto;
+  border: 1px solid var(--line); border-radius: 20px; padding: 22px 24px;
+  background: #fff; color: var(--ink); box-shadow: 0 24px 60px rgba(20,59,52,.28);
+}
+.custom-dialog::backdrop { background: rgba(16,42,37,.58); backdrop-filter: blur(4px); }
+.custom-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 12px; }
+.custom-head h2 { margin: 0; font-size: 1.35rem; color: var(--navy); }
+.custom-form { display: grid; gap: 12px; }
+.custom-field { display: grid; gap: 4px; font-size: .9rem; font-weight: 800; color: var(--navy); }
+.custom-field input, .custom-field textarea, .custom-field select {
+  width: 100%; padding: 9px 11px; border-radius: 10px; border: 1.5px solid #b8ccc6;
+  background: #fff; color: var(--ink); font-size: .96rem; font-weight: 600;
+}
+.custom-row { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: end; }
+.custom-error { margin: 0; color: var(--warn); background: var(--warn-bg); padding: 8px 11px; border-radius: 9px; font-size: .9rem; font-weight: 700; }
 
 @media (max-width: 780px) {
   .level-cards { grid-template-columns: 1fr; }
   .stepper { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .calc-layout { grid-template-columns: 1fr; }
   .keypad { max-width: 260px; }
+  .custom-row { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -657,10 +691,14 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
           <button class="mode-btn" id="modeGuidedBtn" type="button" aria-pressed="true">Paso a paso (4 pasos)</button>
           <button class="mode-btn" id="modeDirectBtn" type="button" aria-pressed="false">Modo directo</button>
         </div>
-        <div class="score-pill">
-          <span id="progressText">Problema #1</span>
-          <span>·</span>
-          <span id="solvedText">0 resueltos</span>
+        <div class="toolbar-right">
+          <button class="tool-btn warn-pill" id="reviewMissedBtn" type="button" hidden>Repasar fallos (0)</button>
+          <button class="tool-btn" id="openCustomBtn" type="button">✏️ Crear problema</button>
+          <div class="score-pill">
+            <span id="progressText">Problema #1</span>
+            <span>·</span>
+            <span id="solvedText">0 resueltos</span>
+          </div>
         </div>
       </div>
 
@@ -690,6 +728,51 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
       </article>
     </section>
   </main>
+
+  <dialog id="customProblemDialog" class="custom-dialog" aria-labelledby="customDialogTitle">
+    <div class="custom-head">
+      <h2 id="customDialogTitle">Crear problema personalizado</h2>
+      <button type="button" class="btn" id="closeCustomBtn" style="min-height:38px;padding:6px 11px;" aria-label="Cerrar">×</button>
+    </div>
+    <form id="customProblemForm" class="custom-form">
+      <label class="custom-field">
+        <span>Enunciado (escribe una o dos frases claras)</span>
+        <textarea id="cpText" rows="3" required placeholder="Ej.: En la biblioteca había 48 cuentos. Esta semana han llegado 25 cuentos nuevos."></textarea>
+      </label>
+      <label class="custom-field">
+        <span>Pregunta</span>
+        <input id="cpQuestion" type="text" required placeholder="Ej.: ¿Cuántos cuentos hay ahora en la biblioteca?">
+      </label>
+      <div class="custom-row">
+        <label class="custom-field">
+          <span>Primer dato</span>
+          <input id="cpA" type="number" min="1" max="99999" required placeholder="48">
+        </label>
+        <label class="custom-field">
+          <span>Operación</span>
+          <select id="cpOp">
+            <option value="+">+ Sumar</option>
+            <option value="-">− Restar</option>
+            <option value="*">× Multiplicar</option>
+            <option value="/">÷ Dividir</option>
+          </select>
+        </label>
+        <label class="custom-field">
+          <span>Segundo dato</span>
+          <input id="cpB" type="number" min="1" max="99999" required placeholder="25">
+        </label>
+      </div>
+      <label class="custom-field">
+        <span>Unidad de la respuesta</span>
+        <input id="cpUnit" type="text" required maxlength="32" placeholder="Ej.: cuentos, euros, libros">
+      </label>
+      <p id="cpError" class="custom-error" hidden></p>
+      <div class="actions" style="margin-top:4px;">
+        <button type="submit" class="btn btn-primary">Resolver este problema</button>
+        <button type="button" class="btn" id="cancelCustomBtn">Cancelar</button>
+      </div>
+    </form>
+  </dialog>
 
   <script src="/registro.js"></script>
   <script>
@@ -2171,6 +2254,27 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
     let hintLevel = 0;
     let problemSolved = false;
     let showDirectScheme = false;
+    let showScratchpad = false;
+    let scratchText = '';
+    let missedProblems = [];
+    let currentHadMistake = false;
+
+    function updateMissedBtn() {
+      const btn = $('reviewMissedBtn');
+      if (!btn) return;
+      btn.hidden = missedProblems.length === 0;
+      btn.textContent = `Repasar fallos (${missedProblems.length})`;
+    }
+
+    function markProblemMissed() {
+      if (currentHadMistake) return;
+      currentHadMistake = true;
+      const p = currentProblem();
+      if (p && !missedProblems.includes(p)) {
+        missedProblems.push(p);
+        updateMissedBtn();
+      }
+    }
 
     function aulaMode() {
       return guidedMode ? 'Paso a paso' : 'Directo';
@@ -2245,6 +2349,10 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
       hintLevel = 0;
       problemSolved = false;
       showDirectScheme = false;
+      showScratchpad = false;
+      scratchText = '';
+      currentHadMistake = false;
+      updateMissedBtn();
 
       $('problemTag').textContent = `${p.hard ? '★ ' : ''}${LEVEL_LABELS[currentLevel]} · ${p.topic}`;
       $('problemLines').innerHTML = p.lines.map(l => `<p>${l}</p>`).join('');
@@ -2469,6 +2577,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
             currentStep = 3;
             setTimeout(() => { setFeedback(''); renderStep(); }, 650);
           } else {
+            markProblemMissed();
             Aula.attempt(aulaMode(), false, `Operación: ${selectedOp}`);
             setFeedback('Piensa si el resultado debe ser mayor o menor y observa las partes del esquema.', 'try');
           }
@@ -2499,8 +2608,13 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
             </div>
             ${renderKeypadHtml()}
           </div>
+          <div id="scratchBox" class="scratchpad" ${showScratchpad ? '' : 'hidden'}>
+            <label for="scratchInput">Borrador de cálculo (anota aquí llevadas, descomposiciones o cuentas intermedias)</label>
+            <textarea id="scratchInput" placeholder="Ej.: 40 + 20 = 60, 8 + 5 = 13 → 73">${escapeHtml(scratchText)}</textarea>
+          </div>
           <div class="actions">
             <button type="button" class="btn btn-primary" id="checkStep3Btn">Comprobar cálculo</button>
+            <button type="button" class="btn" id="toggleScratchBtn">${showScratchpad ? 'Ocultar borrador' : '📝 Borrador'}</button>
             <button type="button" class="btn" id="hintStepBtn">💡 Pista</button>
             <button type="button" class="btn" id="revealStepBtn">Ver solución</button>
           </div>
@@ -2521,6 +2635,14 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
           });
         });
         wireKeypad(box);
+        const scratchInp = $('scratchInput');
+        if (scratchInp) scratchInp.addEventListener('input', () => { scratchText = scratchInp.value; });
+        $('toggleScratchBtn').addEventListener('click', () => {
+          showScratchpad = !showScratchpad;
+          $('scratchBox').hidden = !showScratchpad;
+          $('toggleScratchBtn').textContent = showScratchpad ? 'Ocultar borrador' : '📝 Borrador';
+          if (showScratchpad && scratchInp) scratchInp.focus();
+        });
         if (inputs[0]) inputs[0].focus();
 
         $('checkStep3Btn').addEventListener('click', () => {
@@ -2546,7 +2668,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
             currentStep = 4;
             setTimeout(() => { setFeedback(''); renderStep(); }, 650);
           } else {
-            setFeedback('Revisa la operación marcada en naranja. Puedes usar una pista si la necesitas.', 'try');
+            markProblemMissed();
+            setFeedback('Revisa la operación marcada en naranja. Puedes usar el borrador o una pista.', 'try');
           }
         });
 
@@ -2702,8 +2825,10 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
           setFeedback(`¡Correcto! ${p.starter.replace('___', p.unitCorrect)}.`, 'good');
           $('nextDirectBtn').hidden = false;
         } else if (!opOk) {
+          markProblemMissed();
           setFeedback('Revisa la operación elegida. Puedes pulsar «Ver esquema visual» para ayudarte.', 'try');
         } else {
+          markProblemMissed();
           setFeedback('Ese resultado no coincide todavía. Repasa el cálculo o pide una pista.', 'try');
         }
       });
@@ -2750,6 +2875,100 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
     $('newProblemBtn').addEventListener('click', () => {
       if (!currentLevel) return;
       goNextProblem();
+    });
+    $('reviewMissedBtn').addEventListener('click', () => {
+      if (!missedProblems.length) return;
+      const missed = missedProblems.shift();
+      deck.splice(index, 0, missed);
+      updateMissedBtn();
+      loadProblem();
+    });
+
+    const cpDialog = $('customProblemDialog');
+    const cpError = $('cpError');
+    $('openCustomBtn').addEventListener('click', () => {
+      cpError.hidden = true;
+      cpDialog.showModal();
+    });
+    $('closeCustomBtn').addEventListener('click', () => cpDialog.close());
+    $('cancelCustomBtn').addEventListener('click', () => cpDialog.close());
+    $('customProblemForm').addEventListener('submit', e => {
+      e.preventDefault();
+      const rawText = $('cpText').value.trim();
+      const rawQuestion = $('cpQuestion').value.trim();
+      const a = Number($('cpA').value);
+      const b = Number($('cpB').value);
+      const op = $('cpOp').value;
+      const unit = $('cpUnit').value.trim();
+      if (!rawText || !rawQuestion || !unit || !Number.isInteger(a) || !Number.isInteger(b) || a < 1 || b < 1) {
+        cpError.textContent = 'Completa todos los campos con números enteros positivos.';
+        cpError.hidden = false;
+        return;
+      }
+      let ans;
+      let expr;
+      let scheme;
+      if (op === '+') {
+        ans = a + b;
+        expr = `${a} + ${b} =`;
+        scheme = { type: 'add', total: `? ${unit}`, parts: [`${a} ${unit}`, `${b} ${unit}`] };
+      } else if (op === '-') {
+        if (a <= b) {
+          cpError.textContent = 'En la resta, el primer número debe ser mayor que el segundo.';
+          cpError.hidden = false;
+          return;
+        }
+        ans = a - b;
+        expr = `${a} − ${b} =`;
+        scheme = { type: 'sub', total: `${a} ${unit}`, taken: `${b} ${unit}`, left: `? ${unit}` };
+      } else if (op === '*') {
+        ans = a * b;
+        expr = `${a} × ${b} =`;
+        scheme = { type: 'mul', total: `? ${unit}`, groups: Math.min(a, 12), each: `${b}` };
+      } else {
+        if (a % b !== 0 || a < b) {
+          cpError.textContent = 'En la división, el primer número debe ser divisible de forma exacta entre el segundo.';
+          cpError.hidden = false;
+          return;
+        }
+        ans = a / b;
+        expr = `${a} ÷ ${b} =`;
+        scheme = { type: 'div', total: `${a} ${unit}`, groups: Math.min(b, 12), each: `? ${unit}` };
+      }
+      const lines = rawText.split(/\n+|(?<=[.!?])\s+/).map(s => s.trim()).filter(Boolean).map(s => escapeHtml(s));
+      const falseA = a + 7;
+      const falseB = b + 5;
+      const customProblem = {
+        topic: 'Problema personalizado',
+        hard: false,
+        lines,
+        question: rawQuestion,
+        chips: shuffle([
+          { text: `${a} (dato 1)`, useful: true },
+          { text: `${b} (dato 2)`, useful: true },
+          { text: `${falseA} (dato falso)`, useful: false, invented: true },
+          { text: `${falseB} (dato falso)`, useful: false, invented: true }
+        ]),
+        scheme,
+        op,
+        opOptions: [
+          { val: '+', sym: '+', desc: 'Sumar' },
+          { val: '-', sym: '−', desc: 'Restar' },
+          { val: '*', sym: '×', desc: 'Multiplicar' },
+          { val: '/', sym: '÷', desc: 'Dividir' }
+        ],
+        steps: [{ label: 'Operación del problema', expr, ans }],
+        answer: ans,
+        starter: `La respuesta es ___`,
+        unitCorrect: `${ans} ${unit}`,
+        unitOptions: [`${ans} ${unit}`, `${a} ${unit}`, `${b} ${unit}`],
+        hint1: `Fíjate en los dos datos clave (${a} y ${b}) y en lo que pregunta el enunciado.`,
+        hint2: `Calcula ${expr} ?`
+      };
+      deck.splice(index, 0, customProblem);
+      cpDialog.close();
+      $('customProblemForm').reset();
+      loadProblem();
     });
   })();
   </script>

@@ -106,8 +106,24 @@ body[data-grade="4"] .dot:nth-child(odd){background:#bd793a}
 .pythagorean{table-layout:fixed;border-collapse:separate;border-spacing:3px;font-variant-numeric:tabular-nums}
 .pythagorean th{color:var(--accent);background:var(--soft);font-weight:800;border-radius:5px}
 .pythagorean th,.pythagorean td{min-width:36px;height:36px;text-align:center;padding:0}
+.pythagorean th.hl-axis{background:var(--accent);color:#fff}
 .cell{border:1px solid var(--line);width:100%;height:100%;min-height:36px;border-radius:5px;padding:0;color:var(--ink);background:#fff;font-weight:800}
-.cell:hover{background:#e9f1fc}
+.cell.hl-axis{background:#eaf3fd;border-color:#9fc0e8}
+.cell:hover{background:#d7e8fb}
+.array-tools{margin-top:10px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.mini-toggle{border:1px solid var(--glow);background:#fff;color:var(--accent);border-radius:8px;padding:6px 10px;font-size:.86rem;font-weight:800;min-height:36px}
+.mini-toggle:hover{background:var(--soft)}
+.array-box{margin-top:10px;padding:12px;border:1px solid var(--glow);border-radius:11px;background:#fff;width:max-content;max-width:100%;overflow-x:auto}
+.array-caption{margin:0 0 8px;font-size:.85rem;font-weight:800;color:var(--accent)}
+.array-grid{display:grid;gap:5px}
+.array-cell{width:16px;height:16px;border-radius:4px;background:#23714e}
+body[data-grade="4"] .array-cell{background:#a66122}
+.vertical-wrap{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px;margin-top:8px}
+.place-guide{display:flex;justify-content:flex-end;gap:.12em;font-family:Consolas,monospace;font-size:.78rem;font-weight:800;color:var(--faint);letter-spacing:.12em;padding:0 8px 2px}
+.carry-row{display:flex;align-items:center;gap:6px;margin-top:8px;font-size:.84rem;color:var(--faint);font-weight:700}
+.carry-input{width:130px;min-height:36px;padding:4px 8px;border:1px dashed #9eb3cc;border-radius:8px;background:#fff;color:var(--ink);font-family:Consolas,monospace;font-size:.95rem;font-weight:800;letter-spacing:.16em;text-align:right}
+.review-btn{border-color:#d9a468;background:#fff6e8;color:#7a3e0a}
+.review-btn:hover{background:#ffe9c7}
 .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}
 .button{border:1px solid transparent;border-radius:10px;padding:10px 14px;min-height:43px;font-weight:800;white-space:nowrap}
 .button-primary{background:var(--navy);color:#fff}
@@ -191,6 +207,7 @@ body[data-grade="4"] .dot:nth-child(odd){background:#bd793a}
             <button class="button button-primary" id="check" type="submit">Comprobar</button>
             <button class="button button-subtle" id="hint-btn" type="button" aria-controls="hint" aria-expanded="false">Ver pista</button>
             <button class="button button-subtle" id="reveal-btn" type="button" hidden>Ver solución</button>
+            <button class="button button-subtle review-btn" id="review-btn" type="button" hidden>Repasar fallos (0)</button>
             <button class="button button-subtle" id="next" type="button">Otro reto</button>
           </div>
           <div class="hint" id="hint" aria-live="polite"></div>
@@ -264,8 +281,9 @@ function tables(tablesSet) {
     10:"Cada grupo aporta una decena."
   };
   const hint=count===0?"Cero grupos aportan cero elementos.":(hints[size]||`Piensa en ${count} grupos de ${size}.`);
+  const visual=size>=1&&count>=1&&size<=10&&count<=10?{type:"array",rows:count,cols:size,rotatable:false}:undefined;
   return write("Calcula el producto.",`${times(size,count)} = ?`,[numeric("Resultado",size*count)],
-    hint,`${product(size,count)}.`);
+    hint,`${product(size,count)}.`,visual);
 }
 
 function series(stepSet) {
@@ -347,7 +365,8 @@ function commutative() {
   return write("Cambia el orden de los factores. Escribe el número que falta.",
     `${times(a,b)} = ${b} × ?`,[numeric("Factor",a)],
     "Puedes intercambiar los factores y el producto se conserva.",
-    `${times(a,b)} = ${product(b,a)}. Es la propiedad conmutativa.`);
+    `${times(a,b)} = ${product(b,a)}. Es la propiedad conmutativa.`,
+    {type:"array",rows:a,cols:b,rotatable:true});
 }
 
 function associative() {
@@ -521,6 +540,7 @@ const feedback = byId("feedback");
 const hint = byId("hint");
 const hintButton = byId("hint-btn");
 const revealButton = byId("reveal-btn");
+const reviewButton = byId("review-btn");
 const checkButton = byId("check");
 const nextButton = byId("next");
 
@@ -538,30 +558,33 @@ function activeTopic() {
 function activeProgress() {
   const state = gradeState[grade];
   return state.tabs[state.selectedTab] ??= {
-    total:0, mode:"all", mix:[], round:null
+    total:0, mode:"all", mix:[], round:null, missed:[]
   };
 }
 
-function makeRound(progress) {
+function makeRound(progress, forcedExercise = null, forcedLabel = null) {
   const activities = activeTopic().activities;
   if (progress.mode==="all" && !progress.mix.length) {
     progress.mix=activities.map((_,i)=>i);
   }
   const activity = activities[progress.mode==="all" ? progress.mix.shift() : Number(progress.mode)];
   const previous = progress.round?.exercise;
-  let exercise = activity.make();
-  for (let tries=0; tries<6 && previous && exercise.prompt===previous.prompt &&
-    exercise.display===previous.display && exercise.visual?.a===previous.visual?.a &&
-    exercise.visual?.b===previous.visual?.b; tries++) {
-    exercise=activity.make();
+  let exercise = forcedExercise || activity.make();
+  if (!forcedExercise) {
+    for (let tries=0; tries<6 && previous && exercise.prompt===previous.prompt &&
+      exercise.display===previous.display && exercise.visual?.a===previous.visual?.a &&
+      exercise.visual?.b===previous.visual?.b; tries++) {
+      exercise=activity.make();
+    }
   }
   const topic = `${grade}.º · ${activeTopic().title}`;
   const operation = exercise.visual?.type === "vertical"
     ? times(exercise.visual.a, exercise.visual.b) : exercise.display;
-  window.Aula?.begin(topic, [exercise.prompt, operation].filter(Boolean).join(" · "), activity.name);
+  window.Aula?.begin(topic, [exercise.prompt, operation].filter(Boolean).join(" · "), forcedLabel || activity.name);
   progress.round = {
     exercise, topic, values:[], activeField:0, selected:null, wrong:[],
-    hintOpen:false, solved:false, attempts:0, message:"", tone:""
+    hintOpen:false, solved:false, attempts:0, message:"", tone:"",
+    arrayOpen:false, arrayRotated:false, recordedMiss:false, isReview:Boolean(forcedExercise)
   };
 }
 
@@ -663,6 +686,7 @@ function renderRound() {
     visual.append(disp);
   }
   if (exercise.visual?.type==="dots") drawDots(exercise.visual);
+  if (exercise.visual?.type==="array") drawArrayHelper(exercise.visual, round);
   if (exercise.visual?.type==="vertical") drawVertical(exercise.visual);
   if (exercise.visual?.type==="table") drawPythagorean(round);
   if (exercise.options) {
@@ -673,6 +697,52 @@ function renderRound() {
   if (exercise.fields) drawFields(round);
   updateRoundControls();
   updateScore();
+}
+
+function drawArrayHelper({rows,cols,rotatable}, round) {
+  const tools = node("div","array-tools");
+  const toggleBtn = node("button","mini-toggle", round.arrayOpen ? "⊞ Ocultar cuadrícula" : "⊞ Ver cuadrícula visual");
+  toggleBtn.type = "button";
+  const box = node("div","array-box");
+  box.hidden = !round.arrayOpen;
+
+  function paintGrid() {
+    const r = round.arrayRotated ? cols : rows;
+    const c = round.arrayRotated ? rows : cols;
+    box.replaceChildren();
+    box.append(node("p","array-caption", `${r} ${r===1?"fila":"filas"} × ${c} ${c===1?"columna":"columnas"}`));
+    const grid = node("div","array-grid");
+    grid.style.gridTemplateColumns = `repeat(${c}, 16px)`;
+    grid.setAttribute("role","img");
+    grid.setAttribute("aria-label",`Cuadrícula de ${r} filas por ${c} columnas`);
+    for (let i=0; i<r*c; i++) grid.append(node("span","array-cell"));
+    box.append(grid);
+  }
+
+  toggleBtn.addEventListener("click", () => {
+    round.arrayOpen = !round.arrayOpen;
+    box.hidden = !round.arrayOpen;
+    toggleBtn.textContent = round.arrayOpen ? "⊞ Ocultar cuadrícula" : "⊞ Ver cuadrícula visual";
+    if (round.arrayOpen) {
+      window.Aula?.hint(round.topic);
+      paintGrid();
+    }
+  });
+  tools.append(toggleBtn);
+  if (rotatable) {
+    const rotBtn = node("button","mini-toggle","↻ Girar cuadrícula");
+    rotBtn.type = "button";
+    rotBtn.addEventListener("click", () => {
+      round.arrayOpen = true;
+      round.arrayRotated = !round.arrayRotated;
+      box.hidden = false;
+      toggleBtn.textContent = "⊞ Ocultar cuadrícula";
+      paintGrid();
+    });
+    tools.append(rotBtn);
+  }
+  if (round.arrayOpen) paintGrid();
+  visual.append(tools, box);
 }
 
 function drawDots({count,size}) {
@@ -688,11 +758,32 @@ function drawDots({count,size}) {
 }
 
 function drawVertical({a,b}) {
+  const wrap=node("div","vertical-wrap");
+  const col=node("div");
+  const digitsLen = String(a).length;
+  const labels = ["UM","C","D","U"].slice(Math.max(0, 4 - digitsLen));
+  if (labels.length) {
+    const guide = node("div","place-guide");
+    guide.setAttribute("aria-hidden","true");
+    guide.textContent = labels.join(" ");
+    col.append(guide);
+  }
   const work=node("div","number-work");
   work.setAttribute("role","img");
   work.setAttribute("aria-label",times(a,b));
   work.append(node("span","",a),node("span","",`× ${b}`));
-  visual.append(work);
+  col.append(work);
+  const carryRow = node("label","carry-row");
+  carryRow.append(node("span","","Llevadas (borrador):"));
+  const carryInp = node("input","carry-input");
+  carryInp.type = "text";
+  carryInp.inputMode = "numeric";
+  carryInp.maxLength = 6;
+  carryInp.placeholder = "ej. 1 2";
+  carryInp.setAttribute("aria-label","Anota aquí tus llevadas como borrador");
+  carryRow.append(carryInp);
+  wrap.append(col, carryRow);
+  visual.append(wrap);
 }
 
 function drawPythagorean(round) {
@@ -705,23 +796,42 @@ function drawPythagorean(round) {
   for (let n=1;n<=10;n++) {
     const th=node("th","",n);
     th.scope="col";
+    th.dataset.col = String(n);
     headRow.append(th);
   }
   header.append(headRow);
   const body=node("tbody");
+  function highlightAxis(r, c) {
+    table.querySelectorAll(".hl-axis").forEach(el => el.classList.remove("hl-axis"));
+    if (!r || !c) return;
+    table.querySelector(`th[data-row="${r}"]`)?.classList.add("hl-axis");
+    table.querySelector(`th[data-col="${c}"]`)?.classList.add("hl-axis");
+    table.querySelectorAll(`button[data-row="${r}"], button[data-col="${c}"]`).forEach(el => el.classList.add("hl-axis"));
+  }
   for (let row=1;row<=10;row++) {
     const tr=node("tr"), heading=node("th","",row);
     heading.scope="row";
+    heading.dataset.row = String(row);
     tr.append(heading);
     for (let col=1;col<=10;col++) {
       const cell=node("td");
       const button=choiceButton(`${row}-${col}`,String(row*col),"cell",round);
+      button.dataset.row = String(row);
+      button.dataset.col = String(col);
       button.setAttribute("aria-label",`Fila ${row}, columna ${col}, producto ${row*col}`);
+      button.addEventListener("mouseenter", () => highlightAxis(row, col));
+      button.addEventListener("focus", () => highlightAxis(row, col));
       tr.append(cell);
       cell.append(button);
     }
     body.append(tr);
   }
+  table.addEventListener("mouseleave", () => {
+    if (round.selected && /^\d+-\d+$/.test(round.selected)) {
+      const [r, c] = round.selected.split("-").map(Number);
+      highlightAxis(r, c);
+    } else highlightAxis(0, 0);
+  });
   table.append(caption,header,body);
   wrapper.append(table);
   answers.append(wrapper);
@@ -838,6 +948,11 @@ function updateRoundControls() {
   hintButton.setAttribute("aria-expanded",round.hintOpen);
   hintButton.textContent=round.hintOpen ? "Ocultar pista" : "Ver pista";
   if (revealButton) revealButton.hidden = round.solved || round.attempts === 0;
+  if (reviewButton) {
+    const missCount = activeProgress().missed.length;
+    reviewButton.hidden = missCount === 0;
+    reviewButton.textContent = `Repasar fallos (${missCount})`;
+  }
   checkButton.hidden=round.solved;
   nextButton.textContent=round.solved ? "Siguiente reto" : "Otro reto";
 }
@@ -885,6 +1000,10 @@ function checkAnswer(event) {
     window.Aula?.attempt(round.topic, !message && !round.wrong.length, submitted);
   }
   if (message || round.wrong.length) {
+    if (submitted !== undefined && !round.recordedMiss) {
+      round.recordedMiss = true;
+      progress.missed.push(round.exercise);
+    }
     round.tone="try";
     round.message=message ?? (exercise.fields?.length>1
       ? "Revisa los resultados de las casillas marcadas. Puedes mirar la pista."
@@ -953,6 +1072,14 @@ hintButton.addEventListener("click",()=>{
   updateRoundControls();
 });
 if (revealButton) revealButton.addEventListener("click", revealRound);
+if (reviewButton) reviewButton.addEventListener("click", () => {
+  const progress = activeProgress();
+  if (!progress.missed.length) return;
+  const ex = progress.missed.shift();
+  makeRound(progress, ex, "Repaso de fallo");
+  renderRound();
+  question.focus();
+});
 nextButton.addEventListener("click",nextRound);
 byId("welcome").hidden=false;
 </script>
