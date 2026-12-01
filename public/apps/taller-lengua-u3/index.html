@@ -56,6 +56,13 @@ h1{font-size:clamp(2.25rem,6vw,4.45rem);line-height:.98;letter-spacing:-.07em;ma
 .sheet{padding:clamp(17px,4vw,34px);min-width:0}
 .sheet h1{font-size:clamp(1.55rem,4vw,2.37rem);line-height:1.13;letter-spacing:-.045em;margin-bottom:13px}
 .session-top{display:flex;flex-wrap:wrap;align-items:center;gap:10px;justify-content:space-between;margin-bottom:13px}
+.session-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.read-btn{border:1px solid #d3c1ee;background:#faf7ff;color:var(--purple-dark);border-radius:10px;padding:5px 11px;min-height:36px;font-size:.86rem;font-weight:800}
+.read-btn:hover{background:#eee5ff;border-color:#805ed4}
+.vowel-guide{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.vowel-chip{display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:10px;font-size:.88rem;font-weight:750;border:1.5px solid var(--border)}
+.vowel-chip.open{background:#fff4e2;border-color:#e6bc7c;color:#6c3c0e}
+.vowel-chip.closed{background:#eaf3ff;border-color:#9cc0f2;color:#1d428a}
 .kind{display:inline-block;border-radius:999px;background:var(--lavender);color:var(--purple-dark);padding:6px 11px;font-size:.9rem;font-weight:800}
 .counter{font-size:.925rem;color:var(--muted);font-weight:750}
 .size-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:-4px 0 14px;font-size:.86rem;color:var(--muted);font-weight:700}
@@ -441,7 +448,27 @@ function turnFocus() {
   window.scrollTo(0,0);
 }
 
+function stopSpeech() {
+  try {
+    if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+  } catch {}
+}
+
+function speakRound(round) {
+  try {
+    if (!("speechSynthesis" in window)) return;
+    window.speechSynthesis.cancel();
+    const cleanStimulus = (round.item.stimulus || "").replaceAll("*", "").replaceAll("___", "espacio en blanco");
+    const text = [round.item.prompt, cleanStimulus].filter(Boolean).join(". ");
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = "es-ES";
+    utterance.rate = 0.94;
+    window.speechSynthesis.speak(utterance);
+  } catch {}
+}
+
 function home(focus = true) {
+  stopSpeech();
   grade = null;
   session = null;
   refreshTabs();
@@ -453,6 +480,7 @@ function home(focus = true) {
 }
 
 function openGrade(value) {
+  stopSpeech();
   grade = value;
   session = null;
   refreshTabs();
@@ -596,6 +624,7 @@ function reportMode(round) {
 }
 
 function renderRound() {
+  stopSpeech();
   const round = session.rounds[session.index];
   const {item,topic,banks} = round;
   const mode = reportMode(round);
@@ -622,14 +651,19 @@ function renderRound() {
     activity = '<p class="instruction">' + (item.type === "choice" ? "Elige una opción." : "Puedes marcar más de una opción.") + '</p>' +
       renderOptions(banks[0],item.type === "choice",banks[0].options.some(o => o.text.length > 36) ? "stack" : "");
   }
-  const sizes = session.id !== "repaso" ? sessionSizes(session.totalAvailable) : [];
+  const sizes = (!session.isMissedReview && session.id !== "repaso") ? sessionSizes(session.totalAvailable) : [];
   const sizeBar = sizes.length > 1 ? '<div class="size-bar" role="group" aria-label="Número de cuestiones de la tanda"><span>Tanda:</span>' +
     sizes.map(n => button("size", n === session.totalAvailable ? "Todas (" + n + ")" : n + " retos", "size-btn",
       ' data-value="' + n + '" aria-pressed="' + String(session.limit === n) + '"')).join("") + '</div>' : "";
+  const vowelGuide = (topic.id === "diptongo" || topic.id === "hiato")
+    ? '<div class="vowel-guide" aria-label="Guía de vocales abiertas y cerradas"><span class="vowel-chip open"><strong>Vocales abiertas:</strong> a · e · o</span><span class="vowel-chip closed"><strong>Vocales cerradas:</strong> i · u</span></div>'
+    : "";
+  const speakBtn = ("speechSynthesis" in window) ? button("speak","🔊 Escuchar","read-btn") : "";
   main.innerHTML = '<div class="worksheet"><section class="sheet">' +
-    '<div class="session-top"><span class="kind">' + esc(topic.name) + '</span><span class="counter">Reto ' + (session.index + 1) + ' de ' + session.rounds.length + '</span></div>' +
+    '<div class="session-top"><span class="kind">' + esc(topic.name) + (session.isMissedReview ? ' · Repaso' : '') + '</span><div class="session-meta">' + speakBtn + '<span class="counter">Reto ' + (session.index + 1) + ' de ' + session.rounds.length + '</span></div></div>' +
     sizeBar +
     '<div class="track" role="progressbar" aria-label="Retos terminados" aria-valuemin="0" aria-valuenow="' + session.index + '" aria-valuemax="' + session.rounds.length + '"><span style="width:' + (session.index / session.rounds.length * 100) + '%"></span></div>' +
+    vowelGuide +
     '<h1 tabindex="-1" data-aula-read="1">' + esc(item.prompt) + '</h1>' +
     (item.stimulus ? '<p class="stimulus" data-aula-read="2">' + highlight(item.stimulus) + '</p>' : "") + activity +
     '<div id="hint" class="hint"></div><div id="feedback" class="feedback" role="status" aria-live="polite" aria-atomic="true"></div>' +
@@ -638,7 +672,7 @@ function renderRound() {
     button("hint","Pista","secondary",' aria-expanded="false" aria-controls="hint"') +
     button("solution","Ver solución","plain"," hidden") + button("menu","Actividades","plain") + '</div></section>' +
     '<aside class="side"><h2>Actividades de ' + grade + '.º</h2>' +
-    [...topics[grade],reviewTopic].map(t => button("topic",esc(t.name),"", ' data-value="' + t.id + '"' + (t.id === session.id ? ' aria-current="true"' : ''))).join("") + '</aside></div>';
+    [...topics[grade],reviewTopic].map(t => button("topic",esc(t.name),"", ' data-value="' + t.id + '"' + (t.id === (session.originId || session.id) ? ' aria-current="true"' : ''))).join("") + '</aside></div>';
   if (item.type === "build") updateCompose(round);
   if (item.type === "pairs") updatePairing(round);
   if (item.type === "match") updateMatch(round);
@@ -874,21 +908,51 @@ function check(round) {
   main.querySelector('[data-action="solution"]').hidden = false;
 }
 
+function startMissedReview() {
+  if (!session?.missedRounds?.length) return;
+  const freshRounds = shuffle(session.missedRounds).map(r => makeRound(r.item, r.topic));
+  const originId = session.originId || session.id;
+  const originLimit = session.originLimit || session.limit;
+  const baseName = session.baseName || session.name;
+  session = {
+    id: originId,
+    originId,
+    originLimit,
+    baseName,
+    name: "Repaso de fallos · " + baseName,
+    rounds: freshRounds,
+    index: 0,
+    totalAvailable: freshRounds.length,
+    limit: freshRounds.length,
+    isMissedReview: true
+  };
+  renderRound();
+}
+
 function results() {
+  stopSpeech();
   const counts = {first:0,retry:0,shown:0};
   const byTopic = new Map();
+  const missedRounds = [];
   for (const round of session.rounds) {
     counts[round.outcome]++;
+    if (round.outcome !== "first") missedRounds.push(round);
     const entry = byTopic.get(round.topic.name) ?? {correct:0,total:0};
     entry.correct += Number(round.outcome !== "shown");
     entry.total++;
     byTopic.set(round.topic.name,entry);
   }
+  session.missedRounds = missedRounds;
+  const replayId = session.originId || session.id;
+  const replayLimit = session.originLimit || session.limit;
+  const reviewBtn = missedRounds.length
+    ? button("review-missed", "🔁 Repasar " + (missedRounds.length === 1 ? "el fallo (1)" : "los " + missedRounds.length + " fallos"), "secondary")
+    : "";
   main.innerHTML = '<section class="results"><p class="eyebrow">' + esc(session.name) + ' · ' + grade + '.º</p>' +
     '<h1 tabindex="-1">¡Actividad terminada!</h1>' +
     '<div class="stats"><div><strong>' + counts.first + '</strong>A la primera</div><div><strong>' + counts.retry + '</strong>Tras otro intento</div><div><strong>' + counts.shown + '</strong>Con la solución</div></div>' +
-    (session.id === "repaso" ? '<h2 class="section-title">Aciertos por contenido</h2><ul>' + [...byTopic].map(([name,x]) => '<li>' + esc(name) + ' · ' + x.correct + ' de ' + x.total + '</li>').join("") + '</ul>' : "") +
-    '<div class="controls">' + button("topic","Volver a practicar","primary",' data-value="' + session.id + '" data-limit="' + session.limit + '"') + button("menu","Actividades","plain") + '</div></section>';
+    (session.id === "repaso" && !session.isMissedReview ? '<h2 class="section-title">Aciertos por contenido</h2><ul>' + [...byTopic].map(([name,x]) => '<li>' + esc(name) + ' · ' + x.correct + ' de ' + x.total + '</li>').join("") + '</ul>' : "") +
+    '<div class="controls">' + reviewBtn + button("topic","Volver a practicar","primary",' data-value="' + replayId + '" data-limit="' + replayLimit + '"') + button("menu","Actividades","plain") + '</div></section>';
   turnFocus();
 }
 
@@ -905,7 +969,9 @@ main.addEventListener("click", event => {
   if (action === "menu") return openGrade(grade);
   if (action === "topic") return startTopic(value, control.dataset.limit ? Number(control.dataset.limit) : null);
   if (action === "size") return startTopic(session.id, Number(value));
+  if (action === "review-missed") return startMissedReview();
   const round = session.rounds[session.index];
+  if (action === "speak") return speakRound(round);
   if (["pick-pair","join-pair","remove-pair"].includes(action)) return handlePairing(round,control);
   if (["pick-match","remove-match"].includes(action)) return handleMatch(round,control);
   if (action === "option") {

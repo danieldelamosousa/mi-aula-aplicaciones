@@ -10,6 +10,11 @@
 .reveal-btn{margin:0 14px 14px;padding:9px 13px;border:1px solid #d7c7a0;border-radius:9px;background:#fff8e4;color:#6e4e10;font-size:12.5px;font-weight:700;width:calc(100% - 28px);text-align:center}
 .reveal-btn:hover{background:#faecc4}
 .eyebrow,.small-tag,.blocked-zone>span,.calc-foot,.screen-header,.screen-result,.session-stat div>span,.history-row small{font-size:max(12px,1em)}
+.session-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+.alt-path-btn{background:#fffef9;color:var(--green);border:1px solid #b8ccb9;border-radius:9px;padding:11px 14px;font-weight:600;font-size:13px}
+.alt-path-btn:hover{background:#eef4ea;border-color:var(--green)}
+.alt-paths-note{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:#eef5ec;border:1px solid #d1e2cd;font-size:12.5px;color:#264b42;line-height:1.5}
+.alt-paths-note strong{color:var(--green)}
 </style>
 </head>
 <body>
@@ -41,9 +46,10 @@
 <div class="keypad" id="keypad"></div>
 <div class="calc-foot"><span class="key-legend"></span> Puedes repetir las teclas disponibles</div></div>
 <div id="feedback" class="feedback" role="status" aria-live="polite"><span class="feedback-icon">✦</span><p>No hay prisa. Cada intento te acerca.</p></div>
+<div id="altPathsBox" class="alt-paths-note" hidden></div>
 </section>
 </div>
-<section class="session-bar" aria-label="Progreso de la sesión"><div class="session-stat"><span class="star-wrap"><svg><use href="#star"/></svg></span><div><strong id="solved">0 retos resueltos</strong><span>¡Sigue explorando!</span></div></div><div class="session-progress" id="progress" aria-label="Progreso hacia cinco retos"></div><button id="nextBtn" class="next-btn">Otro reto <svg><use href="#arrow"/></svg></button></section>
+<section class="session-bar" aria-label="Progreso de la sesión"><div class="session-stat"><span class="star-wrap"><svg><use href="#star"/></svg></span><div><strong id="solved">0 retos resueltos</strong><span>¡Sigue explorando!</span></div></div><div class="session-progress" id="progress" aria-label="Progreso hacia cinco retos"></div><div class="session-actions"><button id="altPathBtn" type="button" class="alt-path-btn" hidden>Buscar otro camino</button><button id="nextBtn" class="next-btn">Otro reto <svg><use href="#arrow"/></svg></button></div></section>
 <section class="history-section"><button id="historyBtn" class="plain">Mis caminos <span id="historyCount">(0)</span> <span aria-hidden="true">⌄</span></button><div id="history" hidden><p class="empty-history">Aquí aparecerán los retos que consigas resolver.</p></div></section>
 <footer><span>2.º ciclo de Primaria</span><span>Muchos caminos. Un mismo objetivo.</span><span>Sin cronómetro · A tu ritmo</span></footer>
 </main>
@@ -146,7 +152,9 @@
   if(puzzle.level&&expression.match(/\d+/g).some(n=>n.length>levels[puzzle.level].digits))return {ok:false,message:'Revisa el número de cifras permitido en este nivel.'};
   if(value.count>puzzle.maxOps)return {ok:false,message:'Has usado demasiadas operaciones. Busca un camino más corto.'};
   if(value.hasNegativeSubtotal)return {ok:false,message:'Busca un camino sin resultados negativos.'};
-  return {...value,ok:value.result===puzzle.target,message:value.result===puzzle.target?'¡Objetivo conseguido!':`Has llegado a ${value.result}. Puedes revisar tu camino y volver a probar.`};
+  const diff=puzzle.target-value.result;
+  const proximity=diff>0?`te faltan ${diff} para llegar a ${puzzle.target}`:`te pasas por ${Math.abs(diff)} de ${puzzle.target}`;
+  return {...value,ok:value.result===puzzle.target,message:value.result===puzzle.target?'¡Objetivo conseguido!':`Has llegado a ${value.result} (${proximity}). Revisa tu camino y vuelve a probar.`};
  }
  const api={levels,operations,challengeConfig,evaluate,generate,validate};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.CalculatorCore=api;
 })(typeof window!=='undefined'?window:globalThis);
@@ -159,7 +167,7 @@
  const symbols={'-':'−','*':'×'};
  const formatExpression=value=>value.replace(/[+*-]/g,op=>' '+(symbols[op]||op)+' ');
  const isBlocked=key=>puzzle.blocked.includes(key)||(/[+*-]/.test(key)&&!core.operations[activeConfig.operations].includes(key));
- let config={level:'auto',operations:'all',maxOps:3},activeConfig,puzzle,expression='',won=false,hint=0,round=0,attempts=0,history=[],progressSolved=0,recentTargets=[];
+ let config={level:'auto',operations:'all',maxOps:3},activeConfig,puzzle,expression='',won=false,hint=0,round=0,attempts=0,history=[],progressSolved=0,recentTargets=[],foundPaths=[];
  try{const saved=JSON.parse(localStorage.getItem('blockedCalculatorConfigV2'));if(saved&&Object.hasOwn(core.operations,saved.operations)&&[1,2,3,4].includes(saved.maxOps)){config.operations=saved.operations;config.maxOps=saved.maxOps;}}catch{}
  const svg=id=>`<svg aria-hidden="true"><use href="#${id}"/></svg>`;
  function updateStageNote(){
@@ -187,7 +195,7 @@
  function newPuzzle(){
   activeConfig=core.challengeConfig(config,progressSolved);
   puzzle=core.generate(activeConfig,Math.random,recentTargets);recentTargets.push(puzzle.target);recentTargets=recentTargets.slice(-20);
-  expression='';won=false;hint=0;attempts=0;round++;
+  expression='';won=false;hint=0;attempts=0;round++;foundPaths=[];
   window.Aula?.begin(
    'calculo',
    `Objetivo ${puzzle.target} · Teclas bloqueadas: ${puzzle.blocked.join(', ')}`,
@@ -202,6 +210,7 @@
   $('blockedChips').replaceChildren(...puzzle.blocked.map(d=>{const el=document.createElement('span');el.textContent=d;return el;}));
   $('blockedChips').setAttribute('data-aula-read-text','Teclas bloqueadas: '+puzzle.blocked.join(', '));
   $('hintText').hidden=true;$('hintText').textContent='';$('hintBtn').querySelector('span').textContent='Necesito una pista';$('hintBtn').disabled=false;$('revealBtn').hidden=true;
+  $('altPathBtn').hidden=true;$('altPathsBox').hidden=true;$('altPathsBox').textContent='';
   $('result').textContent='¿Cómo llegarás al objetivo?';$('nextBtn').innerHTML='Otro reto '+svg('arrow');
   message('No hay prisa. Cada intento te acerca.');drawExpression();renderKeys();
  }
@@ -222,6 +231,12 @@
   }
   $('result').textContent='Pulsa = para comprobar';drawExpression();
  }
+ function renderFoundPaths(){
+  if(!foundPaths.length){$('altPathsBox').hidden=true;return;}
+  $('altPathsBox').hidden=false;
+  const label=foundPaths.length===1?'Camino encontrado: ':'Caminos distintos encontrados ('+foundPaths.length+'): ';
+  $('altPathsBox').innerHTML='<strong>'+label+'</strong>'+foundPaths.map(p=>formatExpression(p)+' = '+puzzle.target).join(' · ');
+ }
  function check(){
   if(won)return;
   const answer=core.validate(expression,puzzle);
@@ -230,15 +245,48 @@
    attempts++;
    $('result').textContent='= '+answer.result.toLocaleString('es-ES');
   }
+  if(answer.ok&&foundPaths.includes(expression)){
+   message('Ese camino ya lo habías encontrado. Prueba con otras operaciones o números distintos.','retry');
+   return;
+  }
   message(answer.message,answer.ok?'success':'retry');
-  if(answer.ok){won=true;if(config.level==='auto')progressSolved++;history.unshift({target:puzzle.target,expression,result:answer.result,attempts,hints:hint});renderHistory();updateStageNote();drawExpression();renderKeys();$('hintBtn').disabled=true;$('revealBtn').hidden=true;$('nextBtn').innerHTML='Siguiente reto '+svg('arrow');if(config.level==='auto'&&progressSolved===5)message('¡Conseguidos los primeros cinco! En el siguiente reto pasamos a 3 cifras.','success');celebrate();}
+  if(answer.ok){
+   const isFirstPath=foundPaths.length===0;
+   foundPaths.push(expression);
+   won=true;
+   if(isFirstPath){
+    if(config.level==='auto')progressSolved++;
+    history.unshift({target:puzzle.target,expressions:[expression],result:answer.result,attempts,hints:hint});
+   }else if(history[0]&&history[0].target===puzzle.target){
+    history[0].expressions.push(expression);
+   }
+   renderHistory();renderFoundPaths();updateStageNote();drawExpression();renderKeys();
+   $('hintBtn').disabled=true;$('revealBtn').hidden=true;
+   $('altPathBtn').hidden=false;
+   $('nextBtn').innerHTML='Siguiente reto '+svg('arrow');
+   if(!isFirstPath){
+    message(`¡Fantástico! Ya has descubierto ${foundPaths.length} caminos distintos para llegar a ${puzzle.target}.`,'success');
+   }else if(config.level==='auto'&&progressSolved===5){
+    message('¡Conseguidos los primeros cinco! En el siguiente reto pasamos a 3 cifras.','success');
+   }
+   celebrate();
+  }
+ }
+ function startAnotherPath(){
+  if(!foundPaths.length)return;
+  won=false;expression='';
+  $('altPathBtn').hidden=true;
+  $('result').textContent='Busca una operación diferente';
+  message('¡Nuevo desafío con el mismo objetivo! Intenta llegar a '+puzzle.target+' por otro camino.');
+  drawExpression();renderKeys();
  }
  function renderHistory(){
+  const totalPaths=history.reduce((acc,item)=>acc+item.expressions.length,0);
   $('solved').textContent=history.length+' '+(history.length===1?'reto resuelto':'retos resueltos');$('historyCount').textContent='('+history.length+')';
-  $('history').replaceChildren();history.forEach(item=>{const row=document.createElement('div');row.className='history-row';const n=document.createElement('strong');n.textContent=item.target;const exp=document.createElement('span');exp.textContent=formatExpression(item.expression)+' = '+item.result;const tag=document.createElement('small');tag.textContent=`${item.attempts} ${item.attempts===1?'intento':'intentos'} · ${item.hints? 'con pistas':'sin pistas'}`;row.append(n,exp,tag);$('history').append(row);});
+  $('history').replaceChildren();history.forEach(item=>{const row=document.createElement('div');row.className='history-row';const n=document.createElement('strong');n.textContent=item.target;const exp=document.createElement('span');exp.textContent=item.expressions.map(e=>formatExpression(e)+' = '+item.result).join('  |  ');const tag=document.createElement('small');const extra=item.expressions.length>1?` · ${item.expressions.length} caminos`:'';tag.textContent=`${item.attempts} ${item.attempts===1?'intento':'intentos'} · ${item.hints?'con pistas':'sin pistas'}${extra}`;row.append(n,exp,tag);$('history').append(row);});
   $('progress').replaceChildren();for(let i=0;i<5;i++){const dot=document.createElement('i');dot.className=i<Math.min(history.length,5)?'filled':'';$('progress').append(dot);}
   $('progress').setAttribute('aria-label',`${history.length} retos resueltos; primera meta: cinco`);
-  if(history.length>=5)document.querySelector('.session-stat div>span').textContent='¡Cinco retos y más allá!';
+  if(history.length>=5)document.querySelector('.session-stat div>span').textContent=`¡Meta superada! ${totalPaths} ${totalPaths===1?'camino descubierto':'caminos descubiertos'}`;
  }
  function showHint(){
   if(won||hint>=2)return;
@@ -261,7 +309,7 @@
  function celebrate(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<35;i++){const bit=document.createElement('i');bit.className='confetti-bit';bit.style.left=Math.random()*100+'%';bit.style.background=['#f7d66d','#3d8870','#a2ba87','#e6a37a'][i%4];bit.style.animationDelay=Math.random()*.4+'s';$('confetti').append(bit);setTimeout(()=>bit.remove(),2400);}}
  $('clearBtn').onclick=()=>{if(won)return;expression='';drawExpression();$('result').textContent='Un nuevo camino, el mismo objetivo.';message('Empieza de nuevo. Puedes probar todas las veces que quieras.');};
  $('backBtn').onclick=()=>{if(won)return;expression=expression.slice(0,-1);drawExpression();$('result').textContent='Pulsa = para comprobar';};
- $('hintBtn').onclick=showHint;$('revealBtn').onclick=revealSolution;$('nextBtn').onclick=newPuzzle;
+ $('hintBtn').onclick=showHint;$('revealBtn').onclick=revealSolution;$('altPathBtn').onclick=startAnotherPath;$('nextBtn').onclick=newPuzzle;
  $('settingsBtn').onclick=()=>{const form=$('settingsForm');form.elements.level.value=config.level;form.elements.operations.value=config.operations;form.elements.maxOps.value=String(config.maxOps);$('settingsDialog').showModal();};
  $('settingsForm').onsubmit=event=>{event.preventDefault();const data=new FormData(event.currentTarget),level=data.get('level');if(config.level!=='auto'&&level==='auto')progressSolved=0;config={level,operations:data.get('operations'),maxOps:Number(data.get('maxOps'))};try{localStorage.setItem('blockedCalculatorConfigV2',JSON.stringify({operations:config.operations,maxOps:config.maxOps}));}catch{}$('settingsDialog').close();newPuzzle();};
  $('helpBtn').onclick=()=>$('helpDialog').showModal();

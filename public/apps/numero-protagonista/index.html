@@ -93,6 +93,15 @@
   .ramp-dot:first-of-type{left:calc(100% / 6)}
   .ramp-dot:nth-of-type(2){top:14%;left:50%;background:var(--gold);border:2px solid #204790;width:14px;height:14px}
   .ramp-dot:last-of-type{left:calc(500% / 6)}
+  .ramp-marker{position:absolute;transform:translate(-50%,-115%);padding:.15rem .48rem;border-radius:999px;background:#153784;color:#ffe581;font-size:.82rem;font-weight:850;font-variant-numeric:tabular-nums;white-space:nowrap;box-shadow:0 3px 8px #10285844;z-index:2}
+  .ramp-marker::after{content:"";position:absolute;left:50%;top:100%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#153784}
+  .step0-tools{display:flex;flex-wrap:wrap;gap:.55rem;margin-bottom:.85rem}
+  .dictation-btn[aria-pressed="true"]{background:#153784;color:#ffe581}
+  .result-summary{margin:1.25rem auto;padding:1rem 1.15rem;border-radius:15px;background:#f3f8ff;border:1px solid var(--line);text-align:left;display:grid;gap:.55rem;font-size:.95rem}
+  .result-summary h3{margin:0 0 .2rem;font-size:1rem;color:#153784}
+  .result-summary-row{display:flex;flex-wrap:wrap;gap:.35rem .7rem;align-items:baseline;border-top:1px dashed #d3e0f2;padding-top:.45rem}
+  .result-summary-row:first-of-type{border-top:0;padding-top:0}
+  .result-summary-row strong{color:#153784}
   .round-point{text-align:center;display:grid;font-size:.94rem;color:var(--muted)}
   .round-point strong{color:var(--ink);font-variant-numeric:tabular-nums;font-size:clamp(1rem,3.6vw,1.36rem);white-space:nowrap}
   .round-point-start{grid-area:3/1/4/2}
@@ -213,6 +222,7 @@
     <div class="sun" id="result-number"></div>
     <h2 id="result-title" tabindex="-1">¡Recorrido completado!</h2>
     <p class="instructions" id="result-message"></p>
+    <div id="result-summary" class="result-summary" hidden></div>
     <div class="actions">
       <button class="primary" id="new-number" type="button">Jugar con otro número</button>
       <button class="secondary" id="back-home" type="button">Elegir curso</button>
@@ -322,6 +332,7 @@ function start(grade) {
     target: drawNumber(grade, minVal),
     sunTarget: drawNumber("sun", grade === 2 ? 20 : 100),
     step: 0,
+    dictation: false,
     pages: activityNames.map(() => ({values: {}, solved: false})),
     scale: 10
   };
@@ -433,9 +444,10 @@ function renderActivity() {
   const layout = buildActivity(step, places, target);
   const displayedNumber = step === 5 ? sunTarget : target;
 
-  $("number-caption").textContent = step === 5 ? "Número del sol" : "Número protagonista";
-  $("target").textContent = numberFormat(displayedNumber);
-  $("target").setAttribute("aria-label", String(displayedNumber));
+  const hideDigits = step === 0 && session.dictation && !activePage.solved;
+  $("number-caption").textContent = step === 5 ? "Número del sol" : hideDigits ? "Número oculto (dictado)" : "Número protagonista";
+  $("target").textContent = hideDigits ? String(target).replace(/\d/g, "• ") .trim() : numberFormat(displayedNumber);
+  $("target").setAttribute("aria-label", hideDigits ? "Número oculto en modo dictado. Pulsa escuchar el número." : String(displayedNumber));
   $("activity-title").textContent = activityNames[step];
   $("instructions").textContent = layout.instruction;
   $("entry-panel").dataset.step = String(step);
@@ -448,9 +460,25 @@ function renderActivity() {
   $("meter").innerHTML = pages.map((page, index) =>
     '<span class="' + (index === step ? "current" : page.solved ? "done" : "") + '"></span>').join("");
 
-  if (step === 0 && $("speak-number")) {
-    $("speak-number").hidden = !("speechSynthesis" in window);
-    $("speak-number").addEventListener("click", () => speakText(numberInWords(target)));
+  if (step === 0) {
+    const speakBtn = $("speak-number");
+    const dictBtn = $("dictation-toggle");
+    const hasTts = "speechSynthesis" in window;
+    if (speakBtn) {
+      speakBtn.hidden = !hasTts;
+      speakBtn.addEventListener("click", () => speakText(numberInWords(target)));
+    }
+    if (dictBtn) {
+      dictBtn.hidden = !hasTts || activePage.solved;
+      dictBtn.setAttribute("aria-pressed", String(session.dictation));
+      dictBtn.textContent = session.dictation ? "👁 Mostrar número" : "🙈 Modo dictado (ocultar)";
+      dictBtn.addEventListener("click", () => {
+        saveAnswers();
+        session.dictation = !session.dictation;
+        renderActivity();
+        if (session.dictation) speakText(numberInWords(target));
+      });
+    }
   }
   if (step === 4) {
     $("scale").value = String(session.scale);
@@ -480,9 +508,14 @@ function buildActivity(step, places, target) {
   switch (step) {
     case 0:
       return {
-        instruction: "Escucha o observa el número de arriba y escríbelo con cifras.",
+        instruction: session.dictation
+          ? "Pulsa «Escuchar el número» y escríbelo con cifras sin mirar arriba."
+          : "Escucha o observa el número de arriba y escríbelo con cifras.",
         html: '<div class="single">' +
-          '<button type="button" class="secondary" id="speak-number" style="margin-bottom:.75rem;">🔊 Escuchar el número</button>' +
+          '<div class="step0-tools">' +
+          '<button type="button" class="secondary" id="speak-number">🔊 Escuchar el número</button>' +
+          '<button type="button" class="secondary dictation-btn" id="dictation-toggle" aria-pressed="false">🙈 Modo dictado (ocultar)</button>' +
+          '</div>' +
           field("number-answer", "Mi número") + "</div>",
         hint: "Empieza por la primera cifra y sigue de izquierda a derecha."
       };
@@ -536,6 +569,10 @@ function buildActivity(step, places, target) {
 
 function roundingClues(target, scale) {
   const lower = Math.floor(target / scale) * scale;
+  const ratio = Math.max(0, Math.min(1, (target - lower) / scale));
+  const leftPct = (100 / 6) + ratio * (400 / 6);
+  const peakFactor = 1 - Math.abs(ratio - 0.5) * 2;
+  const topPct = 86 - peakFactor * 72;
   const points = [
     ["start", "Inicio", lower],
     ["middle", "Punto medio", lower + scale / 2],
@@ -546,7 +583,8 @@ function roundingClues(target, scale) {
   ).join("");
   return labels + '<span class="round-ramp" aria-hidden="true">' +
     '<svg viewBox="0 0 600 100" preserveAspectRatio="none" focusable="false"><path d="M100 86 L300 14 L500 86"/></svg>' +
-    '<i class="ramp-dot"></i><i class="ramp-dot"></i><i class="ramp-dot"></i></span>';
+    '<i class="ramp-dot"></i><i class="ramp-dot"></i><i class="ramp-dot"></i>' +
+    '<span class="ramp-marker" style="left:' + leftPct.toFixed(2) + '%;top:' + topPct.toFixed(2) + '%">' + numberFormat(target) + '</span></span>';
 }
 
 function operation(value, target) {
@@ -744,8 +782,31 @@ $("previous").addEventListener("click", () => {
 $("next").addEventListener("click", () => {
   if (session.step === activityNames.length - 1) {
     showScreen("result");
-    $("result-number").textContent = numberFormat(session.sunTarget);
+    $("result-number").textContent = numberFormat(session.target);
     $("result-message").textContent = "Has completado las seis actividades de " + gradeLabelText(session.grade) + ".";
+    const summaryEl = $("result-summary");
+    const rounded = Math.round(session.target / session.scale) * session.scale;
+    const rays = Object.values(session.pages[5].values).filter(Boolean);
+    summaryEl.replaceChildren();
+    const h3 = document.createElement("h3");
+    h3.textContent = "Resumen de tu trabajo";
+    summaryEl.append(h3);
+    const rows = [
+      ["Número protagonista", numberFormat(session.target) + " (" + numberInWords(session.target) + ")"],
+      ["Redondeo", numberFormat(rounded)],
+      ["Número sol (" + numberFormat(session.sunTarget) + ")", rays.join(" · ")]
+    ];
+    rows.forEach(([label, val]) => {
+      const row = document.createElement("div");
+      row.className = "result-summary-row";
+      const strong = document.createElement("strong");
+      strong.textContent = label + ":";
+      const span = document.createElement("span");
+      span.textContent = val;
+      row.append(strong, span);
+      summaryEl.append(row);
+    });
+    summaryEl.hidden = false;
     focusHeading("result-title");
     return;
   }

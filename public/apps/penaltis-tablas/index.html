@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#101e20">
-<meta name="description" content="Practica las tablas del 1 al 9 con penaltis y grupos de pelotas para formar sumas repetidas.">
+<meta name="description" content="Practica las tablas del 1 al 10 con penaltis y grupos de pelotas para formar sumas repetidas.">
 <title>Penaltis de las tablas</title>
 <style>
   :root {
@@ -38,11 +38,13 @@
   h1, h2, p { margin: 0; }
   h1 { font-size: clamp(1.65rem, 4.15vw, 2.65rem); line-height: 1.03; letter-spacing: -.045em; }
   .subtitle { color: var(--muted); margin-top: 6px; font-size: 1rem; }
-  .restart {
+  .mast-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+  .restart, .stats-btn {
     padding: 9px 14px; background: #1c302e; border: 1px solid #4e665e; border-radius: 10px;
-    font-size: .9rem; font-weight: 700; white-space: nowrap;
+    font-size: .9rem; font-weight: 700; white-space: nowrap; min-height: 40px;
   }
-  .restart:hover { background: #2d4640; }
+  .restart:hover, .stats-btn:hover { background: #2d4640; border-color: #7ea392; }
+  .stats-btn { color: var(--lime); }
   .scoreboard {
     display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1px; margin: 0 0 13px;
     padding: 1px; overflow: hidden; background: var(--line); border-radius: 15px;
@@ -162,11 +164,16 @@
     font: 700 .8rem system-ui, sans-serif; color: #f2f6e9; background: #0f322ae8; border: 1px solid #88a38a8c;
   }
   .answer.kicked .ball { opacity: .27; }
+  .answer.resolved-correct .ball {
+    opacity: 1;
+    box-shadow: 0 6px 0 #0d3429, 0 0 0 4px var(--lime), 0 0 20px #d5f96d66;
+  }
   .flying { position: absolute; z-index: 6; pointer-events: none; transform-origin: center; box-shadow: 0 4px 11px #061d29b0; }
   .result {
     position: absolute; z-index: 7; inset: auto 0 0; min-height: 73px;
-    display: flex; align-items: center; justify-content: center; text-align: center; gap: 20px;
+    display: flex; align-items: center; justify-content: center; text-align: center; gap: 14px 20px;
     padding: 9px 17px; color: var(--ink); background: #142f2cf5; border-top: 1px solid #508167;
+    flex-wrap: wrap;
   }
   .result strong { display: block; font-size: 1.15rem; }
   .result.goal-message strong { color: var(--lime); }
@@ -177,6 +184,67 @@
     font-weight: 900; min-height: 43px; flex-shrink: 0;
   }
   .continue:hover { background: #eafca7; }
+  .sync-link, .hint-shot {
+    border: 1px solid #6b9a84; border-radius: 10px; background: #1b3b34; color: var(--ink);
+    padding: 9px 13px; font-size: .9rem; font-weight: 800; min-height: 41px; flex-shrink: 0;
+    white-space: nowrap;
+  }
+  .sync-link:hover, .hint-shot:hover { background: #295349; border-color: var(--lime); color: var(--lime); }
+  .hint-shot { border-color: #9e8a4c; background: #2c2d1f; color: var(--gold); }
+  .hint-shot:hover { background: #3e3e27; border-color: var(--gold); color: #ffe39e; }
+  .result-actions { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+  .sums-task .sync-link { margin-left: auto; }
+  .stats-dialog {
+    width: min(640px, calc(100% - 28px)); max-height: 90dvh; overflow: auto;
+    padding: 24px; border: 1px solid #4c7462; border-radius: 20px;
+    background: #132524; color: var(--ink); box-shadow: 0 24px 60px #050f0ecc;
+  }
+  .stats-dialog::backdrop { background: #071212bf; backdrop-filter: blur(4px); }
+  .stats-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+  .stats-head h2 { font-size: 1.45rem; letter-spacing: -.03em; }
+  .stats-close {
+    width: 38px; height: 38px; border-radius: 10px; border: 1px solid #4e665e;
+    background: #1c302e; color: var(--ink); font-size: 1.35rem; line-height: 1;
+  }
+  .stats-close:hover { background: #2d4640; }
+  .stats-banner {
+    padding: 12px 14px; margin-bottom: 14px; border-radius: 12px;
+    border: 1px solid #59876d; background: #1a382e; color: var(--ink); font-size: .95rem;
+  }
+  .stats-banner strong { color: var(--lime); display: block; margin-bottom: 3px; font-size: 1.05rem; }
+  .stats-lead { color: var(--muted); font-size: .92rem; margin-bottom: 12px; }
+  .heatmap-grid {
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px;
+  }
+  .heat-cell {
+    display: grid; gap: 3px; justify-items: center; text-align: center;
+    padding: 10px 6px; border-radius: 11px; border: 1px solid #3c5951; background: #182d2b;
+  }
+  .heat-cell strong { font-size: 1.05rem; }
+  .heat-cell .heat-pct { font-size: .88rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .heat-cell .heat-meta { font-size: .75rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .heat-cell.good { background: #1a3f2d; border-color: #6ab978; }
+  .heat-cell.good .heat-pct { color: var(--lime); }
+  .heat-cell.mid { background: #3b351b; border-color: #c69f44; }
+  .heat-cell.mid .heat-pct { color: var(--gold); }
+  .heat-cell.weak { background: #412124; border-color: #d67676; }
+  .heat-cell.weak .heat-pct { color: #ffb3b0; }
+  .missed-box {
+    padding: 12px 14px; border-radius: 12px; border: 1px solid #39554d; background: #172b2a; margin-bottom: 16px;
+  }
+  .missed-box h3 { margin: 0 0 8px; font-size: .95rem; color: var(--gold); }
+  .missed-list { display: flex; flex-wrap: wrap; gap: 7px; }
+  .missed-item {
+    padding: 5px 10px; border-radius: 8px; background: #263d39; border: 1px solid #527369;
+    font-size: .88rem; font-weight: 700; font-variant-numeric: tabular-nums;
+  }
+  .stats-actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; }
+  .stats-secondary {
+    padding: 9px 13px; border-radius: 10px; border: 1px solid #4e665e; background: #1c302e;
+    color: var(--muted); font-size: .88rem; font-weight: 700; min-height: 41px;
+  }
+  .stats-secondary:hover { background: #2d4640; color: var(--ink); }
+  @media (max-width: 520px) { .heatmap-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
   .rules {
     display: flex; flex-wrap: wrap; justify-content: space-between; gap: 7px 18px;
     padding: 12px 3px 0; font-size: .9rem; color: var(--muted);
@@ -390,27 +458,25 @@
         <p class="subtitle">Practica las tablas de multiplicar</p>
       </div>
     </div>
-    <button class="restart" id="restart" type="button">Reiniciar</button>
+    <div class="mast-actions">
+      <button class="stats-btn" id="open-stats" type="button">Mapa de tablas</button>
+      <button class="restart" id="restart" type="button">Reiniciar</button>
+    </div>
   </header>
 
-  <div class="mode-tabs" role="tablist" aria-label="Modos de práctica">
-    <button class="mode-tab" id="tab-shots" type="button" role="tab" aria-selected="true" aria-controls="panel-shots">Penaltis</button>
-    <button class="mode-tab" id="tab-sums" type="button" role="tab" aria-selected="false" aria-controls="panel-sums" tabindex="-1">Sumas repetidas</button>
-  </div>
-
-  <div id="panel-shots" role="tabpanel" aria-labelledby="tab-shots">
   <details class="shot-settings" id="shot-settings">
     <summary>Modo de juego <span id="active-shot-mode">· Desafío (tablas del 1 al 10)</span></summary>
     <div class="shots-settings-body">
-      <fieldset aria-label="Modo de Penaltis">
+      <fieldset aria-label="Modo de juego">
         <div class="shot-mode-choices">
           <label class="shot-mode-choice"><input type="radio" name="shot-mode" id="mode-challenge" checked>Desafío</label>
           <label class="shot-mode-choice"><input type="radio" name="shot-mode" id="mode-practice">Elegir tablas</label>
+          <label class="shot-mode-choice"><input type="checkbox" id="mode-sprint">Reto de 10 tiros</label>
           <label class="shot-mode-choice"><input type="checkbox" id="mode-training">Entrenamiento (sin perder vidas)</label>
         </div>
       </fieldset>
       <fieldset id="shot-table-picker" hidden>
-        <legend>Selecciona una o varias tablas (se aplican a Penaltis y a Sumas repetidas)</legend>
+        <legend>Selecciona una o varias tablas (sincronizadas entre Penaltis y Sumas repetidas)</legend>
         <div class="table-picks">
           <label class="table-pick"><input type="checkbox" value="1">1</label>
           <label class="table-pick"><input type="checkbox" value="2">2</label>
@@ -427,14 +493,21 @@
       <button type="button" class="continue" id="start-shot-mode">Empezar partida</button>
     </div>
   </details>
+
   <dl class="scoreboard">
-    <div class="stat"><dt>Nivel</dt><dd id="level">1</dd></div>
+    <div class="stat"><dt id="level-label">Nivel</dt><dd id="level">1</dd></div>
     <div class="stat"><dt>Goles</dt><dd id="goals">0</dd></div>
     <div class="stat"><dt>Vidas</dt><dd class="hearts" id="lives" aria-label="3 de 3 vidas">
       <span class="heart" aria-hidden="true">♥</span><span class="heart" aria-hidden="true">♥</span><span class="heart" aria-hidden="true">♥</span>
     </dd></div>
   </dl>
 
+  <div class="mode-tabs" role="tablist" aria-label="Modos de resolución sincronizados">
+    <button class="mode-tab" id="tab-shots" type="button" role="tab" aria-selected="true" aria-controls="panel-shots">Penaltis</button>
+    <button class="mode-tab" id="tab-sums" type="button" role="tab" aria-selected="false" aria-controls="panel-sums" tabindex="-1">Sumas repetidas</button>
+  </div>
+
+  <div id="panel-shots" role="tabpanel" aria-labelledby="tab-shots">
   <section class="arena" id="arena" aria-label="Campo de penaltis">
     <div class="stands" aria-hidden="true"><i class="lamps left"></i><i class="lamps right"></i></div>
     <div class="turf" aria-hidden="true"></div>
@@ -446,23 +519,22 @@
     <div class="result" id="result">
       <div role="status" aria-live="polite" aria-atomic="true">
         <strong id="message">Chuta la pelota con el resultado correcto</strong>
-        <span id="detail">También puedes usar las teclas del 1 al 5.</span>
+        <span id="detail">También puedes usar las teclas del 1 al 5 o resolverla con sumas repetidas.</span>
       </div>
-      <button type="button" class="continue" id="continue" hidden>Siguiente tiro</button>
+      <div class="result-actions">
+        <button type="button" class="hint-shot" id="shot-hint">💡 Pista</button>
+        <button type="button" class="sync-link" id="open-sums">Resolver con sumas repetidas</button>
+        <button type="button" class="continue" id="continue" hidden>Siguiente tiro</button>
+      </div>
     </div>
   </section>
-
-  <div class="rules">
-    <p><span class="life-icon" aria-hidden="true">♥</span><span id="rules-lives">Recuperas 1 vida al superar cada 5 niveles, hasta un máximo de 3.</span></p>
-    <p>Cada gol te lleva al siguiente nivel.</p>
-  </div>
   </div>
 
   <section class="sums-panel" id="panel-sums" role="tabpanel" aria-labelledby="tab-sums" hidden>
     <header class="sums-task">
       <h2 class="sums-equation" id="sums-equation" tabindex="-1" data-aula-read="1"></h2>
       <p id="sums-instruction" data-aula-read="2"></p>
-      <span id="sums-tables-badge" style="margin-left:auto;padding:5px 10px;border-radius:999px;background:#112b2d;border:1px solid #5d8d70;color:#d5f96d;font-size:.82rem;font-weight:700;">Tablas del 1 al 10</span>
+      <button type="button" class="sync-link" id="go-to-shots">Ir a Penaltis →</button>
     </header>
     <div class="sums-board">
       <p class="sr-only" id="rings-keyboard">Si usas el teclado, pulsa la tecla más en un aro para colocar las pelotas del centro.</p>
@@ -506,17 +578,71 @@
       </fieldset>
       <button type="button" class="continue" id="sums-check" disabled>Comprobar total</button>
       <p class="sums-feedback" id="sums-feedback" role="status" aria-atomic="true">Comprueba los aros para usar el teclado.</p>
-      <button type="button" class="continue" id="sums-next" hidden>Otra multiplicación</button>
+      <button type="button" class="continue" id="sums-next" hidden>Siguiente multiplicación</button>
     </div>
   </section>
+
+  <div class="rules">
+    <p><span class="life-icon" aria-hidden="true">♥</span><span id="rules-lives">Recuperas 1 vida al superar cada 10 niveles, hasta un máximo de 3.</span></p>
+    <p>Resuelve cada multiplicación desde Penaltis o desde Sumas repetidas: ambos modos están sincronizados.</p>
+  </div>
 </main>
+<dialog class="stats-dialog" id="stats-dialog" aria-labelledby="stats-title">
+  <div class="stats-head">
+    <div>
+      <h2 id="stats-title">Mapa de tablas (1 al 10)</h2>
+      <p class="stats-lead" id="stats-lead">Aciertos acumulados por tabla. Las multiplicaciones falladas vuelven a salir para reforzarlas.</p>
+    </div>
+    <button type="button" class="stats-close" id="close-stats" aria-label="Cerrar mapa de tablas">×</button>
+  </div>
+  <div class="stats-banner" id="stats-banner" hidden></div>
+  <div class="heatmap-grid" id="heatmap-grid" aria-label="Precisión por tabla de multiplicar"></div>
+  <div class="missed-box" id="missed-box">
+    <h3>Multiplicaciones para repasar</h3>
+    <div class="missed-list" id="missed-list"></div>
+  </div>
+  <div class="stats-actions">
+    <button type="button" class="continue" id="practice-weak">Practicar tablas falladas</button>
+    <button type="button" class="stats-secondary" id="reset-stats">Borrar historial</button>
+  </div>
+</dialog>
 <script>
+(() => {
   'use strict';
 
   const byId = (id) => document.getElementById(id);
+
+  // Shared controls & scoreboard
+  const tabs = [byId('tab-shots'), byId('tab-sums')];
+  const shotsPanel = byId('panel-shots');
+  const sumsPanel = byId('panel-sums');
+  const levelLabel = byId('level-label');
   const levelDisplay = byId('level');
   const goalsDisplay = byId('goals');
   const livesDisplay = byId('lives');
+  const shotSettings = byId('shot-settings');
+  const challengeRadio = byId('mode-challenge');
+  const practiceRadio = byId('mode-practice');
+  const sprintCheckbox = byId('mode-sprint');
+  const trainingCheckbox = byId('mode-training');
+  const rulesLives = byId('rules-lives');
+  const tablePicker = byId('shot-table-picker');
+  const tableCheckboxes = Array.from(tablePicker.querySelectorAll('input'));
+  const startShotMode = byId('start-shot-mode');
+  const activeShotMode = byId('active-shot-mode');
+  const openSumsButton = byId('open-sums');
+  const shotHintButton = byId('shot-hint');
+  const goToShotsButton = byId('go-to-shots');
+  const openStatsButton = byId('open-stats');
+  const statsDialog = byId('stats-dialog');
+  const closeStatsButton = byId('close-stats');
+  const statsBanner = byId('stats-banner');
+  const heatmapGrid = byId('heatmap-grid');
+  const missedList = byId('missed-list');
+  const practiceWeakButton = byId('practice-weak');
+  const resetStatsButton = byId('reset-stats');
+
+  // Penaltis DOM
   const problem = byId('problem');
   const choices = byId('choices');
   const arena = byId('arena');
@@ -526,24 +652,189 @@
   const message = byId('message');
   const detail = byId('detail');
   const continueButton = byId('continue');
-  const shotsPanel = byId('panel-shots');
-  const shotSettings = byId('shot-settings');
-  const challengeRadio = byId('mode-challenge');
-  const practiceRadio = byId('mode-practice');
-  const trainingCheckbox = byId('mode-training');
-  const rulesLives = byId('rules-lives');
-  const tablePicker = byId('shot-table-picker');
-  const tableCheckboxes = Array.from(tablePicker.querySelectorAll('input'));
-  const startShotMode = byId('start-shot-mode');
-  const activeShotMode = byId('active-shot-mode');
+
+  // Sumas repetidas DOM
+  const equation = byId('sums-equation');
+  const instruction = byId('sums-instruction');
+  const circles = byId('sums-groups');
+  const addition = byId('sums-addition');
+  const checkGroups = byId('sums-check-groups');
+  const progress = byId('sums-progress');
+  const tray = byId('ball-tray');
+  const batchBalls = tray.firstElementChild;
+  const batchControls = byId('batch-controls');
+  const batchCount = byId('batch-count');
+  const batchMinus = byId('batch-minus');
+  const batchPlus = byId('batch-plus');
+  const groupActions = byId('group-actions');
+  const selection = byId('ring-selection');
+  const removeBall = byId('remove-group-ball');
+  const clearGroup = byId('clear-group');
+  const pad = byId('sums-pad');
+  const display = byId('sums-display');
+  const check = byId('sums-check');
+  const feedback = byId('sums-feedback');
+  const next = byId('sums-next');
+
+  // Shared game state
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const maxLives = 3;
+  const sprintLength = 10;
+  const statsStorageKey = 'penaltisTablasStatsV1';
   const challengeTables = tableNumbers(10);
   let activeShotTables = challengeTables;
   let trainingMode = false;
-  let onTablesChanged = null;
-  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
-  const maxLives = 3;
+  let sprintMode = false;
+  let sprintAttempted = 0;
+  let activeTab = 0; // 0 = Penaltis, 1 = Sumas repetidas
   let lives, goals, question, deck, lastQuestion;
-  let phase, animations = [], shotBall, revision = 0;
+  let phase = 'ready'; // 'ready' | 'shooting' | 'feedback' | 'over'
+  let animations = [], shotBall = null, revision = 0;
+
+  // Persistent stats for heatmap & adaptive review
+  function emptyStats() {
+    const tables = {};
+    for (let t = 1; t <= 10; t++) tables[t] = { ok: 0, total: 0 };
+    return { tables, missed: {} };
+  }
+  function loadStats() {
+    try {
+      const raw = JSON.parse(localStorage.getItem(statsStorageKey));
+      if (!raw || typeof raw !== 'object') return emptyStats();
+      const base = emptyStats();
+      for (let t = 1; t <= 10; t++) {
+        if (raw.tables?.[t]) {
+          base.tables[t] = {
+            ok: Number(raw.tables[t].ok) || 0,
+            total: Number(raw.tables[t].total) || 0,
+          };
+        }
+      }
+      if (raw.missed && typeof raw.missed === 'object') {
+        Object.entries(raw.missed).forEach(([k, v]) => {
+          if (/^\d+x\d+$/.test(k) && Number(v) > 0) base.missed[k] = Number(v);
+        });
+      }
+      return base;
+    } catch {
+      return emptyStats();
+    }
+  }
+  let stats = loadStats();
+  function saveStats() {
+    try { localStorage.setItem(statsStorageKey, JSON.stringify(stats)); } catch {}
+  }
+  function recordFactOutcome(a, b, ok) {
+    if (stats.tables[a]) {
+      stats.tables[a].total++;
+      if (ok) stats.tables[a].ok++;
+    }
+    const key = a + 'x' + b;
+    if (ok) {
+      if (stats.missed[key]) {
+        stats.missed[key]--;
+        if (stats.missed[key] <= 0) delete stats.missed[key];
+      }
+    } else {
+      stats.missed[key] = (stats.missed[key] || 0) + 1;
+      // Adaptive spaced repetition: re-insert missed fact 2-3 turns ahead
+      const insertPos = Math.max(0, deck.length - 3);
+      deck.splice(insertPos, 0, { a, b });
+    }
+    saveStats();
+  }
+  function buildStrategyHint(a, b) {
+    if (a === 1 || b === 1) return 'Pista: cualquier número multiplicado por 1 se queda igual.';
+    if (a === 10 || b === 10) return 'Pista: multiplicar por 10 es añadir un 0 al final.';
+    if (a === 2 || b === 2) {
+      const n = a === 2 ? b : a;
+      return 'Pista: multiplicar por 2 es el doble: ' + n + ' + ' + n + '.';
+    }
+    if (a === 5 || b === 5) {
+      const n = a === 5 ? b : a;
+      return 'Pista: multiplicar por 5 es la mitad de ' + n + ' × 10 (' + (n * 10) + ').';
+    }
+    if (a === 9 || b === 9) {
+      const n = a === 9 ? b : a;
+      return 'Pista: ' + n + ' × 9 es como ' + n + ' × 10 (' + (n * 10) + ') menos ' + n + '.';
+    }
+    if (a === 4 || b === 4) {
+      const n = a === 4 ? b : a;
+      return 'Pista: multiplicar por 4 es el doble del doble: el doble de ' + n + ' es ' + (n * 2) + ', ¿y su doble?';
+    }
+    if (b > 5) {
+      return 'Pista: separa ' + a + ' × ' + b + ' en (' + a + ' × 5 = ' + (a * 5) + ') + (' + a + ' × ' + (b - 5) + ').';
+    }
+    return 'Pista: ' + a + ' × ' + b + ' es lo mismo que sumar ' + a + ' exactamente ' + b + ' veces, o pensar en ' + b + ' × ' + a + '.';
+  }
+  function getWeakTables() {
+    const weak = [];
+    for (let t = 1; t <= 10; t++) {
+      const row = stats.tables[t];
+      if (row.total > 0 && row.ok / row.total < 0.85) weak.push(t);
+    }
+    Object.keys(stats.missed).forEach((k) => {
+      const t = Number(k.split('x')[0]);
+      if (t >= 1 && t <= 10 && !weak.includes(t)) weak.push(t);
+    });
+    return weak.sort((x, y) => x - y);
+  }
+  function renderStatsDialog(bannerHtml = '') {
+    if (bannerHtml) {
+      statsBanner.innerHTML = bannerHtml;
+      statsBanner.hidden = false;
+    } else {
+      statsBanner.hidden = true;
+      statsBanner.innerHTML = '';
+    }
+    heatmapGrid.replaceChildren();
+    for (let t = 1; t <= 10; t++) {
+      const row = stats.tables[t];
+      const cell = document.createElement('div');
+      let cls = '';
+      let pctText = '— Sin datos';
+      if (row.total > 0) {
+        const pct = Math.round((row.ok / row.total) * 100);
+        if (pct >= 85) { cls = 'good'; pctText = '✓ ' + pct + '%'; }
+        else if (pct >= 65) { cls = 'mid'; pctText = '~ ' + pct + '%'; }
+        else { cls = 'weak'; pctText = '! ' + pct + '%'; }
+      }
+      cell.className = 'heat-cell ' + cls;
+      cell.innerHTML = '<strong>Tabla del ' + t + '</strong><span class="heat-pct">' + pctText + '</span><span class="heat-meta">' + row.ok + '/' + row.total + ' aciertos</span>';
+      heatmapGrid.append(cell);
+    }
+    const missedEntries = Object.entries(stats.missed).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    missedList.replaceChildren();
+    if (!missedEntries.length) {
+      const empty = document.createElement('span');
+      empty.className = 'stats-lead';
+      empty.style.margin = '0';
+      empty.textContent = '¡Sin fallos pendientes! Sigue practicando para completar el mapa.';
+      missedList.append(empty);
+    } else {
+      missedEntries.forEach(([key]) => {
+        const [a, b] = key.split('x').map(Number);
+        const item = document.createElement('span');
+        item.className = 'missed-item';
+        item.textContent = a + ' × ' + b + ' = ' + (a * b);
+        missedList.append(item);
+      });
+    }
+    const weak = getWeakTables();
+    practiceWeakButton.hidden = weak.length === 0;
+    if (weak.length) {
+      practiceWeakButton.textContent = 'Practicar tablas falladas (' + weak.join(', ') + ')';
+    }
+  }
+  function openStatsDialog(bannerHtml = '') {
+    renderStatsDialog(bannerHtml);
+    if (!statsDialog.open) statsDialog.showModal();
+  }
+
+  // Sumas repetidas state (always bound to shared `question`)
+  let groups = [], answer = '', solved = false, groupsChecked = false, selectedGroup = null, batchSize = 1;
+  let drag = null;
+  let aulaState = { tiros: false, aros: false, totalPelotas: false };
 
   function drawKeeper() {
     const context = byId('keeper-art').getContext('2d');
@@ -615,7 +906,7 @@
     return Array.from({ length: maximum }, (_, index) => index + 1);
   }
 
-  function multiplicationPairs(maximum = 9, tables = tableNumbers(maximum)) {
+  function multiplicationPairs(maximum = 10, tables = tableNumbers(maximum)) {
     const factors = tableNumbers(maximum);
     return tables.flatMap((a) => factors.map((b) => ({ a, b })));
   }
@@ -624,8 +915,8 @@
     if (!deck.length) {
       deck = shuffled(multiplicationPairs(10, activeShotTables));
       const finalIndex = deck.length - 1;
-      const next = deck[finalIndex];
-      if (lastQuestion && next.a === lastQuestion.a && next.b === lastQuestion.b) {
+      const nextItem = deck[finalIndex];
+      if (finalIndex > 0 && lastQuestion && nextItem.a === lastQuestion.a && nextItem.b === lastQuestion.b) {
         [deck[0], deck[finalIndex]] = [deck[finalIndex], deck[0]];
       }
     }
@@ -639,12 +930,52 @@
     const backup = [2, 3, 4].flatMap((offset) => [product + offset, product - offset]);
     const wrong = [...new Set([...nearby, ...backup])]
       .filter((value) => value >= 1 && value <= 100 && value !== product);
-    const choices = shuffled([product, ...wrong.slice(0, 4)]);
-    return { a, b, product, choices };
+    const choiceList = shuffled([product, ...wrong.slice(0, 4)]);
+    return { a, b, product, choices: choiceList };
+  }
+
+  function currentModeLabel() {
+    return activeShotMode.textContent.replace(/^\s*·\s*/, '');
+  }
+
+  function ensureAulaBegun(stage) {
+    if (!question) return;
+    const modeLabel = currentModeLabel();
+    const promptText = question.a + ' × ' + question.b + ' = ?';
+    if (stage === 'tiros' && !aulaState.tiros) {
+      aulaState.tiros = true;
+      window.Aula?.begin('tiros', promptText, modeLabel);
+    } else if (stage === 'aros' && !aulaState.aros) {
+      aulaState.aros = true;
+      window.Aula?.begin('aros', promptText, 'Sumas repetidas · ' + modeLabel);
+    } else if (stage === 'total-pelotas' && !aulaState.totalPelotas) {
+      aulaState.totalPelotas = true;
+      window.Aula?.begin('total-pelotas', Array(question.b).fill(question.a).join(' + ') + ' = ?', 'Sumas repetidas · ' + modeLabel);
+    }
+  }
+
+  function activateCurrentAula() {
+    if (activeTab === 0) {
+      ensureAulaBegun('tiros');
+      window.Aula?.activate('tiros');
+    } else {
+      const stage = groupsChecked ? 'total-pelotas' : 'aros';
+      ensureAulaBegun(stage);
+      window.Aula?.activate(stage);
+    }
   }
 
   function updateScore() {
-    levelDisplay.textContent = phase === 'ready' ? goals + 1 : question.level;
+    if (sprintMode) {
+      levelLabel.textContent = 'Tiro';
+      const currentShot = phase === 'ready' || phase === 'shooting'
+        ? Math.min(sprintAttempted + 1, sprintLength)
+        : Math.min(sprintAttempted, sprintLength);
+      levelDisplay.textContent = currentShot + ' / ' + sprintLength;
+    } else {
+      levelLabel.textContent = 'Nivel';
+      levelDisplay.textContent = phase === 'ready' || phase === 'shooting' ? goals + 1 : question.level;
+    }
     goalsDisplay.textContent = goals;
     if (trainingMode) {
       livesDisplay.setAttribute('aria-label', 'Modo entrenamiento, vidas infinitas');
@@ -670,13 +1001,78 @@
     goal.classList.remove('scored');
   }
 
-  function showQuestion(focusProblem) {
+  // ---- Shared Round Lifecycle ----
+  function showQuestion(focusActive) {
+    revision++;
     clearShot();
+    endDrag();
     phase = 'ready';
-    question = { ...nextQuestion(), level: goals + 1 };
-    const modeLabel = activeShotMode.textContent.replace(/^\s*·\s*/, '');
-    window.Aula?.begin('tiros', question.a + ' × ' + question.b + ' = ?', modeLabel);
-    window.Aula?.activate('tiros');
+    question = { ...nextQuestion(), level: goals + 1, solvedBy: null, outcome: null, hadSumMistake: false };
+    aulaState = { tiros: false, aros: false, totalPelotas: false };
+
+    renderShotsReady();
+    renderSumsReady();
+    updateScore();
+    activateCurrentAula();
+
+    if (focusActive) {
+      if (activeTab === 0) problem.focus({ preventScroll: true });
+      else equation.focus({ preventScroll: true });
+    }
+  }
+
+  function startGame(focusActive = true) {
+    revision++;
+    lives = maxLives;
+    goals = 0;
+    sprintAttempted = 0;
+    deck = [];
+    lastQuestion = null;
+    showQuestion(focusActive);
+  }
+
+  function advanceRound() {
+    if (phase === 'over') startGame(true);
+    else if (phase === 'feedback') showQuestion(true);
+  }
+
+  function switchTab(index, focusTab = true) {
+    activeTab = index;
+    tabs.forEach((tab, position) => {
+      const selected = position === index;
+      tab.setAttribute('aria-selected', String(selected));
+      tab.tabIndex = selected ? 0 : -1;
+    });
+    shotsPanel.hidden = index !== 0;
+    sumsPanel.hidden = index !== 1;
+    if (index === 0) {
+      endDrag();
+    }
+    activateCurrentAula();
+    if (focusTab) tabs[index].focus();
+  }
+
+  tabs.forEach((tab, index) => {
+    tab.addEventListener('click', () => switchTab(index, true));
+    tab.addEventListener('keydown', (event) => {
+      const positions = { ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: 1 };
+      if (!Object.hasOwn(positions, event.key)) return;
+      event.preventDefault();
+      switchTab(positions[event.key], true);
+    });
+  });
+
+  openSumsButton.addEventListener('click', () => {
+    switchTab(1, false);
+    equation.focus({ preventScroll: true });
+  });
+  goToShotsButton.addEventListener('click', () => {
+    switchTab(0, false);
+    problem.focus({ preventScroll: true });
+  });
+
+  // ---- Penaltis View & Shooting ----
+  function renderShotsReady() {
     problem.innerHTML = question.a + ' × ' + question.b + ' = <span class="unknown">?</span>';
     problem.setAttribute('aria-label', '¿Cuánto es ' + question.a + ' por ' + question.b + '?');
     choices.replaceChildren();
@@ -684,6 +1080,7 @@
       const button = document.createElement('button');
       button.className = 'answer';
       button.type = 'button';
+      button.dataset.value = String(value);
       button.setAttribute('aria-label', 'Chutar el ' + value + ', tecla ' + (index + 1));
       button.innerHTML = '<span class="ball"><strong>' + value + '</strong></span><kbd class="shortcut" aria-hidden="true">' + (index + 1) + '</kbd>';
       button.addEventListener('click', () => shoot(button, value));
@@ -691,10 +1088,11 @@
     });
     result.classList.remove('goal-message', 'save-message');
     message.textContent = 'Chuta la pelota con el resultado correcto';
-    detail.textContent = 'También puedes usar las teclas del 1 al 5.';
+    detail.textContent = 'También puedes usar las teclas del 1 al 5 o resolverla con sumas repetidas.';
+    shotHintButton.hidden = false;
+    shotHintButton.disabled = false;
+    openSumsButton.hidden = false;
     continueButton.hidden = true;
-    updateScore();
-    if (focusProblem) problem.focus({ preventScroll: true });
   }
 
   function animateShot(ball, correct) {
@@ -739,9 +1137,12 @@
     phase = 'shooting';
     const thisShot = revision;
     const correct = value === question.product;
+    ensureAulaBegun('tiros');
     window.Aula?.attempt('tiros', correct, value);
     Array.from(choices.children).forEach((choice) => choice.setAttribute('aria-disabled', 'true'));
     button.classList.add('kicked');
+    shotHintButton.hidden = true;
+    openSumsButton.hidden = true;
 
     try {
       await animateShot(button.querySelector('.ball'), correct);
@@ -756,9 +1157,11 @@
 
   function finishShot(correct) {
     let recovered = false;
+    sprintAttempted++;
+    recordFactOutcome(question.a, question.b, correct);
     if (correct) {
       goals++;
-      if (!trainingMode && goals % 5 === 0 && lives < maxLives) {
+      if (!trainingMode && goals % 10 === 0 && lives < maxLives) {
         lives++;
         recovered = true;
       }
@@ -767,34 +1170,412 @@
       lives--;
     }
 
-    phase = trainingMode || lives ? 'feedback' : 'over';
+    const sprintFinished = sprintMode && sprintAttempted >= sprintLength;
+    phase = sprintFinished || (!trainingMode && !lives) ? 'over' : 'feedback';
+    question.solvedBy = 'shots';
+    question.outcome = correct ? 'correct' : 'wrong';
     updateScore();
+
+    problem.textContent = question.a + ' × ' + question.b + ' = ' + question.product;
+    problem.setAttribute('aria-label', question.a + ' por ' + question.b + ' es ' + question.product);
+    Array.from(choices.children).forEach((choice) => {
+      choice.setAttribute('aria-disabled', 'true');
+      if (Number(choice.dataset.value) === question.product) {
+        choice.classList.add('resolved-correct');
+      }
+    });
+
     result.classList.toggle('goal-message', correct);
     result.classList.toggle('save-message', !correct);
     message.textContent = correct ? '¡Gol!' : '¡Lo para el portero!';
-    const equation = question.a + ' × ' + question.b + ' = ' + question.product + '.';
-    const ending = goals === 1 ? 'Fin de la partida. Has marcado 1 gol.' : 'Fin de la partida. Has marcado ' + goals + ' goles.';
+    const eqText = question.a + ' × ' + question.b + ' = ' + question.product + '.';
+    const ending = sprintFinished
+      ? '¡Reto de 10 completado! Has marcado ' + goals + ' de ' + sprintLength + ' goles.'
+      : (goals === 1 ? 'Fin de la partida. Has marcado 1 gol.' : 'Fin de la partida. Has marcado ' + goals + ' goles.');
     if (phase === 'over') {
-      detail.textContent = ending + ' ' + equation;
+      detail.textContent = ending + ' ' + eqText;
     } else if (recovered) {
-      detail.textContent = equation + ' ¡Recuperas 1 vida!';
+      detail.textContent = eqText + ' ¡Recuperas 1 vida!';
     } else {
-      detail.textContent = equation + (correct || trainingMode ? '' : ' Pierdes 1 vida.');
+      detail.textContent = eqText + (correct || trainingMode ? '' : ' Pierdes 1 vida.');
     }
+    shotHintButton.hidden = true;
+    openSumsButton.hidden = true;
     continueButton.textContent = phase === 'over' ? 'Jugar de nuevo' : 'Siguiente tiro';
     continueButton.hidden = false;
-    if (choices.contains(document.activeElement)) continueButton.focus({ preventScroll: true });
+
+    syncSumsFromShots(correct, recovered);
+
+    if (sprintFinished) {
+      const pct = Math.round((goals / sprintLength) * 100);
+      openStatsDialog('<strong>¡Reto de 10 completado!</strong> Has marcado ' + goals + ' de ' + sprintLength + ' goles (' + pct + '% de acierto).');
+      return;
+    }
+
+    if (activeTab === 0 && choices.contains(document.activeElement)) {
+      continueButton.focus({ preventScroll: true });
+    }
   }
 
-  function startGame(focusProblem = true) {
-    revision++;
-    lives = maxLives;
-    goals = 0;
-    deck = [];
-    lastQuestion = null;
-    showQuestion(focusProblem);
+  function syncShotsFromSums(recovered) {
+    clearShot();
+    goal.classList.add('scored');
+    problem.textContent = question.a + ' × ' + question.b + ' = ' + question.product;
+    problem.setAttribute('aria-label', question.a + ' por ' + question.b + ' es ' + question.product);
+    Array.from(choices.children).forEach((choice) => {
+      choice.setAttribute('aria-disabled', 'true');
+      const isRight = Number(choice.dataset.value) === question.product;
+      choice.classList.toggle('resolved-correct', isRight);
+      choice.classList.toggle('kicked', !isRight);
+    });
+    result.classList.add('goal-message');
+    result.classList.remove('save-message');
+    message.textContent = '¡Gol desde Sumas repetidas!';
+    const eqText = question.a + ' × ' + question.b + ' = ' + question.product + '.';
+    detail.textContent = recovered ? eqText + ' ¡Recuperas 1 vida!' : eqText;
+    shotHintButton.hidden = true;
+    openSumsButton.hidden = true;
+    continueButton.textContent = phase === 'over' ? 'Jugar de nuevo' : 'Siguiente tiro';
+    continueButton.hidden = false;
   }
 
+  // ---- Sumas repetidas View & Interactions ----
+  function makeGroup(index, total) {
+    const circle = document.createElement('button');
+    circle.type = 'button';
+    circle.className = 'group-circle';
+    circle.dataset.group = String(index);
+    circle.setAttribute('aria-describedby', 'rings-keyboard');
+    const start = total === 2 ? Math.PI : -Math.PI / 2;
+    const angle = start + (index / total) * Math.PI * 2;
+    const radius = 36.25;
+    circle.style.setProperty('--ring-x', (50 + radius * Math.cos(angle)) + '%');
+    circle.style.setProperty('--ring-y', (50 + radius * Math.sin(angle)) + '%');
+    circle.addEventListener('click', () => {
+      if (solved || phase !== 'ready') return;
+      selectedGroup = index;
+      updateSelection();
+    });
+    circle.addEventListener('keydown', (event) => {
+      if (event.key !== '+' || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+      event.preventDefault();
+      addBalls(index, batchSize);
+    });
+
+    const balls = document.createElement('span');
+    balls.className = 'group-balls';
+    balls.setAttribute('aria-hidden', 'true');
+    const label = document.createElement('span');
+    label.className = 'ring-index';
+    label.textContent = index + 1;
+    label.setAttribute('aria-hidden', 'true');
+    circle.append(balls, label);
+    circles.append(circle);
+    return { circle, balls };
+  }
+
+  function renderSumsReady() {
+    const { a, b } = question;
+    endDrag();
+    answer = '';
+    solved = false;
+    groupsChecked = false;
+    selectedGroup = null;
+    equation.textContent = a + ' × ' + b + ' = ?';
+    equation.setAttribute('aria-label', '¿Cuánto es ' + a + ' por ' + b + '?');
+    instruction.textContent = 'Pon ' + a + (a === 1 ? ' pelota' : ' pelotas') + ' en cada aro. Ajusta la cantidad con + y − y arrástrala desde el centro.';
+    circles.replaceChildren(tray, batchControls);
+    tray.hidden = false;
+    batchControls.hidden = false;
+    setBatchSize(1);
+    circles.style.setProperty('--ring-width', b > 7 ? '19%' : '22%');
+    groups = Array.from({ length: b }, (_, index) => makeGroup(index, b));
+    groups.forEach(updateGroup);
+    updateSelection();
+    groupActions.hidden = false;
+    checkGroups.hidden = false;
+    next.hidden = true;
+    next.textContent = 'Siguiente multiplicación';
+    check.hidden = false;
+    setGroupStatus('');
+    updateSum();
+  }
+
+  function fillRingsExact(countPerRing) {
+    groups.forEach((group, index) => {
+      const { balls } = group;
+      balls.replaceChildren();
+      for (let i = 0; i < countPerRing; i++) {
+        const spot = document.createElement('span');
+        spot.className = 'group-ball';
+        spot.append(makeBall());
+        balls.append(spot);
+      }
+      updateGroup(group, index);
+    });
+  }
+
+  function syncSumsFromShots(correct, recovered) {
+    const { a, b, product } = question;
+    endDrag();
+    solved = true;
+    groupsChecked = true;
+    selectedGroup = null;
+    answer = String(product);
+    fillRingsExact(a);
+    updateSelection();
+    groupActions.hidden = true;
+    tray.hidden = true;
+    batchControls.hidden = true;
+    checkGroups.hidden = true;
+    addition.hidden = false;
+    addition.textContent = Array(b).fill(a).join(' + ') + ' = ' + product;
+    equation.textContent = a + ' × ' + b + ' = ' + product;
+    equation.setAttribute('aria-label', a + ' por ' + b + ' es ' + product);
+    display.textContent = String(product);
+    pad.disabled = true;
+    check.disabled = true;
+    check.hidden = true;
+    setGroupStatus('Reparto completo: ' + b + (b === 1 ? ' aro de ' : ' aros de ') + a + '.');
+    const eqText = a + ' × ' + b + ' = ' + product + '.';
+    if (phase === 'over') {
+      const ending = goals === 1 ? 'Fin de la partida (1 gol).' : 'Fin de la partida (' + goals + ' goles).';
+      setFeedback(ending + ' ' + eqText, 'wrong');
+    } else if (correct) {
+      setFeedback('¡Resuelta con gol en Penaltis! ' + eqText + (recovered ? ' ¡Recuperas 1 vida!' : ''), 'correct');
+    } else {
+      setFeedback('Resuelta en Penaltis (lo paró el portero): ' + eqText + (trainingMode ? '' : ' Pierdes 1 vida.'), 'wrong');
+    }
+    next.textContent = phase === 'over' ? 'Jugar de nuevo' : 'Siguiente multiplicación';
+    next.hidden = false;
+  }
+
+  function updateGroup(group, index) {
+    const { circle, balls } = group;
+    const filled = balls.childElementCount;
+    circle.classList.toggle('checked', groupsChecked);
+    circle.setAttribute('aria-disabled', String(solved));
+    circle.setAttribute('aria-label', 'Aro ' + (index + 1) + ', ' + filled + (filled === 1 ? ' pelota' : ' pelotas'));
+    const columns = filled === 3 ? 3 : Math.max(1, Math.ceil(Math.sqrt(filled)));
+    balls.style.setProperty('--ball-columns', columns);
+  }
+
+  function updateSelection() {
+    groups.forEach(({ circle }, index) => circle.setAttribute('aria-pressed', String(index === selectedGroup)));
+    const selected = groups[selectedGroup];
+    const description = selected ? 'Aro ' + (selectedGroup + 1) + ' seleccionado' : 'Selecciona un aro para editarlo.';
+    if (selection.textContent !== description) selection.textContent = description;
+    const canRemove = !solved && phase === 'ready' && Boolean(selected?.balls.childElementCount);
+    removeBall.disabled = !canRemove;
+    clearGroup.disabled = !canRemove;
+  }
+
+  function makeBall() {
+    const ball = document.createElement('span');
+    ball.className = 'ball';
+    return ball;
+  }
+
+  function setBatchSize(size) {
+    batchSize = Math.max(1, size);
+    while (batchBalls.childElementCount < batchSize) batchBalls.append(makeBall());
+    while (batchBalls.childElementCount > batchSize) batchBalls.lastElementChild.remove();
+    batchBalls.style.setProperty('--batch-columns', Math.ceil(Math.sqrt(batchSize)));
+    batchCount.textContent = batchSize;
+    if (batchSize === 1 && document.activeElement === batchMinus) batchPlus.focus({ preventScroll: true });
+    batchMinus.disabled = batchSize === 1;
+  }
+
+  batchMinus.addEventListener('click', () => {
+    if (!solved && phase === 'ready' && !drag) setBatchSize(batchSize - 1);
+  });
+  batchPlus.addEventListener('click', () => {
+    if (!solved && phase === 'ready' && !drag) setBatchSize(batchSize + 1);
+  });
+
+  function addBalls(index, quantity) {
+    if (solved || phase !== 'ready') return;
+    const { balls } = groups[index];
+    for (let added = 0; added < quantity; added++) {
+      const spot = document.createElement('span');
+      spot.className = 'group-ball';
+      spot.append(makeBall());
+      balls.append(spot);
+    }
+    selectedGroup = index;
+    groupChanged(index);
+  }
+
+  function removeFromSelectedGroup(all) {
+    if (removeBall.disabled || phase !== 'ready') return;
+    const { circle, balls } = groups[selectedGroup];
+    if (all) balls.replaceChildren();
+    else balls.lastElementChild.remove();
+    if (!balls.childElementCount && [removeBall, clearGroup].includes(document.activeElement)) {
+      circle.focus({ preventScroll: true });
+    }
+    groupChanged(selectedGroup);
+  }
+
+  function groupChanged(index) {
+    answer = '';
+    if (groupsChecked) {
+      groupsChecked = false;
+      groups.forEach(updateGroup);
+    } else {
+      updateGroup(groups[index], index);
+    }
+    updateSelection();
+    setGroupStatus('');
+    updateSum();
+  }
+
+  removeBall.addEventListener('click', () => removeFromSelectedGroup(false));
+  clearGroup.addEventListener('click', () => removeFromSelectedGroup(true));
+
+  function setGroupStatus(text, wrong = false) {
+    progress.classList.toggle('wrong', wrong);
+    if (progress.textContent !== text) progress.textContent = text;
+  }
+
+  checkGroups.addEventListener('click', () => {
+    if (solved || groupsChecked || phase !== 'ready') return;
+    const amounts = groups.map(({ balls }) => balls.childElementCount);
+    const correct = amounts.every((amount) => amount === question.a);
+    ensureAulaBegun('aros');
+    window.Aula?.attempt('aros', correct, amounts.join(' + '));
+    if (!correct) {
+      setGroupStatus('Revisa el reparto. Hay aros con pelotas de más o de menos.', true);
+      return;
+    }
+    groupsChecked = true;
+    ensureAulaBegun('total-pelotas');
+    window.Aula?.activate('total-pelotas');
+    groups.forEach(updateGroup);
+    setGroupStatus('¡Grupos correctos! Cuenta todas las pelotas.');
+    updateSum();
+  });
+
+  function setFeedback(text, state = '') {
+    feedback.classList.toggle('wrong', state === 'wrong');
+    feedback.classList.toggle('correct', state === 'correct');
+    feedback.textContent = text;
+  }
+
+  function updateSum() {
+    const { a, b } = question;
+    addition.hidden = !groupsChecked;
+    if (groupsChecked) addition.textContent = Array(b).fill(a).join(' + ') + ' = ?';
+    pad.disabled = !groupsChecked;
+    setFeedback(groupsChecked ? 'Escribe el total.' : 'Comprueba los aros para usar el teclado.');
+    updateAnswer();
+  }
+
+  function updateAnswer() {
+    display.textContent = answer || '—';
+    check.disabled = pad.disabled || !answer;
+  }
+
+  function enterKey(key) {
+    if (pad.disabled || phase !== 'ready') return;
+    if (key === 'clear') {
+      answer = '';
+    } else if (key === 'back') {
+      answer = answer.slice(0, -1);
+    } else if (answer.length < 3) {
+      answer = answer === '0' ? key : answer + key;
+    }
+    setFeedback('Escribe el total.');
+    updateAnswer();
+  }
+
+  function checkAnswer() {
+    if (check.disabled || phase !== 'ready') return;
+    const correct = Number(answer) === question.product;
+    ensureAulaBegun('total-pelotas');
+    window.Aula?.attempt('total-pelotas', correct, answer);
+    if (!correct) {
+      question.hadSumMistake = true;
+      setFeedback('El total es diferente. Cuenta de nuevo las pelotas.', 'wrong');
+      return;
+    }
+
+    let recovered = false;
+    sprintAttempted++;
+    recordFactOutcome(question.a, question.b, !question.hadSumMistake);
+    goals++;
+    if (!trainingMode && goals % 10 === 0 && lives < maxLives) {
+      lives++;
+      recovered = true;
+    }
+    const sprintFinished = sprintMode && sprintAttempted >= sprintLength;
+    phase = sprintFinished ? 'over' : 'feedback';
+    question.solvedBy = 'sums';
+    question.outcome = 'correct';
+    updateScore();
+
+    solved = true;
+    endDrag();
+    selectedGroup = null;
+    updateSelection();
+    groupActions.hidden = true;
+    tray.hidden = true;
+    batchControls.hidden = true;
+    addition.textContent = Array(question.b).fill(question.a).join(' + ') + ' = ' + answer;
+    equation.textContent = question.a + ' × ' + question.b + ' = ' + answer;
+    equation.setAttribute('aria-label', question.a + ' por ' + question.b + ' es ' + answer);
+    groups.forEach(updateGroup);
+    const ballsLabel = answer === '1' ? ' pelota en total.' : ' pelotas en total.';
+    setFeedback('¡Correcto! Hay ' + answer + ballsLabel + ' ¡Gol sumado!' + (recovered ? ' ¡Recuperas 1 vida!' : ''), 'correct');
+    checkGroups.hidden = true;
+    pad.disabled = true;
+    check.disabled = true;
+    check.hidden = true;
+    next.textContent = phase === 'over' ? 'Jugar de nuevo' : 'Siguiente multiplicación';
+    next.hidden = false;
+
+    syncShotsFromSums(recovered);
+    if (sprintFinished) {
+      const pct = Math.round((goals / sprintLength) * 100);
+      openStatsDialog('<strong>¡Reto de 10 completado!</strong> Has marcado ' + goals + ' de ' + sprintLength + ' goles (' + pct + '% de acierto).');
+      return;
+    }
+    next.focus();
+  }
+
+  pad.addEventListener('click', (event) => {
+    const key = event.target.dataset.key;
+    if (key) enterKey(key);
+  });
+  check.addEventListener('click', checkAnswer);
+  next.addEventListener('click', advanceRound);
+
+  shotHintButton.addEventListener('click', () => {
+    if (phase !== 'ready' || !question) return;
+    ensureAulaBegun('tiros');
+    window.Aula?.hint('tiros');
+    detail.textContent = buildStrategyHint(question.a, question.b);
+    shotHintButton.disabled = true;
+  });
+
+  openStatsButton.addEventListener('click', () => openStatsDialog());
+  closeStatsButton.addEventListener('click', () => statsDialog.close());
+  resetStatsButton.addEventListener('click', () => {
+    stats = emptyStats();
+    saveStats();
+    renderStatsDialog();
+  });
+  practiceWeakButton.addEventListener('click', () => {
+    const weak = getWeakTables();
+    if (!weak.length) return;
+    practiceRadio.checked = true;
+    tableCheckboxes.forEach((box) => { box.checked = weak.includes(Number(box.value)); });
+    updateShotSettings();
+    statsDialog.close();
+    startShotMode.click();
+  });
+
+  // ---- Shared Settings & Global Listeners ----
   function updateShotSettings() {
     tablePicker.hidden = !practiceRadio.checked;
     startShotMode.disabled = practiceRadio.checked && !tableCheckboxes.some((box) => box.checked);
@@ -804,384 +1585,42 @@
   startShotMode.addEventListener('click', () => {
     if (startShotMode.disabled) return;
     trainingMode = Boolean(trainingCheckbox?.checked);
+    sprintMode = Boolean(sprintCheckbox?.checked);
     activeShotTables = challengeRadio.checked
       ? challengeTables
       : tableCheckboxes.filter((box) => box.checked).map((box) => Number(box.value));
-    const trainingTag = trainingMode ? ' · Entrenamiento' : '';
+    const tags = [];
+    if (sprintMode) tags.push('Reto de 10');
+    if (trainingMode) tags.push('Entrenamiento');
+    const suffix = tags.length ? ' · ' + tags.join(' · ') : '';
     if (challengeRadio.checked) {
-      activeShotMode.textContent = '· Desafío (tablas del 1 al 10)' + trainingTag;
+      activeShotMode.textContent = '· Desafío (tablas del 1 al 10)' + suffix;
     } else {
       const label = activeShotTables.length === 1 ? 'Tabla del ' : 'Tablas del ';
-      activeShotMode.textContent = '· ' + label + activeShotTables.join(', ') + trainingTag;
+      activeShotMode.textContent = '· ' + label + activeShotTables.join(', ') + suffix;
     }
     if (rulesLives) {
       rulesLives.textContent = trainingMode
         ? 'Modo entrenamiento activo: practicas a tu ritmo sin perder vidas.'
-        : 'Recuperas 1 vida al superar cada 5 niveles, hasta un máximo de 3.';
+        : 'Recuperas 1 vida al superar cada 10 niveles, hasta un máximo de 3.';
     }
     shotSettings.open = false;
-    if (typeof onTablesChanged === 'function') onTablesChanged();
-    startGame();
+    startGame(true);
   });
 
-  byId('restart').addEventListener('click', () => startGame());
-  continueButton.addEventListener('click', () => {
-    if (phase === 'over') startGame();
-    if (phase === 'feedback') showQuestion(true);
-  });
+  byId('restart').addEventListener('click', () => startGame(true));
+  continueButton.addEventListener('click', advanceRound);
+
   document.addEventListener('keydown', (event) => {
-    if (shotsPanel.hidden || shotSettings.open || event.repeat || event.altKey || event.ctrlKey || event.metaKey || phase !== 'ready') return;
-    if (!/^[1-5]$/.test(event.key)) return;
-    event.preventDefault();
-    choices.children[Number(event.key) - 1].click();
-  });
-
-  drawKeeper();
-  updateShotSettings();
-  startGame(false);
-</script>
-<script>
-  (() => {
-    'use strict';
-
-    const tabs = [byId('tab-shots'), byId('tab-sums')];
-    const sumsPanel = byId('panel-sums');
-    const equation = byId('sums-equation');
-    const instruction = byId('sums-instruction');
-    const circles = byId('sums-groups');
-    const addition = byId('sums-addition');
-    const checkGroups = byId('sums-check-groups');
-    const progress = byId('sums-progress');
-    const tray = byId('ball-tray');
-    const batchBalls = tray.firstElementChild;
-    const batchControls = byId('batch-controls');
-    const batchCount = byId('batch-count');
-    const batchMinus = byId('batch-minus');
-    const batchPlus = byId('batch-plus');
-    const groupActions = byId('group-actions');
-    const selection = byId('ring-selection');
-    const removeBall = byId('remove-group-ball');
-    const clearGroup = byId('clear-group');
-    const pad = byId('sums-pad');
-    const display = byId('sums-display');
-    const check = byId('sums-check');
-    const feedback = byId('sums-feedback');
-    const next = byId('sums-next');
-    const tablesBadge = byId('sums-tables-badge');
-    function makeSumsDeck() {
-      return shuffled(multiplicationPairs(10, activeShotTables));
-    }
-    function updateTablesBadge() {
-      if (!tablesBadge) return;
-      if (activeShotTables.length === 10) {
-        tablesBadge.textContent = 'Tablas del 1 al 10';
-      } else {
-        const prefix = activeShotTables.length === 1 ? 'Tabla del ' : 'Tablas del ';
-        tablesBadge.textContent = prefix + activeShotTables.join(', ');
-      }
-    }
-    let remaining = makeSumsDeck();
-    let exercise = remaining.pop();
-    let groups, answer, solved, groupsChecked, selectedGroup, batchSize;
-    let sumsStarted = false;
-
-    onTablesChanged = () => {
-      remaining = makeSumsDeck();
-      exercise = remaining.pop();
-      updateTablesBadge();
-      showExercise(false);
-    };
-    updateTablesBadge();
-
-    function registerGroups() {
-      window.Aula?.begin('aros', equation.textContent, 'Sumas repetidas');
-      window.Aula?.activate('aros');
-      sumsStarted = true;
-    }
-    let drag = null;
-
-    function switchTab(index) {
-      tabs.forEach((tab, position) => {
-        const selected = position === index;
-        tab.setAttribute('aria-selected', String(selected));
-        tab.tabIndex = selected ? 0 : -1;
-      });
-      shotsPanel.hidden = index !== 0;
-      sumsPanel.hidden = index !== 1;
-      byId('restart').hidden = index !== 0;
-      if (sumsPanel.hidden) {
-        endDrag();
-        window.Aula?.activate('tiros');
-      } else {
-        if (!sumsStarted) registerGroups();
-        const stage = groupsChecked ? 'total-pelotas' : 'aros';
-        window.Aula?.activate(stage);
-      }
-      tabs[index].focus();
-    }
-
-    tabs.forEach((tab, index) => {
-      tab.addEventListener('click', () => switchTab(index));
-      tab.addEventListener('keydown', (event) => {
-        const positions = { ArrowLeft: 1 - index, ArrowRight: 1 - index, Home: 0, End: 1 };
-        if (!Object.hasOwn(positions, event.key)) return;
-        event.preventDefault();
-        switchTab(positions[event.key]);
-      });
-    });
-
-    function makeGroup(index, total) {
-      const circle = document.createElement('button');
-      circle.type = 'button';
-      circle.className = 'group-circle';
-      circle.dataset.group = String(index);
-      circle.setAttribute('aria-describedby', 'rings-keyboard');
-      const start = total === 2 ? Math.PI : -Math.PI / 2;
-      const angle = start + (index / total) * Math.PI * 2;
-      const radius = 36.25;
-      circle.style.setProperty('--ring-x', (50 + radius * Math.cos(angle)) + '%');
-      circle.style.setProperty('--ring-y', (50 + radius * Math.sin(angle)) + '%');
-      circle.addEventListener('click', () => {
-        if (solved) return;
-        selectedGroup = index;
-        updateSelection();
-      });
-      circle.addEventListener('keydown', (event) => {
-        if (event.key !== '+' || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
-        event.preventDefault();
-        addBalls(index, batchSize);
-      });
-
-      const balls = document.createElement('span');
-      balls.className = 'group-balls';
-      balls.setAttribute('aria-hidden', 'true');
-      const label = document.createElement('span');
-      label.className = 'ring-index';
-      label.textContent = index + 1;
-      label.setAttribute('aria-hidden', 'true');
-      circle.append(balls, label);
-      circles.append(circle);
-      return { circle, balls };
-    }
-
-    function showExercise(moveFocus = false) {
-      const { a, b } = exercise;
-      endDrag();
-      answer = '';
-      solved = false;
-      groupsChecked = false;
-      selectedGroup = null;
-      equation.textContent = a + ' × ' + b + ' = ?';
-      if (!sumsPanel.hidden) registerGroups();
-      equation.setAttribute('aria-label', '¿Cuánto es ' + a + ' por ' + b + '?');
-      instruction.textContent = 'Pon ' + a + (a === 1 ? ' pelota' : ' pelotas') + ' en cada aro. Ajusta la cantidad con + y − y arrástrala desde el centro.';
-      circles.replaceChildren(tray, batchControls);
-      tray.hidden = false;
-      batchControls.hidden = false;
-      setBatchSize(1);
-      circles.style.setProperty('--ring-width', b > 7 ? '19%' : '22%');
-      groups = Array.from({ length: b }, (_, index) => makeGroup(index, b));
-      groups.forEach(updateGroup);
-      updateSelection();
-      groupActions.hidden = false;
-      checkGroups.hidden = false;
-      next.hidden = true;
-      check.hidden = false;
-      setGroupStatus('');
-      updateSum();
-      if (moveFocus) equation.focus();
-    }
-
-    function updateGroup(group, index) {
-      const { circle, balls } = group;
-      const filled = balls.childElementCount;
-      circle.classList.toggle('checked', groupsChecked);
-      circle.setAttribute('aria-disabled', String(solved));
-      circle.setAttribute('aria-label', 'Aro ' + (index + 1) + ', ' + filled + (filled === 1 ? ' pelota' : ' pelotas'));
-      const columns = filled === 3 ? 3 : Math.max(1, Math.ceil(Math.sqrt(filled)));
-      balls.style.setProperty('--ball-columns', columns);
-    }
-
-    function updateSelection() {
-      groups.forEach(({ circle }, index) => circle.setAttribute('aria-pressed', String(index === selectedGroup)));
-      const selected = groups[selectedGroup];
-      const description = selected ? 'Aro ' + (selectedGroup + 1) + ' seleccionado' : 'Selecciona un aro para editarlo.';
-      if (selection.textContent !== description) selection.textContent = description;
-      const canRemove = !solved && Boolean(selected?.balls.childElementCount);
-      removeBall.disabled = !canRemove;
-      clearGroup.disabled = !canRemove;
-    }
-
-    function makeBall() {
-      const ball = document.createElement('span');
-      ball.className = 'ball';
-      return ball;
-    }
-
-    function setBatchSize(size) {
-      batchSize = Math.max(1, size);
-      while (batchBalls.childElementCount < batchSize) batchBalls.append(makeBall());
-      while (batchBalls.childElementCount > batchSize) batchBalls.lastElementChild.remove();
-      batchBalls.style.setProperty('--batch-columns', Math.ceil(Math.sqrt(batchSize)));
-      batchCount.textContent = batchSize;
-      if (batchSize === 1 && document.activeElement === batchMinus) batchPlus.focus({ preventScroll: true });
-      batchMinus.disabled = batchSize === 1;
-    }
-
-    batchMinus.addEventListener('click', () => {
-      if (!solved && !drag) setBatchSize(batchSize - 1);
-    });
-    batchPlus.addEventListener('click', () => {
-      if (!solved && !drag) setBatchSize(batchSize + 1);
-    });
-
-    function addBalls(index, quantity) {
-      if (solved) return;
-      const { balls } = groups[index];
-      for (let added = 0; added < quantity; added++) {
-        const spot = document.createElement('span');
-        spot.className = 'group-ball';
-        spot.append(makeBall());
-        balls.append(spot);
-      }
-      selectedGroup = index;
-      groupChanged(index);
-    }
-
-    function removeFromSelectedGroup(all) {
-      if (removeBall.disabled) return;
-      const { circle, balls } = groups[selectedGroup];
-      if (all) balls.replaceChildren();
-      else balls.lastElementChild.remove();
-      if (!balls.childElementCount && [removeBall, clearGroup].includes(document.activeElement)) {
-        circle.focus({ preventScroll: true });
-      }
-      groupChanged(selectedGroup);
-    }
-
-    function groupChanged(index) {
-      answer = '';
-      if (groupsChecked) {
-        groupsChecked = false;
-        groups.forEach(updateGroup);
-      } else {
-        updateGroup(groups[index], index);
-      }
-      updateSelection();
-      setGroupStatus('');
-      updateSum();
-    }
-
-    removeBall.addEventListener('click', () => removeFromSelectedGroup(false));
-    clearGroup.addEventListener('click', () => removeFromSelectedGroup(true));
-
-    function setGroupStatus(text, wrong = false) {
-      progress.classList.toggle('wrong', wrong);
-      if (progress.textContent !== text) progress.textContent = text;
-    }
-
-    checkGroups.addEventListener('click', () => {
-      if (solved || groupsChecked) return;
-      const amounts = groups.map(({ balls }) => balls.childElementCount);
-      const correct = amounts.every(amount => amount === exercise.a);
-      window.Aula?.attempt('aros', correct, amounts.join(' + '));
-      if (!correct) {
-        setGroupStatus('Revisa el reparto. Hay aros con pelotas de más o de menos.', true);
-        return;
-      }
-      groupsChecked = true;
-      window.Aula?.begin('total-pelotas', Array(exercise.b).fill(exercise.a).join(' + ') + ' = ?', 'Sumas repetidas');
-      window.Aula?.activate('total-pelotas');
-      groups.forEach(updateGroup);
-      setGroupStatus('¡Grupos correctos! Cuenta todas las pelotas.');
-      updateSum();
-    });
-
-    function setFeedback(text, state = '') {
-      feedback.classList.toggle('wrong', state === 'wrong');
-      feedback.classList.toggle('correct', state === 'correct');
-      feedback.textContent = text;
-    }
-
-    function updateSum() {
-      const { a, b } = exercise;
-      addition.hidden = !groupsChecked;
-      if (groupsChecked) addition.textContent = Array(b).fill(a).join(' + ') + ' = ?';
-      pad.disabled = !groupsChecked;
-      setFeedback(groupsChecked ? 'Escribe el total.' : 'Comprueba los aros para usar el teclado.');
-      updateAnswer();
-    }
-
-    function updateAnswer() {
-      display.textContent = answer || '—';
-      check.disabled = pad.disabled || !answer;
-    }
-
-    function enterKey(key) {
-      if (pad.disabled) return;
-      if (key === 'clear') {
-        answer = '';
-      } else if (key === 'back') {
-        answer = answer.slice(0, -1);
-      } else if (answer.length < 3) {
-        answer = answer === '0' ? key : answer + key;
-      }
-      setFeedback('Escribe el total.');
-      updateAnswer();
-    }
-
-    function checkAnswer() {
-      if (check.disabled) return;
-      const correct = Number(answer) === exercise.a * exercise.b;
-      window.Aula?.attempt('total-pelotas', correct, answer);
-      if (!correct) {
-        setFeedback('El total es diferente. Cuenta de nuevo las pelotas.', 'wrong');
-        return;
-      }
-
-      solved = true;
-      endDrag();
-      selectedGroup = null;
-      updateSelection();
-      groupActions.hidden = true;
-      tray.hidden = true;
-      batchControls.hidden = true;
-      const sum = addition.textContent.replace('?', answer);
-      addition.textContent = sum;
-      equation.textContent = exercise.a + ' × ' + exercise.b + ' = ' + answer;
-      equation.setAttribute('aria-label', exercise.a + ' por ' + exercise.b + ' es ' + answer);
-      groups.forEach(updateGroup);
-      setFeedback('¡Correcto! Hay ' + answer + (answer === '1' ? ' pelota en total.' : ' pelotas en total.'), 'correct');
-      checkGroups.hidden = true;
-      pad.disabled = true;
-      check.disabled = true;
-      check.hidden = true;
-      next.hidden = false;
-      next.focus();
-    }
-
-    pad.addEventListener('click', (event) => {
-      const key = event.target.dataset.key;
-      if (key) enterKey(key);
-    });
-    check.addEventListener('click', checkAnswer);
-    next.addEventListener('click', () => {
-      if (!solved) return;
-      if (!remaining.length) {
-        remaining = makeSumsDeck();
-        const lastIdx = remaining.length - 1;
-        const last = remaining[lastIdx];
-        if (lastIdx > 0 && last.a === exercise.a && last.b === exercise.b) {
-          [remaining[0], remaining[lastIdx]] = [remaining[lastIdx], remaining[0]];
-        }
-      }
-      exercise = remaining.pop();
-      showExercise(true);
-    });
-
-    document.addEventListener('keydown', (event) => {
-      if (sumsPanel.hidden || pad.disabled || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
-      if (event.key === '=') {
+    if (shotSettings.open || statsDialog.open || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+    if (activeTab === 0) {
+      if (phase !== 'ready') return;
+      if (!/^[1-5]$/.test(event.key)) return;
+      event.preventDefault();
+      choices.children[Number(event.key) - 1]?.click();
+    } else {
+      if (pad.disabled || phase !== 'ready') return;
+      if (event.key === '=' || (event.key === 'Enter' && document.activeElement?.tagName !== 'BUTTON')) {
         event.preventDefault();
         checkAnswer();
       } else if (/^\d$/.test(event.key) || event.key === 'Backspace' || event.key === 'Delete') {
@@ -1189,57 +1628,61 @@
         const key = event.key === 'Backspace' ? 'back' : event.key === 'Delete' ? 'clear' : event.key;
         enterKey(key);
       }
-    });
-
-    function endDrag() {
-      if (!drag) return;
-      const { pointer, ball, target } = drag;
-      drag = null;
-      tray.classList.remove('is-dragging');
-      ball.remove();
-      target?.circle.classList.remove('drag-over');
-      if (tray.hasPointerCapture(pointer)) tray.releasePointerCapture(pointer);
     }
+  });
 
-    function moveDrag(event) {
-      if (drag?.pointer !== event.pointerId) return;
-      drag.ball.style.left = event.clientX + 'px';
-      drag.ball.style.top = event.clientY + 'px';
-      const destination = document.elementFromPoint(event.clientX, event.clientY)?.closest('.group-circle');
-      const group = destination ? groups[Number(destination.dataset.group)] : null;
-      drag.target?.circle.classList.remove('drag-over');
-      drag.target = group;
-      drag.target?.circle.classList.add('drag-over');
-    }
+  // ---- Drag & Drop for Sumas repetidas ----
+  function endDrag() {
+    if (!drag) return;
+    const { pointer, ball, target } = drag;
+    drag = null;
+    tray.classList.remove('is-dragging');
+    ball.remove();
+    target?.circle.classList.remove('drag-over');
+    if (tray.hasPointerCapture(pointer)) tray.releasePointerCapture(pointer);
+  }
 
-    tray.addEventListener('pointerdown', (event) => {
-      if (solved || drag || !event.isPrimary || event.button !== 0) return;
-      const ball = batchBalls.cloneNode(true);
-      ball.classList.add('drag-ball');
-      ball.style.width = batchBalls.getBoundingClientRect().width + 'px';
-      ball.setAttribute('aria-hidden', 'true');
-      tray.setPointerCapture(event.pointerId);
-      document.body.append(ball);
-      tray.classList.add('is-dragging');
-      drag = { pointer: event.pointerId, ball, target: null, quantity: batchSize };
-      moveDrag(event);
-    });
-    tray.addEventListener('pointermove', moveDrag);
-    tray.addEventListener('pointerup', (event) => {
-      if (drag?.pointer !== event.pointerId) return;
-      moveDrag(event);
-      const { target, quantity } = drag;
-      endDrag();
-      if (target) addBalls(Number(target.circle.dataset.group), quantity);
-    });
-    function cancelDrag(event) {
-      if (drag?.pointer === event.pointerId) endDrag();
-    }
-    tray.addEventListener('pointercancel', cancelDrag);
-    tray.addEventListener('lostpointercapture', cancelDrag);
+  function moveDrag(event) {
+    if (drag?.pointer !== event.pointerId) return;
+    drag.ball.style.left = event.clientX + 'px';
+    drag.ball.style.top = event.clientY + 'px';
+    const destination = document.elementFromPoint(event.clientX, event.clientY)?.closest('.group-circle');
+    const group = destination ? groups[Number(destination.dataset.group)] : null;
+    drag.target?.circle.classList.remove('drag-over');
+    drag.target = group;
+    drag.target?.circle.classList.add('drag-over');
+  }
 
-    showExercise();
-  })();
+  tray.addEventListener('pointerdown', (event) => {
+    if (solved || phase !== 'ready' || drag || !event.isPrimary || event.button !== 0) return;
+    const ball = batchBalls.cloneNode(true);
+    ball.classList.add('drag-ball');
+    ball.style.width = batchBalls.getBoundingClientRect().width + 'px';
+    ball.setAttribute('aria-hidden', 'true');
+    tray.setPointerCapture(event.pointerId);
+    document.body.append(ball);
+    tray.classList.add('is-dragging');
+    drag = { pointer: event.pointerId, ball, target: null, quantity: batchSize };
+    moveDrag(event);
+  });
+  tray.addEventListener('pointermove', moveDrag);
+  tray.addEventListener('pointerup', (event) => {
+    if (drag?.pointer !== event.pointerId) return;
+    moveDrag(event);
+    const { target, quantity } = drag;
+    endDrag();
+    if (target) addBalls(Number(target.circle.dataset.group), quantity);
+  });
+  function cancelDrag(event) {
+    if (drag?.pointer === event.pointerId) endDrag();
+  }
+  tray.addEventListener('pointercancel', cancelDrag);
+  tray.addEventListener('lostpointercapture', cancelDrag);
+
+  drawKeeper();
+  updateShotSettings();
+  startGame(false);
+})();
 </script>
 </body>
 </html>
