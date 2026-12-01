@@ -174,12 +174,12 @@ export async function generateShortCode(db) {
     crypto.getRandomValues(arr);
     return str[arr[0] % str.length];
   };
-  for (let i = 0; i < 30; i++) {
+  for (let i = 0; i < 60; i++) {
     const code = `${randPick(letters)}${randPick(letters)}${randPick(letters)}-${randPick(digits)}${randPick(digits)}${randPick(digits)}`;
     const exists = await db.prepare('SELECT 1 FROM sessions WHERE code = ?').bind(code).first();
     if (!exists) return code;
   }
-  return `AUL-${Math.floor(100 + Math.random() * 900)}`;
+  return `AUL-${randomHex(2).toUpperCase()}`;
 }
 
 export async function ensureDb(db) {
@@ -214,7 +214,7 @@ export async function ensureDb(db) {
     ));
   }
 
-  // Ensure all 8 built-in apps exist
+  // Ensure all 10 built-in apps exist
   await db.batch(BUILT_IN_APPS.map(app =>
     db.prepare(
       `INSERT OR IGNORE INTO apps (id, title, area, cycle, unit, description, cover_type, external_url, visible, built_in, position)
@@ -268,7 +268,14 @@ export async function getApps(db, onlyVisible = false) {
       title: r.title,
       area: r.area,
       cycle: r.cycle,
-      courses: builtInMeta?.courses || undefined,
+      courses: builtInMeta?.courses || (() => {
+        const text = String(r.cycle || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+        const has3 = /\b3[.º°o]/.test(text);
+        const has4 = /\b4[.º°o]/.test(text);
+        if (has3 && !has4) return ['3.º'];
+        if (has4 && !has3) return ['4.º'];
+        return ['3.º', '4.º'];
+      })(),
       unit: r.unit,
       description: r.description,
       coverType: r.cover_type,

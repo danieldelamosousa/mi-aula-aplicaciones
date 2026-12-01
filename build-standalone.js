@@ -230,6 +230,22 @@ const finalHtml = `<!doctype html>
       display: flex; align-items: center; gap: 10px;
     }
 
+    .cover-problems { background: linear-gradient(135deg, #e5f3ee 0%, #f5ebd6 100%); flex-direction: column; gap: 10px; padding: 14px; }
+    .problems-steps { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 5px; }
+    .prob-step { padding: 6px 9px; border-radius: 9px; font-size: 12px; font-weight: 800; background: #fff; color: #163a35; box-shadow: 0 3px 0 rgba(22,58,53,0.14); }
+    .prob-step.s1 { border: 1.5px solid #2b7a68; color: #165245; }
+    .prob-step.s2 { border: 1.5px solid #c27824; color: #864d0f; }
+    .prob-step.s3 { border: 1.5px solid #1d4ed8; color: #1e3a8a; }
+    .prob-arrow { font-weight: 800; color: #526a64; font-size: 13px; }
+
+    .cover-grammar { background: linear-gradient(135deg, #eef2ff 0%, #fef3c7 100%); flex-direction: column; gap: 10px; padding: 14px; }
+    .grammar-chips { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; }
+    .gram-chip { padding: 6px 9px; border-radius: 9px; font-size: 13px; font-weight: 800; border: 1.5px solid transparent; box-shadow: 0 3px 0 rgba(15,23,42,0.12); }
+    .gram-chip.det { background: #fef3c7; color: #92400e; border-color: #f59e0b; }
+    .gram-chip.sus { background: #dbeafe; color: #1d4ed8; border-color: #60a5fa; }
+    .gram-chip.adj { background: #dcfce7; color: #15803d; border-color: #4ade80; }
+    .gram-chip.ver { background: #fee2e2; color: #b91c1c; border-color: #f87171; }
+
     .cover-custom { background: #ebe6f4; color: #544973; font-family: Georgia, serif; font-size: 64px; font-weight: 700; }
 
     .cover-cap {
@@ -316,7 +332,7 @@ const finalHtml = `<!doctype html>
 
       <div class="flex items-center justify-between gap-3 flex-wrap">
         <div id="areaFilters" class="flex items-center gap-2 flex-wrap"></div>
-        <span id="resultCount" class="text-xs font-semibold text-[var(--muted-foreground)] tabular-nums">8 aplicaciones</span>
+        <span id="resultCount" class="text-xs font-semibold text-[var(--muted-foreground)] tabular-nums">10 aplicaciones</span>
       </div>
     </section>
 
@@ -429,7 +445,7 @@ const finalHtml = `<!doctype html>
   <main id="viewDocente" class="max-w-6xl mx-auto px-5 py-8" hidden>
     <section id="docLogin" class="max-w-md mx-auto my-8 p-7 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4" hidden>
       <h1 class="text-2xl font-extrabold tracking-tight">Acceso docente</h1>
-      <p class="text-sm text-[var(--muted-foreground)]">Introduce tu PIN para consultar resultados reales de las 8 aplicaciones, gestionar la lista de clase y organizar el portal.</p>
+      <p class="text-sm text-[var(--muted-foreground)]">Introduce tu PIN para consultar resultados reales de las 10 aplicaciones, gestionar la lista de clase y organizar el portal.</p>
       <div id="docDefaultTip" class="p-3 rounded-xl bg-[var(--secondary)] text-xs">
         PIN inicial por defecto: <strong class="font-mono">1234</strong>. Puedes cambiarlo o desactivarlo en <em>Ajustes</em>.
       </div>
@@ -716,9 +732,11 @@ const finalHtml = `<!doctype html>
       { id: 'ortografia', title: 'Taller de ortografía', area: 'Lengua', cycle: '2.º ciclo', unit: 'U2', description: 'Practica las tildes y clasifica palabras. Corrige mayúsculas y coloca los tipos de punto en textos con párrafos.', cover: 'ortho', visible: true, builtIn: true },
       { id: 'taller-lengua-u3', title: 'Taller de Lengua U3', area: 'Lengua', cycle: '3.º y 4.º', unit: 'U3', description: 'En 3.º, practica palabras polisémicas, aumentativos, diminutivos, compuestas y listas. En 4.º, sinónimos, adjetivos, descripciones de animales, diptongos e hiatos.', cover: 'u3', visible: true, builtIn: true },
       { id: 'calculadora', title: 'Calculadora bloqueada', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Cálculo mental', description: 'Alcanza el número objetivo con sumas, restas y multiplicaciones sin usar las teclas bloqueadas. Retos aleatorios de 2 y 3 cifras.', cover: 'calc', visible: true, builtIn: true },
-      { id: 'numero-protagonista', title: 'El número protagonista', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Numeración', description: 'Explora un número de 4 o 6 cifras. Practica el valor posicional, la descomposición, el redondeo y el Número sol.', cover: 'number', visible: true, builtIn: true },
+      { id: 'numero-protagonista', title: 'El número protagonista', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Numeración', description: 'Explora un número de 3, 4 o 6 cifras. Practica el valor posicional, la descomposición, el redondeo y el Número sol.', cover: 'number', visible: true, builtIn: true },
       { id: 'taller-multiplicacion', title: 'Taller de multiplicación U3', area: 'Matemáticas', cycle: '3.º y 4.º', unit: 'U3', description: 'Elige tu curso y practica grupos iguales, tablas y problemas, con un teclado numérico para responder.', cover: 'multiply', visible: true, builtIn: true },
-      { id: 'penaltis-tablas', title: 'Penaltis de las tablas', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Tablas', description: 'Practica las tablas del 1 al 10 chutando el resultado correcto o forma sumas repetidas con pelotas y aros.', cover: 'penalty', visible: true, builtIn: true }
+      { id: 'penaltis-tablas', title: 'Penaltis de las tablas', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Tablas', description: 'Practica las tablas del 1 al 10 chutando el resultado correcto o forma sumas repetidas con pelotas y aros.', cover: 'penalty', visible: true, builtIn: true },
+      { id: 'taller-problemas', title: 'Taller de problemas paso a paso', area: 'Matemáticas', cycle: '3.º y 4.º', unit: 'Problemas', description: 'Lee despacio, selecciona los datos clave, elige el esquema visual y resuelve problemas de nivel inicial, 3.º y 4.º paso a paso.', cover: 'problems', visible: true, builtIn: true },
+      { id: 'clases-palabras', title: 'Clases de palabras y oraciones', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Gramática', description: 'Identifica sustantivos, adjetivos, verbos, determinantes y pronombres con código de color DUA, practica concordancia y construye oraciones.', cover: 'grammar', visible: true, builtIn: true }
     ];
 
     function defaultState() {
@@ -730,7 +748,7 @@ const finalHtml = `<!doctype html>
           { name: 'Valeria C.', course: '4.º' }, { name: 'Leo D.', course: '4.º' },
           { name: 'Martina S.', course: '4.º' }, { name: 'Daniel V.', course: '4.º' }
         ],
-        apps: DEFAULT_APPS,
+        apps: DEFAULT_APPS.map(a => ({ ...a })),
         favorites: [],
         recents: [],
         sessions: []
@@ -740,7 +758,18 @@ const finalHtml = `<!doctype html>
     function loadState() {
       try {
         const raw = JSON.parse(localStorage.getItem(STORE_KEY) || 'null');
-        if (raw && Array.isArray(raw.apps)) return raw;
+        if (raw && Array.isArray(raw.apps)) {
+          const existingIds = new Set(raw.apps.map(a => a.id));
+          let changed = false;
+          for (const def of DEFAULT_APPS) {
+            if (!existingIds.has(def.id)) {
+              raw.apps.push({ ...def });
+              changed = true;
+            }
+          }
+          if (changed) saveState(raw);
+          return raw;
+        }
       } catch {}
       const fresh = defaultState();
       saveState(fresh);
@@ -804,6 +833,8 @@ const finalHtml = `<!doctype html>
         case 'number': return \`<div class="cover cover-number"><span class="num-tile n1">2</span><span class="num-tile n2">4</span><span class="num-tile n3">0</span><span class="num-tile n4">8</span></div>\`;
         case 'multiply': return \`<div class="cover cover-multiply"><span class="mul-tile">3</span><span>×</span><span class="mul-tile">4</span><span>=</span><span class="mul-tile res">12</span></div>\`;
         case 'penalty': return \`<div class="cover cover-penalty"><div class="penalty-box"><span>6 × 7</span><span class="text-3xl">⚽</span></div></div>\`;
+        case 'problems': return \`<div class="cover cover-problems"><div class="problems-steps"><span class="prob-step s1">1. Datos</span><span class="prob-arrow">→</span><span class="prob-step s2">2. Esquema</span><span class="prob-arrow">→</span><span class="prob-step s3">3. Solución</span></div><span class="cover-cap">Lee · Dibuja · Calcula</span></div>\`;
+        case 'grammar': return \`<div class="cover cover-grammar"><div class="grammar-chips"><span class="gram-chip det">La</span><span class="gram-chip sus">perra</span><span class="gram-chip adj">alegre</span><span class="gram-chip ver">corre</span></div><span class="cover-cap">Sustantivo · Adjetivo · Verbo · Oración</span></div>\`;
         default: return \`<div class="cover cover-custom">\${esc((app.title || 'A').charAt(0).toUpperCase())}</div>\`;
       }
     }

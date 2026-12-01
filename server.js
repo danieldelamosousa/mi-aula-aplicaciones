@@ -195,14 +195,39 @@ function generateShortCode() {
   const letters = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
   const digits = '23456789';
   const activeCodes = new Set(db.sessions.map(s => s.code));
-  for (let i = 0; i < 40; i++) {
+  for (let i = 0; i < 60; i++) {
     let code = '';
     for (let j = 0; j < 3; j++) code += letters[crypto.randomInt(letters.length)];
     code += '-';
     for (let j = 0; j < 3; j++) code += digits[crypto.randomInt(digits.length)];
     if (!activeCodes.has(code)) return code;
   }
-  return `AUL-${crypto.randomInt(100, 999)}`;
+  return `AUL-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+}
+
+function isSecureRequest(req) {
+  const proto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim().toLowerCase();
+  return proto === 'https' || Boolean(req.socket?.encrypted);
+}
+
+function cookieFlagsFor(req) {
+  return `HttpOnly; Path=/; SameSite=Lax${isSecureRequest(req) ? '; Secure' : ''}`;
+}
+
+function pruneExpiredMap(map) {
+  const now = Date.now();
+  for (const [k, exp] of map.entries()) {
+    if (exp < now) map.delete(k);
+  }
+}
+
+function deriveCoursesFromCycle(cycle) {
+  const text = String(cycle || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+  const has3 = /\b3[.º°o]/.test(text);
+  const has4 = /\b4[.º°o]/.test(text);
+  if (has3 && !has4) return ['3.º'];
+  if (has4 && !has3) return ['4.º'];
+  return ['3.º', '4.º'];
 }
 
 function parseCookies(req) {
@@ -435,7 +460,9 @@ function serveStatic(req, res, pathname) {
     'X-Robots-Tag': 'noindex, nofollow',
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'SAMEORIGIN',
-    'Referrer-Policy': 'strict-origin-when-cross-origin'
+    'Referrer-Policy': 'strict-origin-when-cross-origin',
+    'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
   });
   fs.createReadStream(filePath).pipe(res);
 }
@@ -524,10 +551,11 @@ const server = http.createServer(async (req, res) => {
         db.config.classCodeHash = hashPin(code, db.config.classCodeSalt);
         saveDb(db);
       }
+      pruneExpiredMap(classroomCookies);
       const sid = crypto.randomBytes(24).toString('base64url');
       const ttlSec = 30 * 24 * 3600;
       classroomCookies.set(sid, Date.now() + ttlSec * 1000);
-      return sendJson(res, 200, { ok: true }, { 'Set-Cookie': `aula_clase=${sid}; HttpOnly; Path=/; SameSite=Lax; Max-Age=${ttlSec}` });
+      return sendJson(res, 200, { ok: true }, { 'Set-Cookie': `aula_clase=${sid}; ${cookieFlagsFor(req)}; Max-Age=${ttlSec}` });
     }
 
     if (method === 'POST' && pathname === '/api/sessions') {
@@ -835,13 +863,14 @@ const server = http.createServer(async (req, res) => {
         db.config.pinHash = hashPin(pin, db.config.pinSalt);
         saveDb(db);
       }
+      pruneExpiredMap(teacherCookies);
       const sid = crypto.randomBytes(24).toString('base64url');
       teacherCookies.set(sid, Date.now() + 12 * 3600 * 1000);
       return sendJson(
         res,
         200,
         { ok: true },
-        { 'Set-Cookie': `aula_docente=${sid}; HttpOnly; Path=/; SameSite=Lax; Max-Age=43200` }
+        { 'Set-Cookie': `aula_docente=${sid}; ${cookieFlagsFor(req)}; Max-Age=43200` }
       );
     }
 
@@ -852,7 +881,7 @@ const server = http.createServer(async (req, res) => {
         res,
         200,
         { ok: true },
-        { 'Set-Cookie': 'aula_docente=; HttpOnly; Path=/; SameSite=Lax; Max-Age=0' }
+        { 'Set-Cookie': `aula_docente=; ${cookieFlagsFor(req)}; Max-Age=0` }
       );
     }
 
@@ -1032,7 +1061,7 @@ const server = http.createServer(async (req, res) => {
           title,
           area,
           cycle,
-          courses: ['3.º', '4.º'],
+          courses: deriveCoursesFromCycle(cycle),
           unit,
           description: description || 'Recurso externo añadido por el docente.',
           coverType: 'custom',
