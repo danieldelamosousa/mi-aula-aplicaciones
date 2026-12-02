@@ -143,6 +143,17 @@
             </div>
             <span class="cover-caption">Sustantivo · Adjetivo · Verbo · Oración</span>
           </div>`;
+      case 'oral':
+        return `
+          <div class="card-cover cover-oral" aria-hidden="true">
+            <div class="oral-tiles">
+              <span class="oral-tile t1">🖼️</span>
+              <span class="oral-tile t2">🗣️</span>
+              <span class="oral-tile t3">🎲</span>
+              <span class="oral-tile t4">🎭</span>
+            </div>
+            <span class="cover-caption">Describe · Prohibidas · Dados · Debate</span>
+          </div>`;
       default: {
         const initial = (app.title || 'A').trim().charAt(0).toUpperCase();
         return `
