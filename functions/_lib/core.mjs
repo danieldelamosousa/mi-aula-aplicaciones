@@ -111,6 +111,17 @@ export const BUILT_IN_APPS = [
     description: 'Identifica sustantivos, adjetivos, verbos, determinantes y pronombres con código de color DUA, practica concordancia y construye oraciones.',
     coverType: 'grammar',
     position: 10
+  },
+  {
+    id: 'expresion-oral',
+    title: 'Taller de Expresión Oral',
+    area: 'Lengua',
+    cycle: '3.º y 4.º',
+    courses: ['3.º', '4.º'],
+    unit: 'Expresión oral',
+    description: 'Seis estaciones ilustradas: describe escenas y objetos, palabras prohibidas, dados de historias, ¿qué tengo en la cabeza?, role-play con termómetro, debates y recital.',
+    coverType: 'oral',
+    position: 11
   }
 ];
 

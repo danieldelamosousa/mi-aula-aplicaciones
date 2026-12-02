@@ -21,7 +21,8 @@ const APP_IDS = [
   'taller-multiplicacion',
   'penaltis-tablas',
   'taller-problemas',
-  'clases-palabras'
+  'clases-palabras',
+  'expresion-oral'
 ];
 
 const INLINE_BRIDGE = `<script>(function(){'use strict';
@@ -736,7 +737,8 @@ const finalHtml = `<!doctype html>
       { id: 'taller-multiplicacion', title: 'Taller de multiplicación U3', area: 'Matemáticas', cycle: '3.º y 4.º', unit: 'U3', description: 'Elige tu curso y practica grupos iguales, tablas y problemas, con un teclado numérico para responder.', cover: 'multiply', visible: true, builtIn: true },
       { id: 'penaltis-tablas', title: 'Penaltis de las tablas', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Tablas', description: 'Practica las tablas del 1 al 10 chutando el resultado correcto o forma sumas repetidas con pelotas y aros.', cover: 'penalty', visible: true, builtIn: true },
       { id: 'taller-problemas', title: 'Taller de problemas paso a paso', area: 'Matemáticas', cycle: '3.º y 4.º', unit: 'Problemas', description: 'Lee despacio, selecciona los datos clave, elige el esquema visual y resuelve problemas de nivel inicial, 3.º y 4.º paso a paso.', cover: 'problems', visible: true, builtIn: true },
-      { id: 'clases-palabras', title: 'Clases de palabras y oraciones', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Gramática', description: 'Identifica sustantivos, adjetivos, verbos, determinantes y pronombres con código de color DUA, practica concordancia y construye oraciones.', cover: 'grammar', visible: true, builtIn: true }
+      { id: 'clases-palabras', title: 'Clases de palabras y oraciones', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Gramática', description: 'Identifica sustantivos, adjetivos, verbos, determinantes y pronombres con código de color DUA, practica concordancia y construye oraciones.', cover: 'grammar', visible: true, builtIn: true },
+      { id: 'expresion-oral', title: 'Taller de Expresión Oral', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Expresión oral', description: 'Seis estaciones ilustradas: describe escenas y objetos, palabras prohibidas, dados de historias, ¿qué tengo en la cabeza?, role-play con termómetro, debates y recital.', cover: 'oral', visible: true, builtIn: true }
     ];
 
     function defaultState() {

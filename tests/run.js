@@ -30,7 +30,12 @@ async function runTests() {
       'public/scripts/docente.js',
       'public/scripts/qrcode.js',
       'public/apps/ortografia/app.js',
-      'public/apps/ortografia/data.js'
+      'public/apps/ortografia/data.js',
+      'public/apps/expresion-oral/data/bancos.js',
+      'public/apps/expresion-oral/data/bancos_fase2.js',
+      'public/apps/expresion-oral/fase4_docente.js',
+      'public/apps/expresion-oral/modulos_fase2.js',
+      'public/apps/expresion-oral/app.js'
     ];
     for (const rel of files) {
       execFileSync(process.execPath, ['--check', path.join(ROOT, rel)], { stdio: 'pipe' });

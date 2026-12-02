@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f2a44">
+  <meta name="description" content="Taller interactivo completo de Expresión Oral para 2.º ciclo de Primaria (3.º y 4.º EP) con 6 estaciones, bancos personalizables e impresión en A4 B/N.">
+  <title>Taller de Expresión Oral · 3.º y 4.º de Primaria</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar" role="banner">
+    <div class="topbar-inner">
+      <button type="button" class="brand" id="btn-home-brand" aria-label="Volver al inicio">
+        <span class="brand-mark" aria-hidden="true">🗣️</span>
+        <span>
+          Expresión Oral
+          <span class="brand-sub">Lengua · 3.º y 4.º EP</span>
+        </span>
+      </button>
+
+      <nav class="topbar-nav" aria-label="Estaciones del taller">
+        <button type="button" class="nav-pill" data-view="home" aria-current="page">Inicio</button>
+        <button type="button" class="nav-pill" data-view="describe">1. Describe</button>
+        <button type="button" class="nav-pill" data-view="tabu">2. Prohibidas</button>
+        <button type="button" class="nav-pill" data-view="dados">3. Dados</button>
+        <button type="button" class="nav-pill" data-view="cabeza">4. Cabeza</button>
+        <button type="button" class="nav-pill" data-view="roleplay">5. Role-play</button>
+        <button type="button" class="nav-pill" data-view="recita">6. Recita</button>
+      </nav>
+
+      <div class="topbar-tools">
+        <button type="button" class="tool-btn" id="btn-toggle-dua" aria-pressed="false" title="Activar lectura cómoda DUA">Aa DUA</button>
+        <button type="button" class="tool-btn" id="btn-toggle-pdi" aria-pressed="false" title="Modo Pizarra Digital Interactiva">🖥️ PDI</button>
+        <button type="button" class="tool-btn" id="btn-open-custom" title="Crear, importar o exportar tarjetas propias (JSON)">✏️ Tarjetas</button>
+        <button type="button" class="tool-btn" id="btn-open-print" title="Imprimir barajas en A4 B/N (Arial 12 pt)">🖨️ A4</button>
+        <button type="button" class="tool-btn" id="btn-open-students" title="Elegir alumnado para esta sesión">
+          👥 <span id="students-label">Libre</span>
+        </button>
+        <button type="button" class="tool-btn" id="btn-open-summary" title="Ver resumen de la sesión y exportar CSV">
+          📊 <span id="summary-count">0</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="app-main" id="app-root" data-aula-read tabindex="-1">
+    <!-- Contenido dinámico renderizado por app.js -->
+  </main>
+
+  <!-- Modal: Selector de alumnado (Modo aula opcional) -->
+  <div class="modal-backdrop" id="modal-students" hidden role="dialog" aria-modal="true" aria-labelledby="modal-students-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-students-title">👥 Modo de sesión y alumnado</h2>
+        <button type="button" class="btn btn-soft btn-sm" data-close-modal="modal-students">Cerrar</button>
+      </div>
+      <p style="color: var(--muted); margin-bottom: 12px;">
+        Puedes usar la aplicación en <strong>Práctica libre</strong> o seleccionar a uno o varios alumnos para guardar el resumen de la estación (exportable a CSV para Additio).
+      </p>
+      <div class="student-input-row">
+        <input type="text" id="new-student-input" placeholder="Añadir nombre de alumno/a..." maxlength="40" aria-label="Nombre del alumno o alumna">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-add-student">+ Añadir</button>
+      </div>
+      <div class="student-pills" id="student-pills-container"></div>
+      <div class="action-footer">
+        <button type="button" class="btn btn-soft btn-sm" id="btn-clear-students">Usar en práctica libre</button>
+        <button type="button" class="btn btn-teal btn-sm" data-close-modal="modal-students">Guardar y continuar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Resumen de sesión + Exportación CSV -->
+  <div class="modal-backdrop" id="modal-summary" hidden role="dialog" aria-modal="true" aria-labelledby="modal-summary-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-summary-title">📊 Resumen de la sesión oral</h2>
+        <button type="button" class="btn btn-soft btn-sm" data-close-modal="modal-summary">Cerrar</button>
+      </div>
+      <div id="summary-body"></div>
+      <div class="action-footer">
+        <button type="button" class="btn btn-soft btn-sm" id="btn-reset-session">Reiniciar sesión</button>
+        <button type="button" class="btn btn-primary btn-sm" id="btn-export-csv">⬇️ Exportar CSV (Additio)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Personaje secreto (¿Quién es quién?) -->
+  <div class="modal-backdrop" id="modal-secret-avatar" hidden role="dialog" aria-modal="true" aria-labelledby="modal-secret-title">
+    <div class="modal-card" style="max-width: 440px;">
+      <div class="modal-head">
+        <h2 id="modal-secret-title">🤫 Personaje secreto</h2>
+        <button type="button" class="btn btn-soft btn-sm" data-close-modal="modal-secret-avatar">Ocultar</button>
+      </div>
+      <div id="secret-avatar-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal Fase 4: Tarjetas personalizadas (JSON) -->
+  <div class="modal-backdrop" id="modal-custom" hidden role="dialog" aria-modal="true" aria-labelledby="modal-custom-title">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h2 id="modal-custom-title">✏️ Mis tarjetas personalizadas</h2>
+        <button type="button" class="btn btn-soft btn-sm" data-close-modal="modal-custom">Cerrar</button>
+      </div>
+      <div id="custom-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal Fase 4: Imprimir tarjetas en A4 B/N -->
+  <div class="modal-backdrop" id="modal-print" hidden role="dialog" aria-modal="true" aria-labelledby="modal-print-title">
+    <div class="modal-card" style="max-width: 540px;">
+      <div class="modal-head">
+        <h2 id="modal-print-title">🖨️ Imprimir tarjetas de estación (A4 B/N)</h2>
+        <button type="button" class="btn btn-soft btn-sm" data-close-modal="modal-print">Cerrar</button>
+      </div>
+      <div id="print-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Modal: Créditos y fuentes -->
+  <div class="modal-backdrop" id="modal-credits" hidden role="dialog" aria-modal="true" aria-labelledby="modal-credits-title">
+    <div class="modal-card" style="max-width: 580px;">
+      <div class="modal-head">
+        <h2 id="modal-credits-title">ℹ️ Créditos y bancos completos</h2>
+        <button type="button" class="btn btn-soft btn-sm" data-close-modal="modal-credits">Cerrar</button>
+      </div>
+      <p>Edición completa (<strong>6 estaciones + personalización docente + impresión A4 B/N</strong>) diseñada para aula multinivel de 3.º y 4.º de Primaria (Alhama de Aragón), con accesibilidad DUA, apoyo para TEL/dislexia y niveles sin etiquetas.</p>
+      <ul style="padding-left: 20px; color: var(--muted); line-height: 1.6;">
+        <li><strong>Módulo 1 · Describe y adivina:</strong> 50 escenas (<em>@lapizarrapedagogica</em>, <em>@elpupitredemarta</em> + 6 nuevas) × 40 retos, 48 objetos, 16 personajes y 20 guías (<em>@maestraconclase_</em>).</li>
+        <li><strong>Módulo 2 · Palabras prohibidas:</strong> 114 tarjetas en 3 niveles (<em>@elpupitredemarta</em> + 60 ampliadas).</li>
+        <li><strong>Módulo 3 · Dados de historias:</strong> 6 dados (36 caras ilustradas) + 20 giros creativos.</li>
+        <li><strong>Módulo 4 · ¿Qué tengo en la cabeza?:</strong> 90 tarjetas (16 animales del Dossier, 12 profesiones, 48 objetos y 14 lugares) con preguntas modelo Sí/No.</li>
+        <li><strong>Módulo 5 · Role-play, Retos y Debate:</strong> 20 personajes × 20 metas (400 situaciones) + Termómetro de formalidad, 48 retos por bloques, 16 temas de Argumenta, 20 Entrevistas/Conversaciones y 14 Debates SÍ/NO.</li>
+        <li><strong>Módulo 6 · Cuenta y recita:</strong> 20 trabalenguas por fonema (AL), 24 adivinanzas, 12 poemas con marcas de pausa y 18 propuestas de anécdotas, recuerdos y chistes.</li>
+      </ul>
+      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0;">
+        <strong>Privacidad:</strong> la grabadora de voz funciona exclusivamente en la memoria local del dispositivo y se elimina al cambiar de tarjeta.
+      </p>
+    </div>
+  </div>
+
+  <div class="toast" id="app-toast" hidden role="status" aria-live="polite"></div>
+
+  <script src="/registro.js"></script>
+  <script src="data/bancos.js"></script>
+  <script src="data/bancos_fase2.js"></script>
+  <script src="fase4_docente.js"></script>
+  <script src="modulos_fase2.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
