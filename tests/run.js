@@ -260,6 +260,11 @@ async function runTests() {
             }
             assert.ok(Array.isArray(c.hintSteps) && c.hintSteps.length >= 2,
               `Missing step-by-step hint in ${lvl}/${mode.key}`);
+            const joinedHints = c.hintSteps.join(' | ');
+            assert.ok(!/en\s+0\s*\+|\+0(?!\d)|−0(?!\d)|doble de 0/.test(joinedHints + ' | ' + c.solutionText),
+              `Degenerate zero decomposition in ${lvl}/${mode.key} (${c.expr}): ${joinedHints}`);
+            assert.ok(!new RegExp(`=\\s*${c.answer}(?!\\d|\\s*decenas)`).test(joinedHints),
+              `Hint leaks answer ${c.answer} in ${lvl}/${mode.key} (${c.expr}): ${joinedHints}`);
             assert.ok(typeof c.solutionText === 'string' && c.solutionText.length > 0,
               `Missing solutionText in ${lvl}/${mode.key}`);
             if (lvl === 'facil') {

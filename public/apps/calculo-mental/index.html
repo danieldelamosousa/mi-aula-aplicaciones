@@ -1484,17 +1484,25 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           const a = randInt(12, 84);
           const b = randInt(2, 6) * 10;
           const ans = a + b;
+          const aOnes = a % 10;
+          const aTens = Math.floor(a / 10) * 10;
           return {
             instruction: 'Suma decenas completas',
             expr: `${a} + ${b} = ?`,
             speechText: `Calcula ${a} más ${b}`,
             answer: ans,
             distractors: [ans + 10, ans - 10, ans + 20, a + b / 10],
-            hintSteps: [
-              `Las unidades (${a % 10}) quedan igual`,
-              `Suma las decenas: ${Math.floor(a / 10) * 10} + ${b} = ${Math.floor(a / 10) * 10 + b}`,
-              `Junta con las unidades: ${Math.floor(a / 10) * 10 + b} + ${a % 10} = ?`
-            ],
+            hintSteps: aOnes > 0
+              ? [
+                  `Las unidades (${aOnes}) quedan igual`,
+                  `Suma las decenas: ${aTens} + ${b} = ${aTens + b}`,
+                  `Junta con las unidades: ${aTens + b} + ${aOnes} = ?`
+                ]
+              : [
+                  `Suma las decenas: ${a / 10} + ${b / 10}`,
+                  `Añade el cero al final`,
+                  `${a} + ${b} = ?`
+                ],
             solutionText: `${a} + ${b} = ${ans}.`,
             visual: null
           };
@@ -1544,7 +1552,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
                   `Suma ${n} + ${n}`,
                   `${n / 10} + ${n / 10} decenas = ?`
                 ],
-            solutionText: `Doble de ${tens} (${tens * 2}) + doble de ${ones} (${ones * 2}) = ${ans}.`,
+            solutionText: ones > 0
+              ? `Doble de ${tens} (${tens * 2}) + doble de ${ones} (${ones * 2}) = ${ans}.`
+              : `El doble de ${n} es ${n} + ${n} = ${ans}.`,
             visual: null
           };
         }
@@ -1556,28 +1566,38 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         const ones = n % 10;
         const evenTens = Math.floor(tens / 20) * 20;
         const rest = n - evenTens;
+        let halfHints;
+        if (ones === 0) {
+          halfHints = [
+            `Piensa qué número sumado consigo mismo da ${n}`,
+            `Mitad de ${n} = ?`
+          ];
+        } else if (tens % 20 === 0) {
+          halfHints = [
+            `Descompón ${n} en ${tens} + ${ones}`,
+            `Mitad de ${tens} = ${tens / 2} y mitad de ${ones} = ${ones / 2}`,
+            `${tens / 2} + ${ones / 2} = ?`
+          ];
+        } else if (evenTens === 0) {
+          halfHints = [
+            `Separa ${n} en 10 + ${ones}`,
+            `Mitad de 10 = 5 y mitad de ${ones} = ${ones / 2}`,
+            `5 + ${ones / 2} = ?`
+          ];
+        } else {
+          halfHints = [
+            `Separa ${n} en ${evenTens} + ${rest}`,
+            `Mitad de ${evenTens} = ${evenTens / 2} y mitad de ${rest} = ${rest / 2}`,
+            `${evenTens / 2} + ${rest / 2} = ?`
+          ];
+        }
         return {
           instruction: 'Calcula la mitad',
           expr: `Mitad de ${n} = ?`,
           speechText: `¿Cuál es la mitad de ${n}?`,
           answer: half,
           distractors: [half + 1, Math.max(0, half - 1), half + 10, Math.max(0, half - 10), half + 2],
-          hintSteps: ones === 0
-            ? [
-                `Piensa qué número sumado consigo mismo da ${n}`,
-                `Mitad de ${n} = ?`
-              ]
-            : (tens % 20 === 0
-              ? [
-                  `Descompón ${n} en ${tens} + ${ones}`,
-                  `Mitad de ${tens} = ${tens / 2} y mitad de ${ones} = ${ones / 2}`,
-                  `${tens / 2} + ${ones / 2} = ?`
-                ]
-              : [
-                  `Separa ${n} en ${evenTens} + ${rest}`,
-                  `Mitad de ${evenTens} = ${evenTens / 2} y mitad de ${rest} = ${rest / 2}`,
-                  `${evenTens / 2} + ${rest / 2} = ?`
-                ]),
+          hintSteps: halfHints,
           solutionText: `La mitad de ${n} es ${half}, porque ${half} + ${half} = ${n}.`,
           visual: null
         };
@@ -1726,18 +1746,27 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           const ans = a + b;
           const aT = Math.floor(a / 10) * 10, aO = a % 10;
           const bT = Math.floor(b / 10) * 10, bO = b % 10;
+          const exactTens = aO === 0 && bO === 0;
           return {
             instruction: 'Suma por descomposición',
             expr: `${a} + ${b} = ?`,
             speechText: `Calcula ${a} más ${b}`,
             answer: ans,
             distractors: [ans + 10, Math.max(0, ans - 10), ans + 1, Math.max(0, ans - 1)],
-            hintSteps: [
-              `Suma las decenas: ${aT} + ${bT} = ${aT + bT}`,
-              `Suma las unidades: ${aO} + ${bO} = ${aO + bO}`,
-              `Junta todo: ${aT + bT} + ${aO + bO} = ?`
-            ],
-            solutionText: `(${aT} + ${bT}) + (${aO} + ${bO}) = ${aT + bT} + ${aO + bO} = ${ans}.`,
+            hintSteps: exactTens
+              ? [
+                  `Suma las decenas: ${a / 10} + ${b / 10}`,
+                  `Añade el cero al final`,
+                  `${a} + ${b} = ?`
+                ]
+              : [
+                  `Suma las decenas: ${aT} + ${bT} = ${aT + bT}`,
+                  `Suma las unidades: ${aO} + ${bO} = ${aO + bO}`,
+                  `Junta todo: ${aT + bT} + ${aO + bO} = ?`
+                ],
+            solutionText: exactTens
+              ? `${a} + ${b} = ${ans}.`
+              : `(${aT} + ${bT}) + (${aO} + ${bO}) = ${aT + bT} + ${aO + bO} = ${ans}.`,
             visual: null
           };
         }
@@ -1745,20 +1774,40 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           const a = randInt(12, 65) * 10;
           const b = randInt(11, 32) * 10;
           const ans = a + b;
+          const aH = Math.floor(a / 100) * 100;
+          const aT = a % 100;
           const bH = Math.floor(b / 100) * 100;
           const bT = b % 100;
+          let add3Hints;
+          if (bT > 0) {
+            add3Hints = [
+              `Suma primero las centenas: ${a} + ${bH} = ${a + bH}`,
+              `Luego suma las decenas: +${bT}`,
+              `${a + bH} + ${bT} = ?`
+            ];
+          } else if (aT > 0) {
+            add3Hints = [
+              `Conserva las decenas de ${a} (${aT})`,
+              `Suma solo las centenas: ${aH} + ${bH}`,
+              `${formatNum(a)} + ${formatNum(b)} = ?`
+            ];
+          } else {
+            add3Hints = [
+              `Suma las centenas: ${a / 100} + ${b / 100}`,
+              `Añade los dos ceros al final`,
+              `${formatNum(a)} + ${formatNum(b)} = ?`
+            ];
+          }
           return {
             instruction: 'Suma descomponiendo centenas y decenas',
             expr: `${formatNum(a)} + ${formatNum(b)} = ?`,
             speechText: `Calcula ${a} más ${b}`,
             answer: ans,
             distractors: [ans + 100, Math.max(0, ans - 100), ans + 10, Math.max(0, ans - 10)],
-            hintSteps: [
-              `Suma primero las centenas: ${a} + ${bH} = ${a + bH}`,
-              `Luego suma las decenas: +${bT}`,
-              `${a + bH} + ${bT} = ?`
-            ],
-            solutionText: `${a} + ${bH} = ${a + bH}, y ${a + bH} + ${bT} = ${formatNum(ans)}.`,
+            hintSteps: add3Hints,
+            solutionText: bT > 0
+              ? `${a} + ${bH} = ${a + bH}, y ${a + bH} + ${bT} = ${formatNum(ans)}.`
+              : `${formatNum(a)} + ${formatNum(b)} = ${formatNum(ans)}.`,
             visual: null
           };
         }
@@ -1766,25 +1815,45 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         const a = randInt(35, 92) * 10;
         const b = randInt(12, Math.floor(a / 10) - 8) * 10;
         const ans = a - b;
+        const aH = Math.floor(a / 100) * 100;
+        const aT = a % 100;
         const bH = Math.floor(b / 100) * 100;
         const bT = b % 100;
+        let sub3Hints;
+        if (bH > 0 && bT > 0) {
+          sub3Hints = [
+            `Resta primero las centenas: ${a} − ${bH} = ${a - bH}`,
+            `Después resta las decenas: −${bT}`,
+            `${a - bH} − ${bT} = ?`
+          ];
+        } else if (bH > 0 && aT > 0) {
+          sub3Hints = [
+            `Conserva las decenas de ${a} (${aT})`,
+            `Resta solo las centenas: ${aH} − ${bH}`,
+            `${formatNum(a)} − ${formatNum(b)} = ?`
+          ];
+        } else if (bH > 0) {
+          sub3Hints = [
+            `Resta las centenas: ${a / 100} − ${b / 100}`,
+            `Añade los dos ceros al final`,
+            `${formatNum(a)} − ${formatNum(b)} = ?`
+          ];
+        } else {
+          sub3Hints = [
+            `Resta por pasos desde ${a}`,
+            `${a} − ${b} = ?`
+          ];
+        }
         return {
           instruction: 'Resta por descomposición',
           expr: `${formatNum(a)} − ${formatNum(b)} = ?`,
           speechText: `Calcula ${a} menos ${b}`,
           answer: ans,
           distractors: [ans + 100, Math.max(0, ans - 100), ans + 10, Math.max(0, ans - 10)],
-          hintSteps: bH > 0
-            ? [
-                `Resta primero las centenas: ${a} − ${bH} = ${a - bH}`,
-                `Después resta las decenas: −${bT}`,
-                `${a - bH} − ${bT} = ?`
-              ]
-            : [
-                `Resta por pasos desde ${a}`,
-                `${a} − ${b} = ?`
-              ],
-          solutionText: `${a} − ${bH} = ${a - bH}, y ${a - bH} − ${bT} = ${formatNum(ans)}.`,
+          hintSteps: sub3Hints,
+          solutionText: bH > 0 && bT > 0
+            ? `${a} − ${bH} = ${a - bH}, y ${a - bH} − ${bT} = ${formatNum(ans)}.`
+            : `${formatNum(a)} − ${formatNum(b)} = ${formatNum(ans)}.`,
           visual: null
         };
       }
@@ -1821,22 +1890,33 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         const n = half * 2;
         const evenH = Math.floor(n / 200) * 200;
         const rest = n - evenH;
+        let halfHints;
+        if (rest === 0) {
+          halfHints = [
+            `Mitad de ${n}: divide entre 2`,
+            `${n} : 2 = ?`
+          ];
+        } else if (evenH === 0) {
+          const tail = n - 100;
+          halfHints = [
+            `Separa ${n} en 100 + ${tail}`,
+            `Mitad de 100 = 50 y mitad de ${tail} = ${tail / 2}`,
+            `50 + ${tail / 2} = ?`
+          ];
+        } else {
+          halfHints = [
+            `Separa ${n} en ${evenH} + ${rest}`,
+            `Mitad de ${evenH} = ${evenH / 2} y mitad de ${rest} = ${rest / 2}`,
+            `${evenH / 2} + ${rest / 2} = ?`
+          ];
+        }
         return {
           instruction: 'Calcula la mitad hasta 500',
           expr: `Mitad de ${formatNum(n)} = ?`,
           speechText: `¿Cuál es la mitad de ${n}?`,
           answer: half,
           distractors: [half + 10, Math.max(0, half - 10), half + 1, Math.max(0, half - 1), half + 50],
-          hintSteps: rest > 0
-            ? [
-                `Separa ${n} en ${evenH} + ${rest}`,
-                `Mitad de ${evenH} = ${evenH / 2} y mitad de ${rest} = ${rest / 2}`,
-                `${evenH / 2} + ${rest / 2} = ?`
-              ]
-            : [
-                `Mitad de ${n}: divide entre 2`,
-                `${n} : 2 = ?`
-              ],
+          hintSteps: halfHints,
           solutionText: `La mitad de ${n} es ${half}, porque ${half} + ${half} = ${n}.`,
           visual: null
         };
@@ -2240,22 +2320,40 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         const w = 480;
         const pad = 42;
         const stepX = (w - pad * 2) / Math.max(1, pts.length - 1);
+        const isBackward = Number.isFinite(visual.highlight) && visual.targetDir === -1;
+        const targetVal = isBackward ? visual.highlight - visual.step : null;
         let svg = `<line x1="${pad}" y1="54" x2="${w - pad}" y2="54" stroke="#355d87" stroke-width="3" stroke-linecap="round"/>`;
         for (let i = 0; i < pts.length; i++) {
           const x = pad + stepX * i;
-          const isLast = i === pts.length - 1 && !visual.highlight;
-          const label = isLast ? '?' : String(pts[i]);
-          svg += `<line x1="${x}" y1="46" x2="${x}" y2="62" stroke="#1d5799" stroke-width="3"/>`;
-          svg += `<text x="${x}" y="82" text-anchor="middle" font-size="15" font-weight="800" fill="${isLast ? '#b45309' : '#162e29'}">${label}</text>`;
-          if (i < pts.length - 1 && !visual.highlight) {
+          const isUnknown = isBackward ? pts[i] === targetVal : i === pts.length - 1;
+          const isStartHighlight = isBackward && pts[i] === visual.highlight;
+          const label = isUnknown ? '?' : String(pts[i]);
+          svg += `<line x1="${x}" y1="46" x2="${x}" y2="62" stroke="${isUnknown ? '#b45309' : '#1d5799'}" stroke-width="3"/>`;
+          if (isStartHighlight) {
+            svg += `<circle cx="${x}" cy="54" r="6" fill="#1d5799"/>`;
+          }
+          svg += `<text x="${x}" y="82" text-anchor="middle" font-size="15" font-weight="800" fill="${isUnknown ? '#b45309' : (isStartHighlight ? '#1d5799' : '#162e29')}">${label}</text>`;
+          if (!isBackward && i < pts.length - 1) {
             const nx = pad + stepX * (i + 1);
             const mx = (x + nx) / 2;
             svg += `<path d="M ${x} 42 Q ${mx} 10 ${nx} 42" fill="none" stroke="#1d5799" stroke-width="2.5" stroke-dasharray="${i === pts.length - 2 ? '5 4' : 'none'}"/>`;
             svg += `<text x="${mx}" y="18" text-anchor="middle" font-size="13" font-weight="800" fill="#1d5799">+${visual.step}</text>`;
           }
         }
+        if (isBackward) {
+          const fromIdx = pts.indexOf(visual.highlight);
+          const toIdx = pts.indexOf(targetVal);
+          if (fromIdx >= 0 && toIdx >= 0) {
+            const fx = pad + stepX * fromIdx;
+            const tx = pad + stepX * toIdx;
+            const mx = (fx + tx) / 2;
+            svg += `<path d="M ${fx} 42 Q ${mx} 10 ${tx} 42" fill="none" stroke="#b45309" stroke-width="2.5" stroke-dasharray="5 4"/>`;
+            svg += `<polygon points="${tx},43 ${tx + 8},34 ${tx + 2},31" fill="#b45309"/>`;
+            svg += `<text x="${mx}" y="18" text-anchor="middle" font-size="13" font-weight="800" fill="#b45309">−${visual.step}</text>`;
+          }
+        }
         box.innerHTML = `
-          <div class="easy-visual-cap">Recta numérica de saltos</div>
+          <div class="easy-visual-cap">${isBackward ? 'Recta numérica: retrocede desde el punto azul' : 'Recta numérica de saltos'}</div>
           <svg class="num-line-svg" viewBox="0 0 ${w} 92" aria-hidden="true">${svg}</svg>
         `;
         box.hidden = false;
