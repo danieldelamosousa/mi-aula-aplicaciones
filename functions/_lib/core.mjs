@@ -113,6 +113,17 @@ export const BUILT_IN_APPS = [
     position: 10
   },
   {
+    id: 'expresion-oral',
+    title: 'Taller de Expresión Oral',
+    area: 'Lengua',
+    cycle: '3.º y 4.º',
+    courses: ['3.º', '4.º'],
+    unit: 'Expresión oral',
+    description: 'Seis estaciones ilustradas: describe escenas y objetos, palabras prohibidas, dados de historias, ¿qué tengo en la cabeza?, role-play con termómetro, debates y recital.',
+    coverType: 'oral',
+    position: 11
+  },
+  {
     id: 'calculo-mental',
     title: 'Cálculo mental exprés',
     area: 'Matemáticas',
@@ -121,7 +132,7 @@ export const BUILT_IN_APPS = [
     unit: 'Cálculo mental',
     description: 'Entrena estrategias de cálculo mental en tres niveles con trucos visuales paso a paso, teclado táctil u opciones y repaso de fallos.',
     coverType: 'mental',
-    position: 11
+    position: 12
   }
 ];
 

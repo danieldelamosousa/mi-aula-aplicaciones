@@ -1048,3 +1048,39 @@
     padding: 20px 16px 28px;
   }
 }
+
+
+/* Portada Taller de Expresión Oral */
+.cover-oral {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 16px;
+  background: linear-gradient(135deg, #e6f5f3 0%, #fff1e8 55%, #eef0ff 100%);
+}
+
+.oral-tiles {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.oral-tile {
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #ffffff;
+  border: 2px solid #cbd5e1;
+  box-shadow: 0 3px 0 rgba(15, 23, 42, 0.14);
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+}
+
+.oral-tile.t1 { border-color: #0f766e; }
+.oral-tile.t2 { border-color: #c2410c; transform: translateY(-3px); }
+.oral-tile.t3 { border-color: #4338ca; }
+.oral-tile.t4 { border-color: #be123c; transform: translateY(-2px); }

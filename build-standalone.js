@@ -22,6 +22,7 @@ const APP_IDS = [
   'penaltis-tablas',
   'taller-problemas',
   'clases-palabras',
+  'expresion-oral',
   'calculo-mental'
 ];
 
@@ -341,7 +342,7 @@ const finalHtml = `<!doctype html>
 
       <div class="flex items-center justify-between gap-3 flex-wrap">
         <div id="areaFilters" class="flex items-center gap-2 flex-wrap"></div>
-        <span id="resultCount" class="text-xs font-semibold text-[var(--muted-foreground)] tabular-nums">11 aplicaciones</span>
+        <span id="resultCount" class="text-xs font-semibold text-[var(--muted-foreground)] tabular-nums">12 aplicaciones</span>
       </div>
     </section>
 
@@ -454,7 +455,7 @@ const finalHtml = `<!doctype html>
   <main id="viewDocente" class="max-w-6xl mx-auto px-5 py-8" hidden>
     <section id="docLogin" class="max-w-md mx-auto my-8 p-7 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4" hidden>
       <h1 class="text-2xl font-extrabold tracking-tight">Acceso docente</h1>
-      <p class="text-sm text-[var(--muted-foreground)]">Introduce tu PIN para consultar resultados reales de las 11 aplicaciones, gestionar la lista de clase y organizar el portal.</p>
+      <p class="text-sm text-[var(--muted-foreground)]">Introduce tu PIN para consultar resultados reales de las 12 aplicaciones, gestionar la lista de clase y organizar el portal.</p>
       <div id="docDefaultTip" class="p-3 rounded-xl bg-[var(--secondary)] text-xs">
         PIN inicial por defecto: <strong class="font-mono">1234</strong>. Puedes cambiarlo o desactivarlo en <em>Ajustes</em>.
       </div>
@@ -746,6 +747,7 @@ const finalHtml = `<!doctype html>
       { id: 'penaltis-tablas', title: 'Penaltis de las tablas', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Tablas', description: 'Practica las tablas del 1 al 10 chutando el resultado correcto o forma sumas repetidas con pelotas y aros.', cover: 'penalty', visible: true, builtIn: true },
       { id: 'taller-problemas', title: 'Taller de problemas paso a paso', area: 'Matemáticas', cycle: '3.º y 4.º', unit: 'Problemas', description: 'Lee despacio, selecciona los datos clave, elige el esquema visual y resuelve problemas de nivel inicial, 3.º y 4.º paso a paso.', cover: 'problems', visible: true, builtIn: true },
       { id: 'clases-palabras', title: 'Clases de palabras y oraciones', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Gramática', description: 'Identifica sustantivos, adjetivos, verbos, determinantes y pronombres con código de color DUA, practica concordancia y construye oraciones.', cover: 'grammar', visible: true, builtIn: true },
+      { id: 'expresion-oral', title: 'Taller de Expresión Oral', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Expresión oral', description: 'Seis estaciones ilustradas: describe escenas y objetos, palabras prohibidas, dados de historias, ¿qué tengo en la cabeza?, role-play con termómetro, debates y recital.', cover: 'oral', visible: true, builtIn: true },
       { id: 'calculo-mental', title: 'Cálculo mental exprés', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Cálculo mental', description: 'Entrena estrategias de cálculo mental en tres niveles con trucos visuales paso a paso, teclado táctil u opciones y repaso de fallos.', cover: 'mental', visible: true, builtIn: true }
     ];
 

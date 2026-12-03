@@ -30,7 +30,12 @@ async function runTests() {
       'public/scripts/docente.js',
       'public/scripts/qrcode.js',
       'public/apps/ortografia/app.js',
-      'public/apps/ortografia/data.js'
+      'public/apps/ortografia/data.js',
+      'public/apps/expresion-oral/data/bancos.js',
+      'public/apps/expresion-oral/data/bancos_fase2.js',
+      'public/apps/expresion-oral/fase4_docente.js',
+      'public/apps/expresion-oral/modulos_fase2.js',
+      'public/apps/expresion-oral/app.js'
     ];
     for (const rel of files) {
       execFileSync(process.execPath, ['--check', path.join(ROOT, rel)], { stdio: 'pipe' });
@@ -50,7 +55,7 @@ async function runTests() {
     const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
     const standaloneText = fs.readFileSync(path.join(ROOT, 'build-standalone.js'), 'utf8');
 
-    assert.ok(core.BUILT_IN_APPS.length >= 11, 'Expected at least 11 built-in apps');
+    assert.ok(core.BUILT_IN_APPS.length >= 12, 'Expected at least 12 built-in apps');
 
     for (const app of core.BUILT_IN_APPS) {
       const htmlPath = path.join(ROOT, 'public/apps', app.id, 'index.html');
@@ -356,7 +361,7 @@ async function runTests() {
   }));
 
   // 6. End-to-end HTTP integration test against server.js
-  suites.push(test('End-to-end HTTP test (11 apps, batch QR, events, paginated dashboard, student-report)', async () => {
+  suites.push(test('End-to-end HTTP test (12 apps, batch QR, events, paginated dashboard, student-report)', async () => {
     const port = 34000 + Math.floor(Math.random() * 10000);
     const tmpDb = path.join(os.tmpdir(), `mi-aula-test-${Date.now()}-${Math.random().toString(16).slice(2)}.json`);
     const base = `http://127.0.0.1:${port}`;
@@ -378,7 +383,7 @@ async function runTests() {
       }
       assert.ok(ready, 'Test server did not start in time');
 
-      // Check core pages & all 11 built-in apps return 200
+      // Check core pages & all 12 built-in apps return 200
       const pages = ['/', '/abrir', '/docente', '/sw.js', '/registro.js', ...core.BUILT_IN_APPS.map(a => `/apps/${a.id}/`)];
       for (const p of pages) {
         const r = await fetch(`${base}${p}`);
