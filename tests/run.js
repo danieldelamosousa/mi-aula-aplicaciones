@@ -55,7 +55,7 @@ async function runTests() {
     const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
     const standaloneText = fs.readFileSync(path.join(ROOT, 'build-standalone.js'), 'utf8');
 
-    assert.ok(core.BUILT_IN_APPS.length >= 10, 'Expected at least 10 built-in apps');
+    assert.ok(core.BUILT_IN_APPS.length >= 12, 'Expected at least 12 built-in apps');
 
     for (const app of core.BUILT_IN_APPS) {
       const htmlPath = path.join(ROOT, 'public/apps', app.id, 'index.html');
@@ -70,9 +70,14 @@ async function runTests() {
         html.includes('data-aula-read'),
         `App ${app.id} missing data-aula-read for DUA TTS`
       );
-      if (app.id === 'taller-problemas' || app.id === 'clases-palabras') {
+      if (app.id === 'taller-problemas' || app.id === 'clases-palabras' || app.id === 'calculo-mental') {
         assert.ok(html.includes('Aula.begin('), `App ${app.id} missing Aula.begin(...)`);
         assert.ok(html.includes('Aula.attempt('), `App ${app.id} missing Aula.attempt(...)`);
+      }
+      if (app.id === 'calculo-mental') {
+        assert.ok(html.includes('Aula.activate('), 'calculo-mental missing Aula.activate(...)');
+        assert.ok(html.includes('Aula.hint('), 'calculo-mental missing Aula.hint(...)');
+        assert.ok(html.includes('Aula.reveal('), 'calculo-mental missing Aula.reveal(...)');
       }
       assert.ok(
         swText.includes(`/apps/${app.id}/`),
@@ -198,6 +203,83 @@ async function runTests() {
     assert.strictEqual(totalGenerated, 2250, 'Expected 2,250 verified generated problems');
   }));
 
+  // 4b. Stress-test procedural generator in calculo-mental (3 levels × 7 modes × 3 tiers × 30 runs = 1,890 challenges)
+  suites.push(test('Cálculo mental exprés procedural generator (3 levels × 7 modes × 3 tiers × 30 runs = 1,890 challenges)', () => {
+    const html = fs.readFileSync(path.join(ROOT, 'public/apps/calculo-mental/index.html'), 'utf8');
+    const startMarker = '/* === GENERATOR_START === */';
+    const endMarker = '/* === GENERATOR_END === */';
+    const startIdx = html.indexOf(startMarker);
+    const endIdx = html.indexOf(endMarker);
+    assert.ok(startIdx > 0 && endIdx > startIdx, 'Could not locate calculo-mental generator markers');
+
+    const snippet = html.slice(startIdx + startMarker.length, endIdx) +
+      '\n({ LEVELS, PRACTICE_MODES, STRATEGY_KEYS, getModeLabel, generateChallenge });';
+    const gen = vm.runInNewContext(snippet);
+
+    // Exact level names without grade/support labels
+    assert.deepStrictEqual(
+      Object.values(gen.LEVELS).map(l => l.name),
+      ['Fácil', 'Medio', 'Difícil'],
+      'Levels must be named exactly Fácil, Medio, Difícil'
+    );
+    assert.strictEqual(gen.LEVELS.facil.defaultFormat, 'options');
+    assert.strictEqual(gen.LEVELS.facil.optionsCount, 3);
+    assert.strictEqual(gen.LEVELS.medio.defaultFormat, 'keypad');
+    assert.strictEqual(gen.LEVELS.medio.optionsCount, 4);
+    assert.strictEqual(gen.LEVELS.dificil.defaultFormat, 'keypad');
+    assert.strictEqual(gen.LEVELS.dificil.optionsCount, 4);
+
+    // 7 modes + Fácil label override for potencias10
+    assert.strictEqual(gen.PRACTICE_MODES.length, 7, 'Expected 7 practice modes');
+    assert.strictEqual(gen.getModeLabel('potencias10', 'facil'), 'Sumar y restar 10');
+    assert.strictEqual(gen.getModeLabel('potencias10', 'medio'), '×10, ×100 y :10');
+
+    let totalGenerated = 0;
+    for (const lvl of Object.keys(gen.LEVELS)) {
+      const cfg = gen.LEVELS[lvl];
+      for (const mode of gen.PRACTICE_MODES) {
+        const distinctAnswers = new Set();
+        for (const tier of [-1, 0, 1]) {
+          for (let run = 0; run < 30; run++) {
+            const c = gen.generateChallenge(lvl, mode.key, tier);
+            totalGenerated++;
+            assert.strictEqual(c.levelName, cfg.name);
+            assert.ok(Number.isInteger(c.answer) && c.answer >= 0 && c.answer <= cfg.maxVal,
+              `Invalid answer ${c.answer} for ${lvl}/${mode.key} (expr: ${c.expr})`);
+            assert.ok(!String(c.expr).includes('NaN'), `NaN in expr for ${lvl}/${mode.key}`);
+            assert.ok(!String(c.solutionText).includes('NaN'), `NaN in solutionText for ${lvl}/${mode.key}`);
+            assert.strictEqual(c.options.length, cfg.optionsCount,
+              `Expected ${cfg.optionsCount} options in ${lvl}/${mode.key}, got ${c.options.length}`);
+            assert.strictEqual(new Set(c.options).size, c.options.length,
+              `Duplicate options in ${lvl}/${mode.key}: ${c.options.join(', ')}`);
+            assert.ok(c.options.includes(c.answer),
+              `Answer ${c.answer} missing from options [${c.options.join(', ')}] in ${lvl}/${mode.key}`);
+            for (const opt of c.options) {
+              assert.ok(Number.isInteger(opt) && opt >= 0 && opt <= cfg.maxVal,
+                `Out-of-range option ${opt} in ${lvl}/${mode.key}`);
+            }
+            assert.ok(Array.isArray(c.hintSteps) && c.hintSteps.length >= 2,
+              `Missing step-by-step hint in ${lvl}/${mode.key}`);
+            const joinedHints = c.hintSteps.join(' | ');
+            assert.ok(!/en\s+0\s*\+|\+0(?!\d)|−0(?!\d)|doble de 0/.test(joinedHints + ' | ' + c.solutionText),
+              `Degenerate zero decomposition in ${lvl}/${mode.key} (${c.expr}): ${joinedHints}`);
+            assert.ok(!new RegExp(`=\\s*${c.answer}(?!\\d|\\s*decenas)`).test(joinedHints),
+              `Hint leaks answer ${c.answer} in ${lvl}/${mode.key} (${c.expr}): ${joinedHints}`);
+            assert.ok(typeof c.solutionText === 'string' && c.solutionText.length > 0,
+              `Missing solutionText in ${lvl}/${mode.key}`);
+            if (lvl === 'facil') {
+              assert.ok(c.visual && typeof c.visual.type === 'string',
+                `Expected visual aid in Fácil for ${mode.key}/${c.strategyKey}`);
+            }
+            distinctAnswers.add(c.answer);
+          }
+        }
+        assert.ok(distinctAnswers.size >= 4, `Mode ${mode.key} in ${lvl} should produce varied answers`);
+      }
+    }
+    assert.strictEqual(totalGenerated, 1890, 'Expected 1,890 verified mental-math challenges');
+  }));
+
   // 5. Unit tests for core.mjs analytics, pagination & student report
   suites.push(test('core.mjs aggregateDashboard pagination + metrics + weakSpots', () => {
     const now = Date.now();
@@ -284,7 +366,7 @@ async function runTests() {
   }));
 
   // 6. End-to-end HTTP integration test against server.js
-  suites.push(test('End-to-end HTTP test (10 apps, batch QR, events, paginated dashboard, student-report)', async () => {
+  suites.push(test('End-to-end HTTP test (12 apps, batch QR, events, paginated dashboard, student-report)', async () => {
     const port = 34000 + Math.floor(Math.random() * 10000);
     const tmpDb = path.join(os.tmpdir(), `mi-aula-test-${Date.now()}-${Math.random().toString(16).slice(2)}.json`);
     const base = `http://127.0.0.1:${port}`;
@@ -306,7 +388,7 @@ async function runTests() {
       }
       assert.ok(ready, 'Test server did not start in time');
 
-      // Check core pages & all 10 built-in apps return 200
+      // Check core pages & all 12 built-in apps return 200
       const pages = ['/', '/abrir', '/docente', '/sw.js', '/registro.js', ...core.BUILT_IN_APPS.map(a => `/apps/${a.id}/`)];
       for (const p of pages) {
         const r = await fetch(`${base}${p}`);

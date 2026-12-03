@@ -214,7 +214,7 @@ export async function ensureDb(db) {
     ));
   }
 
-  // Ensure all 10 built-in apps exist
+  // Ensure all 12 built-in apps exist
   await db.batch(BUILT_IN_APPS.map(app =>
     db.prepare(
       `INSERT OR IGNORE INTO apps (id, title, area, cycle, unit, description, cover_type, external_url, visible, built_in, position)

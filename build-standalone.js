@@ -22,7 +22,8 @@ const APP_IDS = [
   'penaltis-tablas',
   'taller-problemas',
   'clases-palabras',
-  'expresion-oral'
+  'expresion-oral',
+  'calculo-mental'
 ];
 
 const INLINE_BRIDGE = `<script>(function(){'use strict';
@@ -247,6 +248,14 @@ const finalHtml = `<!doctype html>
     .gram-chip.adj { background: #dcfce7; color: #15803d; border-color: #4ade80; }
     .gram-chip.ver { background: #fee2e2; color: #b91c1c; border-color: #f87171; }
 
+    .cover-mental { background: linear-gradient(135deg, #e0f2fe 0%, #fef3c7 100%); flex-direction: column; gap: 10px; padding: 14px; }
+    .mental-preview { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; }
+    .mental-bolt { width: 34px; height: 34px; border-radius: 10px; background: #0f766e; color: #fef08a; display: grid; place-items: center; font-size: 18px; box-shadow: 0 3px 0 rgba(15,118,110,0.35); }
+    .mental-chip { padding: 6px 10px; border-radius: 9px; font-family: ui-monospace, monospace; font-size: 14px; font-weight: 800; background: #fff; border: 1.5px solid #cbd5e1; box-shadow: 0 3px 0 rgba(15,23,42,0.12); }
+    .mental-chip.op { border-color: #0284c7; color: #0369a1; }
+    .mental-chip.trick { background: #dcfce7; border-color: #22c55e; color: #166534; }
+    .mental-arrow { font-weight: 800; color: #475569; font-size: 14px; }
+
     .cover-custom { background: #ebe6f4; color: #544973; font-family: Georgia, serif; font-size: 64px; font-weight: 700; }
 
     .cover-cap {
@@ -333,7 +342,7 @@ const finalHtml = `<!doctype html>
 
       <div class="flex items-center justify-between gap-3 flex-wrap">
         <div id="areaFilters" class="flex items-center gap-2 flex-wrap"></div>
-        <span id="resultCount" class="text-xs font-semibold text-[var(--muted-foreground)] tabular-nums">10 aplicaciones</span>
+        <span id="resultCount" class="text-xs font-semibold text-[var(--muted-foreground)] tabular-nums">12 aplicaciones</span>
       </div>
     </section>
 
@@ -446,7 +455,7 @@ const finalHtml = `<!doctype html>
   <main id="viewDocente" class="max-w-6xl mx-auto px-5 py-8" hidden>
     <section id="docLogin" class="max-w-md mx-auto my-8 p-7 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4" hidden>
       <h1 class="text-2xl font-extrabold tracking-tight">Acceso docente</h1>
-      <p class="text-sm text-[var(--muted-foreground)]">Introduce tu PIN para consultar resultados reales de las 10 aplicaciones, gestionar la lista de clase y organizar el portal.</p>
+      <p class="text-sm text-[var(--muted-foreground)]">Introduce tu PIN para consultar resultados reales de las 12 aplicaciones, gestionar la lista de clase y organizar el portal.</p>
       <div id="docDefaultTip" class="p-3 rounded-xl bg-[var(--secondary)] text-xs">
         PIN inicial por defecto: <strong class="font-mono">1234</strong>. Puedes cambiarlo o desactivarlo en <em>Ajustes</em>.
       </div>
@@ -738,7 +747,8 @@ const finalHtml = `<!doctype html>
       { id: 'penaltis-tablas', title: 'Penaltis de las tablas', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Tablas', description: 'Practica las tablas del 1 al 10 chutando el resultado correcto o forma sumas repetidas con pelotas y aros.', cover: 'penalty', visible: true, builtIn: true },
       { id: 'taller-problemas', title: 'Taller de problemas paso a paso', area: 'Matemáticas', cycle: '3.º y 4.º', unit: 'Problemas', description: 'Lee despacio, selecciona los datos clave, elige el esquema visual y resuelve problemas de nivel inicial, 3.º y 4.º paso a paso.', cover: 'problems', visible: true, builtIn: true },
       { id: 'clases-palabras', title: 'Clases de palabras y oraciones', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Gramática', description: 'Identifica sustantivos, adjetivos, verbos, determinantes y pronombres con código de color DUA, practica concordancia y construye oraciones.', cover: 'grammar', visible: true, builtIn: true },
-      { id: 'expresion-oral', title: 'Taller de Expresión Oral', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Expresión oral', description: 'Seis estaciones ilustradas: describe escenas y objetos, palabras prohibidas, dados de historias, ¿qué tengo en la cabeza?, role-play con termómetro, debates y recital.', cover: 'oral', visible: true, builtIn: true }
+      { id: 'expresion-oral', title: 'Taller de Expresión Oral', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Expresión oral', description: 'Seis estaciones ilustradas: describe escenas y objetos, palabras prohibidas, dados de historias, ¿qué tengo en la cabeza?, role-play con termómetro, debates y recital.', cover: 'oral', visible: true, builtIn: true },
+      { id: 'calculo-mental', title: 'Cálculo mental exprés', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Cálculo mental', description: 'Entrena estrategias de cálculo mental en tres niveles con trucos visuales paso a paso, teclado táctil u opciones y repaso de fallos.', cover: 'mental', visible: true, builtIn: true }
     ];
 
     function defaultState() {
@@ -837,6 +847,7 @@ const finalHtml = `<!doctype html>
         case 'penalty': return \`<div class="cover cover-penalty"><div class="penalty-box"><span>6 × 7</span><span class="text-3xl">⚽</span></div></div>\`;
         case 'problems': return \`<div class="cover cover-problems"><div class="problems-steps"><span class="prob-step s1">1. Datos</span><span class="prob-arrow">→</span><span class="prob-step s2">2. Esquema</span><span class="prob-arrow">→</span><span class="prob-step s3">3. Solución</span></div><span class="cover-cap">Lee · Dibuja · Calcula</span></div>\`;
         case 'grammar': return \`<div class="cover cover-grammar"><div class="grammar-chips"><span class="gram-chip det">La</span><span class="gram-chip sus">perra</span><span class="gram-chip adj">alegre</span><span class="gram-chip ver">corre</span></div><span class="cover-cap">Sustantivo · Adjetivo · Verbo · Oración</span></div>\`;
+        case 'mental': return \`<div class="cover cover-mental"><div class="mental-preview"><span class="mental-bolt">⚡</span><span class="mental-chip op">38 + 9</span><span class="mental-arrow">→</span><span class="mental-chip trick">48 − 1</span></div><span class="cover-cap">Trucos · Dobles · Series · Estimación</span></div>\`;
         default: return \`<div class="cover cover-custom">\${esc((app.title || 'A').charAt(0).toUpperCase())}</div>\`;
       }
     }
