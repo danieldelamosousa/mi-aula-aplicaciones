@@ -1,0 +1,4436 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14402c">
+<title>Geometría y el robot de las flechas · Matemáticas</title>
+<style>
+:root {
+  font-family: Arial, "Liberation Sans", system-ui, -apple-system, sans-serif;
+  color: #162e29;
+  background: #f1fbf5;
+  --ink: #162e29;
+  --muted: #4a635d;
+  --line: #d4e0dc;
+  --navy: #14402c;
+  --accent: #176641;
+  --soft: #e4f6ec;
+  --glow: #9edbb9;
+  --wash: #f1fbf5;
+  --white: #ffffff;
+  --good-bg: #e2f6ea;
+  --good: #14532d;
+  --warn-bg: #fff2e4;
+  --warn: #8a3a0e;
+  --hint-bg: #ebf3fc;
+  --hint: #1b4275;
+  --axis: #d9383a;
+}
+body[data-level="facil"] {
+  --navy: #183d6a;
+  --accent: #1d5799;
+  --soft: #e6f0fc;
+  --glow: #9bc4f0;
+  --wash: #f2f7fe;
+}
+body[data-level="medio"] {
+  --navy: #14402c;
+  --accent: #176641;
+  --soft: #e4f6ec;
+  --glow: #9edbb9;
+  --wash: #f1fbf5;
+}
+body[data-level="dificil"] {
+  --navy: #5c310d;
+  --accent: #8c4810;
+  --soft: #fff0d9;
+  --glow: #f0bf77;
+  --wash: #fffaf0;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 280px;
+  background: var(--wash);
+  color: var(--ink);
+  line-height: 1.5;
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid #1d64c2;
+  outline-offset: 2px;
+}
+[hidden] { display: none !important; }
+
+/* Header */
+.top {
+  background: var(--navy);
+  color: #fff;
+}
+.top-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.08rem;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  padding: 4px 6px;
+  border-radius: 10px;
+  text-align: left;
+}
+.brand:hover { background: rgba(255,255,255,.1); }
+.brand-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 11px;
+  background: #ffd166;
+  color: #16332d;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 1.35rem;
+  flex: 0 0 auto;
+}
+.level-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.level-btn {
+  border: 1.5px solid rgba(255,255,255,.35);
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  border-radius: 12px;
+  padding: 10px 16px;
+  min-height: 48px;
+  font-weight: 800;
+  font-size: .95rem;
+  transition: transform .12s ease, background .15s ease;
+}
+.level-btn:hover { background: rgba(255,255,255,.22); }
+.level-btn[data-pick="facil"][aria-pressed="true"] {
+  background: #cfe5ff;
+  border-color: #cfe5ff;
+  color: #133968;
+}
+.level-btn[data-pick="medio"][aria-pressed="true"] {
+  background: #c9f2d8;
+  border-color: #c9f2d8;
+  color: #12472b;
+}
+.level-btn[data-pick="dificil"][aria-pressed="true"] {
+  background: #ffe0ae;
+  border-color: #ffe0ae;
+  color: #5c310d;
+}
+
+.wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 20px 18px 54px;
+}
+
+/* Shells & Cards */
+.card-shell {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: clamp(20px, 3.8vw, 34px);
+  box-shadow: 0 10px 28px rgba(20,59,52,.07);
+}
+.welcome-head h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.65rem, 3.8vw, 2.3rem);
+  letter-spacing: -.03em;
+  line-height: 1.15;
+  color: var(--navy);
+}
+.welcome-lead {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 1.04rem;
+  max-width: 70ch;
+}
+.section-label {
+  margin: 0 0 12px;
+  font-size: .92rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--muted);
+}
+
+/* Level Picker Cards */
+.pick-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 24px;
+}
+.pick-card {
+  text-align: left;
+  border: 2px solid var(--line);
+  background: #fff;
+  border-radius: 16px;
+  padding: 16px;
+  min-height: 104px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform .12s ease, border-color .15s ease, background .15s ease;
+}
+.pick-card:hover { transform: translateY(-2px); }
+.pick-card .pick-title {
+  font-size: 1.12rem;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.pick-dot {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  display: inline-block;
+  flex: 0 0 auto;
+}
+.pick-card[data-level="facil"] .pick-dot { background: #1d5799; }
+.pick-card[data-level="medio"] .pick-dot { background: #176641; }
+.pick-card[data-level="dificil"] .pick-dot { background: #8c4810; }
+.pick-card .pick-desc {
+  font-size: .9rem;
+  color: var(--muted);
+  line-height: 1.38;
+}
+.pick-card[data-level="facil"][aria-pressed="true"] {
+  border-color: #1d5799;
+  background: #eaf3fe;
+  box-shadow: 0 0 0 3px #c5defa;
+}
+.pick-card[data-level="medio"][aria-pressed="true"] {
+  border-color: #176641;
+  background: #e7f7ee;
+  box-shadow: 0 0 0 3px #bde9cf;
+}
+.pick-card[data-level="dificil"][aria-pressed="true"] {
+  border-color: #8c4810;
+  background: #fff2de;
+  box-shadow: 0 0 0 3px #f6d19a;
+}
+
+/* Mode Selector Pills */
+.mode-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px;
+  margin-bottom: 26px;
+}
+.mode-pill {
+  border: 2px solid var(--line);
+  background: #fbfdfb;
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 12px 14px;
+  min-height: 58px;
+  text-align: left;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: .95rem;
+  transition: background .14s ease, border-color .14s ease, transform .12s ease;
+}
+.mode-pill:hover { background: var(--soft); border-color: var(--glow); }
+.mode-pill[aria-pressed="true"] {
+  background: var(--soft);
+  border-color: var(--accent);
+  color: var(--navy);
+  box-shadow: 0 0 0 2px var(--glow);
+}
+.mode-ico {
+  font-size: 1.3rem;
+  line-height: 1;
+  flex: 0 0 auto;
+}
+
+/* Buttons */
+.btn-primary {
+  border: 0;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 14px;
+  padding: 14px 24px;
+  min-height: 52px;
+  font-weight: 800;
+  font-size: 1.04rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: transform .1s ease, filter .15s ease;
+}
+.btn-primary:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+.btn-secondary {
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 14px;
+  padding: 11px 18px;
+  min-height: 48px;
+  font-weight: 800;
+  font-size: .95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  transition: background .14s ease, border-color .14s ease;
+}
+.btn-secondary:hover:not(:disabled) { background: var(--soft); border-color: var(--glow); }
+.btn-hint {
+  border: 2px solid #9ec0e8;
+  background: var(--hint-bg);
+  color: var(--hint);
+  border-radius: 14px;
+  padding: 11px 18px;
+  min-height: 48px;
+  font-weight: 800;
+  font-size: .95rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.btn-hint:hover:not(:disabled) { background: #dcebfa; }
+
+.welcome-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.calm-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--muted);
+  font-weight: 700;
+  font-size: .92rem;
+}
+
+/* Practice Status Strip */
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.status-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  font-weight: 800;
+  font-size: .88rem;
+  color: var(--ink);
+}
+.pill.accent {
+  background: var(--soft);
+  border-color: var(--glow);
+  color: var(--navy);
+}
+.pill.good {
+  background: var(--good-bg);
+  border-color: #96d8b0;
+  color: var(--good);
+}
+.pill.review {
+  background: #fff2e4;
+  border-color: #e8b382;
+  color: #8a3a0e;
+}
+.progress-track {
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: rgba(20,59,52,.1);
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width .28s ease;
+}
+
+/* Challenge Card */
+.challenge-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.cat-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--soft);
+  color: var(--navy);
+  font-weight: 800;
+  font-size: .88rem;
+}
+.speak-btn {
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 11px;
+  padding: 8px 13px;
+  min-height: 44px;
+  font-weight: 800;
+  font-size: .88rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.speak-btn:hover { background: var(--soft); }
+.challenge-prompt {
+  margin: 0 0 18px;
+  font-size: clamp(1.18rem, 2.5vw, 1.45rem);
+  font-weight: 800;
+  line-height: 1.35;
+  color: var(--ink);
+}
+
+/* Robot Workspace */
+.robot-layout {
+  display: grid;
+  grid-template-columns: minmax(260px, 430px) minmax(250px, 1fr);
+  gap: 22px;
+  align-items: start;
+}
+.board-frame {
+  background: #fafcfb;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.robot-svg {
+  width: 100%;
+  max-width: 390px;
+  height: auto;
+  display: block;
+  user-select: none;
+  touch-action: manipulation;
+}
+.grid-cell-hit {
+  cursor: pointer;
+  transition: fill .14s ease;
+}
+.grid-cell-hit:hover {
+  fill: var(--soft);
+}
+.grid-legend {
+  margin-top: 8px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+  font-size: .84rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.arrow-seq-box {
+  background: var(--wash);
+  border: 1.5px solid var(--glow);
+  border-radius: 16px;
+  padding: 14px;
+  margin-bottom: 16px;
+}
+.arrow-seq-title {
+  font-size: .86rem;
+  font-weight: 800;
+  color: var(--navy);
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  margin: 0 0 10px;
+}
+.arrow-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  min-height: 54px;
+}
+.arrow-chip {
+  position: relative;
+  min-width: 52px;
+  height: 52px;
+  padding: 0 10px;
+  border-radius: 13px;
+  border: 2px solid var(--glow);
+  background: #fff;
+  color: var(--navy);
+  font-weight: 900;
+  font-size: 1.45rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform .15s ease, background .15s ease, border-color .15s ease;
+}
+.arrow-chip .step-num {
+  position: absolute;
+  top: 2px;
+  left: 5px;
+  font-size: .66rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+.arrow-chip.active {
+  background: #ffd166;
+  border-color: #c28400;
+  color: #3d2700;
+  transform: scale(1.1);
+}
+.arrow-chip.done {
+  background: var(--good-bg);
+  border-color: #6ec492;
+  color: var(--good);
+}
+.arrow-chip.crash {
+  background: #ffe0db;
+  border-color: #d94c3d;
+  color: #8c1d13;
+}
+.arrow-chip.removable {
+  cursor: pointer;
+}
+.arrow-chip.removable:hover {
+  border-color: #d94c3d;
+  background: #fff3f1;
+}
+.arrow-placeholder {
+  color: var(--muted);
+  font-size: .92rem;
+  font-weight: 700;
+}
+
+/* Tactile D-pad */
+.dpad-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.dpad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 64px);
+  grid-template-rows: repeat(3, 58px);
+  gap: 8px;
+  justify-content: center;
+}
+.dpad-btn {
+  border: 2px solid var(--accent);
+  background: #fff;
+  color: var(--navy);
+  border-radius: 15px;
+  font-size: 1.65rem;
+  font-weight: 900;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 3px 0 var(--glow);
+  transition: transform .08s ease, background .12s ease;
+}
+.dpad-btn:hover:not(:disabled) { background: var(--soft); }
+.dpad-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+.dpad-up { grid-column: 2; grid-row: 1; }
+.dpad-left { grid-column: 1; grid-row: 2; }
+.dpad-center {
+  grid-column: 2;
+  grid-row: 2;
+  border-radius: 14px;
+  background: var(--soft);
+  border: 1.5px dashed var(--glow);
+  display: grid;
+  place-items: center;
+  font-size: 1.25rem;
+}
+.dpad-right { grid-column: 3; grid-row: 2; }
+.dpad-down { grid-column: 2; grid-row: 3; }
+
+.prog-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  justify-content: center;
+}
+
+/* Symmetry Interactive Grid */
+.sym-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.sym-board-outer {
+  position: relative;
+  display: inline-grid;
+  gap: 5px;
+  padding: 14px;
+  background: #fafcfb;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  max-width: 100%;
+  overflow-x: auto;
+}
+.sym-axis-line {
+  position: absolute;
+  pointer-events: none;
+  z-index: 4;
+}
+.sym-axis-line.vertical {
+  top: 8px;
+  bottom: 8px;
+  left: 50%;
+  width: 0;
+  transform: translateX(-50%);
+  border-left: 4px dashed var(--axis);
+}
+.sym-axis-line.horizontal {
+  left: 8px;
+  right: 8px;
+  top: 50%;
+  height: 0;
+  transform: translateY(-50%);
+  border-top: 4px dashed var(--axis);
+}
+.sym-grid {
+  display: grid;
+  gap: 5px;
+  position: relative;
+  z-index: 2;
+}
+.sym-cell {
+  width: 52px;
+  height: 52px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 11px;
+  border: 2px solid #cbd9d4;
+  background: #ffffff;
+  display: grid;
+  place-items: center;
+  font-size: .72rem;
+  font-weight: 800;
+  color: #8ba099;
+  transition: transform .1s ease, background .14s ease, border-color .14s ease;
+  position: relative;
+}
+.sym-cell.model-side {
+  background: #f3f7f6;
+  border-color: #d6e2de;
+  cursor: default;
+  opacity: 1;
+}
+.sym-cell.model-filled {
+  background: #235c9c;
+  border-color: #153c6b;
+  color: #fff;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.18);
+}
+.sym-cell.mirror-side:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+.sym-cell.mirror-filled {
+  background: var(--accent);
+  border-color: var(--navy);
+  color: #fff;
+  box-shadow: inset 0 -3px 0 rgba(0,0,0,.18);
+  transform: scale(1.02);
+}
+.sym-cell.mirror-hint {
+  border: 3px dashed #d97706 !important;
+  background: #fef3c7 !important;
+  animation: pulseHint 1.2s ease-in-out infinite;
+}
+.sym-cell.mirror-wrong {
+  background: #f9c6bf !important;
+  border-color: #c83e2b !important;
+  color: #7a1b10 !important;
+}
+.sym-cell.mirror-correct {
+  background: #1a7f4b !important;
+  border-color: #115733 !important;
+  color: #fff !important;
+}
+.sym-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+  justify-content: center;
+}
+.sym-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--wash);
+  border: 1.5px solid var(--line);
+  font-weight: 800;
+  font-size: .88rem;
+}
+.sym-swatch {
+  width: 16px;
+  height: 16px;
+  border-radius: 4px;
+  display: inline-block;
+}
+
+@keyframes pulseHint {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.07); }
+}
+
+/* Perimeters & Figures Visual Card */
+.visual-stage {
+  background: #fafcfb;
+  border: 2px solid var(--line);
+  border-radius: 18px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 18px;
+}
+.geo-svg {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  display: block;
+}
+.perim-layout {
+  display: grid;
+  grid-template-columns: minmax(250px, 1.15fr) minmax(240px, .85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+/* Numeric Keypad */
+.keypad-panel {
+  background: var(--wash);
+  border: 1.5px solid var(--glow);
+  border-radius: 18px;
+  padding: 16px;
+}
+.answer-display {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: #fff;
+  border: 2px solid var(--accent);
+  border-radius: 14px;
+  padding: 10px 14px;
+  min-height: 58px;
+  margin-bottom: 12px;
+}
+.answer-val {
+  font-size: 1.75rem;
+  font-weight: 900;
+  color: var(--navy);
+  letter-spacing: .02em;
+}
+.answer-unit {
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+.keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.key-btn {
+  min-height: 54px;
+  border-radius: 13px;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 800;
+  box-shadow: 0 2px 0 rgba(20,59,52,.08);
+  transition: transform .08s ease, background .12s ease;
+}
+.key-btn:hover:not(:disabled) { background: var(--soft); border-color: var(--glow); }
+.key-btn:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+.key-btn.key-del {
+  background: #fff4ec;
+  border-color: #ecc4a5;
+  color: #8a3a0e;
+  font-size: 1.05rem;
+}
+.key-btn.key-ok {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-size: 1.02rem;
+}
+
+/* Multiple Choice Options */
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.options-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.options-grid.cols-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.opt-btn {
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 15px;
+  padding: 14px 16px;
+  min-height: 58px;
+  font-weight: 800;
+  font-size: 1.05rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  transition: transform .1s ease, background .14s ease, border-color .14s ease;
+}
+.opt-btn:hover:not(:disabled) {
+  background: var(--soft);
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+.opt-btn.selected {
+  background: var(--soft);
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--glow);
+}
+.opt-btn.correct {
+  background: var(--good-bg);
+  border-color: #2f9e5b;
+  color: var(--good);
+}
+.opt-btn.wrong {
+  background: #ffe9e4;
+  border-color: #d95b43;
+  color: #8c2312;
+}
+.opt-key {
+  width: 26px;
+  height: 26px;
+  border-radius: 8px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  font-size: .8rem;
+  font-weight: 800;
+  color: var(--muted);
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 auto;
+}
+
+/* Hint, Feedback, Actions */
+.hint-box {
+  margin-top: 14px;
+  background: var(--hint-bg);
+  border: 2px solid #9ec0e8;
+  border-radius: 15px;
+  padding: 14px 16px;
+  color: var(--hint);
+  font-weight: 700;
+  font-size: .98rem;
+}
+.hint-box strong { display: block; margin-bottom: 4px; font-size: .92rem; text-transform: uppercase; letter-spacing: .04em; }
+.feedback {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 15px;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.feedback.ok {
+  background: var(--good-bg);
+  color: var(--good);
+  border: 1.5px solid #96d8b0;
+}
+.feedback.err {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1.5px solid #e8b382;
+}
+.feedback.info {
+  background: var(--hint-bg);
+  color: var(--hint);
+  border: 1.5px solid #9ec0e8;
+}
+.action-bar {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.action-left {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Summary Screen */
+.summary-hero {
+  text-align: center;
+  margin-bottom: 22px;
+}
+.summary-badge {
+  width: 68px;
+  height: 68px;
+  margin: 0 auto 12px;
+  border-radius: 20px;
+  background: var(--soft);
+  border: 2px solid var(--glow);
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+}
+.summary-hero h2 {
+  margin: 0 0 6px;
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+  color: var(--navy);
+}
+.summary-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.stat-box {
+  background: var(--wash);
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 16px;
+  text-align: center;
+}
+.stat-num {
+  font-size: 1.85rem;
+  font-weight: 900;
+  color: var(--navy);
+}
+.stat-lbl {
+  font-size: .86rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.summary-list {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.summary-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 15px;
+  border-radius: 13px;
+  background: #fafcfb;
+  border: 1.5px solid var(--line);
+  font-weight: 800;
+}
+.summary-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@media (max-width: 780px) {
+  .pick-grid, .robot-layout, .perim-layout, .summary-stats {
+    grid-template-columns: 1fr;
+  }
+  .options-grid {
+    grid-template-columns: 1fr;
+  }
+  .sym-cell {
+    width: 46px;
+    height: 46px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+</style>
+</head>
+<body data-level="medio">
+  <header class="top">
+    <div class="top-inner">
+      <button type="button" class="brand" id="homeBrandBtn" title="Volver a la portada">
+        <span class="brand-icon" aria-hidden="true">🤖</span>
+        <span>Geometría y el robot de las flechas</span>
+      </button>
+      <div class="level-pills" role="group" aria-label="Elegir nivel">
+        <button type="button" class="level-btn" data-pick="facil" aria-pressed="false">Fácil</button>
+        <button type="button" class="level-btn" data-pick="medio" aria-pressed="true">Medio</button>
+        <button type="button" class="level-btn" data-pick="dificil" aria-pressed="false">Difícil</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- WELCOME / SETUP SCREEN -->
+    <section id="welcomeScreen" class="card-shell">
+      <div class="welcome-head">
+        <h1>Geometría y el robot de las flechas</h1>
+        <p class="welcome-lead" data-aula-read>
+          Guía al robot por la cuadrícula, completa simetrías en espejo, calcula perímetros y reconoce rectas, ángulos, polígonos y cuerpos geométricos. A tu ritmo y sin cronómetro.
+        </p>
+      </div>
+
+      <p class="section-label">1. Elige un nivel</p>
+      <div class="pick-grid" role="group" aria-label="Selector de nivel">
+        <button type="button" class="pick-card" data-level="facil" aria-pressed="false">
+          <span class="pick-title"><span class="pick-dot"></span>Fácil</span>
+          <span class="pick-desc">Tablero 4×4 (3–4 flechas), simetría sencilla, perímetros pequeños, rectas y figuras básicas.</span>
+        </button>
+        <button type="button" class="pick-card" data-level="medio" aria-pressed="true">
+          <span class="pick-title"><span class="pick-dot"></span>Medio</span>
+          <span class="pick-desc">Tablero 5×5 (seguir y programar rutas con rocas), simetría 6×6, polígonos hasta octógono y cuerpos 3D.</span>
+        </button>
+        <button type="button" class="pick-card" data-level="dificil" aria-pressed="false">
+          <span class="pick-title"><span class="pick-dot"></span>Difícil</span>
+          <span class="pick-desc">Tablero 6×6 con obstáculos, simetría vertical u horizontal, figuras en L, lado oculto, ángulos y aristas/vértices.</span>
+        </button>
+      </div>
+
+      <p class="section-label">2. Elige qué practicar</p>
+      <div class="mode-grid" id="modeGrid" role="group" aria-label="Modo de práctica"></div>
+
+      <div class="welcome-cta">
+        <span class="calm-note">🌿 Sin cuenta atrás · Pistas paso a paso · Repaso de fallos</span>
+        <button type="button" class="btn-primary" id="startRoundBtn">Empezar ronda (10 retos) →</button>
+      </div>
+    </section>
+
+    <!-- PRACTICE SCREEN -->
+    <section id="practiceScreen" hidden>
+      <div class="status-bar">
+        <div class="status-group">
+          <span class="pill accent" id="activeLevelPill">Medio</span>
+          <span class="pill" id="activeModePill">Reto mixto</span>
+          <span class="pill review" id="reviewPill" hidden>Repaso de fallos</span>
+        </div>
+        <div class="status-group">
+          <span class="pill" id="progressPill">Reto 1 de 10</span>
+          <span class="pill good" id="scorePill">✓ 0 aciertos</span>
+          <button type="button" class="btn-secondary" id="changeModeBtn" style="min-height:42px;padding:7px 14px;font-size:.88rem;">Cambiar modo</button>
+        </div>
+      </div>
+      <div class="progress-track" aria-hidden="true">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+
+      <article class="card-shell">
+        <div class="challenge-head">
+          <span class="cat-tag" id="categoryTag">Robot de las flechas</span>
+          <button type="button" class="speak-btn" id="speakBtn" title="Escuchar enunciado">🔊 Escuchar</button>
+        </div>
+
+        <h2 class="challenge-prompt" id="challengePrompt" data-aula-read></h2>
+
+        <!-- Workspace Container (dynamically populated per mode) -->
+        <div id="workspaceArea"></div>
+
+        <div id="hintBox" class="hint-box" data-aula-read hidden></div>
+        <div id="feedbackBox" class="feedback" role="status" aria-live="polite" data-aula-read hidden></div>
+
+        <div class="action-bar">
+          <div class="action-left">
+            <button type="button" class="btn-hint" id="hintBtn">💡 Una pista</button>
+            <button type="button" class="btn-secondary" id="revealBtn">👁 Ver solución</button>
+          </div>
+          <button type="button" class="btn-primary" id="nextBtn" hidden>Siguiente reto →</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- SUMMARY SCREEN -->
+    <section id="summaryScreen" class="card-shell" hidden>
+      <div class="summary-hero">
+        <div class="summary-badge" id="summaryBadge" aria-hidden="true">🏆</div>
+        <h2 id="summaryTitle">¡Ronda completada!</h2>
+        <p class="welcome-lead" id="summaryLead" style="margin:0 auto;" data-aula-read></p>
+      </div>
+
+      <div class="summary-stats">
+        <div class="stat-box">
+          <div class="stat-num" id="sumCorrect">0/10</div>
+          <div class="stat-lbl">Aciertos</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="sumPct">0%</div>
+          <div class="stat-lbl">Precisión</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-num" id="sumStreak">0</div>
+          <div class="stat-lbl">Mejor racha</div>
+        </div>
+      </div>
+
+      <p class="section-label">Resultados por bloque</p>
+      <ul class="summary-list" id="summaryList"></ul>
+
+      <div class="summary-actions">
+        <button type="button" class="btn-primary" id="reviewMissedBtn" hidden>Repasar fallos</button>
+        <button type="button" class="btn-primary" id="newRoundBtn">Nueva ronda</button>
+        <button type="button" class="btn-secondary" id="backSetupBtn">Cambiar nivel o modo</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/registro.js"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    /* === GENERATOR_START === */
+    const LEVELS = {
+      facil: {
+        key: 'facil',
+        name: 'Fácil',
+        robotGrid: 4,
+        symGrid: 4,
+        optionsCount: 3
+      },
+      medio: {
+        key: 'medio',
+        name: 'Medio',
+        robotGrid: 5,
+        symGrid: 6,
+        optionsCount: 4
+      },
+      dificil: {
+        key: 'dificil',
+        name: 'Difícil',
+        robotGrid: 6,
+        symGrid: 6,
+        optionsCount: 4
+      }
+    };
+
+    const PRACTICE_MODES = [
+      { key: 'mixto', label: 'Reto mixto', icon: '🎯' },
+      { key: 'robot', label: 'El robot de las flechas', icon: '🤖' },
+      { key: 'simetria', label: 'Simetría en cuadrícula', icon: '🪞' },
+      { key: 'perimetros', label: 'Perímetros', icon: '📏' },
+      { key: 'figuras', label: 'Rectas, ángulos y figuras', icon: '📐' }
+    ];
+
+    const COL_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F'];
+    const DIR_DELTAS = {
+      U: { dc: 0, dr: -1, sym: '↑', name: 'arriba' },
+      D: { dc: 0, dr: 1, sym: '↓', name: 'abajo' },
+      L: { dc: -1, dr: 0, sym: '←', name: 'izquierda' },
+      R: { dc: 1, dr: 0, sym: '→', name: 'derecha' }
+    };
+    const DIR_KEYS = ['U', 'D', 'L', 'R'];
+    const OPPOSITE_DIR = { U: 'D', D: 'U', L: 'R', R: 'L' };
+
+    let _uidCounter = 0;
+    function nextId(prefix) {
+      _uidCounter += 1;
+      return prefix + '-' + _uidCounter + '-' + Math.floor(Math.random() * 100000);
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = a[i];
+        a[i] = a[j];
+        a[j] = tmp;
+      }
+      return a;
+    }
+
+    function coordKey(c) {
+      return c.col + ',' + c.row;
+    }
+
+    function coordToLabel(c) {
+      return COL_LETTERS[c.col] + (c.row + 1);
+    }
+
+    function labelToCoord(label) {
+      const col = COL_LETTERS.indexOf(String(label || '').charAt(0).toUpperCase());
+      const row = Number(String(label || '').slice(1)) - 1;
+      return { col, row };
+    }
+
+    function inBounds(col, row, gridSize) {
+      return col >= 0 && col < gridSize && row >= 0 && row < gridSize;
+    }
+
+    function simulateRobotPath(gridSize, start, arrows, obstacles) {
+      const obsSet = new Set((obstacles || []).map(coordKey));
+      let col = start.col;
+      let row = start.row;
+      const path = [{ col, row }];
+
+      if (!inBounds(col, row, gridSize)) {
+        return { valid: false, reason: 'out_of_bounds', path, end: { col, row }, hitStep: 0, outOfBounds: true, hitObstacle: false };
+      }
+      if (obsSet.has(coordKey(start))) {
+        return { valid: false, reason: 'obstacle', path, end: { col, row }, hitStep: 0, outOfBounds: false, hitObstacle: true };
+      }
+
+      for (let i = 0; i < arrows.length; i++) {
+        const d = DIR_DELTAS[arrows[i]];
+        if (!d) {
+          return { valid: false, reason: 'invalid_dir', path, end: { col, row }, hitStep: i + 1, outOfBounds: false, hitObstacle: false };
+        }
+        const nc = col + d.dc;
+        const nr = row + d.dr;
+        if (!inBounds(nc, nr, gridSize)) {
+          return { valid: false, reason: 'out_of_bounds', path, end: { col, row }, hitStep: i + 1, outOfBounds: true, hitObstacle: false };
+        }
+        if (obsSet.has(nc + ',' + nr)) {
+          return { valid: false, reason: 'obstacle', path, end: { col, row }, hitStep: i + 1, outOfBounds: false, hitObstacle: true, crashCell: { col: nc, row: nr } };
+        }
+        col = nc;
+        row = nr;
+        path.push({ col, row });
+      }
+
+      return { valid: true, reason: 'ok', path, end: { col, row }, hitStep: -1, outOfBounds: false, hitObstacle: false };
+    }
+
+    function findShortestRobotPath(gridSize, start, target, obstacles) {
+      const obsSet = new Set((obstacles || []).map(coordKey));
+      const startK = coordKey(start);
+      const targetK = coordKey(target);
+      if (obsSet.has(startK) || obsSet.has(targetK)) return null;
+      if (startK === targetK) return [];
+
+      const visited = new Set([startK]);
+      const queue = [{ col: start.col, row: start.row, dirs: [] }];
+
+      while (queue.length > 0) {
+        const cur = queue.shift();
+        for (let i = 0; i < DIR_KEYS.length; i++) {
+          const dir = DIR_KEYS[i];
+          const nc = cur.col + DIR_DELTAS[dir].dc;
+          const nr = cur.row + DIR_DELTAS[dir].dr;
+          const k = nc + ',' + nr;
+          if (!inBounds(nc, nr, gridSize) || obsSet.has(k) || visited.has(k)) continue;
+          const nextDirs = cur.dirs.concat([dir]);
+          if (k === targetK) return nextDirs;
+          visited.add(k);
+          queue.push({ col: nc, row: nr, dirs: nextDirs });
+        }
+      }
+      return null;
+    }
+
+    function getSymmetricCell(cell, gridSize, axis) {
+      if (axis === 'horizontal') {
+        return { col: cell.col, row: gridSize - 1 - cell.row };
+      }
+      return { col: gridSize - 1 - cell.col, row: cell.row };
+    }
+
+    // ---- 1. ROBOT CHALLENGES ----
+    function generateRobotTrace(levelKey) {
+      const cfg = LEVELS[levelKey];
+      const gridSize = cfg.robotGrid;
+      const stepRange = levelKey === 'facil' ? [3, 4] : levelKey === 'medio' ? [4, 5] : [5, 7];
+      const obsCount = levelKey === 'facil' ? 0 : levelKey === 'medio' ? randInt(1, 2) : randInt(3, 5);
+      const stepsTarget = randInt(stepRange[0], stepRange[1]);
+
+      let best = null;
+      for (let attempt = 0; attempt < 80; attempt++) {
+        const start = { col: randInt(0, gridSize - 1), row: randInt(0, gridSize - 1) };
+        let col = start.col;
+        let row = start.row;
+        const arrows = [];
+        const visitedKeys = new Set([coordKey(start)]);
+        let lastDir = null;
+
+        for (let s = 0; s < stepsTarget; s++) {
+          const candidates = [];
+          for (let i = 0; i < DIR_KEYS.length; i++) {
+            const d = DIR_KEYS[i];
+            const nc = col + DIR_DELTAS[d].dc;
+            const nr = row + DIR_DELTAS[d].dr;
+            if (!inBounds(nc, nr, gridSize)) continue;
+            if (lastDir && d === OPPOSITE_DIR[lastDir]) continue;
+            candidates.push({ d, nc, nr, fresh: !visitedKeys.has(nc + ',' + nr) });
+          }
+          if (!candidates.length) break;
+          const freshOnes = candidates.filter(c => c.fresh);
+          const chosen = freshOnes.length ? pick(freshOnes) : pick(candidates);
+          arrows.push(chosen.d);
+          col = chosen.nc;
+          row = chosen.nr;
+          visitedKeys.add(col + ',' + row);
+          lastDir = chosen.d;
+        }
+
+        if (arrows.length !== stepsTarget) continue;
+        const target = { col, row };
+        if (coordKey(target) === coordKey(start)) continue;
+
+        const midIdx = Math.max(1, Math.floor(arrows.length / 2));
+        const simCheck = simulateRobotPath(gridSize, start, arrows, []);
+        if (!simCheck.valid) continue;
+        const midCell = simCheck.path[midIdx];
+        if (!midCell || coordKey(midCell) === coordKey(target) || coordKey(midCell) === coordKey(start)) continue;
+
+        // Place obstacles strictly outside visited path
+        const freeCells = [];
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            if (!visitedKeys.has(c + ',' + r)) freeCells.push({ col: c, row: r });
+          }
+        }
+        const obstacles = shuffle(freeCells).slice(0, Math.min(obsCount, freeCells.length));
+        const simFinal = simulateRobotPath(gridSize, start, arrows, obstacles);
+        if (!simFinal.valid) continue;
+
+        best = { start, target, arrows, obstacles, midIdx, midCell, path: simFinal.path };
+        break;
+      }
+
+      // Guaranteed deterministic fallback
+      if (!best) {
+        const start = { col: 0, row: 0 };
+        const arrows = levelKey === 'facil' ? ['R', 'R', 'D'] : levelKey === 'medio' ? ['R', 'R', 'D', 'D'] : ['R', 'R', 'D', 'D', 'R'];
+        const sim = simulateRobotPath(gridSize, start, arrows, []);
+        const midIdx = Math.floor(arrows.length / 2);
+        best = { start, target: sim.end, arrows, obstacles: [], midIdx, midCell: sim.path[midIdx], path: sim.path };
+      }
+
+      const answer = coordToLabel(best.target);
+      const obsSet = new Set(best.obstacles.map(coordKey));
+      const distractorPool = [];
+      for (let r = 0; r < gridSize; r++) {
+        for (let c = 0; c < gridSize; c++) {
+          const lbl = coordToLabel({ col: c, row: r });
+          if (lbl === answer) continue;
+          if (obsSet.has(c + ',' + r)) continue;
+          const dist = Math.abs(c - best.target.col) + Math.abs(r - best.target.row);
+          distractorPool.push({ lbl, dist });
+        }
+      }
+      distractorPool.sort((a, b) => a.dist - b.dist);
+      const near = shuffle(distractorPool.slice(0, 6)).map(x => x.lbl);
+      const rest = shuffle(distractorPool.slice(6)).map(x => x.lbl);
+      const combined = near.concat(rest);
+      const options = shuffle([answer].concat(combined.slice(0, cfg.optionsCount - 1)));
+
+      const arrowSpoken = best.arrows.map(a => DIR_DELTAS[a].sym).join(' ');
+      const midLabel = coordToLabel(best.midCell);
+      const startLabel = coordToLabel(best.start);
+      const tracePrompts = [
+        `El robot empieza en ${startLabel} y sigue ${arrowSpoken} (${best.arrows.length} pasos). ¿En qué casilla termina?`,
+        `Desde ${startLabel}, el robot avanza según ${arrowSpoken}. ¿A qué casilla llega?`,
+        `Salida en ${startLabel}: sigue estas ${best.arrows.length} flechas (${arrowSpoken}). ¿Dónde acaba el robot?`
+      ];
+
+      return {
+        id: nextId('rob-tr'),
+        level: levelKey,
+        levelName: cfg.name,
+        mode: 'robot',
+        submode: 'robot-trace',
+        categoryLabel: 'Robot · ¿Dónde acaba?',
+        prompt: pick(tracePrompts),
+        gridSize,
+        start: best.start,
+        target: best.target,
+        obstacles: best.obstacles,
+        arrows: best.arrows,
+        options,
+        answer,
+        midStepIndex: best.midIdx,
+        midCell: best.midCell,
+        hintText: `Ve paso a paso: después de las ${best.midIdx} primeras flechas, el robot está en la casilla ${midLabel}. ¡Sigue desde ahí!`,
+        solutionText: `Partiendo de ${startLabel} con ${arrowSpoken}, el recorrido pasa por ${best.path.map(coordToLabel).join(' → ')} y termina en ${answer}.`
+      };
+    }
+
+    function generateRobotProgram(levelKey) {
+      const cfg = LEVELS[levelKey];
+      const gridSize = cfg.robotGrid;
+      const minDist = levelKey === 'medio' ? 4 : 5;
+      const maxDist = levelKey === 'medio' ? 5 : 7;
+      const obsCount = levelKey === 'medio' ? randInt(3, 4) : randInt(5, 7);
+
+      let chosen = null;
+      for (let attempt = 0; attempt < 90; attempt++) {
+        const start = { col: randInt(0, gridSize - 1), row: randInt(0, gridSize - 1) };
+        const allOther = [];
+        for (let r = 0; r < gridSize; r++) {
+          for (let c = 0; c < gridSize; c++) {
+            if (c !== start.col || r !== start.row) allOther.push({ col: c, row: r });
+          }
+        }
+        const obstacles = shuffle(allOther).slice(0, obsCount);
+        const obsSet = new Set(obstacles.map(coordKey));
+
+        // BFS to find all reachable cells and shortest paths
+        const distMap = new Map();
+        const pathMap = new Map();
+        const sk = coordKey(start);
+        distMap.set(sk, 0);
+        pathMap.set(sk, []);
+        const q = [start];
+
+        while (q.length) {
+          const cur = q.shift();
+          const ck = coordKey(cur);
+          const d = distMap.get(ck);
+          if (d >= maxDist) continue;
+          const dirsShuffled = shuffle(DIR_KEYS);
+          for (let i = 0; i < dirsShuffled.length; i++) {
+            const dir = dirsShuffled[i];
+            const nc = cur.col + DIR_DELTAS[dir].dc;
+            const nr = cur.row + DIR_DELTAS[dir].dr;
+            const nk = nc + ',' + nr;
+            if (!inBounds(nc, nr, gridSize) || obsSet.has(nk) || distMap.has(nk)) continue;
+            distMap.set(nk, d + 1);
+            pathMap.set(nk, pathMap.get(ck).concat([dir]));
+            q.push({ col: nc, row: nr });
+          }
+        }
+
+        const candidates = [];
+        distMap.forEach((d, k) => {
+          if (d < minDist || d > maxDist) return;
+          const dirs = pathMap.get(k);
+          const uniqueDirs = new Set(dirs).size;
+          if (uniqueDirs < 2) return; // Require at least one turn
+          const parts = k.split(',');
+          const cell = { col: Number(parts[0]), row: Number(parts[1]) };
+          const manhattan = Math.abs(cell.col - start.col) + Math.abs(cell.row - start.row);
+          const detoured = d > manhattan ? 2 : 0;
+          // Prefer cases where at least one rock lies inside the start-target bounding box
+          const minC = Math.min(start.col, cell.col);
+          const maxC = Math.max(start.col, cell.col);
+          const minR = Math.min(start.row, cell.row);
+          const maxR = Math.max(start.row, cell.row);
+          const boxObs = obstacles.filter(o => o.col >= minC && o.col <= maxC && o.row >= minR && o.row <= maxR).length;
+          candidates.push({ cell, dirs, score: detoured + (boxObs > 0 ? 1 : 0) });
+        });
+
+        if (!candidates.length) continue;
+        candidates.sort((a, b) => b.score - a.score);
+        const topSlice = candidates.filter(c => c.score === candidates[0].score);
+        const picked = pick(topSlice);
+
+        const sim = simulateRobotPath(gridSize, start, picked.dirs, obstacles);
+        if (!sim.valid || coordKey(sim.end) !== coordKey(picked.cell)) continue;
+        const midIdx = Math.max(1, Math.floor(picked.dirs.length / 2));
+        chosen = {
+          start,
+          target: picked.cell,
+          obstacles,
+          arrows: picked.dirs,
+          minSteps: picked.dirs.length,
+          midIdx,
+          midCell: sim.path[midIdx]
+        };
+        break;
+      }
+
+      // Deterministic fallback
+      if (!chosen) {
+        const start = { col: 0, row: 0 };
+        const obstacles = [{ col: 1, row: 0 }, { col: 1, row: 1 }, { col: 3, row: 2 }];
+        const target = levelKey === 'medio' ? { col: 2, row: 2 } : { col: 3, row: 3 };
+        const dirs = findShortestRobotPath(gridSize, start, target, obstacles);
+        const sim = simulateRobotPath(gridSize, start, dirs, obstacles);
+        const midIdx = Math.max(1, Math.floor(dirs.length / 2));
+        chosen = {
+          start,
+          target,
+          obstacles,
+          arrows: dirs,
+          minSteps: dirs.length,
+          midIdx,
+          midCell: sim.path[midIdx]
+        };
+      }
+
+      const startLabel = coordToLabel(chosen.start);
+      const targetLabel = coordToLabel(chosen.target);
+      const midLabel = coordToLabel(chosen.midCell);
+      const exactShortest = levelKey === 'dificil';
+      const maxAllowedSteps = exactShortest ? chosen.minSteps : chosen.minSteps + 4;
+      const solutionArrows = chosen.arrows.map(d => DIR_DELTAS[d].sym).join(' ');
+
+      return {
+        id: nextId('rob-pr'),
+        level: levelKey,
+        levelName: cfg.name,
+        mode: 'robot',
+        submode: 'robot-program',
+        categoryLabel: 'Robot · Programa la ruta',
+        prompt: exactShortest
+          ? `Programa la ruta más corta (${chosen.minSteps} pasos) desde ${startLabel} hasta la estrella en ${targetLabel} sin tocar rocas.`
+          : `Programa una ruta con flechas desde ${startLabel} hasta la estrella en ${targetLabel} esquivando las rocas.`,
+        gridSize,
+        start: chosen.start,
+        target: chosen.target,
+        obstacles: chosen.obstacles,
+        arrows: chosen.arrows,
+        minSteps: chosen.minSteps,
+        maxAllowedSteps,
+        exactShortestRequired: exactShortest,
+        answer: solutionArrows,
+        midStepIndex: chosen.midIdx,
+        midCell: chosen.midCell,
+        hintText: `Empieza yendo hacia ${DIR_DELTAS[chosen.arrows[0]].name} (${DIR_DELTAS[chosen.arrows[0]].sym}). Una buena ruta pasa por la casilla ${midLabel} a mitad de camino.`,
+        solutionText: `Una ruta válida de ${chosen.minSteps} pasos desde ${startLabel} hasta ${targetLabel} es: ${solutionArrows}.`
+      };
+    }
+
+    function generateRobotChallenge(levelKey) {
+      if (levelKey === 'facil') return generateRobotTrace('facil');
+      return Math.random() < 0.5 ? generateRobotTrace(levelKey) : generateRobotProgram(levelKey);
+    }
+
+    // ---- 2. SYMMETRY CHALLENGES ----
+    function generateSymmetryChallenge(levelKey) {
+      const cfg = LEVELS[levelKey];
+      const gridSize = cfg.symGrid;
+      const half = gridSize / 2;
+      const axis = levelKey === 'dificil' ? pick(['vertical', 'horizontal']) : 'vertical';
+      const countRange = levelKey === 'facil' ? [2, 3] : levelKey === 'medio' ? [4, 5] : [5, 7];
+      const targetCount = randInt(countRange[0], countRange[1]);
+
+      // Grow a cohesive, visually recognizable half-shape anchored near the mirror axis
+      const given = [];
+      const givenSet = new Set();
+
+      function addCell(col, row) {
+        const k = col + ',' + row;
+        if (givenSet.has(k)) return false;
+        givenSet.add(k);
+        given.push({ col, row });
+        return true;
+      }
+
+      if (axis === 'vertical') {
+        const startRow = randInt(0, gridSize - 1);
+        addCell(half - 1, startRow);
+      } else {
+        const startCol = randInt(0, gridSize - 1);
+        addCell(startCol, half - 1);
+      }
+
+      let guard = 0;
+      while (given.length < targetCount && guard < 120) {
+        guard++;
+        const base = pick(given);
+        const dir = DIR_DELTAS[pick(DIR_KEYS)];
+        const nc = base.col + dir.dc;
+        const nr = base.row + dir.dr;
+        if (axis === 'vertical') {
+          if (nc >= 0 && nc < half && nr >= 0 && nr < gridSize) addCell(nc, nr);
+        } else {
+          if (nc >= 0 && nc < gridSize && nr >= 0 && nr < half) addCell(nc, nr);
+        }
+      }
+
+      // Ensure at least one cell is at least 2 steps away from axis on 6x6 grids
+      if (gridSize === 6) {
+        const hasFar = given.some(c => axis === 'vertical' ? c.col <= 1 : c.row <= 1);
+        if (!hasFar) {
+          const last = given[given.length - 1];
+          givenSet.delete(coordKey(last));
+          given.pop();
+          const anchor = given[0];
+          if (axis === 'vertical') {
+            addCell(Math.max(0, half - 2), anchor.row);
+          } else {
+            addCell(anchor.col, Math.max(0, half - 2));
+          }
+        }
+      }
+
+      given.sort((a, b) => a.row - b.row || a.col - b.col);
+      const targetCells = given.map(c => getSymmetricCell(c, gridSize, axis));
+      targetCells.sort((a, b) => a.row - b.row || a.col - b.col);
+
+      const axisLabel = axis === 'vertical' ? 'vertical' : 'horizontal';
+      const sidePrompt = axis === 'vertical'
+        ? 'Toca las casillas de la derecha para dibujar la figura simétrica respecto al eje rojo.'
+        : 'Toca las casillas de abajo para dibujar la figura simétrica respecto al eje rojo horizontal.';
+
+      return {
+        id: nextId('sym'),
+        level: levelKey,
+        levelName: cfg.name,
+        mode: 'simetria',
+        submode: 'simetria-' + axis,
+        categoryLabel: axis === 'vertical' ? 'Simetría · Eje vertical' : 'Simetría · Eje horizontal',
+        prompt: sidePrompt,
+        gridSize,
+        axis,
+        givenCells: given,
+        targetCells,
+        answer: targetCells.map(coordToLabel).join(', '),
+        hintText: `Cuenta a cuántos cuadros del eje ${axisLabel} está cada casilla azul y colócala a la misma distancia al otro lado. ¡Te marcamos una casilla para empezar!`,
+        solutionText: `La figura reflejada tiene ${targetCells.length} casillas a la misma distancia del eje rojo (${targetCells.map(coordToLabel).join(', ')}).`
+      };
+    }
+
+    // ---- 3. PERIMETER CHALLENGES ----
+    function buildRegularPolyPoints(n, cx, cy, r, startAngleDeg) {
+      const pts = [];
+      for (let i = 0; i < n; i++) {
+        const rad = ((startAngleDeg + (360 / n) * i) * Math.PI) / 180;
+        pts.push({
+          x: Math.round((cx + r * Math.cos(rad)) * 10) / 10,
+          y: Math.round((cy + r * Math.sin(rad)) * 10) / 10
+        });
+      }
+      return pts;
+    }
+
+    function computeEdgeLabels(pts, sideDefs, cx, cy) {
+      const labels = [];
+      for (let i = 0; i < pts.length; i++) {
+        const p1 = pts[i];
+        const p2 = pts[(i + 1) % pts.length];
+        const mx = (p1.x + p2.x) / 2;
+        const my = (p1.y + p2.y) / 2;
+        const dx = p2.x - p1.x;
+        const dy = p2.y - p1.y;
+        const len = Math.hypot(dx, dy) || 1;
+        // Two candidate normals
+        const n1x = dy / len, n1y = -dx / len;
+        const n2x = -dy / len, n2y = dx / len;
+        // Pick the normal pointing away from polygon centroid (cx, cy)
+        const d1 = Math.hypot(mx + n1x * 22 - cx, my + n1y * 22 - cy);
+        const d2 = Math.hypot(mx + n2x * 22 - cx, my + n2y * 22 - cy);
+        const nx = d1 >= d2 ? n1x : n2x;
+        const ny = d1 >= d2 ? n1y : n2y;
+        const def = sideDefs[i];
+        labels.push({
+          x: Math.round((mx + nx * 24) * 10) / 10,
+          y: Math.round((my + ny * 24) * 10) / 10,
+          value: def.value,
+          text: def.text,
+          missing: !!def.missing
+        });
+      }
+      return labels;
+    }
+
+    function generatePerimeterChallenge(levelKey) {
+      const cfg = LEVELS[levelKey];
+      const unit = pick(['cm', 'm']);
+
+      if (levelKey === 'facil') {
+        const kind = pick(['square', 'rectangle', 'eq-triangle']);
+        if (kind === 'square') {
+          const s = randInt(2, 9);
+          const pts = [{ x: 120, y: 55 }, { x: 240, y: 55 }, { x: 240, y: 175 }, { x: 120, y: 175 }];
+          const sides = [s, s, s, s];
+          const labels = computeEdgeLabels(pts, sides.map(v => ({ value: v, text: v + ' ' + unit })), 180, 115);
+          return {
+            id: nextId('per'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'perimetros',
+            submode: 'perimetros-cuadrado',
+            categoryLabel: 'Perímetros · Cuadrado',
+            prompt: `Calcula el perímetro de este cuadrado (en ${unit}).`,
+            shapeType: 'square',
+            unit,
+            sides,
+            polygonPoints: pts,
+            sideLabels: labels,
+            answer: 4 * s,
+            hintText: `El perímetro es la suma de todos sus lados. Suma ${s} + ${s} + ${s} + ${s} (o haz 4 × ${s}).`,
+            solutionText: `Perímetro = ${s} + ${s} + ${s} + ${s} = ${4 * s} ${unit}.`
+          };
+        }
+        if (kind === 'rectangle') {
+          const w = randInt(4, 9);
+          const h = randInt(2, Math.min(7, w - 1));
+          const pts = [{ x: 85, y: 65 }, { x: 275, y: 65 }, { x: 275, y: 165 }, { x: 85, y: 165 }];
+          const sides = [w, h, w, h];
+          const labels = computeEdgeLabels(pts, sides.map(v => ({ value: v, text: v + ' ' + unit })), 180, 115);
+          return {
+            id: nextId('per'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'perimetros',
+            submode: 'perimetros-rectangulo',
+            categoryLabel: 'Perímetros · Rectángulo',
+            prompt: `Calcula el perímetro de este rectángulo (en ${unit}).`,
+            shapeType: 'rectangle',
+            unit,
+            sides,
+            polygonPoints: pts,
+            sideLabels: labels,
+            answer: 2 * (w + h),
+            hintText: `Suma los cuatro lados del borde: ${w} + ${h} + ${w} + ${h}.`,
+            solutionText: `Perímetro = ${w} + ${h} + ${w} + ${h} = ${2 * (w + h)} ${unit}.`
+          };
+        }
+        const s = randInt(3, 9);
+        const pts = buildRegularPolyPoints(3, 180, 128, 72, -90);
+        const sides = [s, s, s];
+        const labels = computeEdgeLabels(pts, sides.map(v => ({ value: v, text: v + ' ' + unit })), 180, 128);
+        return {
+          id: nextId('per'),
+          level: levelKey,
+          levelName: cfg.name,
+          mode: 'perimetros',
+          submode: 'perimetros-triangulo',
+          categoryLabel: 'Perímetros · Triángulo',
+          prompt: `Calcula el perímetro de este triángulo (en ${unit}).`,
+          shapeType: 'eq-triangle',
+          unit,
+          sides,
+          polygonPoints: pts,
+          sideLabels: labels,
+          answer: 3 * s,
+          hintText: `Suma los tres lados del triángulo: ${s} + ${s} + ${s}.`,
+          solutionText: `Perímetro = ${s} + ${s} + ${s} = ${3 * s} ${unit}.`
+        };
+      }
+
+      if (levelKey === 'medio') {
+        const kind = pick(['reg-poly', 'irreg-tri', 'trapezoid', 'irreg-quad']);
+        if (kind === 'reg-poly') {
+          const specs = [
+            { n: 3, name: 'triángulo equilátero', angle: -90 },
+            { n: 4, name: 'cuadrado', angle: -45 },
+            { n: 5, name: 'pentágono regular', angle: -90 },
+            { n: 6, name: 'hexágono regular', angle: -90 }
+          ];
+          const sp = pick(specs);
+          const s = randInt(4, 15);
+          const pts = buildRegularPolyPoints(sp.n, 180, 120, 74, sp.angle);
+          const sides = Array(sp.n).fill(s);
+          const labels = computeEdgeLabels(pts, sides.map(v => ({ value: v, text: v + ' ' + unit })), 180, 120);
+          return {
+            id: nextId('per'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'perimetros',
+            submode: 'perimetros-regular',
+            categoryLabel: 'Perímetros · Polígono regular',
+            prompt: `Todos los lados de este ${sp.name} miden ${s} ${unit}. ¿Cuál es su perímetro?`,
+            shapeType: 'reg-polygon',
+            unit,
+            sides,
+            polygonPoints: pts,
+            sideLabels: labels,
+            answer: sp.n * s,
+            hintText: `Tiene ${sp.n} lados iguales de ${s} ${unit}. Puedes multiplicar ${sp.n} × ${s}.`,
+            solutionText: `Como tiene ${sp.n} lados iguales: ${sp.n} × ${s} = ${sp.n * s} ${unit}.`
+          };
+        }
+        if (kind === 'irreg-tri') {
+          const a = randInt(5, 14);
+          const b = randInt(6, 15);
+          const minC = Math.abs(a - b) + 2;
+          const maxC = Math.min(18, a + b - 2);
+          const c = randInt(minC, Math.max(minC, maxC));
+          const pts = [{ x: 150, y: 48 }, { x: 278, y: 174 }, { x: 84, y: 174 }];
+          const sides = [a, b, c];
+          const labels = computeEdgeLabels(pts, sides.map(v => ({ value: v, text: v + ' ' + unit })), 170, 132);
+          return {
+            id: nextId('per'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'perimetros',
+            submode: 'perimetros-irregular',
+            categoryLabel: 'Perímetros · Triángulo',
+            prompt: `Calcula el perímetro de este triángulo (en ${unit}).`,
+            shapeType: 'irreg-triangle',
+            unit,
+            sides,
+            polygonPoints: pts,
+            sideLabels: labels,
+            answer: a + b + c,
+            hintText: `Suma las medidas de los 3 lados: ${a} + ${b} + ${c}.`,
+            solutionText: `Perímetro = ${a} + ${b} + ${c} = ${a + b + c} ${unit}.`
+          };
+        }
+        if (kind === 'trapezoid') {
+          const top = randInt(5, 10);
+          const bot = top + randInt(4, 8);
+          const leg = randInt(Math.ceil((bot - top) / 2) + 2, 12);
+          const pts = [{ x: 125, y: 60 }, { x: 235, y: 60 }, { x: 280, y: 170 }, { x: 80, y: 170 }];
+          const sides = [top, leg, bot, leg];
+          const labels = computeEdgeLabels(pts, sides.map(v => ({ value: v, text: v + ' ' + unit })), 180, 118);
+          return {
+            id: nextId('per'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'perimetros',
+            submode: 'perimetros-trapecio',
+            categoryLabel: 'Perímetros · Trapecio',
+            prompt: `Calcula el perímetro de este trapecio (en ${unit}).`,
+            shapeType: 'trapezoid',
+            unit,
+            sides,
+            polygonPoints: pts,
+            sideLabels: labels,
+            answer: top + bot + 2 * leg,
+            hintText: `Suma los 4 lados del contorno: ${top} + ${leg} + ${bot} + ${leg}.`,
+            solutionText: `Perímetro = ${top} + ${leg} + ${bot} + ${leg} = ${top + bot + 2 * leg} ${unit}.`
+          };
+        }
+        // Irregular quadrilateral
+        const s1 = randInt(5, 14), s2 = randInt(6, 13), s3 = randInt(8, 17), s4 = randInt(5, 12);
+        const pts = [{ x: 105, y: 58 }, { x: 250, y: 74 }, { x: 274, y: 172 }, { x: 88, y: 162 }];
+        const sides = [s1, s2, s3, s4];
+        const labels = computeEdgeLabels(pts, sides.map(v => ({ value: v, text: v + ' ' + unit })), 179, 118);
+        return {
+          id: nextId('per'),
+          level: levelKey,
+          levelName: cfg.name,
+          mode: 'perimetros',
+          submode: 'perimetros-cuadrilatero',
+          categoryLabel: 'Perímetros · Polígono irregular',
+          prompt: `Calcula el perímetro de este cuadrilátero (en ${unit}).`,
+          shapeType: 'irreg-quad',
+          unit,
+          sides,
+          polygonPoints: pts,
+          sideLabels: labels,
+          answer: s1 + s2 + s3 + s4,
+          hintText: `Suma poco a poco los 4 lados: primero ${s1} + ${s2}, y luego suma ${s3} y ${s4}.`,
+          solutionText: `Perímetro = ${s1} + ${s2} + ${s3} + ${s4} = ${s1 + s2 + s3 + s4} ${unit}.`
+        };
+      }
+
+      // DIFÍCIL: Composite L-shape OR missing side given perimeter
+      const kind = pick(['l-shape', 'l-shape', 'missing-irreg', 'missing-reg']);
+      if (kind === 'l-shape') {
+        const topW = randInt(3, 8);
+        const innerW = randInt(3, 8);
+        const bottomW = topW + innerW;
+        const rightH = randInt(3, 7);
+        const innerH = randInt(3, 7);
+        const leftH = rightH + innerH;
+
+        // Scale L-shape cleanly inside x: [82..278], y: [44..186]
+        const scaleX = 190 / bottomW;
+        const scaleY = 138 / leftH;
+        const sc = Math.min(scaleX, scaleY);
+        const drawW = bottomW * sc;
+        const drawH = leftH * sc;
+        const ox = Math.round((360 - drawW) / 2);
+        const oy = Math.round((230 - drawH) / 2);
+
+        const pts = [
+          { x: ox, y: oy },
+          { x: Math.round(ox + topW * sc), y: oy },
+          { x: Math.round(ox + topW * sc), y: Math.round(oy + innerH * sc) },
+          { x: Math.round(ox + drawW), y: Math.round(oy + innerH * sc) },
+          { x: Math.round(ox + drawW), y: Math.round(oy + drawH) },
+          { x: ox, y: Math.round(oy + drawH) }
+        ];
+        const sides = [topW, innerH, innerW, rightH, bottomW, leftH];
+        // Explicit outward offsets for the 6 orthogonal edges of the L-shape
+        const labels = [
+          { x: (pts[0].x + pts[1].x) / 2, y: pts[0].y - 16, value: topW, text: topW + ' ' + unit },
+          { x: pts[1].x + 24, y: (pts[1].y + pts[2].y) / 2, value: innerH, text: innerH + ' ' + unit },
+          { x: (pts[2].x + pts[3].x) / 2, y: pts[2].y - 16, value: innerW, text: innerW + ' ' + unit },
+          { x: pts[3].x + 25, y: (pts[3].y + pts[4].y) / 2, value: rightH, text: rightH + ' ' + unit },
+          { x: (pts[4].x + pts[5].x) / 2, y: pts[4].y + 22, value: bottomW, text: bottomW + ' ' + unit },
+          { x: pts[5].x - 26, y: (pts[5].y + pts[0].y) / 2, value: leftH, text: leftH + ' ' + unit }
+        ];
+        const total = sides.reduce((acc, v) => acc + v, 0);
+        return {
+          id: nextId('per'),
+          level: levelKey,
+          levelName: cfg.name,
+          mode: 'perimetros',
+          submode: 'perimetros-compuesta',
+          categoryLabel: 'Perímetros · Figura compuesta (en L)',
+          prompt: `Calcula el perímetro total de esta figura en forma de L (en ${unit}).`,
+          shapeType: 'l-shape',
+          unit,
+          sides,
+          polygonPoints: pts,
+          sideLabels: labels,
+          answer: total,
+          hintText: `Rodea toda la figura sin olvidar ningún tramo: son 6 lados (${sides.join(' + ')}).`,
+          solutionText: `Sumamos los 6 lados: ${sides.join(' + ')} = ${total} ${unit}.`
+        };
+      }
+
+      if (kind === 'missing-irreg') {
+        const nSides = pick([3, 4]);
+        let sides, pts, cx, cy, shapeName;
+        if (nSides === 3) {
+          const a = randInt(6, 15);
+          const b = randInt(7, 16);
+          const minC = Math.abs(a - b) + 2;
+          const maxC = Math.min(20, a + b - 2);
+          const c = randInt(minC, Math.max(minC, maxC));
+          sides = [a, b, c];
+          pts = [{ x: 165, y: 48 }, { x: 278, y: 174 }, { x: 82, y: 174 }];
+          cx = 175; cy = 132;
+          shapeName = 'triángulo';
+        } else {
+          sides = [randInt(6, 15), randInt(5, 14), randInt(8, 18), randInt(5, 14)];
+          pts = [{ x: 105, y: 58 }, { x: 252, y: 70 }, { x: 276, y: 172 }, { x: 86, y: 164 }];
+          cx = 180; cy = 116;
+          shapeName = 'cuadrilátero';
+        }
+        const missingIdx = randInt(0, sides.length - 1);
+        const total = sides.reduce((acc, v) => acc + v, 0);
+        const missingVal = sides[missingIdx];
+        const knownSides = sides.filter((_, i) => i !== missingIdx);
+        const knownSum = total - missingVal;
+        const labels = computeEdgeLabels(
+          pts,
+          sides.map((v, i) => i === missingIdx ? { value: v, text: '? ' + unit, missing: true } : { value: v, text: v + ' ' + unit }),
+          cx,
+          cy
+        );
+        return {
+          id: nextId('per'),
+          level: levelKey,
+          levelName: cfg.name,
+          mode: 'perimetros',
+          submode: 'perimetros-lado-oculto',
+          categoryLabel: 'Perímetros · Lado desconocido',
+          prompt: `El perímetro de este ${shapeName} es ${total} ${unit}. ¿Cuánto mide el lado marcado con «?»?`,
+          shapeType: 'missing-side',
+          unit,
+          sides,
+          givenPerimeter: total,
+          polygonPoints: pts,
+          sideLabels: labels,
+          answer: missingVal,
+          hintText: `Primero suma los lados que conoces (${knownSides.join(' + ')} = ${knownSum}). Después réstalo al perímetro total (${total}).`,
+          solutionText: `Lados conocidos: ${knownSides.join(' + ')} = ${knownSum} ${unit}. Lado desconocido: ${total} − ${knownSum} = ${missingVal} ${unit}.`
+        };
+      }
+
+      // Missing side of a regular polygon given perimeter
+      const regSpecs = [
+        { n: 4, name: 'cuadrado', angle: -45 },
+        { n: 5, name: 'pentágono regular', angle: -90 },
+        { n: 6, name: 'hexágono regular', angle: -90 }
+      ];
+      const sp = pick(regSpecs);
+      const s = randInt(4, 15);
+      const total = sp.n * s;
+      const pts = buildRegularPolyPoints(sp.n, 180, 120, 72, sp.angle);
+      const sides = Array(sp.n).fill(s);
+      const labels = computeEdgeLabels(
+        pts,
+        sides.map((v, i) => ({ value: v, text: i === 0 ? '? ' + unit : '=', missing: i === 0 })),
+        180,
+        120
+      );
+      return {
+        id: nextId('per'),
+        level: levelKey,
+        levelName: cfg.name,
+        mode: 'perimetros',
+        submode: 'perimetros-lado-regular',
+        categoryLabel: 'Perímetros · Lado de polígono regular',
+        prompt: `Este ${sp.name} tiene todos los lados iguales y un perímetro de ${total} ${unit}. ¿Cuánto mide cada lado?`,
+        shapeType: 'missing-side',
+        unit,
+        sides,
+        givenPerimeter: total,
+        polygonPoints: pts,
+        sideLabels: labels,
+        answer: s,
+        hintText: `Reparte el perímetro total (${total} ${unit}) entre sus ${sp.n} lados iguales: ${total} ÷ ${sp.n}.`,
+        solutionText: `Como tiene ${sp.n} lados iguales: ${total} ÷ ${sp.n} = ${s} ${unit} cada lado.`
+      };
+    }
+
+    // ---- 4. LINES, ANGLES, POLYGONS & 3D SOLIDS ----
+    const SOLIDS_DATA = {
+      cubo: { name: 'Cubo', art: 'el', dem: 'este', del: 'del', faces: 6, vertices: 8, edges: 12, rolls: false, bases: 'cuadradas', baseDesc: 'Caras cuadradas iguales' },
+      esfera: { name: 'Esfera', art: 'la', dem: 'esta', del: 'de la', faces: 0, vertices: 0, edges: 0, rolls: true, bases: 'ninguna', baseDesc: 'Superficie curva sin caras planas' },
+      cilindro: { name: 'Cilindro', art: 'el', dem: 'este', del: 'del', faces: 3, vertices: 0, edges: 2, rolls: true, bases: '2 círculos', baseDesc: '2 bases circulares' },
+      cono: { name: 'Cono', art: 'el', dem: 'este', del: 'del', faces: 2, vertices: 1, edges: 1, rolls: true, bases: '1 círculo', baseDesc: '1 base circular y 1 punta' },
+      prisma_tri: { name: 'Prisma triangular', art: 'el', dem: 'este', del: 'del', faces: 5, vertices: 6, edges: 9, rolls: false, bases: '2 triángulos', baseDesc: '2 bases triangulares' },
+      prisma_cuad: { name: 'Prisma cuadrangular', art: 'el', dem: 'este', del: 'del', faces: 6, vertices: 8, edges: 12, rolls: false, bases: '2 rectángulos', baseDesc: '2 bases rectangulares' },
+      piramide_cuad: { name: 'Pirámide cuadrangular', art: 'la', dem: 'esta', del: 'de la', faces: 5, vertices: 5, edges: 8, rolls: false, bases: '1 cuadrado', baseDesc: '1 base cuadrada' },
+      piramide_tri: { name: 'Pirámide triangular', art: 'la', dem: 'esta', del: 'de la', faces: 4, vertices: 4, edges: 6, rolls: false, bases: '1 triángulo', baseDesc: '1 base triangular' }
+    };
+
+    const LINE_ANGLES = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165];
+    const LINE_PALETTES = [
+      ['#1d5799', '#176641'],
+      ['#183d6a', '#c85a17'],
+      ['#5b34a8', '#176641'],
+      ['#8c4810', '#1d5799'],
+      ['#0f6b75', '#b84225']
+    ];
+    const SHAPE_PALETTES = [
+      { fill: '#dbeefe', stroke: '#1d5799' },
+      { fill: '#dff5e9', stroke: '#176641' },
+      { fill: '#ffefd6', stroke: '#8c4810' },
+      { fill: '#ede4ff', stroke: '#5b34a8' },
+      { fill: '#e0f4f5', stroke: '#0f6b75' }
+    ];
+    const ANGLE_ACUTE_DEGS = [25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75];
+    const ANGLE_OBTUSE_DEGS = [105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160];
+    const ANGLE_RECTO_ROTS = [0, 45, 90, 135, 180, 270];
+    const ANGLE_LLANO_ROTS = [0, 30, 45, 90, 135];
+    const ANGLE_GENERAL_ROTS = [0, 15, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+    const POLY_ROTS = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165];
+
+    const REAL_WORLD_LINES = [
+      { ctx: 'los raíles rectos de una vía de tren', type: 'paralelas', hint: 'Los dos raíles siempre mantienen la misma distancia y nunca se cruzan.' },
+      { ctx: 'los bordes opuestos de un cuaderno rectangular', type: 'paralelas', hint: 'Los bordes de arriba y abajo (o izquierda y derecha) no se tocan nunca.' },
+      { ctx: 'los peldaños horizontales de una escalera de mano', type: 'paralelas', hint: 'Todos los peldaños siguen la misma dirección sin cortarse.' },
+      { ctx: 'las líneas de los renglones de una hoja rayada', type: 'paralelas', hint: 'Los renglones van siempre a la misma separación.' },
+      { ctx: 'dos calles que se cruzan formando una esquina perfecta de 90°', type: 'perpendiculares', hint: 'Al cruzarse forman cuatro esquinas rectas iguales.' },
+      { ctx: 'dos bordes que se unen en la esquina de una pizarra', type: 'perpendiculares', hint: 'La esquina de una pizarra forma un ángulo recto (90°).' },
+      { ctx: 'el tronco recto de una farola y el suelo horizontal', type: 'perpendiculares', hint: 'La farola sube recta formando ángulo recto con el suelo.' },
+      { ctx: 'las hojas abiertas de unas tijeras formando una X inclinada', type: 'secantes', hint: 'Se cortan en un punto (el tornillo), pero sus ángulos no son rectos.' },
+      { ctx: 'dos caminos rectos que se cruzan en diagonal sin formar esquina recta', type: 'secantes', hint: 'Se cortan en un punto sin formar ángulos de 90°.' }
+    ];
+
+    const REAL_WORLD_2D = [
+      { obj: 'una señal de ceda el paso', key: 'triangulo', name: 'Triángulo', hint: 'Esta señal tiene 3 lados rectos y 3 esquinas.' },
+      { obj: 'una porción triangular de pizza', key: 'triangulo', name: 'Triángulo', hint: 'Fíjate en sus 3 bordes rectos que se unen en 3 vértices.' },
+      { obj: 'un instrumento musical de percusión de 3 varillas', key: 'triangulo', name: 'Triángulo', hint: 'Tiene exactamente 3 lados rectos.' },
+      { obj: 'una baldosa cuadrada del suelo', key: 'cuadrado', name: 'Cuadrado', hint: 'Tiene 4 lados rectos exactamente iguales.' },
+      { obj: 'un tablero de ajedrez', key: 'cuadrado', name: 'Cuadrado', hint: 'Sus 4 lados miden lo mismo y tiene 4 esquinas rectas.' },
+      { obj: 'un pañuelo de tela con los 4 lados iguales', key: 'cuadrado', name: 'Cuadrado', hint: 'Es una figura de 4 lados iguales.' },
+      { obj: 'la hoja de un cuaderno', key: 'rectangulo', name: 'Rectángulo', hint: 'Tiene 4 lados: dos más largos y dos más cortos.' },
+      { obj: 'la puerta del aula', key: 'rectangulo', name: 'Rectángulo', hint: 'Es alargada con 4 esquinas rectas: dos lados largos y dos cortos.' },
+      { obj: 'un campo de fútbol visto desde arriba', key: 'rectangulo', name: 'Rectángulo', hint: 'Tiene 4 lados rectos iguales dos a dos.' },
+      { obj: 'una moneda de 1 euro', key: 'circulo', name: 'Círculo', hint: 'Es totalmente redonda, sin lados rectos ni esquinas.' },
+      { obj: 'la rueda de una bicicleta', key: 'circulo', name: 'Círculo', hint: 'Su borde es una línea curva cerrada.' },
+      { obj: 'un plato redondo', key: 'circulo', name: 'Círculo', hint: 'No tiene esquinas ni lados rectos.' }
+    ];
+
+    const REAL_WORLD_3D_EASY = [
+      { obj: 'un dado de parchís', key: 'cubo', hint: 'Tiene 6 caras cuadradas iguales.' },
+      { obj: 'un cubo de Rubik', key: 'cubo', hint: 'Todas sus caras son cuadrados del mismo tamaño.' },
+      { obj: 'una caja cuadrada de regalo', key: 'cubo', hint: 'Sus 6 caras planas son cuadradas.' },
+      { obj: 'un balón de fútbol', key: 'esfera', hint: 'Es completamente redondo y rueda en cualquier dirección.' },
+      { obj: 'una canica de cristal', key: 'esfera', hint: 'No tiene ninguna cara plana; es redonda por todas partes.' },
+      { obj: 'una naranja redonda', key: 'esfera', hint: 'Tiene forma de pelota.' },
+      { obj: 'una lata de refresco', key: 'cilindro', hint: 'Tiene dos bases circulares y un cuerpo curvo que rueda.' },
+      { obj: 'un rollo de papel de cocina', key: 'cilindro', hint: 'Tiene forma tubular con dos extremos redondos.' },
+      { obj: 'una pila eléctrica redonda', key: 'cilindro', hint: 'Tiene dos tapas circulares paralelas y lado curvo.' },
+      { obj: 'un cucurucho de helado', key: 'cono', hint: 'Tiene una base redonda y acaba en una punta.' },
+      { obj: 'un gorro puntiagudo de cumpleaños', key: 'cono', hint: 'Empieza en un círculo y termina en un vértice arriba.' },
+      { obj: 'un cono de tráfico naranja', key: 'cono', hint: 'Tiene base circular y una punta en lo alto.' }
+    ];
+
+    const REAL_WORLD_3D_MEDIO = [
+      { obj: 'una caja de zapatos', key: 'prisma_cuad', hint: 'Tiene 2 bases rectangulares y todas sus caras son rectángulos.' },
+      { obj: 'un brick de leche', key: 'prisma_cuad', hint: 'Tiene 6 caras rectangulares planas.' },
+      { obj: 'una tienda de campaña canadiense', key: 'prisma_tri', hint: 'Tiene 2 caras triangulares opuestas unidas por rectángulos.' },
+      { obj: 'una caja alargada de chocolate con extremos triangulares', key: 'prisma_tri', hint: 'Sus dos bases paralelas son triángulos.' },
+      { obj: 'una pirámide de Egipto', key: 'piramide_cuad', hint: 'Tiene una base cuadrada y 4 triángulos que se juntan en una cúspide.' },
+      { obj: 'un dado tradicional de 6 caras', key: 'cubo', hint: 'Todas sus 6 caras son cuadrados iguales.' },
+      { obj: 'un tambor', key: 'cilindro', hint: 'Tiene 2 bases circulares paralelas y superficie lateral curva.' },
+      { obj: 'un cucurucho de helado', key: 'cono', hint: 'Tiene 1 base circular y termina en una sola punta.' },
+      { obj: 'un globo terráqueo', key: 'esfera', hint: 'Es un cuerpo redondo sin caras planas ni vértices.' }
+    ];
+
+    const REAL_WORLD_ANGLES = [
+      { ctx: 'la esquina de un cuaderno', key: 'recto', deg: 90, hint: 'Las esquinas de un libro o cuaderno forman exactamente 90°.' },
+      { ctx: 'las agujas de un reloj cuando marca las 3 en punto', key: 'recto', deg: 90, hint: 'Del 12 al 3 hay un cuarto de vuelta: 90°.' },
+      { ctx: 'las agujas de un reloj cuando marca las 2 en punto', key: 'agudo', deg: 60, hint: 'Es más cerrado que las 3 en punto (menor de 90°).' },
+      { ctx: 'un abanico apenas entreabierto', key: 'agudo', deg: 40, hint: 'Su abertura es pequeña, menor que un ángulo recto.' },
+      { ctx: 'las agujas de un reloj cuando marca las 5 en punto', key: 'obtuso', deg: 150, hint: 'Es más abierto que las 3 en punto (90°), pero menos que las 6 (180°).' },
+      { ctx: 'una silla tumbona reclinada hacia atrás', key: 'obtuso', deg: 130, hint: 'Está más abierta que una esquina recta de 90°.' },
+      { ctx: 'las agujas de un reloj cuando marca las 6 en punto', key: 'llano', deg: 180, hint: 'Forman una línea recta completa: media vuelta (180°).' },
+      { ctx: 'un libro completamente abierto plano sobre la mesa', key: 'llano', deg: 180, hint: 'Sus dos tapas forman una línea recta de 180°.' }
+    ];
+
+    function makeLinesVisual(lineType) {
+      return {
+        kind: 'lines',
+        lineType,
+        tilt: pick(LINE_ANGLES),
+        colors: pick(LINE_PALETTES),
+        dx: pick([-16, -8, 0, 8, 16]),
+        dy: pick([-8, 0, 8]),
+        sep: pick([36, 46, 56]),
+        crossDeg: pick([35, 45, 55, 125, 135, 145]),
+        quad: pick([0, 1, 2, 3])
+      };
+    }
+
+    function makeAngleVisual(angleType, showDeg, fixedDeg) {
+      let deg, baseRot;
+      if (angleType === 'agudo') {
+        deg = fixedDeg || pick(ANGLE_ACUTE_DEGS);
+        baseRot = pick(ANGLE_GENERAL_ROTS);
+      } else if (angleType === 'recto') {
+        deg = 90;
+        baseRot = pick(ANGLE_RECTO_ROTS);
+      } else if (angleType === 'obtuso') {
+        deg = fixedDeg || pick(ANGLE_OBTUSE_DEGS);
+        baseRot = pick(ANGLE_GENERAL_ROTS);
+      } else {
+        deg = 180;
+        baseRot = pick(ANGLE_LLANO_ROTS);
+      }
+      return {
+        kind: 'angle',
+        angleType,
+        deg,
+        baseRot,
+        showDeg: !!showDeg,
+        color: pick(['#183d6a', '#14402c', '#5c310d', '#4f2d8c'])
+      };
+    }
+
+    function pickOptions(correct, pool, count) {
+      const distractors = shuffle(pool.filter(x => x !== correct)).slice(0, count - 1);
+      return shuffle([correct].concat(distractors));
+    }
+
+    function generateFiguresChallenge(levelKey) {
+      const cfg = LEVELS[levelKey];
+      const optCount = cfg.optionsCount;
+
+      if (levelKey === 'facil') {
+        const topic = pick(['lines', 'shapes2d', 'solids3d']);
+
+        if (topic === 'lines') {
+          const useRealWorld = Math.random() < 0.35;
+          if (useRealWorld) {
+            const rw = pick(REAL_WORLD_LINES);
+            const names = {
+              paralelas: 'Rectas paralelas',
+              perpendiculares: 'Rectas perpendiculares',
+              secantes: 'Rectas secantes'
+            };
+            const answer = names[rw.type];
+            const options = shuffle(['Rectas paralelas', 'Rectas secantes', 'Rectas perpendiculares']);
+            return {
+              id: nextId('fig'),
+              level: levelKey,
+              levelName: cfg.name,
+              mode: 'figuras',
+              submode: 'figuras-rectas',
+              categoryLabel: 'Rectas en la vida diaria',
+              prompt: `Piensa en ${rw.ctx}. ¿Qué tipo de rectas forman?`,
+              topic: 'lines',
+              visual: makeLinesVisual(rw.type),
+              options,
+              answer,
+              hintText: rw.hint,
+              solutionText: `En ${rw.ctx} vemos ${answer.toLowerCase()}.`
+            };
+          }
+
+          const lineType = pick(['paralelas', 'secantes', 'perpendiculares']);
+          const names = {
+            paralelas: 'Rectas paralelas',
+            perpendiculares: 'Rectas perpendiculares',
+            secantes: 'Rectas secantes'
+          };
+          const answer = names[lineType];
+          const options = lineType === 'perpendiculares'
+            ? shuffle(['Rectas paralelas', 'Rectas perpendiculares', 'Rectas secantes'])
+            : shuffle(['Rectas paralelas', 'Rectas secantes', pick(['Rectas perpendiculares', 'Línea curva'])]);
+          const linePrompts = [
+            'Observa estas dos líneas rectas. ¿Cómo son entre sí?',
+            'Fíjate en cómo están colocadas estas dos rectas. ¿Qué tipo de rectas son?',
+            'Aunque estén inclinadas, observa si se cortan o no. ¿Qué par de rectas aparece?'
+          ];
+          const hints = {
+            paralelas: 'Fíjate en si las dos rectas mantienen siempre la misma separación sin cruzarse nunca.',
+            secantes: 'Se cruzan en un punto formando ángulos que no son esquinas rectas.',
+            perpendiculares: 'Se cortan en un punto formando una esquina perfecta de 90° (marcada con un cuadradito).'
+          };
+          const sols = {
+            paralelas: 'Son rectas paralelas porque nunca se cortan aunque las alarguemos.',
+            secantes: 'Son rectas secantes porque se cortan en un punto.',
+            perpendiculares: 'Son rectas perpendiculares porque se cortan formando cuatro ángulos rectos.'
+          };
+          return {
+            id: nextId('fig'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'figuras',
+            submode: 'figuras-rectas',
+            categoryLabel: 'Rectas',
+            prompt: pick(linePrompts),
+            topic: 'lines',
+            visual: makeLinesVisual(lineType),
+            options,
+            answer,
+            hintText: hints[lineType],
+            solutionText: sols[lineType]
+          };
+        }
+
+        if (topic === 'shapes2d') {
+          const variant = pick(['identify', 'count', 'realworld']);
+          if (variant === 'realworld') {
+            const rw = pick(REAL_WORLD_2D);
+            const allNames = ['Triángulo', 'Cuadrado', 'Rectángulo', 'Círculo'];
+            const pal = pick(SHAPE_PALETTES);
+            const rot = rw.key === 'cuadrado' ? pick([-12, 0, 12]) : rw.key === 'circulo' ? 0 : pick(POLY_ROTS);
+            return {
+              id: nextId('fig'),
+              level: levelKey,
+              levelName: cfg.name,
+              mode: 'figuras',
+              submode: 'figuras-2d',
+              categoryLabel: 'Figuras planas · Objetos',
+              prompt: `¿A qué figura plana se parece ${rw.obj}?`,
+              topic: 'polygons',
+              visual: { kind: 'shape2d', shapeKey: rw.key, rot, fill: pal.fill, stroke: pal.stroke },
+              options: pickOptions(rw.name, allNames, optCount),
+              answer: rw.name,
+              hintText: rw.hint,
+              solutionText: `Tiene forma de ${rw.name.toLowerCase()}.`
+            };
+          }
+
+          if (variant === 'count') {
+            const countable = [
+              { key: 'triangulo', name: 'triángulo', n: 3 },
+              { key: 'cuadrado', name: 'cuadrado', n: 4 },
+              { key: 'rectangulo', name: 'rectángulo', n: 4 },
+              { key: 'pentagono', name: 'pentágono', n: 5 },
+              { key: 'hexagono', name: 'hexágono', n: 6 }
+            ];
+            const chosen = pick(countable);
+            const part = pick(['lados rectos', 'vértices (esquinas)']);
+            const ansStr = `${chosen.n} ${part}`;
+            const pool = [3, 4, 5, 6].map(x => `${x} ${part}`);
+            const pal = pick(SHAPE_PALETTES);
+            const rot = chosen.key === 'cuadrado' ? pick([-15, 0, 15]) : pick(POLY_ROTS);
+            return {
+              id: nextId('fig'),
+              level: levelKey,
+              levelName: cfg.name,
+              mode: 'figuras',
+              submode: 'figuras-2d',
+              categoryLabel: 'Figuras planas · Contar',
+              prompt: `Observa este ${chosen.name}. ¿Cuántos ${part} tiene?`,
+              topic: 'polygons',
+              visual: { kind: 'shape2d', shapeKey: chosen.key, rot, fill: pal.fill, stroke: pal.stroke },
+              options: pickOptions(ansStr, pool, optCount),
+              answer: ansStr,
+              hintText: 'Señala con el dedo cada lado o esquina empezando arriba y sin repetir ninguno.',
+              solutionText: `Un ${chosen.name} tiene ${chosen.n} ${part}.`
+            };
+          }
+
+          const shapes = [
+            { key: 'triangulo', name: 'Triángulo', hint: 'Cuenta sus lados y esquinas: tiene 3 lados rectos.' },
+            { key: 'cuadrado', name: 'Cuadrado', hint: 'Tiene 4 lados rectos y todos miden exactamente lo mismo.' },
+            { key: 'rectangulo', name: 'Rectángulo', hint: 'Tiene 4 lados rectos: dos largos y dos más cortos.' },
+            { key: 'circulo', name: 'Círculo', hint: 'Su borde es una línea curva cerrada, sin esquinas.' },
+            { key: 'pentagono', name: 'Pentágono', hint: 'Cuenta sus lados con calma: tiene 5 lados rectos.' }
+          ];
+          const chosen = pick(shapes);
+          const pal = pick(SHAPE_PALETTES);
+          const rot = chosen.key === 'cuadrado' ? pick([-12, 0, 12]) : chosen.key === 'circulo' ? 0 : pick(POLY_ROTS);
+          const idPrompts = [
+            '¿Qué figura plana aparece dibujada?',
+            'Observa sus lados y su forma. ¿Cómo se llama esta figura plana?',
+            'Fíjate bien en esta figura aunque esté girada. ¿Cuál es?'
+          ];
+          return {
+            id: nextId('fig'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'figuras',
+            submode: 'figuras-2d',
+            categoryLabel: 'Figuras planas',
+            prompt: pick(idPrompts),
+            topic: 'polygons',
+            visual: { kind: 'shape2d', shapeKey: chosen.key, rot, fill: pal.fill, stroke: pal.stroke },
+            options: pickOptions(chosen.name, shapes.map(s => s.name), optCount),
+            answer: chosen.name,
+            hintText: chosen.hint,
+            solutionText: `Esta figura es un ${chosen.name.toLowerCase()}.`
+          };
+        }
+
+        // Basic 3D solids in Fácil: identify, rolling vs flat, real-world objects
+        const basic3d = ['cubo', 'esfera', 'cilindro', 'cono'];
+        const sVariant = pick(['identify', 'rolls', 'realworld']);
+        if (sVariant === 'realworld') {
+          const rw = pick(REAL_WORLD_3D_EASY);
+          const solid = SOLIDS_DATA[rw.key];
+          return {
+            id: nextId('fig'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'figuras',
+            submode: 'figuras-3d',
+            categoryLabel: 'Cuerpos geométricos · Objetos',
+            prompt: `¿Qué cuerpo geométrico tiene la forma de ${rw.obj}?`,
+            topic: 'solids3d',
+            visual: { kind: 'solid3d', solidKey: rw.key },
+            options: pickOptions(solid.name, basic3d.map(k => SOLIDS_DATA[k].name), optCount),
+            answer: solid.name,
+            hintText: rw.hint,
+            solutionText: `${rw.obj.charAt(0).toUpperCase() + rw.obj.slice(1)} tiene forma de ${solid.name.toLowerCase()}.`
+          };
+        }
+        if (sVariant === 'rolls') {
+          const chosenKey = pick(basic3d);
+          const solid = SOLIDS_DATA[chosenKey];
+          const answer = solid.rolls ? 'Sí, puede rodar' : 'No rueda (caras planas)';
+          const options = shuffle(['Sí, puede rodar', 'No rueda (caras planas)', 'Es una figura plana']);
+          const capArt = solid.art === 'la' ? 'La' : 'El';
+          const rollPrompts = [
+            `Mira ${solid.dem} ${solid.name.toLowerCase()}. ¿Puede rodar si lo empujamos?`,
+            `Observa las superficies de ${solid.dem} ${solid.name.toLowerCase()}. ¿Rueda o tiene todas las caras planas?`
+          ];
+          return {
+            id: nextId('fig'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'figuras',
+            submode: 'figuras-3d-prop',
+            categoryLabel: 'Cuerpos geométricos',
+            prompt: pick(rollPrompts),
+            topic: 'solids3d',
+            visual: { kind: 'solid3d', solidKey: chosenKey },
+            options,
+            answer,
+            hintText: 'Los cuerpos que tienen alguna parte curva pueden rodar; los que solo tienen caras planas, no.',
+            solutionText: solid.rolls
+              ? `${capArt} ${solid.name.toLowerCase()} tiene superficie curva, así que sí puede rodar.`
+              : `${capArt} ${solid.name.toLowerCase()} tiene todas sus caras planas, por eso no rueda.`
+          };
+        }
+        const chosenKey = pick(basic3d);
+        const solid = SOLIDS_DATA[chosenKey];
+        const hints3d = {
+          cubo: 'Tiene forma de dado: todas sus caras son cuadrados planos.',
+          esfera: 'Tiene forma de pelota y rueda hacia cualquier lado.',
+          cilindro: 'Tiene forma de lata: dos bases redondas y cuerpo curvo.',
+          cono: 'Tiene forma de gorro de fiesta: una base redonda y una punta arriba.'
+        };
+        const id3dPrompts = [
+          '¿Cómo se llama este cuerpo geométrico?',
+          'Observa su volumen y sus caras. ¿Qué cuerpo geométrico es?'
+        ];
+        return {
+          id: nextId('fig'),
+          level: levelKey,
+          levelName: cfg.name,
+          mode: 'figuras',
+          submode: 'figuras-3d',
+          categoryLabel: 'Cuerpos geométricos',
+          prompt: pick(id3dPrompts),
+          topic: 'solids3d',
+          visual: { kind: 'solid3d', solidKey: chosenKey },
+          options: pickOptions(solid.name, basic3d.map(k => SOLIDS_DATA[k].name), optCount),
+          answer: solid.name,
+          hintText: hints3d[chosenKey],
+          solutionText: `El cuerpo geométrico dibujado es: ${solid.name}.`
+        };
+      }
+
+      if (levelKey === 'medio') {
+        const topic = pick(['lines', 'angles', 'polygons', 'solids3d-name', 'solids3d-prop']);
+
+        if (topic === 'lines') {
+          const useRealWorld = Math.random() < 0.3;
+          const names = {
+            paralelas: 'Rectas paralelas',
+            perpendiculares: 'Rectas perpendiculares',
+            secantes: 'Rectas secantes (no perpendiculares)'
+          };
+          const options = shuffle([
+            'Rectas paralelas',
+            'Rectas perpendiculares',
+            'Rectas secantes (no perpendiculares)',
+            'Líneas curvas'
+          ]);
+          if (useRealWorld) {
+            const rw = pick(REAL_WORLD_LINES);
+            return {
+              id: nextId('fig'),
+              level: levelKey,
+              levelName: cfg.name,
+              mode: 'figuras',
+              submode: 'figuras-rectas',
+              categoryLabel: 'Rectas',
+              prompt: `¿Qué tipo de rectas representan ${rw.ctx}?`,
+              topic: 'lines',
+              visual: makeLinesVisual(rw.type),
+              options,
+              answer: names[rw.type],
+              hintText: rw.hint,
+              solutionText: `Representan ${names[rw.type].toLowerCase()}.`
+            };
+          }
+          const lineType = pick(['paralelas', 'perpendiculares', 'secantes']);
+          const hints = {
+            paralelas: 'Nunca llegan a cruzarse: siempre guardan la misma distancia, estén horizontales, verticales o inclinadas.',
+            perpendiculares: 'Se cortan formando cuatro esquinas iguales en ángulo recto (90°).',
+            secantes: 'Se cortan en un punto, pero sus esquinas no forman ángulo recto.'
+          };
+          const prompts = [
+            '¿Qué tipo de rectas se muestran en el dibujo?',
+            'Observa estas dos rectas en su orientación actual. ¿Cómo son entre sí?',
+            'Fíjate en si se cortan y en cómo son sus ángulos. ¿Qué rectas son?'
+          ];
+          return {
+            id: nextId('fig'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'figuras',
+            submode: 'figuras-rectas',
+            categoryLabel: 'Rectas',
+            prompt: pick(prompts),
+            topic: 'lines',
+            visual: makeLinesVisual(lineType),
+            options,
+            answer: names[lineType],
+            hintText: hints[lineType],
+            solutionText: `Son ${names[lineType].toLowerCase()}.`
+          };
+        }
+
+        if (topic === 'angles') {
+          const types = [
+            { key: 'agudo', name: 'Ángulo agudo', hint: 'Es más cerrado que un ángulo recto (mide menos de 90°).' },
+            { key: 'recto', name: 'Ángulo recto', hint: 'Mide exactamente 90°: tiene la marca cuadrada en la esquina.' },
+            { key: 'obtuso', name: 'Ángulo obtuso', hint: 'Es más abierto que un ángulo recto, pero no llega a formar una línea recta.' },
+            { key: 'llano', name: 'Ángulo llano', hint: 'Sus dos lados forman una línea recta completa (180°).' }
+          ];
+          const useRealWorld = Math.random() < 0.3;
+          if (useRealWorld) {
+            const rw = pick(REAL_WORLD_ANGLES);
+            const found = types.find(t => t.key === rw.key);
+            return {
+              id: nextId('fig'),
+              level: levelKey,
+              levelName: cfg.name,
+              mode: 'figuras',
+              submode: 'figuras-angulos',
+              categoryLabel: 'Ángulos · Introducción',
+              prompt: `Piensa en ${rw.ctx}. ¿Qué tipo de ángulo forma?`,
+              topic: 'angles',
+              visual: makeAngleVisual(rw.key, false, rw.deg),
+              options: shuffle(types.map(t => t.name)),
+              answer: found.name,
+              hintText: rw.hint,
+              solutionText: `Forma un ${found.name.toLowerCase()}.`
+            };
+          }
+          const chosen = pick(types);
+          const vis = makeAngleVisual(chosen.key, false);
+          const anglePrompts = [
+            'Observa la abertura coloreada de este ángulo. ¿Qué tipo de ángulo es?',
+            'Compara este ángulo con una esquina recta (90°). ¿Cómo se llama?',
+            'Aunque esté girado, fíjate en su abertura. ¿Qué tipo de ángulo aparece?'
+          ];
+          return {
+            id: nextId('fig'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'figuras',
+            submode: 'figuras-angulos',
+            categoryLabel: 'Ángulos · Introducción',
+            prompt: pick(anglePrompts),
+            topic: 'angles',
+            visual: vis,
+            options: shuffle(types.map(t => t.name)),
+            answer: chosen.name,
+            hintText: chosen.hint,
+            solutionText: `Es un ${chosen.name.toLowerCase()} (${vis.deg}°).`
+          };
+        }
+
+        if (topic === 'polygons') {
+          const polys = [
+            { n: 3, name: 'Triángulo' },
+            { n: 4, name: 'Cuadrilátero' },
+            { n: 5, name: 'Pentágono' },
+            { n: 6, name: 'Hexágono' },
+            { n: 7, name: 'Heptágono' },
+            { n: 8, name: 'Octógono' }
+          ];
+          const chosen = pick(polys);
+          const pal = pick(SHAPE_PALETTES);
+          const startAngleDeg = -90 + pick(POLY_ROTS);
+          const variant = pick(['name-visual', 'name-visual', 'count', 'clue']);
+
+          if (variant === 'name-visual') {
+            const polyPrompts = [
+              'Cuenta sus lados. ¿Cómo se llama este polígono?',
+              'Fíjate en los lados de esta figura girada. ¿Qué polígono es?',
+              'Observa los vértices marcados en el dibujo. ¿Cómo se llama este polígono?'
+            ];
+            return {
+              id: nextId('fig'),
+              level: levelKey,
+              levelName: cfg.name,
+              mode: 'figuras',
+              submode: 'figuras-poligonos',
+              categoryLabel: 'Polígonos',
+              prompt: pick(polyPrompts),
+              topic: 'polygons',
+              visual: { kind: 'regpoly', sides: chosen.n, startAngleDeg, fill: pal.fill, stroke: pal.stroke },
+              options: pickOptions(chosen.name, polys.map(p => p.name), optCount),
+              answer: chosen.name,
+              hintText: 'Empieza en un vértice y cuenta los lados uno a uno alrededor de la figura (3: triángulo, 4: cuadrilátero, 5: pentágono, 6: hexágono, 7: heptágono, 8: octógono).',
+              solutionText: `Un polígono de ${chosen.n} lados se llama ${chosen.name.toLowerCase()}.`
+            };
+          }
+
+          if (variant === 'clue') {
+            const clueKind = pick(['lados', 'vértices', 'lados y vértices']);
+            const cluePrompt = clueKind === 'lados y vértices'
+              ? `¿Cómo se llama un polígono que tiene ${chosen.n} lados y ${chosen.n} vértices?`
+              : `¿Qué polígono tiene exactamente ${chosen.n} ${clueKind}?`;
+            return {
+              id: nextId('fig'),
+              level: levelKey,
+              levelName: cfg.name,
+              mode: 'figuras',
+              submode: 'figuras-poligonos',
+              categoryLabel: 'Polígonos · Nombre',
+              prompt: cluePrompt,
+              topic: 'polygons',
+              visual: { kind: 'regpoly', sides: chosen.n, startAngleDeg, fill: pal.fill, stroke: pal.stroke },
+              options: pickOptions(chosen.name, polys.map(p => p.name), optCount),
+              answer: chosen.name,
+              hintText: `Cuenta los ${chosen.n} lados en la figura para comprobar su nombre.`,
+              solutionText: `El polígono de ${chosen.n} lados es el ${chosen.name.toLowerCase()}.`
+            };
+          }
+
+          const askPart = pick(['lados', 'vértices']);
+          const ansStr = chosen.n + ' ' + askPart;
+          const pool = [3, 4, 5, 6, 7, 8].map(x => x + ' ' + askPart);
+          return {
+            id: nextId('fig'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'figuras',
+            submode: 'figuras-poligonos',
+            categoryLabel: 'Polígonos',
+            prompt: `¿Cuántos ${askPart} tiene este ${chosen.name.toLowerCase()}?`,
+            topic: 'polygons',
+            visual: { kind: 'regpoly', sides: chosen.n, startAngleDeg, fill: pal.fill, stroke: pal.stroke },
+            options: pickOptions(ansStr, pool, optCount),
+            answer: ansStr,
+            hintText: 'Recuerda que en cualquier polígono el número de lados y el número de vértices siempre coinciden.',
+            solutionText: `El ${chosen.name.toLowerCase()} tiene ${chosen.n} ${askPart}.`
+          };
+        }
+
+        if (topic === 'solids3d-name') {
+          const keys = ['cubo', 'prisma_tri', 'prisma_cuad', 'piramide_cuad', 'cono', 'cilindro', 'esfera'];
+          if (Math.random() < 0.45) {
+            const rw = pick(REAL_WORLD_3D_MEDIO);
+            const solid = SOLIDS_DATA[rw.key];
+            return {
+              id: nextId('fig'),
+              level: levelKey,
+              levelName: cfg.name,
+              mode: 'figuras',
+              submode: 'figuras-3d',
+              categoryLabel: 'Cuerpos 3D · Objetos',
+              prompt: `¿A qué cuerpo geométrico se parece ${rw.obj}?`,
+              topic: 'solids3d',
+              visual: { kind: 'solid3d', solidKey: rw.key },
+              options: pickOptions(solid.name, keys.map(k => SOLIDS_DATA[k].name), optCount),
+              answer: solid.name,
+              hintText: rw.hint,
+              solutionText: `Tiene forma de ${solid.name.toLowerCase()}.`
+            };
+          }
+          const chosenKey = pick(keys);
+          const solid = SOLIDS_DATA[chosenKey];
+          const hints = {
+            cubo: 'Tiene 6 caras cuadradas iguales, como un dado.',
+            prisma_tri: 'Tiene dos bases iguales con forma de triángulo y caras laterales rectangulares.',
+            prisma_cuad: 'Tiene dos bases rectangulares iguales y 4 caras laterales rectangulares.',
+            piramide_cuad: 'Tiene una base cuadrada abajo y todas sus caras laterales se juntan en una punta arriba.',
+            cono: 'Tiene una sola base circular y termina en un vértice o punta.',
+            cilindro: 'Tiene dos bases circulares paralelas y una superficie curva.',
+            esfera: 'Es completamente redonda, sin caras planas ni esquinas.'
+          };
+          const prompts = [
+            '¿Qué cuerpo geométrico es este?',
+            'Observa sus bases y sus caras. ¿Cómo se llama este cuerpo 3D?'
+          ];
+          return {
+            id: nextId('fig'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'figuras',
+            submode: 'figuras-3d',
+            categoryLabel: 'Cuerpos 3D',
+            prompt: pick(prompts),
+            topic: 'solids3d',
+            visual: { kind: 'solid3d', solidKey: chosenKey },
+            options: pickOptions(solid.name, keys.map(k => SOLIDS_DATA[k].name), optCount),
+            answer: solid.name,
+            hintText: hints[chosenKey],
+            solutionText: `Este cuerpo geométrico es: ${solid.name}.`
+          };
+        }
+
+        // 3D property: rolls vs flat faces OR base shape
+        const keys = ['cubo', 'prisma_tri', 'prisma_cuad', 'piramide_cuad', 'cono', 'cilindro', 'esfera'];
+        const chosenKey = pick(keys);
+        const solid = SOLIDS_DATA[chosenKey];
+        const capArt = solid.art === 'la' ? 'La' : 'El';
+        if (Math.random() < 0.45 && chosenKey !== 'cubo') {
+          const basePool = ['2 círculos', '1 círculo', '2 triángulos', '2 rectángulos', '1 cuadrado', 'ninguna'];
+          const baseLabels = {
+            '2 círculos': '2 bases circulares',
+            '1 círculo': '1 base circular',
+            '2 triángulos': '2 bases triangulares',
+            '2 rectángulos': '2 bases rectangulares',
+            '1 cuadrado': '1 base cuadrada',
+            'ninguna': 'No tiene bases planas'
+          };
+          const ans = baseLabels[solid.bases];
+          return {
+            id: nextId('fig'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'figuras',
+            submode: 'figuras-3d-prop',
+            categoryLabel: 'Cuerpos 3D · Bases',
+            prompt: `Observa ${solid.dem} ${solid.name.toLowerCase()}. ¿Cómo son sus bases?`,
+            topic: 'solids3d',
+            visual: { kind: 'solid3d', solidKey: chosenKey },
+            options: pickOptions(ans, basePool.map(b => baseLabels[b]), optCount),
+            answer: ans,
+            hintText: 'Fíjate en las caras de apoyo (arriba y/o abajo) del cuerpo geométrico.',
+            solutionText: `${capArt} ${solid.name.toLowerCase()} tiene: ${ans.toLowerCase()}.`
+          };
+        }
+
+        const answer = solid.rolls ? 'Sí, rueda (cuerpo redondo)' : 'No rueda (todas sus caras son planas)';
+        const options = shuffle([
+          'Sí, rueda (cuerpo redondo)',
+          'No rueda (todas sus caras son planas)',
+          'Es una figura plana sin volumen',
+          'No tiene ni caras ni superficies'
+        ]);
+        const propPrompts = [
+          `Observa este cuerpo (${solid.name.toLowerCase()}). ¿Puede rodar si lo empujamos sobre una mesa?`,
+          `Fíjate en las superficies ${solid.del} ${solid.name.toLowerCase()}. ¿Es un cuerpo redondo o un poliedro de caras planas?`
+        ];
+        return {
+          id: nextId('fig'),
+          level: levelKey,
+          levelName: cfg.name,
+          mode: 'figuras',
+          submode: 'figuras-3d-prop',
+          categoryLabel: 'Cuerpos 3D · Propiedades',
+          prompt: pick(propPrompts),
+          topic: 'solids3d',
+          visual: { kind: 'solid3d', solidKey: chosenKey },
+          options,
+          answer,
+          hintText: 'Fíjate si tiene alguna superficie curva (como un cilindro, cono o esfera) o si todas sus caras son polígonos planos.',
+          solutionText: solid.rolls
+            ? `${capArt} ${solid.name.toLowerCase()} tiene superficie curva: es un cuerpo redondo y sí puede rodar.`
+            : `${capArt} ${solid.name.toLowerCase()} es un poliedro con todas sus caras planas: no rueda.`
+        };
+      }
+
+      // DIFÍCIL (4.º): Lines, Angles, Triangles, Quads, 3D faces/vertices/edges
+      const topic = pick(['lines', 'angles', 'angles', 'triangles', 'quads', 'solids3d-count']);
+
+      if (topic === 'lines') {
+        const lineType = pick(['paralelas', 'perpendiculares', 'secantes']);
+        const names = {
+          paralelas: 'Rectas paralelas',
+          perpendiculares: 'Rectas perpendiculares',
+          secantes: 'Rectas secantes (no perpendiculares)'
+        };
+        const options = shuffle([
+          'Rectas paralelas',
+          'Rectas perpendiculares',
+          'Rectas secantes (no perpendiculares)',
+          'Semirrectas opuestas'
+        ]);
+        const vis = makeLinesVisual(lineType);
+        const prompts = [
+          'Observa la posición relativa de estas dos rectas (gíralas mentalmente si lo necesitas). ¿Cómo son?',
+          'Fíjate bien en estas dos rectas inclinadas. ¿Qué tipo de rectas forman?',
+          'Analiza si se cortan y si forman ángulo recto. ¿Qué par de rectas se muestra?'
+        ];
+        const hints = {
+          paralelas: 'Mantienen siempre la misma distancia y no se cortan en ningún punto.',
+          perpendiculares: 'Al cortarse dividen el plano en 4 ángulos rectos de 90°.',
+          secantes: 'Se cortan en un punto formando dos ángulos agudos y dos obtusos.'
+        };
+        return {
+          id: nextId('fig'),
+          level: levelKey,
+          levelName: cfg.name,
+          mode: 'figuras',
+          submode: 'figuras-rectas',
+          categoryLabel: 'Rectas en el plano',
+          prompt: pick(prompts),
+          topic: 'lines',
+          visual: vis,
+          options,
+          answer: names[lineType],
+          hintText: hints[lineType],
+          solutionText: `Son ${names[lineType].toLowerCase()}.`
+        };
+      }
+
+      if (topic === 'angles') {
+        const types = [
+          { key: 'agudo', name: 'Ángulo agudo', hint: 'Mide menos de 90°: su abertura es más cerrada que una esquina recta.' },
+          { key: 'recto', name: 'Ángulo recto', hint: 'Mide exactamente 90° (observa la marca cuadrada de la esquina).' },
+          { key: 'obtuso', name: 'Ángulo obtuso', hint: 'Mide más de 90° y menos de 180°: más abierto que un recto sin llegar a línea recta.' },
+          { key: 'llano', name: 'Ángulo llano', hint: 'Sus dos lados forman una línea recta completa: mide 180°.' }
+        ];
+        const chosen = pick(types);
+        const showDeg = Math.random() < 0.55;
+        const vis = makeAngleVisual(chosen.key, showDeg);
+        const options = shuffle(types.map(t => t.name));
+        const prompt = showDeg
+          ? pick([
+              `Este ángulo mide ${vis.deg}°. ¿Qué tipo de ángulo es?`,
+              `Observa el ángulo de ${vis.deg}° dibujado. ¿Cómo se clasifica?`
+            ])
+          : pick([
+              'Observa la abertura marcada en color. ¿Qué tipo de ángulo es?',
+              'Fíjate en el ángulo aunque esté en distinta orientación. ¿Cómo se clasifica?',
+              'Compara su abertura con 90° y 180°. ¿Qué ángulo se muestra?'
+            ]);
+        return {
+          id: nextId('fig'),
+          level: levelKey,
+          levelName: cfg.name,
+          mode: 'figuras',
+          submode: 'figuras-angulos',
+          categoryLabel: 'Ángulos',
+          prompt,
+          topic: 'angles',
+          visual: vis,
+          options,
+          answer: chosen.name,
+          hintText: chosen.hint,
+          solutionText: chosen.key === 'recto'
+            ? 'Es un ángulo recto (mide exactamente 90°).'
+            : chosen.key === 'llano'
+              ? 'Es un ángulo llano (mide exactamente 180°).'
+              : `Es un ${chosen.name.toLowerCase()} (mide ${vis.deg}°: ${chosen.key === 'agudo' ? 'menor de 90°' : 'entre 90° y 180°'}).`
+        };
+      }
+
+      if (topic === 'triangles') {
+        const triType = pick(['equilatero', 'isosceles', 'escaleno']);
+        const unit = pick(['cm', 'm']);
+        let sides, name, hint, sol;
+        if (triType === 'equilatero') {
+          const s = randInt(3, 12);
+          sides = [s, s, s];
+          name = 'Equilátero';
+          hint = 'Compara las tres medidas: fíjate en cuántos lados miden exactamente lo mismo.';
+          sol = `Tiene los 3 lados iguales (${s} ${unit}), así que es un triángulo equilátero.`;
+        } else if (triType === 'isosceles') {
+          const eq = randInt(5, 12);
+          let base = randInt(3, Math.min(10, eq * 2 - 2));
+          if (base === eq) base = eq > 4 ? eq - 2 : eq + 2;
+          sides = [eq, eq, base];
+          name = 'Isósceles';
+          hint = 'Observa las medidas: dos lados son iguales y el tercero es distinto.';
+          sol = `Tiene 2 lados iguales (${eq} ${unit}) y 1 distinto (${base} ${unit}): es isósceles.`;
+        } else {
+          const a = randInt(4, 8);
+          const b = a + randInt(2, 4);
+          const c = b + randInt(1, Math.min(3, a - 1));
+          sides = [a, b, c];
+          name = 'Escaleno';
+          hint = 'Compara los tres números: ¿hay alguno repetido o son los tres diferentes?';
+          sol = `Sus 3 lados miden distinto (${a}, ${b} y ${c} ${unit}): es un triángulo escaleno.`;
+        }
+        const pal = pick(SHAPE_PALETTES);
+        const rot = pick([0, 18, -18, 35, -35, 180]);
+        const triPrompts = [
+          `Un triángulo tiene lados de ${sides[0]} ${unit}, ${sides[1]} ${unit} y ${sides[2]} ${unit}. Según sus lados, ¿qué tipo es?`,
+          `Observa las medidas (${sides[0]} ${unit}, ${sides[1]} ${unit} y ${sides[2]} ${unit}). ¿Cómo se clasifica este triángulo?`
+        ];
+        const options = shuffle(['Equilátero', 'Isósceles', 'Escaleno', 'Paralelogramo']);
+        return {
+          id: nextId('fig'),
+          level: levelKey,
+          levelName: cfg.name,
+          mode: 'figuras',
+          submode: 'figuras-triangulos',
+          categoryLabel: 'Clasificación de triángulos',
+          prompt: pick(triPrompts),
+          topic: 'triangles',
+          visual: { kind: 'triangle-class', triType, sides, unit, rot, fill: pal.fill, stroke: pal.stroke },
+          options,
+          answer: name,
+          hintText: hint,
+          solutionText: sol
+        };
+      }
+
+      if (topic === 'quads') {
+        const quads = [
+          { key: 'rombo', name: 'Rombo', parallelPairs: '2 pares de lados paralelos', isPara: true, hint: 'Es un paralelogramo con los 4 lados iguales, pero sus ángulos no son rectos.' },
+          { key: 'romboide', name: 'Romboide', parallelPairs: '2 pares de lados paralelos', isPara: true, hint: 'Es un paralelogramo: tiene los lados paralelos dos a dos, sin ángulos rectos ni los 4 lados iguales.' },
+          { key: 'trapecio', name: 'Trapecio', parallelPairs: 'Solo 1 par de lados paralelos', isPara: false, hint: 'No es paralelogramo: tiene solo DOS lados paralelos (las bases).' },
+          { key: 'rectangulo', name: 'Rectángulo', parallelPairs: '2 pares de lados paralelos', isPara: true, hint: 'Es un paralelogramo con 4 ángulos rectos y lados iguales dos a dos.' },
+          { key: 'cuadrado', name: 'Cuadrado', parallelPairs: '2 pares de lados paralelos', isPara: true, hint: 'Es un paralelogramo con los 4 lados iguales y los 4 ángulos rectos.' }
+        ];
+        const chosen = pick(quads);
+        const pal = pick(SHAPE_PALETTES);
+        const rot = chosen.key === 'cuadrado' ? pick([-12, 0, 12]) : pick([-20, 0, 20, 90, 180]);
+        const askProp = Math.random() < 0.3;
+        if (askProp) {
+          const ans = chosen.isPara ? 'Sí, es un paralelogramo' : 'No, es un no paralelogramo (trapecio)';
+          const options = shuffle([
+            'Sí, es un paralelogramo',
+            'No, es un no paralelogramo (trapecio)',
+            'No es un cuadrilátero',
+            'Tiene 5 lados'
+          ]);
+          return {
+            id: nextId('fig'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'figuras',
+            submode: 'figuras-cuadrilateros',
+            categoryLabel: 'Cuadriláteros · Paralelogramos',
+            prompt: `Observa este ${chosen.name.toLowerCase()}. ¿Es un paralelogramo (lados paralelos dos a dos)?`,
+            topic: 'quadrilaterals',
+            visual: { kind: 'quad', quadType: chosen.key, rot, fill: pal.fill, stroke: pal.stroke },
+            options,
+            answer: ans,
+            hintText: chosen.hint,
+            solutionText: `El ${chosen.name.toLowerCase()} tiene ${chosen.parallelPairs.toLowerCase()}: ${ans.toLowerCase()}.`
+          };
+        }
+        const quadPrompts = [
+          'Fíjate en sus lados paralelos y sus ángulos. ¿Qué cuadrilátero es?',
+          'Observa este cuadrilátero aunque esté girado. ¿Cómo se llama?'
+        ];
+        return {
+          id: nextId('fig'),
+          level: levelKey,
+          levelName: cfg.name,
+          mode: 'figuras',
+          submode: 'figuras-cuadrilateros',
+          categoryLabel: 'Cuadriláteros',
+          prompt: pick(quadPrompts),
+          topic: 'quadrilaterals',
+          visual: { kind: 'quad', quadType: chosen.key, rot, fill: pal.fill, stroke: pal.stroke },
+          options: pickOptions(chosen.name, quads.map(q => q.name), optCount),
+          answer: chosen.name,
+          hintText: chosen.hint,
+          solutionText: `Esta figura es un ${chosen.name.toLowerCase()}.`
+        };
+      }
+
+      // 3D properties: faces / vertices / edges OR identify by elements
+      const polyKeys = ['cubo', 'prisma_tri', 'prisma_cuad', 'piramide_cuad', 'piramide_tri'];
+      const chosenKey = pick(polyKeys);
+      const solid = SOLIDS_DATA[chosenKey];
+
+      if (Math.random() < 0.25) {
+        const cluePrompt = `Este poliedro tiene ${solid.faces} caras, ${solid.vertices} vértices, ${solid.edges} aristas y ${solid.baseDesc.toLowerCase()}. ¿Cuál es?`;
+        return {
+          id: nextId('fig'),
+          level: levelKey,
+          levelName: cfg.name,
+          mode: 'figuras',
+          submode: 'figuras-3d-elementos',
+          categoryLabel: 'Poliedros · Identificación',
+          prompt: cluePrompt,
+          topic: 'solids3d',
+          visual: { kind: 'solid3d', solidKey: chosenKey },
+          options: pickOptions(solid.name, polyKeys.map(k => SOLIDS_DATA[k].name), optCount),
+          answer: solid.name,
+          hintText: `Fíjate en sus bases (${solid.bases}) y comprueba el número de caras y vértices en el dibujo.`,
+          solutionText: `El cuerpo descrito es: ${solid.name}.`
+        };
+      }
+
+      const prop = pick([
+        { field: 'faces', label: 'caras', hint: 'Cuenta las caras de arriba/abajo (bases) y suma las caras laterales que las rodean.' },
+        { field: 'vertices', label: 'vértices', hint: 'Cuenta todas las esquinas o puntos donde se unen las aristas (fíjate también en las líneas discontinuas de atrás).' },
+        { field: 'edges', label: 'aristas', hint: 'Las aristas son todos los segmentos rectos que forman el esqueleto (incluidas las líneas discontinuas).' }
+      ]);
+      const ansNum = solid[prop.field];
+      const ansStr = ansNum + ' ' + prop.label;
+      const candNums = [ansNum - 2, ansNum - 1, ansNum + 1, ansNum + 2, ansNum + 3].filter(n => n >= 3 && n !== ansNum);
+      const distractorStrs = shuffle(candNums).slice(0, optCount - 1).map(n => n + ' ' + prop.label);
+      const options = shuffle([ansStr].concat(distractorStrs));
+
+      const capArt = solid.art === 'la' ? 'La' : 'El';
+      const countPrompts = prop.field === 'vertices'
+        ? [
+            `¿Cuántos vértices (esquinas) tiene este cuerpo (${solid.name.toLowerCase()})?`,
+            `Cuenta las esquinas ${solid.del} ${solid.name.toLowerCase()}. ¿Cuántos vértices tiene en total?`
+          ]
+        : [
+            `¿Cuántas ${prop.label} tiene este cuerpo (${solid.name.toLowerCase()})?`,
+            `Observa ${solid.art} ${solid.name.toLowerCase()} (incluidas las líneas discontinuas). ¿Cuántas ${prop.label} tiene?`
+          ];
+
+      return {
+        id: nextId('fig'),
+        level: levelKey,
+        levelName: cfg.name,
+        mode: 'figuras',
+        submode: 'figuras-3d-elementos',
+        categoryLabel: 'Poliedros · Caras, vértices y aristas',
+        prompt: pick(countPrompts),
+        topic: 'solids3d',
+        visual: { kind: 'solid3d', solidKey: chosenKey },
+        options,
+        answer: ansStr,
+        hintText: prop.hint,
+        solutionText: `${capArt} ${solid.name.toLowerCase()} tiene ${solid.faces} caras, ${solid.vertices} vértices y ${solid.edges} aristas.`
+      };
+    }
+
+    function generateChallenge(levelKey, modeKey) {
+      const safeLevel = LEVELS[levelKey] ? levelKey : 'medio';
+      let targetMode = modeKey;
+      if (!targetMode || targetMode === 'mixto') {
+        targetMode = pick(['robot', 'simetria', 'perimetros', 'figuras']);
+      }
+      if (targetMode === 'robot') return generateRobotChallenge(safeLevel);
+      if (targetMode === 'simetria') return generateSymmetryChallenge(safeLevel);
+      if (targetMode === 'perimetros') return generatePerimeterChallenge(safeLevel);
+      return generateFiguresChallenge(safeLevel);
+    }
+    /* === GENERATOR_END === */
+
+    // =========================================================================
+    // UI & INTERACTIVE CONTROLLER
+    // =========================================================================
+    const $ = id => document.getElementById(id);
+    const ROUND_SIZE = 10;
+
+    let currentLevel = 'medio';
+    let currentMode = 'mixto';
+    let roundQueue = [];
+    let roundIndex = 0;
+    let isReviewRound = false;
+    let currentChallenge = null;
+    let challengeDone = false;
+    let usedHintThisChallenge = false;
+    let roundCorrect = 0;
+    let roundAttempted = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let missedItems = [];
+    let categoryStats = {};
+
+    // Interactive sub-states
+    let isAnimating = false;
+    let animTimers = [];
+    let userProgram = []; // array of 'U'|'D'|'L'|'R'
+    let userSymSet = new Set(); // 'col,row'
+    let symHintCellKey = null;
+    let typedDigits = '';
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = String(text ?? '');
+      return div.innerHTML;
+    }
+
+    function clearAnimTimers() {
+      animTimers.forEach(t => clearTimeout(t));
+      animTimers = [];
+      isAnimating = false;
+    }
+
+    function stopSpeech() {
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch {}
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utt = new SpeechSynthesisUtterance(String(text || ''));
+        utt.lang = 'es-ES';
+        utt.rate = 0.96;
+        window.speechSynthesis.speak(utt);
+      } catch {}
+    }
+
+    function showScreen(screenId) {
+      clearAnimTimers();
+      stopSpeech();
+      ['welcomeScreen', 'practiceScreen', 'summaryScreen'].forEach(id => {
+        $(id).hidden = id !== screenId;
+      });
+    }
+
+    function buildModeButtons() {
+      const grid = $('modeGrid');
+      grid.replaceChildren();
+      PRACTICE_MODES.forEach(m => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mode-pill';
+        btn.dataset.mode = m.key;
+        btn.setAttribute('aria-pressed', String(m.key === currentMode));
+        btn.innerHTML = `<span class="mode-ico" aria-hidden="true">${m.icon}</span><span>${escapeHtml(m.label)}</span>`;
+        btn.addEventListener('click', () => {
+          currentMode = m.key;
+          syncModeUi();
+        });
+        grid.append(btn);
+      });
+    }
+
+    function syncLevelUi() {
+      document.body.dataset.level = currentLevel;
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) {
+        metaTheme.content = currentLevel === 'facil' ? '#183d6a' : currentLevel === 'dificil' ? '#5c310d' : '#14402c';
+      }
+      document.querySelectorAll('.level-btn').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.pick === currentLevel));
+      });
+      document.querySelectorAll('.pick-card').forEach(c => {
+        c.setAttribute('aria-pressed', String(c.dataset.level === currentLevel));
+      });
+      $('activeLevelPill').textContent = LEVELS[currentLevel].name;
+    }
+
+    function syncModeUi() {
+      document.querySelectorAll('.mode-pill').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.mode === currentMode));
+      });
+      const found = PRACTICE_MODES.find(m => m.key === currentMode);
+      $('activeModePill').textContent = found ? found.label : 'Reto mixto';
+    }
+
+    function selectLevel(lvl, restartIfPracticing) {
+      if (!LEVELS[lvl]) return;
+      currentLevel = lvl;
+      syncLevelUi();
+      if (restartIfPracticing && !$('practiceScreen').hidden) {
+        startRound(false);
+      }
+    }
+
+    function buildRoundQueue(reviewOnly) {
+      if (reviewOnly && missedItems.length > 0) {
+        const copy = missedItems.slice();
+        missedItems = [];
+        return copy;
+      }
+      const list = [];
+      if (currentMode === 'mixto') {
+        const cycle = shuffle(['robot', 'simetria', 'perimetros', 'figuras']);
+        for (let i = 0; i < ROUND_SIZE; i++) {
+          const m = cycle[i % cycle.length];
+          list.push(generateChallenge(currentLevel, m));
+        }
+      } else {
+        for (let i = 0; i < ROUND_SIZE; i++) {
+          list.push(generateChallenge(currentLevel, currentMode));
+        }
+      }
+      return list;
+    }
+
+    function startRound(reviewOnly) {
+      isReviewRound = !!reviewOnly;
+      roundQueue = buildRoundQueue(isReviewRound);
+      roundIndex = 0;
+      roundCorrect = 0;
+      roundAttempted = 0;
+      streak = 0;
+      bestStreak = 0;
+      categoryStats = {};
+      if (!isReviewRound) missedItems = [];
+
+      $('reviewPill').hidden = !isReviewRound;
+      if (window.Aula) Aula.activate(currentMode);
+      showScreen('practiceScreen');
+      loadChallenge(roundQueue[0]);
+    }
+
+    function recordStat(modeKey, isOk) {
+      const mInfo = PRACTICE_MODES.find(m => m.key === modeKey) || { label: modeKey };
+      if (!categoryStats[modeKey]) {
+        categoryStats[modeKey] = { label: mInfo.label, attempts: 0, correct: 0 };
+      }
+      categoryStats[modeKey].attempts++;
+      if (isOk) categoryStats[modeKey].correct++;
+    }
+
+    function addMissed(ch) {
+      if (!missedItems.some(item => item.id === ch.id)) {
+        missedItems.push(ch);
+      }
+    }
+
+    function setFeedback(tone, htmlMsg) {
+      const fb = $('feedbackBox');
+      fb.className = 'feedback ' + tone;
+      fb.innerHTML = htmlMsg;
+      fb.hidden = false;
+    }
+
+    function updateProgressUi() {
+      const total = roundQueue.length;
+      const shownIdx = Math.min(roundIndex + 1, total);
+      $('progressPill').textContent = isReviewRound
+        ? `Repaso ${shownIdx} de ${total}`
+        : `Reto ${shownIdx} de ${total}`;
+      $('scorePill').textContent = `✓ ${roundCorrect} acierto${roundCorrect === 1 ? '' : 's'}`;
+      const pct = Math.round(((roundIndex + (challengeDone ? 1 : 0)) / Math.max(1, total)) * 100);
+      $('progressFill').style.width = pct + '%';
+    }
+
+    // =========================================================================
+    // SVG RENDERERS
+    // =========================================================================
+    function renderRobotSvg(ch, opts) {
+      const {
+        robotPos,
+        trailCells = [],
+        showTargetStar = false,
+        clickableCells = false,
+        highlightCell = null,
+        selectedCell = null,
+        crashCell = null
+      } = opts || {};
+
+      const n = ch.gridSize;
+      const padL = 36;
+      const padT = 34;
+      const cell = n <= 4 ? 72 : n === 5 ? 62 : 54;
+      const w = padL + n * cell + 14;
+      const h = padT + n * cell + 14;
+
+      const obsSet = new Set((ch.obstacles || []).map(coordKey));
+      const trailSet = new Set(trailCells.map(coordKey));
+
+      let svg = `<svg class="robot-svg" viewBox="0 0 ${w} ${h}" role="img" aria-label="Cuadrícula ${n} por ${n} del robot de las flechas">`;
+
+      // Column headers A..F
+      for (let c = 0; c < n; c++) {
+        const cx = padL + c * cell + cell / 2;
+        svg += `<text x="${cx}" y="22" text-anchor="middle" font-size="16" font-weight="800" fill="#2c4a43">${COL_LETTERS[c]}</text>`;
+      }
+      // Row headers 1..6
+      for (let r = 0; r < n; r++) {
+        const cy = padT + r * cell + cell / 2 + 6;
+        svg += `<text x="18" y="${cy}" text-anchor="middle" font-size="16" font-weight="800" fill="#2c4a43">${r + 1}</text>`;
+      }
+
+      // Grid cells
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const x = padL + c * cell;
+          const y = padT + r * cell;
+          const k = c + ',' + r;
+          const isStart = c === ch.start.col && r === ch.start.row;
+          const isTrail = trailSet.has(k);
+          const isObs = obsSet.has(k);
+          const isHint = highlightCell && highlightCell.col === c && highlightCell.row === r;
+          const isSel = selectedCell && selectedCell.col === c && selectedCell.row === r;
+          const isCrash = crashCell && crashCell.col === c && crashCell.row === r;
+
+          let fill = '#ffffff';
+          if (isTrail) fill = '#dff4e8';
+          if (isStart) fill = '#e6f1fc';
+          if (isObs) fill = '#edeae4';
+          if (isHint) fill = '#fef3c7';
+          if (isSel) fill = '#d8ebff';
+          if (isCrash) fill = '#ffd7d2';
+
+          let stroke = '#b8ccc6';
+          let sw = 1.6;
+          if (isHint) { stroke = '#d97706'; sw = 3; }
+          if (isSel) { stroke = '#1d5799'; sw = 3; }
+          if (isCrash) { stroke = '#c92a2a'; sw = 3; }
+
+          const lbl = coordToLabel({ col: c, row: r });
+          const hitAttr = clickableCells && !isObs
+            ? `class="grid-cell-hit" data-cell="${lbl}" tabindex="0" role="button" aria-label="Casilla ${lbl}"`
+            : '';
+
+          svg += `<rect x="${x}" y="${y}" width="${cell}" height="${cell}" rx="8" fill="${fill}" stroke="${stroke}" stroke-width="${sw}" ${hitAttr}/>`;
+
+          // Subtle coordinate watermark
+          if (!isObs) {
+            svg += `<text x="${x + 6}" y="${y + 14}" font-size="10" font-weight="700" fill="#92a8a1" pointer-events="none">${lbl}</text>`;
+          }
+
+          // Start flag marker
+          if (isStart) {
+            svg += `<circle cx="${x + cell - 11}" cy="${y + 11}" r="5" fill="#1d5799" pointer-events="none"/>`;
+          }
+
+          // Rock obstacle vector icon
+          if (isObs) {
+            const rx = x + cell / 2;
+            const ry = y + cell / 2 + 2;
+            const s = cell * 0.34;
+            svg += `<g pointer-events="none">
+              <polygon points="${rx - s},${ry + s * 0.75} ${rx - s * 0.75},${ry - s * 0.45} ${rx - s * 0.1},${ry - s * 0.85} ${rx + s * 0.7},${ry - s * 0.4} ${rx + s},${ry + s * 0.75}" fill="#7c7a74" stroke="#4f4d48" stroke-width="2" stroke-linejoin="round"/>
+              <polygon points="${rx - s * 0.45},${ry - s * 0.3} ${rx - s * 0.05},${ry - s * 0.65} ${rx + s * 0.42},${ry - s * 0.25} ${rx},${ry + s * 0.05}" fill="#9d9a93"/>
+            </g>`;
+          }
+
+          // Hint beacon ring
+          if (isHint) {
+            svg += `<circle cx="${x + cell / 2}" cy="${y + cell / 2}" r="${cell * 0.32}" fill="none" stroke="#d97706" stroke-width="3" stroke-dasharray="5 4" pointer-events="none"/>`;
+          }
+        }
+      }
+
+      // Animated trail polyline
+      if (trailCells.length > 1) {
+        const pts = trailCells.map(p => `${padL + p.col * cell + cell / 2},${padT + p.row * cell + cell / 2}`).join(' ');
+        svg += `<polyline points="${pts}" fill="none" stroke="#1b7a4b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 5" opacity="0.85" pointer-events="none"/>`;
+      }
+
+      // Target Star (in programming mode or after revealing trace)
+      if (showTargetStar && ch.target) {
+        const sx = padL + ch.target.col * cell + cell / 2;
+        const sy = padT + ch.target.row * cell + cell / 2;
+        const rOut = cell * 0.33;
+        const rIn = cell * 0.15;
+        let starPts = [];
+        for (let i = 0; i < 10; i++) {
+          const rad = ((-90 + i * 36) * Math.PI) / 180;
+          const r = i % 2 === 0 ? rOut : rIn;
+          starPts.push(`${(sx + r * Math.cos(rad)).toFixed(1)},${(sy + r * Math.sin(rad)).toFixed(1)}`);
+        }
+        svg += `<polygon points="${starPts.join(' ')}" fill="#ffb703" stroke="#b36b00" stroke-width="2" stroke-linejoin="round" pointer-events="none"/>`;
+      }
+
+      // Robot crisp SVG character
+      const pos = robotPos || ch.start;
+      const rx = padL + pos.col * cell + cell / 2;
+      const ry = padT + pos.row * cell + cell / 2;
+      const bodyW = cell * 0.52;
+      const bodyH = cell * 0.44;
+      svg += `<g pointer-events="none">
+        <line x1="${rx}" y1="${ry - bodyH * 0.5}" x2="${rx}" y2="${ry - bodyH * 0.85}" stroke="#183d6a" stroke-width="2.5"/>
+        <circle cx="${rx}" cy="${ry - bodyH * 0.9}" r="4" fill="#ff595e"/>
+        <rect x="${rx - bodyW / 2}" y="${ry - bodyH / 2}" width="${bodyW}" height="${bodyH}" rx="8" fill="#2364aa" stroke="#12365e" stroke-width="2.2"/>
+        <rect x="${rx - bodyW * 0.34}" y="${ry - bodyH * 0.24}" width="${bodyW * 0.68}" height="${bodyH * 0.42}" rx="4" fill="#e3f2fd"/>
+        <circle cx="${rx - bodyW * 0.14}" cy="${ry - bodyH * 0.03}" r="3.2" fill="#12365e"/>
+        <circle cx="${rx + bodyW * 0.14}" cy="${ry - bodyH * 0.03}" r="3.2" fill="#12365e"/>
+        <line x1="${rx - bodyW * 0.16}" y1="${ry + bodyH * 0.28}" x2="${rx + bodyW * 0.16}" y2="${ry + bodyH * 0.28}" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round"/>
+      </g>`;
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function renderPerimeterSvg(ch, highlightEdges) {
+      const ptsStr = ch.polygonPoints.map(p => `${p.x},${p.y}`).join(' ');
+      const strokeColor = highlightEdges ? '#d97706' : '#1b5e40';
+      const strokeW = highlightEdges ? 5 : 3.4;
+
+      let svg = `<svg class="geo-svg" viewBox="0 0 360 235" role="img" aria-label="Figura geométrica con sus medidas">`;
+      svg += `<polygon points="${ptsStr}" fill="#e6f5ed" stroke="${strokeColor}" stroke-width="${strokeW}" stroke-linejoin="round"/>`;
+
+      // Draw vertex dots
+      ch.polygonPoints.forEach(p => {
+        svg += `<circle cx="${p.x}" cy="${p.y}" r="4.2" fill="#14402c"/>`;
+      });
+
+      // Draw side length pills
+      ch.sideLabels.forEach(lbl => {
+        const isMiss = !!lbl.missing;
+        const bg = isMiss ? '#fff0d1' : '#ffffff';
+        const bd = isMiss ? '#d97706' : '#8fb7a4';
+        const fg = isMiss ? '#92400e' : '#143b34';
+        const textW = Math.max(36, lbl.text.length * 9 + 14);
+        svg += `<g>
+          <rect x="${lbl.x - textW / 2}" y="${lbl.y - 13}" width="${textW}" height="26" rx="8" fill="${bg}" stroke="${bd}" stroke-width="2"/>
+          <text x="${lbl.x}" y="${lbl.y + 5}" text-anchor="middle" font-size="14" font-weight="800" fill="${fg}">${escapeHtml(lbl.text)}</text>
+        </g>`;
+      });
+
+      if (ch.givenPerimeter) {
+        svg += `<g>
+          <rect x="88" y="4" width="184" height="28" rx="14" fill="#183d6a"/>
+          <text x="180" y="23" text-anchor="middle" font-size="13.5" font-weight="800" fill="#ffffff">Perímetro = ${ch.givenPerimeter} ${escapeHtml(ch.unit)}</text>
+        </g>`;
+      }
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function renderSolidSvg(solidKey) {
+      let inner = '';
+      if (solidKey === 'cubo') {
+        inner = `
+          <polygon points="120,78 210,78 210,168 120,168" fill="#cde6fa" stroke="#184e82" stroke-width="2.6" stroke-linejoin="round"/>
+          <polygon points="120,78 160,46 250,46 210,78" fill="#e6f3fe" stroke="#184e82" stroke-width="2.6" stroke-linejoin="round"/>
+          <polygon points="210,78 250,46 250,136 210,168" fill="#9bc7ef" stroke="#184e82" stroke-width="2.6" stroke-linejoin="round"/>
+          <line x1="160" y1="46" x2="160" y2="136" stroke="#184e82" stroke-width="2" stroke-dasharray="5 5"/>
+          <line x1="120" y1="168" x2="160" y2="136" stroke="#184e82" stroke-width="2" stroke-dasharray="5 5"/>
+          <line x1="160" y1="136" x2="250" y2="136" stroke="#184e82" stroke-width="2" stroke-dasharray="5 5"/>
+        `;
+      } else if (solidKey === 'esfera') {
+        inner = `
+          <defs>
+            <radialGradient id="sphGrad" cx="35%" cy="32%" r="68%">
+              <stop offset="0%" stop-color="#f2f9ff"/>
+              <stop offset="55%" stop-color="#7db7ea"/>
+              <stop offset="100%" stop-color="#22578a"/>
+            </radialGradient>
+          </defs>
+          <circle cx="180" cy="112" r="70" fill="url(#sphGrad)" stroke="#184e82" stroke-width="2.6"/>
+          <ellipse cx="180" cy="112" rx="70" ry="20" fill="none" stroke="#184e82" stroke-width="1.8" stroke-dasharray="5 5" opacity="0.6"/>
+        `;
+      } else if (solidKey === 'cilindro') {
+        inner = `
+          <path d="M122,64 L122,162 A58,20 0 0,0 238,162 L238,64 Z" fill="#b9e5ce" stroke="#175c3c" stroke-width="2.6" stroke-linejoin="round"/>
+          <ellipse cx="180" cy="64" rx="58" ry="20" fill="#e1f6eb" stroke="#175c3c" stroke-width="2.6"/>
+          <path d="M122,162 A58,20 0 0,1 238,162" fill="none" stroke="#175c3c" stroke-width="2" stroke-dasharray="5 5"/>
+        `;
+      } else if (solidKey === 'cono') {
+        inner = `
+          <path d="M180,34 L118,164 A62,21 0 0,0 242,164 Z" fill="#ffd9a8" stroke="#8a470e" stroke-width="2.6" stroke-linejoin="round"/>
+          <path d="M118,164 A62,21 0 0,1 242,164" fill="none" stroke="#8a470e" stroke-width="2" stroke-dasharray="5 5"/>
+          <circle cx="180" cy="34" r="4.5" fill="#8a470e"/>
+        `;
+      } else if (solidKey === 'prisma_tri') {
+        inner = `
+          <polygon points="102,168 184,168 143,92" fill="#cde6fa" stroke="#184e82" stroke-width="2.6" stroke-linejoin="round"/>
+          <polygon points="143,92 215,52 256,128 184,168" fill="#9cc6ee" stroke="#184e82" stroke-width="2.6" stroke-linejoin="round"/>
+          <line x1="102" y1="168" x2="174" y2="128" stroke="#184e82" stroke-width="2" stroke-dasharray="5 5"/>
+          <line x1="174" y1="128" x2="256" y2="128" stroke="#184e82" stroke-width="2" stroke-dasharray="5 5"/>
+          <line x1="174" y1="128" x2="215" y2="52" stroke="#184e82" stroke-width="2" stroke-dasharray="5 5"/>
+        `;
+      } else if (solidKey === 'prisma_cuad') {
+        inner = `
+          <polygon points="94,92 214,92 214,168 94,168" fill="#c7ecd9" stroke="#175c3c" stroke-width="2.6" stroke-linejoin="round"/>
+          <polygon points="94,92 140,56 260,56 214,92" fill="#e5f7ee" stroke="#175c3c" stroke-width="2.6" stroke-linejoin="round"/>
+          <polygon points="214,92 260,56 260,132 214,168" fill="#95d5b4" stroke="#175c3c" stroke-width="2.6" stroke-linejoin="round"/>
+          <line x1="140" y1="56" x2="140" y2="132" stroke="#175c3c" stroke-width="2" stroke-dasharray="5 5"/>
+          <line x1="94" y1="168" x2="140" y2="132" stroke="#175c3c" stroke-width="2" stroke-dasharray="5 5"/>
+          <line x1="140" y1="132" x2="260" y2="132" stroke="#175c3c" stroke-width="2" stroke-dasharray="5 5"/>
+        `;
+      } else if (solidKey === 'piramide_cuad') {
+        inner = `
+          <polygon points="180,36 104,166 202,178" fill="#ffe1b5" stroke="#8a470e" stroke-width="2.6" stroke-linejoin="round"/>
+          <polygon points="180,36 202,178 258,142" fill="#f3be78" stroke="#8a470e" stroke-width="2.6" stroke-linejoin="round"/>
+          <line x1="104" y1="166" x2="160" y2="130" stroke="#8a470e" stroke-width="2" stroke-dasharray="5 5"/>
+          <line x1="160" y1="130" x2="258" y2="142" stroke="#8a470e" stroke-width="2" stroke-dasharray="5 5"/>
+          <line x1="180" y1="36" x2="160" y2="130" stroke="#8a470e" stroke-width="2" stroke-dasharray="5 5"/>
+          <circle cx="180" cy="36" r="4.5" fill="#8a470e"/>
+        `;
+      } else {
+        // piramide_tri
+        inner = `
+          <polygon points="180,36 106,164 198,180" fill="#e2d7fa" stroke="#4f2d8c" stroke-width="2.6" stroke-linejoin="round"/>
+          <polygon points="180,36 198,180 256,144" fill="#c3aef2" stroke="#4f2d8c" stroke-width="2.6" stroke-linejoin="round"/>
+          <line x1="106" y1="164" x2="256" y2="144" stroke="#4f2d8c" stroke-width="2" stroke-dasharray="5 5"/>
+          <circle cx="180" cy="36" r="4.5" fill="#4f2d8c"/>
+        `;
+      }
+      return `<svg class="geo-svg" viewBox="0 0 360 210" role="img" aria-label="Ilustración de cuerpo geométrico">${inner}</svg>`;
+    }
+
+    function renderFigureSvg(ch) {
+      const v = ch.visual;
+      if (v.kind === 'solid3d') return renderSolidSvg(v.solidKey);
+
+      if (v.kind === 'lines') {
+        const cx = 180 + (v.dx || 0);
+        const cy = 110 + (v.dy || 0);
+        const c1 = (v.colors && v.colors[0]) || '#1d5799';
+        const c2 = (v.colors && v.colors[1]) || '#176641';
+        const tilt = v.tilt || 0;
+        let inner = '';
+        if (v.lineType === 'paralelas') {
+          const halfSep = (v.sep || 46) / 2;
+          inner = `<g transform="rotate(${tilt} ${cx} ${cy})">
+            <line x1="${cx - 78}" y1="${cy - halfSep}" x2="${cx + 78}" y2="${cy - halfSep}" stroke="${c1}" stroke-width="5" stroke-linecap="round"/>
+            <line x1="${cx - 78}" y1="${cy + halfSep}" x2="${cx + 78}" y2="${cy + halfSep}" stroke="${c2}" stroke-width="5" stroke-linecap="round"/>
+          </g>`;
+        } else if (v.lineType === 'perpendiculares') {
+          const q = v.quad || 0;
+          const sqX = q === 0 || q === 3 ? cx : cx - 18;
+          const sqY = q === 0 || q === 1 ? cy - 18 : cy;
+          inner = `<g transform="rotate(${tilt} ${cx} ${cy})">
+            <rect x="${sqX}" y="${sqY}" width="18" height="18" fill="#ffe4b5" stroke="#d97706" stroke-width="2.4"/>
+            <line x1="${cx - 82}" y1="${cy}" x2="${cx + 82}" y2="${cy}" stroke="${c1}" stroke-width="5" stroke-linecap="round"/>
+            <line x1="${cx}" y1="${cy - 82}" x2="${cx}" y2="${cy + 82}" stroke="${c2}" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="${cx}" cy="${cy}" r="5" fill="#143b34"/>
+          </g>`;
+        } else {
+          const cross = v.crossDeg || 45;
+          inner = `<g transform="rotate(${tilt} ${cx} ${cy})">
+            <line x1="${cx - 82}" y1="${cy}" x2="${cx + 82}" y2="${cy}" stroke="${c1}" stroke-width="5" stroke-linecap="round"/>
+            <g transform="rotate(${cross} ${cx} ${cy})">
+              <line x1="${cx - 82}" y1="${cy}" x2="${cx + 82}" y2="${cy}" stroke="${c2}" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <circle cx="${cx}" cy="${cy}" r="5" fill="#143b34"/>
+          </g>`;
+        }
+        return `<svg class="geo-svg" viewBox="0 0 360 220" role="img" aria-label="Ilustración de dos rectas">${inner}</svg>`;
+      }
+
+      if (v.kind === 'angle') {
+        const cx = 180;
+        const cy = 110;
+        const rayLen = 84;
+        const rad = (-v.deg * Math.PI) / 180;
+        const x2 = cx + rayLen * Math.cos(rad);
+        const y2 = cy + rayLen * Math.sin(rad);
+        const arcR = 38;
+        const ax2 = cx + arcR * Math.cos(rad);
+        const ay2 = cy + arcR * Math.sin(rad);
+        const largeArc = v.deg > 180 ? 1 : 0;
+        const rayColor = v.color || '#183d6a';
+
+        let marker = '';
+        if (v.angleType === 'recto') {
+          marker = `<rect x="${cx}" y="${cy - 22}" width="22" height="22" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>`;
+        } else {
+          marker = `<path d="M ${cx} ${cy} L ${cx + arcR} ${cy} A ${arcR} ${arcR} 0 ${largeArc} 0 ${ax2.toFixed(1)} ${ay2.toFixed(1)} Z" fill="#fde68a" stroke="#d97706" stroke-width="2.4"/>`;
+        }
+
+        const badge = v.showDeg
+          ? `<g>
+              <rect x="272" y="10" width="76" height="30" rx="15" fill="#183d6a"/>
+              <text x="310" y="30" text-anchor="middle" font-size="14.5" font-weight="900" fill="#ffffff">${v.deg}°</text>
+            </g>`
+          : '';
+
+        const inner = `<g transform="rotate(${v.baseRot || 0} ${cx} ${cy})">
+          ${marker}
+          <line x1="${cx}" y1="${cy}" x2="${cx + rayLen}" y2="${cy}" stroke="${rayColor}" stroke-width="5" stroke-linecap="round"/>
+          <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${rayColor}" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="${cx}" cy="${cy}" r="6" fill="#d9383a"/>
+        </g>${badge}`;
+        return `<svg class="geo-svg" viewBox="0 0 360 220" role="img" aria-label="Ilustración de un ángulo">${inner}</svg>`;
+      }
+
+      if (v.kind === 'shape2d') {
+        const fill = v.fill || '#dbeefe';
+        const stroke = v.stroke || '#1d5799';
+        const rot = v.rot || 0;
+        let shape = '';
+        if (v.shapeKey === 'triangulo') {
+          const pts = buildRegularPolyPoints(3, 180, 110, 74, -90 + rot);
+          shape = `<polygon points="${pts.map(p => `${p.x},${p.y}`).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>`;
+        } else if (v.shapeKey === 'cuadrado') {
+          shape = `<g transform="rotate(${rot} 180 110)"><rect x="122" y="52" width="116" height="116" fill="${fill}" stroke="${stroke}" stroke-width="4"/></g>`;
+        } else if (v.shapeKey === 'rectangulo') {
+          shape = `<g transform="rotate(${rot} 180 110)"><rect x="100" y="68" width="160" height="84" fill="${fill}" stroke="${stroke}" stroke-width="4"/></g>`;
+        } else if (v.shapeKey === 'pentagono') {
+          const pts = buildRegularPolyPoints(5, 180, 110, 74, -90 + rot);
+          shape = `<polygon points="${pts.map(p => `${p.x},${p.y}`).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>`;
+        } else if (v.shapeKey === 'hexagono') {
+          const pts = buildRegularPolyPoints(6, 180, 110, 74, -90 + rot);
+          shape = `<polygon points="${pts.map(p => `${p.x},${p.y}`).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>`;
+        } else {
+          shape = `<circle cx="180" cy="110" r="68" fill="${fill}" stroke="${stroke}" stroke-width="4"/>`;
+        }
+        return `<svg class="geo-svg" viewBox="0 0 360 220" role="img" aria-label="Figura plana">${shape}</svg>`;
+      }
+
+      if (v.kind === 'regpoly') {
+        const fill = v.fill || '#e2f5eb';
+        const stroke = v.stroke || '#176641';
+        const startAng = typeof v.startAngleDeg === 'number' ? v.startAngleDeg : -90;
+        const pts = buildRegularPolyPoints(v.sides, 180, 110, 74, startAng);
+        const ptsStr = pts.map(p => `${p.x},${p.y}`).join(' ');
+        const dots = pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="5" fill="${stroke}"/>`).join('');
+        return `<svg class="geo-svg" viewBox="0 0 360 220" role="img" aria-label="Polígono de ${v.sides} lados">
+          <polygon points="${ptsStr}" fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>
+          ${dots}
+        </svg>`;
+      }
+
+      if (v.kind === 'triangle-class') {
+        const unit = v.unit || 'cm';
+        const fill = v.fill || '#e4f0fd';
+        const stroke = v.stroke || '#1d5799';
+        let basePts;
+        if (v.triType === 'equilatero') {
+          basePts = [{ x: 180, y: 46 }, { x: 244, y: 158 }, { x: 116, y: 158 }];
+        } else if (v.triType === 'isosceles') {
+          basePts = [{ x: 180, y: 42 }, { x: 228, y: 164 }, { x: 132, y: 164 }];
+        } else {
+          basePts = [{ x: 132, y: 50 }, { x: 258, y: 160 }, { x: 102, y: 160 }];
+        }
+        const rotRad = ((v.rot || 0) * Math.PI) / 180;
+        const rcx = 180, rcy = 112;
+        const pts = basePts.map(p => ({
+          x: Math.round((rcx + (p.x - rcx) * Math.cos(rotRad) - (p.y - rcy) * Math.sin(rotRad)) * 10) / 10,
+          y: Math.round((rcy + (p.x - rcx) * Math.sin(rotRad) + (p.y - rcy) * Math.cos(rotRad)) * 10) / 10
+        }));
+        const lbls = computeEdgeLabels(pts, v.sides.map(s => ({ text: `${s} ${unit}` })), rcx, rcy);
+        const ptsStr = pts.map(p => `${p.x},${p.y}`).join(' ');
+        const lblSvg = lbls.map(l => {
+          const lx = Math.max(32, Math.min(328, l.x));
+          const ly = Math.max(18, Math.min(202, l.y));
+          return `
+          <rect x="${lx - 26}" y="${ly - 12}" width="52" height="24" rx="7" fill="#fff" stroke="#8fb7a4" stroke-width="1.8"/>
+          <text x="${lx}" y="${ly + 5}" text-anchor="middle" font-size="13" font-weight="800" fill="#143b34">${l.text}</text>
+        `;
+        }).join('');
+        return `<svg class="geo-svg" viewBox="0 0 360 220" role="img" aria-label="Triángulo con medidas en ${unit}">
+          <polygon points="${ptsStr}" fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>
+          ${lblSvg}
+        </svg>`;
+      }
+
+      // Quadrilaterals
+      const qFill = v.fill || '#e4f5ee';
+      const qStroke = v.stroke || '#176641';
+      const qRot = v.rot || 0;
+      let qShape = '';
+      if (v.quadType === 'rombo') {
+        qShape = `<polygon points="180,38 242,110 180,182 118,110" fill="${qFill}" stroke="${qStroke}" stroke-width="4" stroke-linejoin="round"/>`;
+      } else if (v.quadType === 'romboide') {
+        qShape = `<polygon points="128,62 260,62 232,158 100,158" fill="${qFill}" stroke="${qStroke}" stroke-width="4" stroke-linejoin="round"/>`;
+      } else if (v.quadType === 'trapecio') {
+        qShape = `<polygon points="134,62 226,62 264,158 96,158" fill="${qFill}" stroke="${qStroke}" stroke-width="4" stroke-linejoin="round"/>`;
+      } else if (v.quadType === 'cuadrado') {
+        qShape = `
+          <rect x="122" y="52" width="116" height="116" fill="${qFill}" stroke="${qStroke}" stroke-width="4"/>
+          <rect x="122" y="52" width="16" height="16" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+          <rect x="222" y="152" width="16" height="16" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+        `;
+      } else {
+        qShape = `
+          <rect x="100" y="68" width="160" height="84" fill="${qFill}" stroke="${qStroke}" stroke-width="4"/>
+          <rect x="100" y="68" width="16" height="16" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+          <rect x="244" y="136" width="16" height="16" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+        `;
+      }
+      return `<svg class="geo-svg" viewBox="0 0 360 220" role="img" aria-label="Cuadrilátero"><g transform="rotate(${qRot} 180 110)">${qShape}</g></svg>`;
+    }
+
+    // =========================================================================
+    // CHALLENGE LOADING & WORKSPACE RENDERING
+    // =========================================================================
+    function loadChallenge(ch) {
+      clearAnimTimers();
+      stopSpeech();
+      currentChallenge = ch;
+      challengeDone = false;
+      usedHintThisChallenge = false;
+      userProgram = [];
+      userSymSet = new Set();
+      symHintCellKey = null;
+      typedDigits = '';
+
+      $('categoryTag').textContent = ch.categoryLabel;
+      $('challengePrompt').textContent = ch.prompt;
+      $('hintBox').hidden = true;
+      $('feedbackBox').hidden = true;
+      $('hintBtn').disabled = false;
+      $('revealBtn').disabled = false;
+      $('nextBtn').hidden = true;
+
+      updateProgressUi();
+
+      if (window.Aula) {
+        Aula.begin(ch.mode, `[${ch.categoryLabel}] ${ch.prompt}`, ch.levelName);
+      }
+
+      if (ch.submode === 'robot-trace') renderRobotTraceWorkspace(ch);
+      else if (ch.submode === 'robot-program') renderRobotProgramWorkspace(ch);
+      else if (ch.mode === 'simetria') renderSymmetryWorkspace(ch);
+      else if (ch.mode === 'perimetros') renderPerimeterWorkspace(ch);
+      else renderFiguresWorkspace(ch);
+    }
+
+    // ---- ROBOT TRACE WORKSPACE ----
+    function renderRobotTraceWorkspace(ch) {
+      const ws = $('workspaceArea');
+      const colsClass = ch.options.length === 4 ? 'cols-4' : '';
+      ws.innerHTML = `
+        <div class="robot-layout">
+          <div class="board-frame">
+            <div id="robotBoardSlot" style="width:100%;display:flex;justify-content:center;"></div>
+            <div class="grid-legend">
+              <span>🤖 Salida: ${coordToLabel(ch.start)}</span>
+              ${ch.obstacles.length ? '<span>🪨 Roca (obstáculo)</span>' : ''}
+              <span>👆 Toca una casilla o elige abajo</span>
+            </div>
+          </div>
+          <div>
+            <div class="arrow-seq-box">
+              <p class="arrow-seq-title">Instrucciones del robot (${ch.arrows.length} pasos)</p>
+              <div class="arrow-chips" id="traceArrowChips"></div>
+            </div>
+            <p class="section-label">Elige la casilla final</p>
+            <div class="options-grid ${colsClass}" id="traceOptionsGrid"></div>
+          </div>
+        </div>
+      `;
+
+      const chipsEl = $('traceArrowChips');
+      ch.arrows.forEach((d, idx) => {
+        const chip = document.createElement('span');
+        chip.className = 'arrow-chip';
+        chip.id = 'traceChip-' + idx;
+        chip.setAttribute('aria-label', `Paso ${idx + 1}: ${DIR_DELTAS[d].name}`);
+        chip.innerHTML = `<span class="step-num">${idx + 1}</span>${DIR_DELTAS[d].sym}`;
+        chipsEl.append(chip);
+      });
+
+      const optGrid = $('traceOptionsGrid');
+      ch.options.forEach((opt, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.dataset.opt = opt;
+        btn.innerHTML = `<span class="opt-key">${i + 1}</span><span>${escapeHtml(opt)}</span>`;
+        btn.addEventListener('click', () => handleRobotTraceSubmit(opt));
+        optGrid.append(btn);
+      });
+
+      refreshRobotTraceBoard({ robotPos: ch.start, trailCells: [ch.start] });
+    }
+
+    function refreshRobotTraceBoard(opts) {
+      const slot = $('robotBoardSlot');
+      if (!slot || !currentChallenge) return;
+      slot.innerHTML = renderRobotSvg(currentChallenge, {
+        ...opts,
+        clickableCells: !challengeDone && !isAnimating
+      });
+      if (!challengeDone && !isAnimating) {
+        slot.querySelectorAll('[data-cell]').forEach(el => {
+          el.addEventListener('click', () => handleRobotTraceSubmit(el.dataset.cell));
+          el.addEventListener('keydown', e => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              handleRobotTraceSubmit(el.dataset.cell);
+            }
+          });
+        });
+      }
+    }
+
+    function handleRobotTraceSubmit(pickedLabel) {
+      if (challengeDone || isAnimating) return;
+      const ch = currentChallenge;
+      const isCorrect = pickedLabel === ch.answer;
+      const pickedCoord = labelToCoord(pickedLabel);
+
+      // Animate robot walking along the arrows step by step!
+      isAnimating = true;
+      document.querySelectorAll('#traceOptionsGrid .opt-btn').forEach(b => {
+        b.disabled = true;
+        if (b.dataset.opt === pickedLabel) b.classList.add('selected');
+      });
+
+      const sim = simulateRobotPath(ch.gridSize, ch.start, ch.arrows, ch.obstacles);
+      const stepDelay = 280;
+
+      sim.path.forEach((pos, idx) => {
+        const t = setTimeout(() => {
+          const trail = sim.path.slice(0, idx + 1);
+          if (idx > 0) {
+            const prevChip = $('traceChip-' + (idx - 1));
+            if (prevChip) {
+              prevChip.classList.remove('active');
+              prevChip.classList.add('done');
+            }
+          }
+          if (idx < ch.arrows.length) {
+            const curChip = $('traceChip-' + idx);
+            if (curChip) curChip.classList.add('active');
+          }
+          refreshRobotTraceBoard({
+            robotPos: pos,
+            trailCells: trail,
+            selectedCell: pickedCoord,
+            showTargetStar: idx === sim.path.length - 1 && isCorrect
+          });
+
+          if (idx === sim.path.length - 1) {
+            isAnimating = false;
+            finalizeRobotTraceAttempt(pickedLabel, isCorrect, sim.path);
+          }
+        }, idx * stepDelay);
+        animTimers.push(t);
+      });
+    }
+
+    function finalizeRobotTraceAttempt(pickedLabel, isCorrect, fullPath) {
+      const ch = currentChallenge;
+      if (window.Aula) Aula.attempt(ch.mode, isCorrect, pickedLabel);
+
+      if (isCorrect) {
+        completeChallenge(true, `¡Genial! El robot ha llegado justo a <strong>${ch.answer}</strong>.`);
+        document.querySelectorAll('#traceOptionsGrid .opt-btn').forEach(b => {
+          if (b.dataset.opt === ch.answer) b.classList.add('correct');
+        });
+        refreshRobotTraceBoard({ robotPos: ch.target, trailCells: fullPath, showTargetStar: true });
+      } else {
+        roundAttempted++;
+        streak = 0;
+        addMissed(ch);
+        setFeedback('err', `Has elegido <strong>${escapeHtml(pickedLabel)}</strong>, pero fíjate dónde ha parado el robot al seguir las flechas. ¡Vuelve a intentarlo!`);
+        // Reset chips & re-enable buttons so student can try again
+        document.querySelectorAll('#traceOptionsGrid .opt-btn').forEach(b => {
+          b.disabled = false;
+          b.classList.remove('selected');
+          if (b.dataset.opt === pickedLabel) b.classList.add('wrong');
+        });
+        ch.arrows.forEach((_, idx) => {
+          const chip = $('traceChip-' + idx);
+          if (chip) chip.classList.remove('active', 'done');
+        });
+        refreshRobotTraceBoard({ robotPos: ch.start, trailCells: [ch.start] });
+      }
+    }
+
+    // ---- ROBOT PROGRAM WORKSPACE ----
+    function renderRobotProgramWorkspace(ch) {
+      const ws = $('workspaceArea');
+      ws.innerHTML = `
+        <div class="robot-layout">
+          <div class="board-frame">
+            <div id="robotProgBoardSlot" style="width:100%;display:flex;justify-content:center;"></div>
+            <div class="grid-legend">
+              <span>🤖 Salida: ${coordToLabel(ch.start)}</span>
+              <span>⭐ Meta: ${coordToLabel(ch.target)}</span>
+              <span>🪨 Esquiva las rocas</span>
+            </div>
+          </div>
+          <div>
+            <div class="arrow-seq-box">
+              <p class="arrow-seq-title" id="progCountTitle">Tu programa (0 pasos)</p>
+              <div class="arrow-chips" id="progChips"></div>
+            </div>
+            <div class="dpad-wrap">
+              <div class="dpad-grid" role="group" aria-label="Botones de dirección para programar al robot">
+                <button type="button" class="dpad-btn dpad-up" data-dir="U" aria-label="Añadir flecha arriba">↑</button>
+                <button type="button" class="dpad-btn dpad-left" data-dir="L" aria-label="Añadir flecha izquierda">←</button>
+                <div class="dpad-center" aria-hidden="true">🤖</div>
+                <button type="button" class="dpad-btn dpad-right" data-dir="R" aria-label="Añadir flecha derecha">→</button>
+                <button type="button" class="dpad-btn dpad-down" data-dir="D" aria-label="Añadir flecha abajo">↓</button>
+              </div>
+              <div class="prog-controls">
+                <button type="button" class="btn-secondary" id="progUndoBtn">⌫ Borrar última</button>
+                <button type="button" class="btn-secondary" id="progClearBtn">Limpiar</button>
+                <button type="button" class="btn-primary" id="progRunBtn">▶ Probar ruta</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      ws.querySelectorAll('.dpad-btn').forEach(btn => {
+        btn.addEventListener('click', () => addProgramArrow(btn.dataset.dir));
+      });
+      $('progUndoBtn').addEventListener('click', () => {
+        if (challengeDone || isAnimating || !userProgram.length) return;
+        userProgram.pop();
+        refreshProgramUi();
+      });
+      $('progClearBtn').addEventListener('click', () => {
+        if (challengeDone || isAnimating) return;
+        userProgram = [];
+        refreshProgramUi();
+      });
+      $('progRunBtn').addEventListener('click', runUserRobotProgram);
+
+      refreshProgramUi();
+      refreshRobotProgBoard({ robotPos: ch.start, trailCells: [ch.start], showTargetStar: true });
+    }
+
+    function addProgramArrow(dir) {
+      if (challengeDone || isAnimating) return;
+      const maxLen = Math.max(12, currentChallenge.maxAllowedSteps + 3);
+      if (userProgram.length >= maxLen) return;
+      userProgram.push(dir);
+      refreshProgramUi();
+    }
+
+    function refreshProgramUi() {
+      const ch = currentChallenge;
+      const title = $('progCountTitle');
+      const chips = $('progChips');
+      if (!title || !chips) return;
+
+      title.textContent = ch.exactShortestRequired
+        ? `Tu programa (${userProgram.length} de ${ch.minSteps} pasos)`
+        : `Tu programa (${userProgram.length} paso${userProgram.length === 1 ? '' : 's'})`;
+
+      chips.replaceChildren();
+      if (!userProgram.length) {
+        const span = document.createElement('span');
+        span.className = 'arrow-placeholder';
+        span.textContent = 'Pulsa las flechas ↑ ↓ ← → para crear tu ruta.';
+        chips.append(span);
+      } else {
+        userProgram.forEach((d, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'arrow-chip removable';
+          btn.id = 'progChip-' + idx;
+          btn.title = 'Toca para quitar este paso';
+          btn.setAttribute('aria-label', `Quitar paso ${idx + 1}: ${DIR_DELTAS[d].name}`);
+          btn.innerHTML = `<span class="step-num">${idx + 1}</span>${DIR_DELTAS[d].sym}`;
+          btn.addEventListener('click', () => {
+            if (challengeDone || isAnimating) return;
+            userProgram.splice(idx, 1);
+            refreshProgramUi();
+          });
+          chips.append(btn);
+        });
+      }
+      const runBtn = $('progRunBtn');
+      if (runBtn) runBtn.disabled = !userProgram.length || challengeDone || isAnimating;
+    }
+
+    function refreshRobotProgBoard(opts) {
+      const slot = $('robotProgBoardSlot');
+      if (!slot || !currentChallenge) return;
+      slot.innerHTML = renderRobotSvg(currentChallenge, {
+        showTargetStar: true,
+        ...opts,
+        clickableCells: false
+      });
+    }
+
+    function runUserRobotProgram() {
+      if (challengeDone || isAnimating || !userProgram.length) return;
+      const ch = currentChallenge;
+      const sim = simulateRobotPath(ch.gridSize, ch.start, userProgram, ch.obstacles);
+      isAnimating = true;
+      $('progRunBtn').disabled = true;
+
+      const stepDelay = 260;
+      const totalStepsToAnimate = sim.valid ? sim.path.length : sim.path.length + 1;
+
+      for (let idx = 0; idx < totalStepsToAnimate; idx++) {
+        const t = setTimeout(() => {
+          const isCrashFrame = !sim.valid && idx === sim.path.length;
+          if (isCrashFrame) {
+            const chip = $('progChip-' + (sim.hitStep - 1));
+            if (chip) {
+              chip.classList.remove('active');
+              chip.classList.add('crash');
+            }
+            refreshRobotProgBoard({
+              robotPos: sim.end,
+              trailCells: sim.path,
+              crashCell: sim.crashCell || sim.end
+            });
+            isAnimating = false;
+            $('progRunBtn').disabled = false;
+            const userStr = userProgram.map(d => DIR_DELTAS[d].sym).join(' ');
+            if (window.Aula) Aula.attempt(ch.mode, false, userStr);
+            roundAttempted++;
+            streak = 0;
+            addMissed(ch);
+            const msg = sim.hitObstacle
+              ? `¡Cuidado! En el paso ${sim.hitStep} el robot chocó con una roca en <strong>${coordToLabel(sim.crashCell)}</strong>. Ajusta tus flechas y prueba otra vez.`
+              : `¡Ups! En el paso ${sim.hitStep} el robot se salió del tablero. Ajusta tus flechas y vuelve a probar.`;
+            setFeedback('err', msg);
+            return;
+          }
+
+          if (idx > 0) {
+            const prevChip = $('progChip-' + (idx - 1));
+            if (prevChip) {
+              prevChip.classList.remove('active');
+              prevChip.classList.add('done');
+            }
+          }
+          if (idx < userProgram.length) {
+            const curChip = $('progChip-' + idx);
+            if (curChip) curChip.classList.add('active');
+          }
+
+          refreshRobotProgBoard({
+            robotPos: sim.path[idx],
+            trailCells: sim.path.slice(0, idx + 1)
+          });
+
+          if (sim.valid && idx === sim.path.length - 1) {
+            isAnimating = false;
+            $('progRunBtn').disabled = false;
+            const reached = coordKey(sim.end) === coordKey(ch.target);
+            const userStr = userProgram.map(d => DIR_DELTAS[d].sym).join(' ');
+
+            if (reached && (!ch.exactShortestRequired || userProgram.length <= ch.minSteps)) {
+              if (window.Aula) Aula.attempt(ch.mode, true, userStr);
+              completeChallenge(true, `¡Misión cumplida! El robot llegó a la estrella en <strong>${userProgram.length} pasos</strong>.`);
+            } else if (reached && ch.exactShortestRequired && userProgram.length > ch.minSteps) {
+              if (window.Aula) Aula.attempt(ch.mode, false, userStr);
+              roundAttempted++;
+              streak = 0;
+              addMissed(ch);
+              setFeedback('err', `¡Llegaste a la estrella, pero usaste ${userProgram.length} pasos! Se puede lograr en <strong>${ch.minSteps} pasos</strong>. Intenta acortar el camino.`);
+            } else {
+              if (window.Aula) Aula.attempt(ch.mode, false, userStr);
+              roundAttempted++;
+              streak = 0;
+              addMissed(ch);
+              setFeedback('err', `El robot se detuvo en <strong>${coordToLabel(sim.end)}</strong> y la estrella está en <strong>${coordToLabel(ch.target)}</strong>. Modifica o añade flechas y vuelve a probar.`);
+            }
+          }
+        }, idx * stepDelay);
+        animTimers.push(t);
+      }
+    }
+
+    // ---- SYMMETRY WORKSPACE ----
+    function renderSymmetryWorkspace(ch) {
+      const ws = $('workspaceArea');
+      ws.innerHTML = `
+        <div class="sym-wrap">
+          <div class="sym-meta">
+            <span class="sym-badge"><span class="sym-swatch" style="background:#235c9c"></span>Modelo (${ch.givenCells.length})</span>
+            <span class="sym-badge"><span class="sym-swatch" style="background:var(--accent)"></span>Tu reflejo: <span id="symCountTxt">0</span> de ${ch.targetCells.length}</span>
+            <span class="sym-badge" style="color:var(--axis);border-color:#f2b6b7;">--- Eje de simetría</span>
+          </div>
+          <div class="sym-board-outer">
+            <div class="sym-axis-line ${ch.axis}" aria-hidden="true"></div>
+            <div class="sym-grid" id="symGrid" style="grid-template-columns:repeat(${ch.gridSize}, 1fr);"></div>
+          </div>
+          <div class="prog-controls">
+            <button type="button" class="btn-secondary" id="symClearBtn">Limpiar mis casillas</button>
+            <button type="button" class="btn-primary" id="symCheckBtn">Comprobar simetría</button>
+          </div>
+        </div>
+      `;
+
+      $('symClearBtn').addEventListener('click', () => {
+        if (challengeDone) return;
+        userSymSet.clear();
+        refreshSymmetryGrid();
+      });
+      $('symCheckBtn').addEventListener('click', checkSymmetryAnswer);
+      refreshSymmetryGrid();
+    }
+
+    function refreshSymmetryGrid(revealStates) {
+      const ch = currentChallenge;
+      const grid = $('symGrid');
+      if (!grid || !ch) return;
+      const n = ch.gridSize;
+      const half = n / 2;
+      const givenSet = new Set(ch.givenCells.map(coordKey));
+      const targetSet = new Set(ch.targetCells.map(coordKey));
+
+      grid.replaceChildren();
+      for (let r = 0; r < n; r++) {
+        for (let c = 0; c < n; c++) {
+          const k = c + ',' + r;
+          const isModel = ch.axis === 'vertical' ? c < half : r < half;
+          const lbl = coordToLabel({ col: c, row: r });
+
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'sym-cell';
+          btn.dataset.key = k;
+          btn.textContent = lbl;
+
+          if (isModel) {
+            btn.classList.add('model-side');
+            if (givenSet.has(k)) btn.classList.add('model-filled');
+            btn.disabled = true;
+            btn.setAttribute('aria-label', `Modelo ${lbl}: ${givenSet.has(k) ? 'pintada' : 'vacía'}`);
+          } else {
+            btn.classList.add('mirror-side');
+            const painted = userSymSet.has(k);
+            if (painted) btn.classList.add('mirror-filled');
+            if (symHintCellKey === k && !painted && !revealStates) btn.classList.add('mirror-hint');
+
+            if (revealStates) {
+              if (targetSet.has(k)) btn.classList.add('mirror-correct');
+              else if (painted && !targetSet.has(k)) btn.classList.add('mirror-wrong');
+              btn.disabled = true;
+            } else {
+              btn.disabled = challengeDone;
+              btn.setAttribute('aria-pressed', String(painted));
+              btn.setAttribute('aria-label', `Casilla espejo ${lbl}, ${painted ? 'pintada' : 'vacía'}`);
+              btn.addEventListener('click', () => {
+                if (challengeDone) return;
+                if (userSymSet.has(k)) userSymSet.delete(k);
+                else userSymSet.add(k);
+                if (symHintCellKey === k) symHintCellKey = null;
+                refreshSymmetryGrid();
+              });
+            }
+          }
+          grid.append(btn);
+        }
+      }
+
+      const cnt = $('symCountTxt');
+      if (cnt) cnt.textContent = String(userSymSet.size);
+    }
+
+    function checkSymmetryAnswer() {
+      if (challengeDone) return;
+      const ch = currentChallenge;
+      const targetSet = new Set(ch.targetCells.map(coordKey));
+      let missing = 0;
+      let extra = 0;
+      targetSet.forEach(k => { if (!userSymSet.has(k)) missing++; });
+      userSymSet.forEach(k => { if (!targetSet.has(k)) extra++; });
+
+      const userLabels = Array.from(userSymSet).map(k => {
+        const [c, r] = k.split(',').map(Number);
+        return coordToLabel({ col: c, row: r });
+      }).sort().join(', ') || '(ninguna)';
+
+      const ok = missing === 0 && extra === 0;
+      if (window.Aula) Aula.attempt(ch.mode, ok, userLabels);
+
+      if (ok) {
+        completeChallenge(true, '¡Espejo perfecto! Todas las casillas están a la misma distancia del eje de simetría.');
+        refreshSymmetryGrid(true);
+      } else {
+        roundAttempted++;
+        streak = 0;
+        addMissed(ch);
+        const parts = [];
+        if (missing > 0) parts.push(`te falta${missing === 1 ? '' : 'n'} ${missing} casilla${missing === 1 ? '' : 's'} por pintar`);
+        if (extra > 0) parts.push(`hay ${extra} casilla${extra === 1 ? '' : 's'} pintada${extra === 1 ? '' : 's'} fuera de sitio`);
+        setFeedback('err', `Casi lo tienes: ${parts.join(' y ')}. Cuenta los cuadros desde la línea roja y prueba otra vez.`);
+      }
+    }
+
+    // ---- PERIMETER WORKSPACE ----
+    function renderPerimeterWorkspace(ch) {
+      const ws = $('workspaceArea');
+      ws.innerHTML = `
+        <div class="perim-layout">
+          <div class="visual-stage" id="perimSvgSlot"></div>
+          <div class="keypad-panel">
+            <div class="answer-display" aria-live="polite">
+              <span class="answer-val" id="typedValDisplay">?</span>
+              <span class="answer-unit">${escapeHtml(ch.unit)}</span>
+            </div>
+            <div class="keypad-grid" id="perimKeypad">
+              <button type="button" class="key-btn" data-key="1">1</button>
+              <button type="button" class="key-btn" data-key="2">2</button>
+              <button type="button" class="key-btn" data-key="3">3</button>
+              <button type="button" class="key-btn" data-key="4">4</button>
+              <button type="button" class="key-btn" data-key="5">5</button>
+              <button type="button" class="key-btn" data-key="6">6</button>
+              <button type="button" class="key-btn" data-key="7">7</button>
+              <button type="button" class="key-btn" data-key="8">8</button>
+              <button type="button" class="key-btn" data-key="9">9</button>
+              <button type="button" class="key-btn key-del" data-key="del" aria-label="Borrar cifra">⌫</button>
+              <button type="button" class="key-btn" data-key="0">0</button>
+              <button type="button" class="key-btn key-ok" data-key="ok">Comprobar</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      $('perimSvgSlot').innerHTML = renderPerimeterSvg(ch, false);
+
+      ws.querySelectorAll('#perimKeypad .key-btn').forEach(btn => {
+        btn.addEventListener('click', () => handleKeypadPress(btn.dataset.key));
+      });
+      updateTypedDisplay();
+    }
+
+    function updateTypedDisplay() {
+      const el = $('typedValDisplay');
+      if (el) el.textContent = typedDigits.length ? typedDigits : '?';
+    }
+
+    function handleKeypadPress(key) {
+      if (challengeDone) return;
+      if (key === 'del') {
+        typedDigits = typedDigits.slice(0, -1);
+        updateTypedDisplay();
+      } else if (key === 'ok') {
+        if (!typedDigits.length) return;
+        submitPerimeterAnswer(Number(typedDigits));
+      } else if (/^[0-9]$/.test(key) && typedDigits.length < 4) {
+        typedDigits = typedDigits === '0' ? key : typedDigits + key;
+        updateTypedDisplay();
+      }
+    }
+
+    function submitPerimeterAnswer(numVal) {
+      if (challengeDone) return;
+      const ch = currentChallenge;
+      const ok = numVal === ch.answer;
+      if (window.Aula) Aula.attempt(ch.mode, ok, `${numVal} ${ch.unit}`);
+
+      if (ok) {
+        completeChallenge(true, `¡Correcto! ${escapeHtml(ch.solutionText)}`);
+        document.querySelectorAll('#perimKeypad .key-btn').forEach(b => { b.disabled = true; });
+      } else {
+        roundAttempted++;
+        streak = 0;
+        addMissed(ch);
+        typedDigits = '';
+        updateTypedDisplay();
+        setFeedback('err', `Has escrito <strong>${numVal} ${escapeHtml(ch.unit)}</strong>. Repasa la suma de todos los lados (puedes pulsar «Una pista») e inténtalo de nuevo.`);
+      }
+    }
+
+    // ---- FIGURES WORKSPACE ----
+    function renderFiguresWorkspace(ch) {
+      const ws = $('workspaceArea');
+      const colsClass = ch.options.length === 4 ? 'cols-4' : '';
+      ws.innerHTML = `
+        <div class="visual-stage" id="figSvgSlot"></div>
+        <div class="options-grid ${colsClass}" id="figOptionsGrid"></div>
+      `;
+      $('figSvgSlot').innerHTML = renderFigureSvg(ch);
+
+      const optGrid = $('figOptionsGrid');
+      ch.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.dataset.opt = opt;
+        btn.innerHTML = `<span class="opt-key">${idx + 1}</span><span>${escapeHtml(opt)}</span>`;
+        btn.addEventListener('click', () => submitFigureAnswer(opt, btn));
+        optGrid.append(btn);
+      });
+    }
+
+    function submitFigureAnswer(optVal, clickedBtn) {
+      if (challengeDone) return;
+      const ch = currentChallenge;
+      const ok = optVal === ch.answer;
+      if (window.Aula) Aula.attempt(ch.mode, ok, optVal);
+
+      if (ok) {
+        clickedBtn.classList.add('correct');
+        document.querySelectorAll('#figOptionsGrid .opt-btn').forEach(b => { b.disabled = true; });
+        completeChallenge(true, `¡Exacto! ${escapeHtml(ch.solutionText)}`);
+      } else {
+        clickedBtn.classList.add('wrong');
+        clickedBtn.disabled = true;
+        roundAttempted++;
+        streak = 0;
+        addMissed(ch);
+        setFeedback('err', `No es <strong>${escapeHtml(optVal)}</strong>. Observa bien el dibujo o pide una pista e inténtalo otra vez.`);
+      }
+    }
+
+    // =========================================================================
+    // COMPLETION, HINTS, REVEAL & SUMMARY
+    // =========================================================================
+    function completeChallenge(awardPoint, feedbackHtml) {
+      challengeDone = true;
+      roundAttempted++;
+      if (awardPoint) {
+        roundCorrect++;
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+      } else {
+        streak = 0;
+      }
+      recordStat(currentChallenge.mode, awardPoint);
+
+      setFeedback(awardPoint ? 'ok' : 'info', feedbackHtml);
+      $('hintBtn').disabled = true;
+      $('revealBtn').disabled = true;
+      $('nextBtn').hidden = false;
+      $('nextBtn').textContent = roundIndex + 1 >= roundQueue.length ? 'Ver resumen →' : 'Siguiente reto →';
+      updateProgressUi();
+    }
+
+    function showHint() {
+      if (challengeDone || !currentChallenge) return;
+      const ch = currentChallenge;
+      usedHintThisChallenge = true;
+      if (window.Aula) Aula.hint(ch.mode);
+
+      let extraHint = ch.hintText;
+
+      if (ch.submode === 'robot-trace') {
+        refreshRobotTraceBoard({ robotPos: ch.start, trailCells: [ch.start], highlightCell: ch.midCell });
+      } else if (ch.submode === 'robot-program') {
+        refreshRobotProgBoard({ robotPos: ch.start, trailCells: [ch.start], highlightCell: ch.midCell });
+      } else if (ch.mode === 'simetria') {
+        // Highlight ONE missing symmetric cell (without revealing all!)
+        const missingCell = ch.targetCells.find(c => !userSymSet.has(coordKey(c)));
+        if (missingCell) {
+          symHintCellKey = coordKey(missingCell);
+          extraHint = `Te hemos marcado con borde naranja una casilla del reflejo (${coordToLabel(missingCell)}). Comprueba que está a la misma distancia del eje rojo que su pareja.`;
+        } else {
+          extraHint = 'Todas las casillas correctas ya están pintadas, pero te sobra alguna casilla extra. Compara fila a fila con el modelo.';
+        }
+        refreshSymmetryGrid();
+      } else if (ch.mode === 'perimetros') {
+        $('perimSvgSlot').innerHTML = renderPerimeterSvg(ch, true);
+      }
+
+      const hb = $('hintBox');
+      hb.innerHTML = `<strong>💡 Pista</strong>${escapeHtml(extraHint)}`;
+      hb.hidden = false;
+    }
+
+    function revealSolution() {
+      if (challengeDone || isAnimating || !currentChallenge) return;
+      const ch = currentChallenge;
+      if (window.Aula) Aula.reveal(ch.mode);
+      addMissed(ch);
+
+      if (ch.submode === 'robot-trace') {
+        const sim = simulateRobotPath(ch.gridSize, ch.start, ch.arrows, ch.obstacles);
+        refreshRobotTraceBoard({ robotPos: ch.target, trailCells: sim.path, showTargetStar: true });
+        document.querySelectorAll('#traceOptionsGrid .opt-btn').forEach(b => {
+          b.disabled = true;
+          if (b.dataset.opt === ch.answer) b.classList.add('correct');
+        });
+      } else if (ch.submode === 'robot-program') {
+        const sim = simulateRobotPath(ch.gridSize, ch.start, ch.arrows, ch.obstacles);
+        userProgram = ch.arrows.slice();
+        refreshProgramUi();
+        refreshRobotProgBoard({ robotPos: ch.target, trailCells: sim.path, showTargetStar: true });
+      } else if (ch.mode === 'simetria') {
+        refreshSymmetryGrid(true);
+      } else if (ch.mode === 'perimetros') {
+        typedDigits = String(ch.answer);
+        updateTypedDisplay();
+        document.querySelectorAll('#perimKeypad .key-btn').forEach(b => { b.disabled = true; });
+      } else if (ch.mode === 'figuras') {
+        document.querySelectorAll('#figOptionsGrid .opt-btn').forEach(b => {
+          b.disabled = true;
+          if (b.dataset.opt === ch.answer) b.classList.add('correct');
+        });
+      }
+
+      completeChallenge(false, `<strong>Solución:</strong> ${escapeHtml(ch.solutionText)} <br><small>Este reto se añade a «Repasar fallos» para que puedas practicarlo después.</small>`);
+    }
+
+    function loadNextChallenge() {
+      roundIndex++;
+      if (roundIndex >= roundQueue.length) {
+        showSummary();
+      } else {
+        loadChallenge(roundQueue[roundIndex]);
+      }
+    }
+
+    function showSummary() {
+      const total = roundQueue.length;
+      const pct = total > 0 ? Math.round((roundCorrect / total) * 100) : 0;
+
+      $('sumCorrect').textContent = `${roundCorrect}/${total}`;
+      $('sumPct').textContent = `${pct}%`;
+      $('sumStreak').textContent = String(bestStreak);
+
+      if (pct >= 90) {
+        $('summaryBadge').textContent = '🏆';
+        $('summaryTitle').textContent = '¡Excelente trabajo espacial!';
+        $('summaryLead').textContent = 'Dominas el tablero, las simetrías, los perímetros y las figuras geométricas.';
+      } else if (pct >= 65) {
+        $('summaryBadge').textContent = '🌟';
+        $('summaryTitle').textContent = '¡Muy buen avance!';
+        $('summaryLead').textContent = 'Has resuelto la mayoría de los retos con seguridad. Si quieres, repasa los fallos para afianzar.';
+      } else {
+        $('summaryBadge').textContent = '🧭';
+        $('summaryTitle').textContent = '¡Ronda completada!';
+        $('summaryLead').textContent = 'Cada intento te ayuda a ver mejor la geometría. Repasa los retos pendientes a tu ritmo.';
+      }
+
+      const list = $('summaryList');
+      list.replaceChildren();
+      Object.values(categoryStats).forEach(st => {
+        const spct = st.attempts > 0 ? Math.round((st.correct / st.attempts) * 100) : 0;
+        const li = document.createElement('li');
+        li.className = 'summary-item';
+        li.innerHTML = `<span>${escapeHtml(st.label)}</span><span>${st.correct}/${st.attempts} (${spct}%)</span>`;
+        list.append(li);
+      });
+
+      const revBtn = $('reviewMissedBtn');
+      if (missedItems.length > 0) {
+        revBtn.textContent = `Repasar fallos (${missedItems.length})`;
+        revBtn.hidden = false;
+      } else {
+        revBtn.hidden = true;
+      }
+
+      showScreen('summaryScreen');
+    }
+
+    // =========================================================================
+    // EVENT WIRING & KEYBOARD SUPPORT
+    // =========================================================================
+    $('homeBrandBtn').addEventListener('click', () => showScreen('welcomeScreen'));
+    $('changeModeBtn').addEventListener('click', () => showScreen('welcomeScreen'));
+    $('backSetupBtn').addEventListener('click', () => showScreen('welcomeScreen'));
+
+    document.querySelectorAll('.level-btn').forEach(btn => {
+      btn.addEventListener('click', () => selectLevel(btn.dataset.pick, true));
+    });
+    document.querySelectorAll('.pick-card').forEach(card => {
+      card.addEventListener('click', () => selectLevel(card.dataset.level, false));
+    });
+
+    $('startRoundBtn').addEventListener('click', () => startRound(false));
+    $('newRoundBtn').addEventListener('click', () => startRound(false));
+    $('reviewMissedBtn').addEventListener('click', () => startRound(true));
+    $('hintBtn').addEventListener('click', showHint);
+    $('revealBtn').addEventListener('click', revealSolution);
+    $('nextBtn').addEventListener('click', loadNextChallenge);
+
+    $('speakBtn').addEventListener('click', () => {
+      if (!currentChallenge) return;
+      let text = currentChallenge.prompt;
+      if (currentChallenge.submode === 'robot-trace') {
+        const spokenDirs = currentChallenge.arrows.map(a => DIR_DELTAS[a].name).join(', ');
+        text = `El robot sale de ${coordToLabel(currentChallenge.start)} y sigue estas ${currentChallenge.arrows.length} flechas: ${spokenDirs}. ¿En qué casilla termina?`;
+      }
+      speakText(text);
+    });
+
+    document.addEventListener('keydown', e => {
+      if ($('practiceScreen').hidden || !currentChallenge) return;
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+      if (e.key === 'Enter' && challengeDone) {
+        e.preventDefault();
+        loadNextChallenge();
+        return;
+      }
+      if (challengeDone || isAnimating) return;
+
+      if (currentChallenge.submode === 'robot-program') {
+        const keyMap = { ArrowUp: 'U', ArrowDown: 'D', ArrowLeft: 'L', ArrowRight: 'R' };
+        if (keyMap[e.key]) {
+          e.preventDefault();
+          addProgramArrow(keyMap[e.key]);
+        } else if (e.key === 'Backspace') {
+          e.preventDefault();
+          userProgram.pop();
+          refreshProgramUi();
+        } else if (e.key === 'Enter' && userProgram.length) {
+          e.preventDefault();
+          runUserRobotProgram();
+        }
+      } else if (currentChallenge.mode === 'perimetros') {
+        if (/^[0-9]$/.test(e.key)) {
+          e.preventDefault();
+          handleKeypadPress(e.key);
+        } else if (e.key === 'Backspace' || e.key === 'Delete') {
+          e.preventDefault();
+          handleKeypadPress('del');
+        } else if (e.key === 'Enter' && typedDigits.length) {
+          e.preventDefault();
+          handleKeypadPress('ok');
+        }
+      } else if (currentChallenge.submode === 'robot-trace' || currentChallenge.mode === 'figuras') {
+        const idx = Number(e.key) - 1;
+        if (Number.isInteger(idx) && idx >= 0 && idx < (currentChallenge.options || []).length) {
+          e.preventDefault();
+          const sel = currentChallenge.submode === 'robot-trace' ? '#traceOptionsGrid .opt-btn' : '#figOptionsGrid .opt-btn';
+          const btns = document.querySelectorAll(sel);
+          if (btns[idx] && !btns[idx].disabled) btns[idx].click();
+        }
+      }
+    });
+
+    // Init
+    buildModeButtons();
+    syncLevelUi();
+    syncModeUi();
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.getVoices(); } catch {}
+    }
+  })();
+  </script>
+</body>
+</html>

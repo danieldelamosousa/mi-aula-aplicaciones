@@ -550,6 +550,8 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
           <button class="tab-btn" role="tab" data-tab="classify" aria-selected="false" type="button">🗂️ Clasifica</button>
           <button class="tab-btn" role="tab" data-tab="agree" aria-selected="false" type="button">⚖️ Concordancia</button>
           <button class="tab-btn" role="tab" data-tab="sentence" aria-selected="false" type="button">🧩 Oraciones</button>
+          <button class="tab-btn" role="tab" data-tab="tense" aria-selected="false" type="button">⏳ Tiempos</button>
+          <button class="tab-btn" role="tab" data-tab="modality" aria-selected="false" type="button">💬 Modalidad</button>
         </div>
         <div class="toolbar-right">
           <button type="button" class="review-btn" id="reviewMissedBtn" aria-pressed="false" hidden>🔁 Repasar fallos (0)</button>
@@ -590,146 +592,2034 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       '4': '4.º Primaria'
     };
 
+    /* === GENERATOR_START === */
+    const GEN_LEVEL_CATS = {
+      inicial: ['sus', 'adj', 'ver'],
+      '3': ['sus', 'adj', 'ver', 'det'],
+      '4': ['sus', 'adj', 'ver', 'det', 'pro']
+    };
+
+    function gRand(n) {
+      return Math.floor(Math.random() * n);
+    }
+
+    function gPick(arr) {
+      return arr[gRand(arr.length)];
+    }
+
+    function gShuffle(arr) {
+      const c = [...arr];
+      for (let i = c.length - 1; i > 0; i--) {
+        const j = gRand(i + 1);
+        [c[i], c[j]] = [c[j], c[i]];
+      }
+      return c;
+    }
+
+    function gCap(str) {
+      if (!str) return '';
+      return str.charAt(0).toUpperCase() + str.slice(1);
+    }
+
+    function gStripAccents(str) {
+      return String(str).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+    }
+
+    function gInflect(forms, g, n) {
+      // forms: [ms, fs, mp, fp]
+      return forms[(n === 'p' ? 2 : 0) + (g === 'f' ? 1 : 0)];
+    }
+
+    function gNounForm(noun, n) {
+      return n === 'p' ? noun.p : noun.s;
+    }
+
+    function gDetForm(det, g, n) {
+      return gInflect(det, g, n);
+    }
+
+    function gCapTokens(tokens) {
+      return tokens.map((t, i) => [i === 0 ? gCap(t[0]) : t[0], t[1]]);
+    }
+
+    function gAddDot(tokens) {
+      return tokens.map((t, i) => [i === tokens.length - 1 ? t[0] + '.' : t[0], t[1]]);
+    }
+
+    // ---- SHARED SPANISH MORPHOLOGICAL LEXICON ----
+    const LEX = {
+      detsDef: ['el', 'la', 'los', 'las'],
+      detsInd: ['un', 'una', 'unos', 'unas'],
+      detsSimple: [
+        ['el', 'la', 'los', 'las'],
+        ['un', 'una', 'unos', 'unas'],
+        ['mi', 'mi', 'mis', 'mis']
+      ],
+      detsMid: [
+        ['el', 'la', 'los', 'las'],
+        ['un', 'una', 'unos', 'unas'],
+        ['este', 'esta', 'estos', 'estas'],
+        ['ese', 'esa', 'esos', 'esas'],
+        ['aquel', 'aquella', 'aquellos', 'aquellas'],
+        ['mi', 'mi', 'mis', 'mis'],
+        ['nuestro', 'nuestra', 'nuestros', 'nuestras'],
+        ['su', 'su', 'sus', 'sus']
+      ],
+      detsDem: [
+        ['este', 'esta', 'estos', 'estas'],
+        ['ese', 'esa', 'esos', 'esas'],
+        ['aquel', 'aquella', 'aquellos', 'aquellas']
+      ],
+      detsPos: [
+        ['mi', 'mi', 'mis', 'mis'],
+        ['nuestro', 'nuestra', 'nuestros', 'nuestras'],
+        ['su', 'su', 'sus', 'sus']
+      ],
+      detsNum: ['dos', 'tres', 'cuatro', 'cinco', 'seis'],
+      detsPlQuant: [
+        ['muchos', 'muchas'],
+        ['varios', 'varias'],
+        ['algunos', 'algunas']
+      ],
+
+      namesF: ['Vera', 'Nora', 'Alba', 'Sofía', 'Clara', 'Lucía', 'Elena', 'Paula'],
+      namesM: ['Hugo', 'Mateo', 'Lucas', 'Martín', 'Daniel', 'Leo', 'Pablo', 'Adrián'],
+
+      animals: [
+        { s: 'perro', p: 'perros', g: 'm' },
+        { s: 'perra', p: 'perras', g: 'f' },
+        { s: 'gato', p: 'gatos', g: 'm' },
+        { s: 'gata', p: 'gatas', g: 'f' },
+        { s: 'conejo', p: 'conejos', g: 'm' },
+        { s: 'zorro', p: 'zorros', g: 'm' },
+        { s: 'caballo', p: 'caballos', g: 'm' },
+        { s: 'ciervo', p: 'ciervos', g: 'm' },
+        { s: 'ardilla', p: 'ardillas', g: 'f' },
+        { s: 'tortuga', p: 'tortugas', g: 'f' },
+        { s: 'oveja', p: 'ovejas', g: 'f' },
+        { s: 'cabra', p: 'cabras', g: 'f' }
+      ],
+      birds: [
+        { s: 'pájaro', p: 'pájaros', g: 'm' },
+        { s: 'paloma', p: 'palomas', g: 'f' },
+        { s: 'golondrina', p: 'golondrinas', g: 'f' },
+        { s: 'cigüeña', p: 'cigüeñas', g: 'f' },
+        { s: 'búho', p: 'búhos', g: 'm' }
+      ],
+      people: [
+        { s: 'niño', p: 'niños', g: 'm' },
+        { s: 'niña', p: 'niñas', g: 'f' },
+        { s: 'alumno', p: 'alumnos', g: 'm' },
+        { s: 'alumna', p: 'alumnas', g: 'f' },
+        { s: 'abuelo', p: 'abuelos', g: 'm' },
+        { s: 'abuela', p: 'abuelas', g: 'f' },
+        { s: 'amigo', p: 'amigos', g: 'm' },
+        { s: 'amiga', p: 'amigas', g: 'f' },
+        { s: 'vecino', p: 'vecinos', g: 'm' },
+        { s: 'vecina', p: 'vecinas', g: 'f' },
+        { s: 'hermano', p: 'hermanos', g: 'm' },
+        { s: 'hermana', p: 'hermanas', g: 'f' }
+      ],
+      readables: [
+        { s: 'cuento', p: 'cuentos', g: 'm' },
+        { s: 'libro', p: 'libros', g: 'm' },
+        { s: 'poema', p: 'poemas', g: 'm' },
+        { s: 'carta', p: 'cartas', g: 'f' },
+        { s: 'historia', p: 'historias', g: 'f' },
+        { s: 'fábula', p: 'fábulas', g: 'f' },
+        { s: 'revista', p: 'revistas', g: 'f' },
+        { s: 'noticia', p: 'noticias', g: 'f' }
+      ],
+      drawables: [
+        { s: 'mural', p: 'murales', g: 'm' },
+        { s: 'paisaje', p: 'paisajes', g: 'm' },
+        { s: 'mapa', p: 'mapas', g: 'm' },
+        { s: 'dibujo', p: 'dibujos', g: 'm' },
+        { s: 'estrella', p: 'estrellas', g: 'f' },
+        { s: 'casa', p: 'casas', g: 'f' },
+        { s: 'flor', p: 'flores', g: 'f' },
+        { s: 'montaña', p: 'montañas', g: 'f' },
+        { s: 'castillo', p: 'castillos', g: 'm' },
+        { s: 'puente', p: 'puentes', g: 'm' }
+      ],
+      foods: [
+        { s: 'manzana', p: 'manzanas', g: 'f' },
+        { s: 'pera', p: 'peras', g: 'f' },
+        { s: 'cereza', p: 'cerezas', g: 'f' },
+        { s: 'fresa', p: 'fresas', g: 'f' },
+        { s: 'sopa', p: 'sopas', g: 'f' },
+        { s: 'tostada', p: 'tostadas', g: 'f' },
+        { s: 'galleta', p: 'galletas', g: 'f' },
+        { s: 'bocadillo', p: 'bocadillos', g: 'm' },
+        { s: 'melocotón', p: 'melocotones', g: 'm' }
+      ],
+      schoolItems: [
+        { s: 'mochila', p: 'mochilas', g: 'f' },
+        { s: 'cuaderno', p: 'cuadernos', g: 'm' },
+        { s: 'estuche', p: 'estuches', g: 'm' },
+        { s: 'carpeta', p: 'carpetas', g: 'f' },
+        { s: 'regla', p: 'reglas', g: 'f' },
+        { s: 'agenda', p: 'agendas', g: 'f' },
+        { s: 'lámpara', p: 'lámparas', g: 'f' },
+        { s: 'mesa', p: 'mesas', g: 'f' },
+        { s: 'silla', p: 'sillas', g: 'f' },
+        { s: 'cesta', p: 'cestas', g: 'f' }
+      ],
+      buildings: [
+        { s: 'biblioteca', p: 'bibliotecas', g: 'f' },
+        { s: 'museo', p: 'museos', g: 'm' },
+        { s: 'castillo', p: 'castillos', g: 'm' },
+        { s: 'colegio', p: 'colegios', g: 'm' },
+        { s: 'teatro', p: 'teatros', g: 'm' },
+        { s: 'escuela', p: 'escuelas', g: 'f' }
+      ],
+      natureNouns: [
+        { s: 'montaña', p: 'montañas', g: 'f' },
+        { s: 'nube', p: 'nubes', g: 'f' },
+        { s: 'estrella', p: 'estrellas', g: 'f' },
+        { s: 'árbol', p: 'árboles', g: 'm' },
+        { s: 'sendero', p: 'senderos', g: 'm' },
+        { s: 'bosque', p: 'bosques', g: 'm' },
+        { s: 'puente', p: 'puentes', g: 'm' },
+        { s: 'valle', p: 'valles', g: 'm' }
+      ],
+
+      // Adjectives by semantic domain [ms, fs, mp, fp]
+      adjAnimal: [
+        ['negro', 'negra', 'negros', 'negras'],
+        ['blanco', 'blanca', 'blancos', 'blancas'],
+        ['suave', 'suave', 'suaves', 'suaves'],
+        ['pequeño', 'pequeña', 'pequeños', 'pequeñas'],
+        ['grande', 'grande', 'grandes', 'grandes'],
+        ['rápido', 'rápida', 'rápidos', 'rápidas'],
+        ['alegre', 'alegre', 'alegres', 'alegres'],
+        ['curioso', 'curiosa', 'curiosos', 'curiosas'],
+        ['tranquilo', 'tranquila', 'tranquilos', 'tranquilas'],
+        ['valiente', 'valiente', 'valientes', 'valientes'],
+        ['simpático', 'simpática', 'simpáticos', 'simpáticas']
+      ],
+      adjStory: [
+        ['bonito', 'bonita', 'bonitos', 'bonitas'],
+        ['divertido', 'divertida', 'divertidos', 'divertidas'],
+        ['interesante', 'interesante', 'interesantes', 'interesantes'],
+        ['antiguo', 'antigua', 'antiguos', 'antiguas'],
+        ['nuevo', 'nueva', 'nuevos', 'nuevas'],
+        ['misterioso', 'misteriosa', 'misteriosos', 'misteriosas'],
+        ['corto', 'corta', 'cortos', 'cortas'],
+        ['largo', 'larga', 'largos', 'largas']
+      ],
+      adjFood: [
+        ['dulce', 'dulce', 'dulces', 'dulces'],
+        ['fresco', 'fresca', 'frescos', 'frescas'],
+        ['rico', 'rica', 'ricos', 'ricas'],
+        ['sabroso', 'sabrosa', 'sabrosos', 'sabrosas'],
+        ['jugoso', 'jugosa', 'jugosos', 'jugosas'],
+        ['maduro', 'madura', 'maduros', 'maduras'],
+        ['caliente', 'caliente', 'calientes', 'calientes']
+      ],
+      adjObject: [
+        ['azul', 'azul', 'azules', 'azules'],
+        ['verde', 'verde', 'verdes', 'verdes'],
+        ['rojo', 'roja', 'rojos', 'rojas'],
+        ['amarillo', 'amarilla', 'amarillos', 'amarillas'],
+        ['grande', 'grande', 'grandes', 'grandes'],
+        ['pequeño', 'pequeña', 'pequeños', 'pequeñas'],
+        ['nuevo', 'nueva', 'nuevos', 'nuevas'],
+        ['ligero', 'ligera', 'ligeros', 'ligeras'],
+        ['pesado', 'pesada', 'pesados', 'pesadas'],
+        ['bonito', 'bonita', 'bonitos', 'bonitas'],
+        ['brillante', 'brillante', 'brillantes', 'brillantes']
+      ],
+      adj4FormObject: [
+        ['rojo', 'roja', 'rojos', 'rojas'],
+        ['blanco', 'blanca', 'blancos', 'blancas'],
+        ['amarillo', 'amarilla', 'amarillos', 'amarillas'],
+        ['pequeño', 'pequeña', 'pequeños', 'pequeñas'],
+        ['nuevo', 'nueva', 'nuevos', 'nuevas'],
+        ['antiguo', 'antigua', 'antiguos', 'antiguas'],
+        ['ligero', 'ligera', 'ligeros', 'ligeras'],
+        ['pesado', 'pesada', 'pesados', 'pesadas'],
+        ['bonito', 'bonita', 'bonitos', 'bonitas'],
+        ['moderno', 'moderna', 'modernos', 'modernas'],
+        ['limpio', 'limpia', 'limpios', 'limpias']
+      ],
+      adj4FormPerson: [
+        ['contento', 'contenta', 'contentos', 'contentas'],
+        ['ilusionado', 'ilusionada', 'ilusionados', 'ilusionadas'],
+        ['atento', 'atenta', 'atentos', 'atentas'],
+        ['creativo', 'creativa', 'creativos', 'creativas'],
+        ['orgulloso', 'orgullosa', 'orgullosos', 'orgullosas'],
+        ['tranquilo', 'tranquila', 'tranquilos', 'tranquilas'],
+        ['curioso', 'curiosa', 'curiosos', 'curiosas'],
+        ['simpático', 'simpática', 'simpáticos', 'simpáticas'],
+        ['motivado', 'motivada', 'motivados', 'motivadas'],
+        ['satisfecho', 'satisfecha', 'satisfechos', 'satisfechas']
+      ],
+      adjNature: [
+        ['alto', 'alta', 'altos', 'altas'],
+        ['verde', 'verde', 'verdes', 'verdes'],
+        ['nevado', 'nevada', 'nevados', 'nevadas'],
+        ['tranquilo', 'tranquila', 'tranquilos', 'tranquilas'],
+        ['hermoso', 'hermosa', 'hermosos', 'hermosas'],
+        ['enorme', 'enorme', 'enormes', 'enormes'],
+        ['silencioso', 'silenciosa', 'silenciosos', 'silenciosas'],
+        ['luminoso', 'luminosa', 'luminosos', 'luminosas'],
+        ['antiguo', 'antigua', 'antiguos', 'antiguas'],
+        ['oscuro', 'oscura', 'oscuros', 'oscuras']
+      ],
+      adjBuilding: [
+        ['antiguo', 'antigua', 'antiguos', 'antiguas'],
+        ['moderno', 'moderna', 'modernos', 'modernas'],
+        ['luminoso', 'luminosa', 'luminosos', 'luminosas'],
+        ['espacioso', 'espaciosa', 'espaciosos', 'espaciosas'],
+        ['tranquilo', 'tranquila', 'tranquilos', 'tranquilas'],
+        ['bonito', 'bonita', 'bonitos', 'bonitas'],
+        ['nuevo', 'nueva', 'nuevos', 'nuevas']
+      ],
+      adj2Form: [
+        ['azul', 'azules'],
+        ['verde', 'verdes'],
+        ['grande', 'grandes'],
+        ['alegre', 'alegres'],
+        ['suave', 'suaves'],
+        ['dulce', 'dulces'],
+        ['brillante', 'brillantes'],
+        ['fuerte', 'fuertes'],
+        ['enorme', 'enormes']
+      ],
+
+      // Prepositional places with ZERO al/del contractions (safe for detect tokens)
+      prepPlaces: [
+        { prep: 'en', det: 'el', noun: 'patio', g: 'm' },
+        { prep: 'en', det: 'el', noun: 'parque', g: 'm' },
+        { prep: 'en', det: 'el', noun: 'huerto', g: 'm' },
+        { prep: 'en', det: 'el', noun: 'jardín', g: 'm' },
+        { prep: 'en', det: 'el', noun: 'bosque', g: 'm' },
+        { prep: 'en', det: 'la', noun: 'biblioteca', g: 'f' },
+        { prep: 'en', det: 'la', noun: 'clase', g: 'f' },
+        { prep: 'en', det: 'la', noun: 'plaza', g: 'f' },
+        { prep: 'en', det: 'el', noun: 'pueblo', g: 'm' },
+        { prep: 'por', det: 'el', noun: 'sendero', g: 'm' },
+        { prep: 'por', det: 'el', noun: 'camino', g: 'm' },
+        { prep: 'por', det: 'la', noun: 'montaña', g: 'f' }
+      ],
+      outdoorPlaces: [
+        { prep: 'en', det: 'el', noun: 'patio', g: 'm' },
+        { prep: 'en', det: 'el', noun: 'parque', g: 'm' },
+        { prep: 'en', det: 'el', noun: 'huerto', g: 'm' },
+        { prep: 'en', det: 'el', noun: 'jardín', g: 'm' },
+        { prep: 'en', det: 'el', noun: 'bosque', g: 'm' },
+        { prep: 'en', det: 'la', noun: 'plaza', g: 'f' },
+        { prep: 'en', det: 'el', noun: 'pueblo', g: 'm' },
+        { prep: 'por', det: 'el', noun: 'sendero', g: 'm' },
+        { prep: 'por', det: 'el', noun: 'camino', g: 'm' },
+        { prep: 'por', det: 'la', noun: 'montaña', g: 'f' }
+      ],
+      properCities: ['Zaragoza', 'Alhama', 'Huesca', 'Teruel', 'Calatayud', 'Aragón'],
+      properPlacesPrep: [
+        ['por', 'Alhama'],
+        ['en', 'Zaragoza'],
+        ['en', 'Huesca'],
+        ['en', 'Teruel'],
+        ['en', 'Calatayud'],
+        ['en', 'Aragón']
+      ]
+    };
+
+    const ALL_NAMES = [...LEX.namesF, ...LEX.namesM];
+
+    // ---- TAB 1 GENERATOR: DETECT ----
+    function buildDetectHint(tokens, target) {
+      const count = tokens.filter(t => t[1] === target).length;
+      if (target === 'sus') {
+        return count === 1
+          ? 'Hay 1 sustantivo: nombra una persona, animal, lugar o cosa.'
+          : `Hay ${count} sustantivos: busca todos los nombres de personas, animales, lugares o cosas.`;
+      }
+      if (target === 'adj') {
+        return count === 1
+          ? 'Hay 1 adjetivo: dice cómo es o cómo está un sustantivo.'
+          : `Hay ${count} adjetivos: dicen cómo son o cómo están los sustantivos.`;
+      }
+      if (target === 'ver') {
+        return count === 1
+          ? 'Hay 1 verbo: indica la acción o el estado en la oración.'
+          : `Hay ${count} verbos: indican las acciones que ocurren en la oración.`;
+      }
+      if (target === 'det') {
+        return count === 1
+          ? 'Hay 1 determinante: acompaña y presenta a un sustantivo.'
+          : `Hay ${count} determinantes: van delante de los sustantivos para acompañarlos.`;
+      }
+      return count === 1
+        ? 'Hay 1 pronombre personal: sustituye al nombre de una persona.'
+        : `Hay ${count} pronombres personales: sustituyen a nombres de personas.`;
+    }
+
+    function genDetectOne(level, target) {
+      let tokens = null;
+      if (level === 'inicial') {
+        const patterns = target === 'adj' ? [0, 1, 3, 4] : [0, 1, 2, 3, 4];
+        const p = gPick(patterns);
+        if (p === 0) {
+          // El perro negro corre.
+          const animal = gPick(LEX.animals);
+          const n = gPick(['s', 'p']);
+          const det = gDetForm(gPick(LEX.detsSimple), animal.g, n);
+          const adj = gInflect(gPick(LEX.adjAnimal), animal.g, n);
+          const v = gPick([
+            ['corre', 'corren'], ['salta', 'saltan'], ['duerme', 'duermen'],
+            ['juega', 'juegan'], ['pasea', 'pasean'], ['descansa', 'descansan']
+          ])[n === 'p' ? 1 : 0];
+          tokens = [[det, 'det'], [gNounForm(animal, n), 'sus'], [adj, 'adj'], [v, 'ver']];
+        } else if (p === 1) {
+          // Vera lee un cuento bonito.
+          const name = gPick(ALL_NAMES);
+          const family = gPick(['read', 'draw', 'food']);
+          let obj, adj, v;
+          if (family === 'read') {
+            obj = gPick(LEX.readables);
+            adj = gInflect(gPick(LEX.adjStory), obj.g, 's');
+            v = gPick(['lee', 'escribe', 'busca', 'guarda']);
+          } else if (family === 'draw') {
+            obj = gPick(LEX.drawables);
+            adj = gInflect(gPick(LEX.adjObject), obj.g, 's');
+            v = gPick(['pinta', 'dibuja', 'mira', 'recorta']);
+          } else {
+            obj = gPick(LEX.foods);
+            adj = gInflect(gPick(LEX.adjFood), obj.g, 's');
+            v = gPick(['come', 'prepara', 'lleva', 'prueba']);
+          }
+          const det = gDetForm(LEX.detsInd, obj.g, 's');
+          tokens = [[name, 'sus'], [v, 'ver'], [det, 'det'], [obj.s, 'sus'], [adj, 'adj']];
+        } else if (p === 2) {
+          // Nora salta en el patio.
+          const name = gPick(ALL_NAMES);
+          const v = gPick(['salta', 'corre', 'juega', 'canta', 'pasea', 'dibuja', 'lee']);
+          const pl = gPick(LEX.prepPlaces);
+          tokens = [[name, 'sus'], [v, 'ver'], [pl.prep, 'prep'], [pl.det, 'det'], [pl.noun, 'sus']];
+        } else if (p === 3) {
+          // La mesa grande brilla.
+          const obj = gPick(LEX.schoolItems);
+          const n = gPick(['s', 'p']);
+          const det = gDetForm(gPick(LEX.detsSimple), obj.g, n);
+          const adj = gInflect(gPick(LEX.adjObject), obj.g, n);
+          const v = gPick([['brilla', 'brillan'], ['pesa', 'pesan'], ['gusta', 'gustan'], ['sirve', 'sirven']])[n === 'p' ? 1 : 0];
+          tokens = [[det, 'det'], [gNounForm(obj, n), 'sus'], [adj, 'adj'], [v, 'ver']];
+        } else {
+          // Un pájaro alegre canta en el jardín.
+          const bird = gPick(LEX.birds);
+          const det = gDetForm(gPick([LEX.detsDef, LEX.detsInd]), bird.g, 's');
+          const adj = gInflect(gPick(LEX.adjAnimal), bird.g, 's');
+          const v = gPick(['canta', 'vuela', 'descansa', 'salta']);
+          const pl = gPick(LEX.prepPlaces.slice(0, 5));
+          tokens = [[det, 'det'], [bird.s, 'sus'], [adj, 'adj'], [v, 'ver'], [pl.prep, 'prep'], [pl.det, 'det'], [pl.noun, 'sus']];
+        }
+      } else if (level === '3') {
+        const patterns = target === 'adj' ? [0, 2, 3, 4, 5] : [0, 1, 2, 3, 4, 5];
+        const p = gPick(patterns);
+        if (p === 0) {
+          // Aquella perra alegre corre por el parque.
+          const animal = gPick(LEX.animals);
+          const n = gPick(['s', 'p']);
+          const det = gDetForm(gPick(LEX.detsMid), animal.g, n);
+          const adj = gInflect(gPick(LEX.adjAnimal), animal.g, n);
+          const v = gPick([['corre', 'corren'], ['salta', 'saltan'], ['pasea', 'pasean'], ['descansa', 'descansan']])[n === 'p' ? 1 : 0];
+          const pl = gPick(LEX.outdoorPlaces);
+          tokens = [[det, 'det'], [gNounForm(animal, n), 'sus'], [adj, 'adj'], [v, 'ver'], [pl.prep, 'prep'], [pl.det, 'det'], [pl.noun, 'sus']];
+        } else if (p === 1) {
+          // Los niños dibujan y recortan unas estrellas.
+          const person = gPick(LEX.people);
+          const det1 = gDetForm(gPick(LEX.detsMid), person.g, 'p');
+          const pair = gPick([
+            ['dibujan', 'recortan', LEX.drawables],
+            ['leen', 'comentan', LEX.readables],
+            ['escriben', 'ilustran', LEX.readables],
+            ['pintan', 'decoran', LEX.drawables],
+            ['lavan', 'cortan', LEX.foods],
+            ['ordenan', 'guardan', LEX.schoolItems]
+          ]);
+          const obj = gPick(pair[2]);
+          const det2 = gPick([gDetForm(LEX.detsInd, obj.g, 'p'), gPick(LEX.detsPlQuant)[obj.g === 'f' ? 1 : 0], gPick(LEX.detsNum)]);
+          tokens = [[det1, 'det'], [person.p, 'sus'], [pair[0], 'ver'], ['y', 'conj'], [pair[1], 'ver'], [det2, 'det'], [obj.p, 'sus']];
+        } else if (p === 2) {
+          // Mi abuelo visita un museo antiguo en Zaragoza.
+          const person = gPick(LEX.people);
+          const det1 = gDetForm(gPick(LEX.detsMid), person.g, 's');
+          const bld = gPick(LEX.buildings);
+          const det2 = gDetForm(gPick([LEX.detsInd, LEX.detsDem[0], LEX.detsDem[2]]), bld.g, 's');
+          const adj = gInflect(gPick(LEX.adjBuilding), bld.g, 's');
+          const v = gPick(['visita', 'conoce', 'fotografía', 'admira']);
+          const loc = gPick(LEX.properPlacesPrep);
+          tokens = [[det1, 'det'], [person.s, 'sus'], [v, 'ver'], [det2, 'det'], [bld.s, 'sus'], [adj, 'adj'], [loc[0], 'prep'], [loc[1], 'sus']];
+        } else if (p === 3) {
+          // Unas montañas altas y verdes rodean el pueblo.
+          const nat = gPick([LEX.natureNouns[0], LEX.natureNouns[3], LEX.natureNouns[5]]);
+          const det1 = gDetForm(gPick([LEX.detsDef, LEX.detsInd, LEX.detsDem[2]]), nat.g, 'p');
+          const a1 = gPick(LEX.adjNature);
+          let a2 = gPick(LEX.adjNature);
+          while (a2[0] === a1[0]) a2 = gPick(LEX.adjNature);
+          const tail = gPick([
+            [['rodean', 'ver'], ['el', 'det'], ['pueblo', 'sus']],
+            [['decoran', 'ver'], ['el', 'det'], ['valle', 'sus']],
+            [['adornan', 'ver'], ['el', 'det'], ['paisaje', 'sus']],
+            [['protegen', 'ver'], ['nuestra', 'det'], ['comarca', 'sus']]
+          ]);
+          tokens = [[det1, 'det'], [nat.p, 'sus'], [gInflect(a1, nat.g, 'p'), 'adj'], ['y', 'conj'], [gInflect(a2, nat.g, 'p'), 'adj'], ...tail];
+        } else if (p === 4) {
+          // Aquella biblioteca guarda muchos libros antiguos.
+          const bld = gPick(LEX.buildings);
+          const det1 = gDetForm(gPick(LEX.detsDem), bld.g, 's');
+          const obj = gPick(LEX.readables);
+          const det2 = gPick([gPick(LEX.detsPlQuant)[obj.g === 'f' ? 1 : 0], gPick(LEX.detsNum)]);
+          const adj = gInflect(gPick(LEX.adjStory), obj.g, 'p');
+          const v = gPick(['guarda', 'tiene', 'ofrece', 'muestra']);
+          tokens = [[det1, 'det'], [bld.s, 'sus'], [v, 'ver'], [det2, 'det'], [obj.p, 'sus'], [adj, 'adj']];
+        } else {
+          // El río Ebro lleva agua fría / Vera y Hugo pintan un mural grande.
+          const n1 = gPick(LEX.namesF);
+          const n2 = gPick(LEX.namesM);
+          const obj = gPick(LEX.drawables);
+          const det = gDetForm(gPick([LEX.detsInd, LEX.detsPos[1]]), obj.g, 's');
+          const adj = gInflect(gPick(LEX.adjObject), obj.g, 's');
+          const v = gPick(['pintan', 'dibujan', 'preparan', 'diseñan']);
+          const pl = gPick(LEX.prepPlaces.slice(0, 8));
+          tokens = [[n1, 'sus'], ['y', 'conj'], [n2, 'sus'], [v, 'ver'], [det, 'det'], [obj.s, 'sus'], [adj, 'adj'], [pl.prep, 'prep'], [pl.det, 'det'], [pl.noun, 'sus']];
+        }
+      } else {
+        // Level 4: includes 'pro'
+        const patterns = target === 'pro'
+          ? [0, 1, 4, 6]
+          : target === 'adj'
+            ? [0, 3, 5, 6]
+            : target === 'det'
+              ? [0, 1, 2, 3, 5, 6]
+              : [0, 1, 2, 3, 4, 5, 6];
+        const p = gPick(patterns);
+        if (p === 0) {
+          // Ella prepara una exposición creativa con nosotros.
+          const subj = gPick([
+            { w: 'ella', v: ['prepara', 'organiza', 'dibuja', 'escribe', 'diseña'], co: ['nosotros', 'vosotros', 'ellos', 'ellas'] },
+            { w: 'él', v: ['prepara', 'organiza', 'dibuja', 'escribe', 'diseña'], co: ['nosotros', 'nosotras', 'ellas', 'vosotros'] },
+            { w: 'yo', v: ['preparo', 'organizo', 'dibujo', 'escribo', 'diseño'], co: ['ella', 'él', 'ellos', 'ellas', 'vosotros'] },
+            { w: 'tú', v: ['preparas', 'organizas', 'dibujas', 'escribes', 'diseñas'], co: ['nosotros', 'ella', 'él', 'ellas'] },
+            { w: 'nosotros', v: ['preparamos', 'organizamos', 'dibujamos', 'escribimos', 'diseñamos'], co: ['ella', 'él', 'ellas', 'vosotros'] },
+            { w: 'vosotros', v: ['preparáis', 'organizáis', 'dibujáis', 'escribís', 'diseñáis'], co: ['nosotros', 'ella', 'él', 'ellas'] },
+            { w: 'ellas', v: ['preparan', 'organizan', 'dibujan', 'escriben', 'diseñan'], co: ['nosotros', 'vosotros', 'él'] }
+          ]);
+          const obj = gPick([...LEX.readables, ...LEX.drawables]);
+          const det = gDetForm(gPick([LEX.detsDef, LEX.detsInd, LEX.detsPos[1]]), obj.g, 's');
+          const adj = gInflect(gPick(LEX.adjStory), obj.g, 's');
+          tokens = [[subj.w, 'pro'], [gPick(subj.v), 'ver'], [det, 'det'], [obj.s, 'sus'], [adj, 'adj'], ['con', 'prep'], [gPick(subj.co), 'pro']];
+        } else if (p === 1) {
+          // Nosotros visitamos la Aljafería y aprendimos una historia.
+          const subj = gPick([
+            { w: 'nosotros', v1: ['visitamos', 'recorrimos', 'conocimos'], v2: ['aprendimos', 'escribimos', 'anotamos'] },
+            { w: 'nosotras', v1: ['visitamos', 'recorrimos', 'conocimos'], v2: ['aprendimos', 'escribimos', 'anotamos'] },
+            { w: 'vosotros', v1: ['visitasteis', 'recorristeis', 'conocisteis'], v2: ['aprendisteis', 'escribisteis', 'anotasteis'] },
+            { w: 'ellos', v1: ['visitaron', 'recorrieron', 'conocieron'], v2: ['aprendieron', 'escribieron', 'anotaron'] },
+            { w: 'ella', v1: ['visitó', 'recorrió', 'conoció'], v2: ['aprendió', 'escribió', 'anotó'] }
+          ]);
+          const site = gPick([
+            [['la', 'det'], ['Aljafería', 'sus']],
+            [['el', 'det'], ['museo', 'sus']],
+            [['el', 'det'], ['castillo', 'sus']],
+            [['la', 'det'], ['biblioteca', 'sus']],
+            [['el', 'det'], ['Pirineo', 'sus']]
+          ]);
+          const obj = gPick(LEX.readables);
+          const det = gDetForm(LEX.detsInd, obj.g, 's');
+          tokens = [[subj.w, 'pro'], [gPick(subj.v1), 'ver'], ...site, ['y', 'conj'], [gPick(subj.v2), 'ver'], [det, 'det'], [obj.s, 'sus']];
+        } else if (p === 2) {
+          // Estas tres lámparas iluminan nuestra clase.
+          const dem = gPick(LEX.detsDem);
+          const num = gPick(LEX.detsNum);
+          const combo = gPick([
+            { obj: { p: 'lámparas', g: 'f' }, v: 'iluminan', target: [{ s: 'clase', g: 'f' }, { s: 'biblioteca', g: 'f' }, { s: 'mesa', g: 'f' }] },
+            { obj: { p: 'ventanas', g: 'f' }, v: 'ventilan', target: [{ s: 'aula', g: 'f' }, { s: 'clase', g: 'f' }, { s: 'biblioteca', g: 'f' }] },
+            { obj: { p: 'carpetas', g: 'f' }, v: 'guardan', target: [{ s: 'trabajo', g: 'm' }, { s: 'cuaderno', g: 'm' }, { s: 'proyecto', g: 'm' }] },
+            { obj: { p: 'murales', g: 'm' }, v: 'decoran', target: [{ s: 'pasillo', g: 'm' }, { s: 'clase', g: 'f' }, { s: 'colegio', g: 'm' }] },
+            { obj: { p: 'mapas', g: 'm' }, v: 'muestran', target: [{ s: 'comarca', g: 'f' }, { s: 'pueblo', g: 'm' }, { s: 'valle', g: 'm' }] },
+            { obj: { p: 'árboles', g: 'm' }, v: 'protegen', target: [{ s: 'patio', g: 'm' }, { s: 'huerto', g: 'm' }, { s: 'jardín', g: 'm' }] }
+          ]);
+          const tgt = gPick(combo.target);
+          const pos = gPick([LEX.detsPos[0], LEX.detsPos[1]]);
+          const detTgt = tgt.s === 'aula' ? 'nuestra' : gDetForm(pos, tgt.g, 's');
+          tokens = [[gDetForm(dem, combo.obj.g, 'p'), 'det'], [num, 'det'], [combo.obj.p, 'sus'], [combo.v, 'ver'], [detTgt, 'det'], [tgt.s, 'sus']];
+        } else if (p === 3) {
+          // El viento fuerte mueve las ramas secas.
+          const scene = gPick([
+            { d1: 'el', s1: 'viento', g1: 'm', n1: 's', a1s: [['fuerte','fuerte'],['frío','fría'],['suave','suave']], v: 'mueve', d2: 'las', s2: 'ramas', g2: 'f', n2: 'p', a2s: ['altas','verdes','largas','secas'] },
+            { d1: 'el', s1: 'río', g1: 'm', n1: 's', a1s: [['caudaloso','caudalosa'],['largo','larga'],['tranquilo','tranquila']], v: 'baña', d2: 'las', s2: 'orillas', g2: 'f', n2: 'p', a2s: ['verdes','limpias','húmedas','soleadas'] },
+            { d1: 'la', s1: 'lluvia', g1: 'f', n1: 's', a1s: [['suave','suave'],['fría','fría'],['fina','fina']], v: 'riega', d2: 'las', s2: 'plantas', g2: 'f', n2: 'p', a2s: ['verdes','pequeñas','nuevas','jóvenes'] },
+            { d1: 'el', s1: 'sol', g1: 'm', n1: 's', a1s: [['brillante','brillante'],['dorado','dorada'],['cálido','cálida']], v: 'calienta', d2: 'las', s2: 'piedras', g2: 'f', n2: 'p', a2s: ['antiguas','blancas','grandes','lisas'] },
+            { d1: 'la', s1: 'nieve', g1: 'f', n1: 's', a1s: [['blanca','blanca'],['fría','fría'],['espesa','espesa']], v: 'cubre', d2: 'los', s2: 'caminos', g2: 'm', n2: 'p', a2s: ['altos','largos','estrechos','tranquilos'] }
+          ]);
+          const a1 = gPick(scene.a1s)[scene.g1 === 'f' ? 1 : 0];
+          const a2 = gPick(scene.a2s);
+          tokens = [[scene.d1, 'det'], [scene.s1, 'sus'], [a1, 'adj'], [scene.v, 'ver'], [scene.d2, 'det'], [scene.s2, 'sus'], [a2, 'adj']];
+        } else if (p === 4) {
+          // Tú escribes muy bien y él dibuja un paisaje.
+          const pair = gPick([
+            { p1: 'tú', v1: ['escribes', 'lees', 'recitas', 'cantas'], p2: 'él', v2: ['dibuja', 'pinta', 'construye', 'decora'] },
+            { p1: 'yo', v1: ['escribo', 'leo', 'recito', 'canto'], p2: 'ella', v2: ['dibuja', 'pinta', 'construye', 'decora'] },
+            { p1: 'ella', v1: ['investiga', 'resume', 'redacta', 'explica'], p2: 'tú', v2: ['dibujas', 'pintas', 'ilustras', 'decoras'] },
+            { p1: 'nosotros', v1: ['leemos', 'escribimos', 'recitamos', 'explicamos'], p2: 'vosotros', v2: ['dibujáis', 'pintáis', 'ilustráis', 'decoráis'] },
+            { p1: 'ellos', v1: ['investigan', 'resumen', 'redactan', 'explican'], p2: 'nosotras', v2: ['dibujamos', 'pintamos', 'ilustramos', 'decoramos'] }
+          ]);
+          const obj = gPick(LEX.drawables);
+          const det = gDetForm(LEX.detsInd, obj.g, 's');
+          tokens = [[pair.p1, 'pro'], [gPick(pair.v1), 'ver'], ['muy', 'adv'], ['bien', 'adv'], ['y', 'conj'], [pair.p2, 'pro'], [gPick(pair.v2), 'ver'], [det, 'det'], [obj.s, 'sus']];
+        } else if (p === 5) {
+          // El museo de Teruel guarda unos fósiles antiguos.
+          const bld = gPick(LEX.buildings);
+          const det1 = gDetForm(gPick([LEX.detsDef, LEX.detsDem[0], LEX.detsDem[2]]), bld.g, 's');
+          const city = gPick(LEX.properCities);
+          const item = gPick([
+            { p: 'fósiles', g: 'm', adjs: ['antiguos', 'enormes', 'raros', 'interesantes'] },
+            { p: 'mapas', g: 'm', adjs: ['antiguos', 'grandes', 'detallados', 'valiosos'] },
+            { p: 'libros', g: 'm', adjs: ['antiguos', 'interesantes', 'ilustrados', 'nuevos'] },
+            { p: 'cuadros', g: 'm', adjs: ['coloridos', 'antiguos', 'enormes', 'modernos'] },
+            { p: 'monedas', g: 'f', adjs: ['antiguas', 'doradas', 'pequeñas', 'valiosas'] },
+            { p: 'cartas', g: 'f', adjs: ['antiguas', 'misteriosas', 'largas', 'interesantes'] }
+          ]);
+          const det2 = gPick([gDetForm(LEX.detsInd, item.g, 'p'), gPick(LEX.detsPlQuant)[item.g === 'f' ? 1 : 0]]);
+          const v = gPick(['guarda', 'conserva', 'expone', 'muestra']);
+          tokens = [[det1, 'det'], [bld.s, 'sus'], ['de', 'prep'], [city, 'sus'], [v, 'ver'], [det2, 'det'], [item.p, 'sus'], [gPick(item.adjs), 'adj']];
+        } else {
+          // Vosotros descubristeis un puente antiguo en Calatayud.
+          const subj = gPick([
+            { w: 'vosotros', v: ['descubristeis', 'visitasteis', 'fotografiasteis', 'explorasteis'] },
+            { w: 'vosotras', v: ['descubristeis', 'visitasteis', 'fotografiasteis', 'explorasteis'] },
+            { w: 'nosotros', v: ['descubrimos', 'visitamos', 'fotografiamos', 'exploramos'] },
+            { w: 'ellos', v: ['descubrieron', 'visitaron', 'fotografiaron', 'exploraron'] },
+            { w: 'ellas', v: ['descubrieron', 'visitaron', 'fotografiaron', 'exploraron'] },
+            { w: 'tú', v: ['descubriste', 'visitaste', 'fotografiaste', 'exploraste'] },
+            { w: 'yo', v: ['descubrí', 'visité', 'fotografié', 'exploré'] }
+          ]);
+          const place = gPick([...LEX.buildings, { s: 'puente', g: 'm' }, { s: 'sendero', g: 'm' }, { s: 'huerto', g: 'm' }]);
+          const det = gDetForm(gPick([LEX.detsInd, LEX.detsDem[2]]), place.g, 's');
+          const adj = gInflect(gPick(LEX.adjBuilding), place.g, 's');
+          const loc = gPick(LEX.properPlacesPrep);
+          tokens = [[subj.w, 'pro'], [gPick(subj.v), 'ver'], [det, 'det'], [place.s, 'sus'], [adj, 'adj'], [loc[0], 'prep'], [loc[1], 'sus']];
+        }
+      }
+
+      tokens = gCapTokens(tokens);
+      return {
+        target,
+        tokens,
+        hint: buildDetectHint(tokens, target)
+      };
+    }
+
+    // ---- TAB 2 GENERATOR: CLASSIFY ----
+    const CLASSIFY_POOLS = {
+      sus: {
+        inicial: [
+          ['lápiz', 'una cosa'], ['perro', 'un animal'], ['manzana', 'una fruta'], ['colegio', 'un lugar'],
+          ['sol', 'un astro'], ['gato', 'un animal'], ['mesa', 'una cosa'], ['mochila', 'una cosa'],
+          ['cuento', 'una cosa'], ['árbol', 'una planta'], ['casa', 'un lugar'], ['nube', 'algo del cielo'],
+          ['flor', 'una planta'], ['pelota', 'una cosa'], ['libro', 'una cosa'], ['patio', 'un lugar'],
+          ['pera', 'una fruta'], ['estrella', 'algo del cielo'], ['puerta', 'una cosa'], ['silla', 'una cosa'],
+          ['tortuga', 'un animal'], ['conejo', 'un animal'], ['abuelo', 'una persona'], ['niña', 'una persona'],
+          ['río', 'un lugar'], ['playa', 'un lugar'], ['zapato', 'una cosa'], ['sombrero', 'una cosa'],
+          ['guitarra', 'una cosa'], ['ventana', 'una cosa']
+        ],
+        '3': [
+          ['árbol', 'una planta'], ['cuaderno', 'una cosa'], ['Zaragoza', 'una ciudad'], ['cesta', 'una cosa'],
+          ['nube', 'algo del cielo'], ['biblioteca', 'un lugar'], ['estuche', 'una cosa'], ['mariposa', 'un animal'],
+          ['Alhama', 'un pueblo'], ['bicicleta', 'una cosa'], ['montaña', 'un lugar'], ['carpeta', 'una cosa'],
+          ['maestra', 'una persona'], ['calendario', 'una cosa'], ['cereza', 'una fruta'], ['bosque', 'un lugar'],
+          ['ardilla', 'un animal'], ['brújula', 'una cosa'], ['paraguas', 'una cosa'], ['huerto', 'un lugar'],
+          ['linterna', 'una cosa'], ['pizarra', 'una cosa'], ['golondrina', 'un animal'], ['barco', 'un transporte'],
+          ['puente', 'una construcción'], ['castillo', 'un edificio'], ['semilla', 'una parte de la planta'], ['comarca', 'un lugar'],
+          ['poema', 'un texto'], ['canción', 'una obra musical'], ['mural', 'una cosa'], ['ventana', 'una cosa']
+        ],
+        '4': [
+          ['puente', 'una construcción'], ['música', 'un arte'], ['castillo', 'un edificio'], ['montaña', 'un lugar'],
+          ['carta', 'una cosa'], ['Aljafería', 'un monumento'], ['Pirineo', 'una cordillera'], ['telescopio', 'un instrumento'],
+          ['diccionario', 'un libro'], ['fósil', 'un resto antiguo'], ['Teruel', 'una ciudad'], ['Huesca', 'una ciudad'],
+          ['Calatayud', 'una ciudad'], ['astronauta', 'una persona'], ['orquesta', 'un grupo musical'], ['cordillera', 'un relieve'],
+          ['dinosaurio', 'un animal prehistórico'], ['planeta', 'un astro'], ['volcán', 'un lugar'], ['desierto', 'un paisaje'],
+          ['receta', 'un texto'], ['leyenda', 'una historia'], ['cometa', 'un objeto o astro'], ['lámpara', 'una cosa'],
+          ['cascada', 'un lugar'], ['pincel', 'una herramienta'], ['sendero', 'un camino'], ['glaciar', 'un lugar'],
+          ['horizonte', 'un lugar'], ['balanza', 'una herramienta'], ['estación', 'un lugar'], ['biblioteca', 'un lugar']
+        ]
+      },
+      adj: {
+        inicial: [
+          ['bonito', 'dice cómo es'], ['rápido', 'dice cómo es'], ['roja', 'dice de qué color es'], ['alegre', 'dice cómo está'],
+          ['caliente', 'dice cómo está'], ['grande', 'dice su tamaño'], ['pequeño', 'dice su tamaño'], ['suave', 'dice cómo se nota'],
+          ['dulce', 'dice cómo sabe'], ['verde', 'dice su color'], ['azul', 'dice su color'], ['blanca', 'dice su color'],
+          ['negra', 'dice su color'], ['amarillo', 'dice su color'], ['feliz', 'dice cómo está'], ['triste', 'dice cómo está'],
+          ['lento', 'dice cómo va'], ['fuerte', 'dice cómo es'], ['tierno', 'dice cómo es'], ['contento', 'dice cómo está'],
+          ['enorme', 'dice su tamaño'], ['redondo', 'dice su forma'], ['jugoso', 'dice cómo está'], ['simpático', 'dice cómo es'],
+          ['largo', 'dice su tamaño'], ['bonita', 'dice cómo es'], ['nueva', 'dice cómo es'], ['sabrosa', 'dice cómo sabe']
+        ],
+        '3': [
+          ['verde', 'dice su color'], ['antigua', 'dice cómo es'], ['pesado', 'dice cómo es'], ['blanca', 'dice su color'],
+          ['ligera', 'dice cómo es'], ['brillante', 'dice cómo es'], ['valiente', 'dice cómo es'], ['amable', 'dice cómo es'],
+          ['tranquilo', 'dice cómo es'], ['divertida', 'dice cómo es'], ['curioso', 'dice cómo es'], ['luminoso', 'dice cómo es'],
+          ['silenciosa', 'dice cómo es'], ['moderno', 'dice cómo es'], ['cariñosa', 'dice cómo es'], ['veloz', 'dice cómo es'],
+          ['salado', 'dice cómo sabe'], ['húmeda', 'dice cómo está'], ['soleado', 'dice cómo está'], ['nublado', 'dice cómo está'],
+          ['madura', 'dice cómo está'], ['espacioso', 'dice cómo es'], ['generosa', 'dice cómo es'], ['atento', 'dice cómo está'],
+          ['enormes', 'dice su tamaño'], ['alegres', 'dice cómo están'], ['rápidas', 'dice cómo son'], ['frescas', 'dice cómo están']
+        ],
+        '4': [
+          ['largo', 'dice cómo es'], ['suave', 'dice cómo es'], ['enorme', 'dice su tamaño'], ['nevada', 'dice cómo está'],
+          ['divertida', 'dice cómo es'], ['interesante', 'dice cómo es'], ['misterioso', 'dice cómo es'], ['creativa', 'dice cómo es'],
+          ['inteligente', 'dice cómo es'], ['responsable', 'dice cómo es'], ['caudaloso', 'dice cómo es'], ['espectacular', 'dice cómo es'],
+          ['silencioso', 'dice cómo es'], ['luminosa', 'dice cómo es'], ['antiguas', 'dice cómo son'], ['valientes', 'dice cómo son'],
+          ['amables', 'dice cómo son'], ['tranquilas', 'dice cómo están'], ['curiosas', 'dice cómo son'], ['modernas', 'dice cómo son'],
+          ['fragante', 'dice cómo huele'], ['inmenso', 'dice su tamaño'], ['resbaladizo', 'dice cómo está'], ['brillantes', 'dice cómo son'],
+          ['sabrosas', 'dice cómo saben'], ['ligeros', 'dice cómo son'], ['espaciosa', 'dice cómo es'], ['orgulloso', 'dice cómo está']
+        ]
+      },
+      ver: {
+        inicial: [
+          ['salta', 'es una acción'], ['corre', 'es una acción'], ['come', 'es una acción'], ['juega', 'es una acción'],
+          ['brilla', 'es una acción'], ['duerme', 'es una acción'], ['canta', 'es una acción'], ['baila', 'es una acción'],
+          ['pinta', 'es una acción'], ['lee', 'es una acción'], ['escribe', 'es una acción'], ['camina', 'es una acción'],
+          ['nada', 'es una acción'], ['vuela', 'es una acción'], ['ríe', 'es una acción'], ['sube', 'es una acción'],
+          ['abre', 'es una acción'], ['cierra', 'es una acción'], ['mira', 'es una acción'], ['escucha', 'es una acción'],
+          ['dibuja', 'es una acción'], ['sopla', 'es una acción'], ['crece', 'es una acción'], ['bebe', 'es una acción'],
+          ['habla', 'es una acción'], ['busca', 'es una acción']
+        ],
+        '3': [
+          ['crece', 'es una acción'], ['escribe', 'es una acción'], ['viajan', 'es una acción'], ['llevamos', 'es una acción'],
+          ['flota', 'es una acción'], ['dibujan', 'es una acción'], ['recortan', 'es una acción'], ['paseamos', 'es una acción'],
+          ['leemos', 'es una acción'], ['pintamos', 'es una acción'], ['cantan', 'es una acción'], ['corren', 'es una acción'],
+          ['saltan', 'es una acción'], ['comemos', 'es una acción'], ['estudian', 'es una acción'], ['aprenden', 'es una acción'],
+          ['construyen', 'es una acción'], ['preparan', 'es una acción'], ['visitan', 'es una acción'], ['comparten', 'es una acción'],
+          ['recogen', 'es una acción'], ['plantamos', 'es una acción'], ['abrimos', 'es una acción'], ['cerramos', 'es una acción'],
+          ['ayudan', 'es una acción'], ['explican', 'es una acción'], ['preguntan', 'es una acción'], ['responden', 'es una acción']
+        ],
+        '4': [
+          ['cruzamos', 'es una acción'], ['escuchan', 'es una acción'], ['descubrí', 'es una acción'], ['subiréis', 'es una acción'],
+          ['leyó', 'es una acción'], ['escribimos', 'es una acción'], ['viajarán', 'es una acción'], ['aprendisteis', 'es una acción'],
+          ['construyó', 'es una acción'], ['explicaremos', 'es una acción'], ['recorrimos', 'es una acción'], ['dibujarán', 'es una acción'],
+          ['observábamos', 'es una acción'], ['investigan', 'es una acción'], ['resolviste', 'es una acción'], ['compartiremos', 'es una acción'],
+          ['celebraron', 'es una acción'], ['inventamos', 'es una acción'], ['imaginaban', 'es una acción'], ['encontrarás', 'es una acción'],
+          ['visitasteis', 'es una acción'], ['preparábamos', 'es una acción'], ['recogieron', 'es una acción'], ['conseguiremos', 'es una acción'],
+          ['entrenaban', 'es una acción'], ['tradujo', 'es una acción'], ['diseñaron', 'es una acción'], ['organizarán', 'es una acción']
+        ]
+      },
+      det: {
+        '3': [
+          ['aquel', 'determinante demostrativo'], ['mi', 'determinante posesivo'], ['las', 'determinante artículo'],
+          ['tres', 'determinante numeral'], ['esta', 'determinante demostrativo'], ['el', 'determinante artículo'],
+          ['la', 'determinante artículo'], ['los', 'determinante artículo'], ['un', 'determinante artículo'],
+          ['una', 'determinante artículo'], ['unos', 'determinante artículo'], ['unas', 'determinante artículo'],
+          ['este', 'determinante demostrativo'], ['estos', 'determinante demostrativo'], ['estas', 'determinante demostrativo'],
+          ['ese', 'determinante demostrativo'], ['esa', 'determinante demostrativo'], ['aquella', 'determinante demostrativo'],
+          ['mis', 'determinante posesivo'], ['tu', 'determinante posesivo'], ['su', 'determinante posesivo'],
+          ['nuestro', 'determinante posesivo'], ['nuestra', 'determinante posesivo'], ['dos', 'determinante numeral'],
+          ['cuatro', 'determinante numeral'], ['cinco', 'determinante numeral'], ['muchos', 'determinante indefinido'],
+          ['varias', 'determinante indefinido']
+        ],
+        '4': [
+          ['ese', 'determinante demostrativo'], ['nuestra', 'determinante posesivo'], ['unos', 'determinante artículo'],
+          ['aquella', 'determinante demostrativo'], ['varias', 'determinante indefinido'], ['aquel', 'determinante demostrativo'],
+          ['aquellos', 'determinante demostrativo'], ['aquellas', 'determinante demostrativo'], ['este', 'determinante demostrativo'],
+          ['esta', 'determinante demostrativo'], ['estos', 'determinante demostrativo'], ['estas', 'determinante demostrativo'],
+          ['esos', 'determinante demostrativo'], ['esas', 'determinante demostrativo'], ['mi', 'determinante posesivo'],
+          ['mis', 'determinante posesivo'], ['nuestro', 'determinante posesivo'], ['nuestros', 'determinante posesivo'],
+          ['vuestra', 'determinante posesivo'], ['vuestros', 'determinante posesivo'], ['tres', 'determinante numeral'],
+          ['cuatro', 'determinante numeral'], ['cinco', 'determinante numeral'], ['seis', 'determinante numeral'],
+          ['algunos', 'determinante indefinido'], ['algunas', 'determinante indefinido'], ['muchos', 'determinante indefinido'],
+          ['muchas', 'determinante indefinido'], ['bastantes', 'determinante indefinido']
+        ]
+      },
+      pro: {
+        '4': [
+          ['yo', 'pronombre personal'], ['tú', 'pronombre personal'], ['él', 'pronombre personal'],
+          ['ella', 'pronombre personal'], ['nosotros', 'pronombre personal'], ['nosotras', 'pronombre personal'],
+          ['vosotros', 'pronombre personal'], ['vosotras', 'pronombre personal'], ['ellos', 'pronombre personal'],
+          ['ellas', 'pronombre personal'], ['ustedes', 'pronombre personal']
+        ]
+      }
+    };
+
+    function genClassifyOne(level) {
+      const cats = GEN_LEVEL_CATS[level];
+      // Balanced 4–6 words per round: inicial -> 4, '3' -> 4 or 5, '4' -> 5 or 6
+      const targetLen = level === 'inicial' ? 4 : (level === '3' ? gPick([4, 5]) : gPick([5, 6]));
+      const chosenCats = [...cats];
+      while (chosenCats.length < targetLen) {
+        chosenCats.push(gPick(cats));
+      }
+      const picked = [];
+      const seenNorm = new Set();
+      for (const cat of chosenCats) {
+        const pool = CLASSIFY_POOLS[cat][level];
+        let cand = gPick(pool);
+        let tries = 0;
+        while (seenNorm.has(gStripAccents(cand[0])) && tries < 25) {
+          cand = gPick(pool);
+          tries++;
+        }
+        seenNorm.add(gStripAccents(cand[0]));
+        picked.push({ word: cand[0], cat, desc: cand[1] });
+      }
+      const hintParts = picked.slice(0, 3).map(p => `«${p.word}» (${p.desc})`);
+      return {
+        words: picked.map(p => [p.word, p.cat]),
+        hint: `Pista: ${hintParts.join('; ')}.`
+      };
+    }
+
+    // ---- TAB 3 GENERATOR: AGREE ----
+    function genAgreeOne(level, familyIdx) {
+      if (level === 'inicial') {
+        const fam = familyIdx % 4;
+        if (fam === 0) {
+          // La gata ___ duerme en el sofá. (4-form adj, 3 options)
+          const animal = gPick(LEX.animals);
+          const n = gPick(['s', 'p']);
+          const det = gCap(gDetForm(gPick([LEX.detsDef, LEX.detsInd]), animal.g, n));
+          const adjForms = gPick([
+            ['blanco', 'blanca', 'blancos', 'blancas'],
+            ['negro', 'negra', 'negros', 'negras'],
+            ['pequeño', 'pequeña', 'pequeños', 'pequeñas'],
+            ['rápido', 'rápida', 'rápidos', 'rápidas'],
+            ['simpático', 'simpática', 'simpáticos', 'simpáticas'],
+            ['tranquilo', 'tranquila', 'tranquilos', 'tranquilas'],
+            ['curioso', 'curiosa', 'curiosos', 'curiosas'],
+            ['bonito', 'bonita', 'bonitos', 'bonitas']
+          ]);
+          const correct = gInflect(adjForms, animal.g, n);
+          const wrongG = gInflect(adjForms, animal.g === 'm' ? 'f' : 'm', n);
+          const wrongN = gInflect(adjForms, animal.g, n === 's' ? 'p' : 's');
+          const pred = gPick([
+            ['duerme en el sofá.', 'duermen en el sofá.'],
+            ['corre por el parque.', 'corren por el parque.'],
+            ['salta en el patio.', 'saltan en el patio.'],
+            ['pasea por el jardín.', 'pasean por el jardín.'],
+            ['juega en el campo.', 'juegan en el campo.'],
+            ['descansa bajo el árbol.', 'descansan bajo el árbol.']
+          ])[n === 'p' ? 1 : 0];
+          const subj = `${det} ${gNounForm(animal, n)}`;
+          const gTxt = animal.g === 'm' ? 'masculino' : 'femenino';
+          const nTxt = n === 's' ? 'singular' : 'plural';
+          return {
+            before: subj,
+            after: pred,
+            correct,
+            options: [correct, wrongG, wrongN],
+            cue: `«${subj}» es ${gTxt} · ${nTxt}`,
+            hint: `Como «${gNounForm(animal, n)}» es ${gTxt} ${nTxt}, concuerda con «${correct}».`
+          };
+        } else if (fam === 1) {
+          // El niño ___ un libro nuevo. (verb sg/pl, 2 options)
+          const person = gPick(LEX.people.slice(0, 8));
+          const n = gPick(['s', 'p']);
+          const det = gCap(gDetForm(LEX.detsDef, person.g, n));
+          const action = gPick([
+            { sg: 'lee', pl: 'leen', after: 'un cuento bonito.' },
+            { sg: 'pinta', pl: 'pintan', after: 'un sol amarillo.' },
+            { sg: 'salta', pl: 'saltan', after: 'a la comba en el patio.' },
+            { sg: 'escribe', pl: 'escriben', after: 'en el cuaderno.' },
+            { sg: 'come', pl: 'comen', after: 'una manzana roja.' },
+            { sg: 'canta', pl: 'cantan', after: 'una canción alegre.' },
+            { sg: 'dibuja', pl: 'dibujan', after: 'una casa grande.' },
+            { sg: 'juega', pl: 'juegan', after: 'con la pelota.' }
+          ]);
+          const correct = n === 'p' ? action.pl : action.sg;
+          const wrong = n === 'p' ? action.sg : action.pl;
+          const subj = `${det} ${gNounForm(person, n)}`;
+          return {
+            before: subj,
+            after: action.after,
+            correct,
+            options: [correct, wrong],
+            cue: `«${subj}» es ${n === 's' ? 'singular (1 persona)' : 'plural (varias personas)'}`,
+            hint: n === 's' ? `Solo hay una persona → ${correct}.` : `Son varias personas → ${correct}.`
+          };
+        } else if (fam === 2) {
+          // Un coche ___ pasa por la calle. (2-form adj sg/pl)
+          const item = gPick([
+            { s: 'coche', p: 'coches', g: 'm', pred: ['pasa por la calle.', 'pasan por la calle.'], adjs: [['azul','azules'], ['verde','verdes'], ['grande','grandes'], ['brillante','brillantes']] },
+            { s: 'flor', p: 'flores', g: 'f', pred: ['crece en el jardín.', 'crecen en el jardín.'], adjs: [['azul','azules'], ['grande','grandes'], ['suave','suaves'], ['alegre','alegres']] },
+            { s: 'pera', p: 'peras', g: 'f', pred: ['está en la cesta.', 'están en la cesta.'], adjs: [['dulce','dulces'], ['verde','verdes'], ['grande','grandes'], ['suave','suaves']] },
+            { s: 'pájaro', p: 'pájaros', g: 'm', pred: ['canta en el árbol.', 'cantan en el árbol.'], adjs: [['azul','azules'], ['verde','verdes'], ['alegre','alegres'], ['grande','grandes']] },
+            { s: 'nube', p: 'nubes', g: 'f', pred: ['flota en el cielo.', 'flotan en el cielo.'], adjs: [['grande','grandes'], ['suave','suaves'], ['enorme','enormes'], ['brillante','brillantes']] },
+            { s: 'mochila', p: 'mochilas', g: 'f', pred: ['está en la clase.', 'están en la clase.'], adjs: [['azul','azules'], ['verde','verdes'], ['grande','grandes'], ['resistente','resistentes']] }
+          ]);
+          const n = gPick(['s', 'p']);
+          const det = gCap(gDetForm(gPick([LEX.detsDef, LEX.detsInd]), item.g, n));
+          const adj = gPick(item.adjs);
+          const correct = n === 'p' ? adj[1] : adj[0];
+          const wrong = n === 'p' ? adj[0] : adj[1];
+          const subj = `${det} ${gNounForm(item, n)}`;
+          return {
+            before: subj,
+            after: item.pred[n === 'p' ? 1 : 0],
+            correct,
+            options: [correct, wrong],
+            cue: `«${subj}» es ${n === 's' ? 'singular (uno)' : 'plural (varios)'}`,
+            hint: n === 's' ? `Es singular → ${correct}.` : `Son varios (plural) → ${correct}.`
+          };
+        } else {
+          // ___ manzana roja está en la mesa. (El/La/Los/Las or Un/Una/Unos/Unas)
+          const item = gPick([
+            { s: 'manzana', p: 'manzanas', g: 'f', adj: ['roja','rojas'], pred: ['está en la mesa.', 'están en la mesa.'] },
+            { s: 'libro', p: 'libros', g: 'm', adj: ['nuevo','nuevos'], pred: ['está en la estantería.', 'están en la estantería.'] },
+            { s: 'gato', p: 'gatos', g: 'm', adj: ['blanco','blancos'], pred: ['duerme en la alfombra.', 'duermen en la alfombra.'] },
+            { s: 'estrella', p: 'estrellas', g: 'f', adj: ['dorada','doradas'], pred: ['brilla en el cielo.', 'brillan en el cielo.'] },
+            { s: 'árbol', p: 'árboles', g: 'm', adj: ['alto','altos'], pred: ['da sombra en el patio.', 'dan sombra en el patio.'] },
+            { s: 'casa', p: 'casas', g: 'f', adj: ['bonita','bonitas'], pred: ['tiene un jardín.', 'tienen un jardín.'] },
+            { s: 'flor', p: 'flores', g: 'f', adj: ['amarilla','amarillas'], pred: ['huele muy bien.', 'huelen muy bien.'] },
+            { s: 'cuaderno', p: 'cuadernos', g: 'm', adj: ['limpio','limpios'], pred: ['está sobre el pupitre.', 'están sobre el pupitre.'] }
+          ]);
+          const n = gPick(['s', 'p']);
+          const detSet = gPick([LEX.detsDef, LEX.detsInd]);
+          const correct = gCap(gDetForm(detSet, item.g, n));
+          const wrongG = gCap(gDetForm(detSet, item.g === 'm' ? 'f' : 'm', n));
+          const wrongN = gCap(gDetForm(detSet, item.g, n === 's' ? 'p' : 's'));
+          const nounW = gNounForm(item, n);
+          const gTxt = item.g === 'm' ? 'masculino' : 'femenino';
+          const nTxt = n === 's' ? 'singular' : 'plural';
+          return {
+            before: '',
+            after: `${nounW} ${item.adj[n === 'p' ? 1 : 0]} ${item.pred[n === 'p' ? 1 : 0]}`,
+            correct,
+            options: [correct, wrongG, wrongN],
+            cue: `«${nounW}» es ${gTxt} · ${nTxt}`,
+            hint: `Como «${nounW}» es ${gTxt} ${nTxt}, el determinante correcto es «${correct}».`
+          };
+        }
+      } else if (level === '3') {
+        const fam = familyIdx % 5;
+        if (fam === 0) {
+          // Estas mochilas ___ son de la clase de 3.º. (4 options)
+          const obj = gPick(LEX.schoolItems);
+          const n = gPick(['s', 'p']);
+          const det = gCap(gDetForm(gPick(LEX.detsDem), obj.g, n));
+          const adjForms = gPick(LEX.adj4FormObject);
+          const correct = gInflect(adjForms, obj.g, n);
+          const pred = gPick([
+            ['son de la clase de 3.º.', 'es de la clase de 3.º.'],
+            ['están en la biblioteca.', 'está en la biblioteca.'],
+            ['sirven para el taller de arte.', 'sirve para el taller de arte.'],
+            ['gustan mucho en el colegio.', 'gusta mucho en el colegio.']
+          ])[n === 'p' ? 0 : 1];
+          const gTxt = obj.g === 'm' ? 'masculino' : 'femenino';
+          const nTxt = n === 's' ? 'singular' : 'plural';
+          return {
+            before: `${det} ${gNounForm(obj, n)}`,
+            after: pred,
+            correct,
+            options: [...adjForms],
+            cue: `${gTxt} · ${nTxt}`,
+            hint: `«${gNounForm(obj, n)}» está en ${gTxt} ${nTxt} → ${correct}.`
+          };
+        } else if (fam === 1) {
+          // Compound subjects & verb agreement (4 options)
+          const vEntry = gPick([
+            { forms: { '1s': 'paseo', '2s': 'paseas', '3s': 'pasea', '1p': 'paseamos', '3p': 'pasean' }, after: 'juntos por Alhama.' },
+            { forms: { '1s': 'pinto', '2s': 'pintas', '3s': 'pinta', '1p': 'pintamos', '3p': 'pintan' }, after: 'un mural sobre Aragón.' },
+            { forms: { '1s': 'leo', '2s': 'lees', '3s': 'lee', '1p': 'leemos', '3p': 'leen' }, after: 'un cuento en la biblioteca.' },
+            { forms: { '1s': 'preparo', '2s': 'preparas', '3s': 'prepara', '1p': 'preparamos', '3p': 'preparan' }, after: 'la excursión de primavera.' },
+            { forms: { '1s': 'cuido', '2s': 'cuidas', '3s': 'cuida', '1p': 'cuidamos', '3p': 'cuidan' }, after: 'las plantas del huerto escolar.' },
+            { forms: { '1s': 'escribo', '2s': 'escribes', '3s': 'escribe', '1p': 'escribimos', '3p': 'escriben' }, after: 'una carta muy divertida.' },
+            { forms: { '1s': 'recojo', '2s': 'recoges', '3s': 'recoge', '1p': 'recogemos', '3p': 'recogen' }, after: 'los materiales del taller.' }
+          ]);
+          const subjType = gPick(['3p', '1p', '3s']);
+          let before, correct, cue, hint, opts;
+          if (subjType === '3p') {
+            const n1 = gPick(LEX.namesF);
+            const second = gPick(['su abuelo', 'su abuela', 'su hermana', gPick(LEX.namesM)]);
+            before = `${n1} y ${second}`;
+            correct = vEntry.forms['3p'];
+            opts = [vEntry.forms['3p'], vEntry.forms['3s'], vEntry.forms['1s'], vEntry.forms['2s']];
+            cue = '3.ª persona · plural (ellos/as)';
+            hint = `Son dos personas («${before}» = ellos/as) → ${correct}.`;
+          } else if (subjType === '1p') {
+            const other = gPick(['Mi hermana', 'Mi hermano', 'Mi abuelo', 'Mi amiga', gPick(ALL_NAMES)]);
+            before = `${other} y yo`;
+            correct = vEntry.forms['1p'];
+            opts = [vEntry.forms['1p'], vEntry.forms['3s'], vEntry.forms['3p'], vEntry.forms['2s']];
+            cue = '1.ª persona · plural (nosotros/as)';
+            hint = `«${before}» equivale a nosotros/as → ${correct}.`;
+          } else {
+            const p = gPick(LEX.people.slice(0, 8));
+            before = `${gCap(gDetForm(LEX.detsPos[0], p.g, 's'))} ${p.s}`;
+            correct = vEntry.forms['3s'];
+            opts = [vEntry.forms['3s'], vEntry.forms['3p'], vEntry.forms['1p'], vEntry.forms['2s']];
+            cue = '3.ª persona · singular (él/ella)';
+            hint = `«${before}» es una sola persona (él/ella) → ${correct}.`;
+          }
+          const after = subjType === '3s' && vEntry.after.startsWith('juntos ') ? 'por las calles de Alhama.' : vEntry.after;
+          return { before, after, correct, options: opts, cue, hint };
+        } else if (fam === 2) {
+          // ___ árboles del patio dan buena sombra. (Initial demonstrative, 4 options)
+          const item = gPick([
+            { s: 'árbol', p: 'árboles', g: 'm', after: ['del patio da buena sombra.', 'del patio dan buena sombra.'] },
+            { s: 'flor', p: 'flores', g: 'f', after: ['del huerto huele muy bien.', 'del huerto huelen muy bien.'] },
+            { s: 'cuento', p: 'cuentos', g: 'm', after: ['de la biblioteca es muy divertido.', 'de la biblioteca son muy divertidos.'] },
+            { s: 'montaña', p: 'montañas', g: 'f', after: ['del fondo tiene nieve.', 'del fondo tienen nieve.'] },
+            { s: 'puente', p: 'puentes', g: 'm', after: ['cruza el río con firmeza.', 'cruzan el río con firmeza.'] },
+            { s: 'ventana', p: 'ventanas', g: 'f', after: ['de la clase deja entrar luz.', 'de la clase dejan entrar luz.'] },
+            { s: 'camino', p: 'caminos', g: 'm', after: ['lleva hasta el parque.', 'llevan hasta el parque.'] },
+            { s: 'carpeta', p: 'carpetas', g: 'f', after: ['guarda los dibujos de 3.º.', 'guardan los dibujos de 3.º.'] }
+          ]);
+          const n = gPick(['s', 'p']);
+          const dem = gPick(LEX.detsDem);
+          const correct = gCap(gDetForm(dem, item.g, n));
+          const opts = dem.map(gCap);
+          const nounW = gNounForm(item, n);
+          const gTxt = item.g === 'm' ? 'masculino' : 'femenino';
+          const nTxt = n === 's' ? 'singular' : 'plural';
+          return {
+            before: '',
+            after: `${nounW} ${item.after[n === 'p' ? 1 : 0]}`,
+            correct,
+            options: opts,
+            cue: `${gTxt} · ${nTxt}`,
+            hint: `«${gCap(nounW)}» es ${gTxt} ${nTxt} → ${correct}.`
+          };
+        } else if (fam === 3) {
+          // Special feminine singular with "el": el agua / el aula / el águila / el hada
+          const sp = gPick([
+            { before: 'El agua del río estaba', after: 'esta mañana.', noun: 'agua', adjs: [['frío','fría','fríos','frías'], ['limpio','limpia','limpios','limpias'], ['claro','clara','claros','claras'], ['cristalino','cristalina','cristalinos','cristalinas']] },
+            { before: 'El agua de la fuente es muy', after: 'en verano.', noun: 'agua', adjs: [['fresco','fresca','frescos','frescas'], ['rico','rica','ricos','ricas'], ['puro','pura','puros','puras'], ['limpio','limpia','limpios','limpias']] },
+            { before: 'El aula de música es muy', after: 'y acogedora.', noun: 'aula', adjs: [['luminoso','luminosa','luminosos','luminosas'], ['espacioso','espaciosa','espaciosos','espaciosas'], ['bonito','bonita','bonitos','bonitas'], ['moderno','moderna','modernos','modernas']] },
+            { before: 'El águila real volaba muy', after: 'sobre el valle.', noun: 'águila', adjs: [['rápido','rápida','rápidos','rápidas'], ['tranquilo','tranquila','tranquilos','tranquilas'], ['silencioso','silenciosa','silenciosos','silenciosas'], ['majestuoso','majestuosa','majestuosos','majestuosas']] },
+            { before: 'El hada del cuento era muy', after: 'con los viajeros.', noun: 'hada', adjs: [['generoso','generosa','generosos','generosas'], ['simpático','simpática','simpáticos','simpáticas'], ['cariñoso','cariñosa','cariñosos','cariñosas'], ['sabio','sabia','sabios','sabias']] }
+          ]);
+          const adjForms = gPick(sp.adjs);
+          const correct = adjForms[1]; // feminine singular
+          return {
+            before: sp.before,
+            after: sp.after,
+            correct,
+            options: [...adjForms],
+            cue: `«${sp.noun}» es sustantivo femenino singular`,
+            hint: `¡Ojo! Aunque decimos «el ${sp.noun}», «${sp.noun}» es femenino singular → ${correct}.`
+          };
+        } else {
+          // Comimos unas cerezas muy ___ en el recreo. (4-form food/story adj)
+          const kind = gPick(['food', 'story']);
+          if (kind === 'food') {
+            const food = gPick(LEX.foods);
+            const n = gPick(['s', 'p']);
+            const det = gDetForm(LEX.detsInd, food.g, n);
+            const adjForms = gPick([
+              ['rico', 'rica', 'ricos', 'ricas'],
+              ['fresco', 'fresca', 'frescos', 'frescas'],
+              ['sabroso', 'sabrosa', 'sabrosos', 'sabrosas'],
+              ['jugoso', 'jugosa', 'jugosos', 'jugosas'],
+              ['maduro', 'madura', 'maduros', 'maduras']
+            ]);
+            const v = gPick(['Comimos', 'Probamos', 'Llevamos', 'Compramos']);
+            const where = gPick(['en el recreo.', 'en la excursión.', 'en el mercado.', 'en casa de la abuela.']);
+            const correct = gInflect(adjForms, food.g, n);
+            const gTxt = food.g === 'm' ? 'masculino' : 'femenino';
+            const nTxt = n === 's' ? 'singular' : 'plural';
+            return {
+              before: `${v} ${det} ${gNounForm(food, n)} muy`,
+              after: where,
+              correct,
+              options: [...adjForms],
+              cue: `${gTxt} · ${nTxt}`,
+              hint: `«${gNounForm(food, n)}» es ${gTxt} ${nTxt} → ${correct}.`
+            };
+          } else {
+            const st = gPick(LEX.readables);
+            const n = gPick(['s', 'p']);
+            const det = gDetForm(LEX.detsInd, st.g, n);
+            const adjForms = gPick([
+              ['divertido', 'divertida', 'divertidos', 'divertidas'],
+              ['bonito', 'bonita', 'bonitos', 'bonitas'],
+              ['antiguo', 'antigua', 'antiguos', 'antiguas'],
+              ['misterioso', 'misteriosa', 'misteriosos', 'misteriosas'],
+              ['entretenido', 'entretenida', 'entretenidos', 'entretenidas']
+            ]);
+            const v = gPick(['Leímos', 'Escuchamos', 'Elegimos', 'Compartimos']);
+            const where = gPick(['en la biblioteca.', 'en clase de Lengua.', 'esta semana.', 'en el club de lectura.']);
+            const correct = gInflect(adjForms, st.g, n);
+            const gTxt = st.g === 'm' ? 'masculino' : 'femenino';
+            const nTxt = n === 's' ? 'singular' : 'plural';
+            return {
+              before: `${v} ${det} ${gNounForm(st, n)} muy`,
+              after: where,
+              correct,
+              options: [...adjForms],
+              cue: `${gTxt} · ${nTxt}`,
+              hint: `«${gNounForm(st, n)}» es ${gTxt} ${nTxt} → ${correct}.`
+            };
+          }
+        }
+      } else {
+        // Level 4: 6 agreement families
+        const fam = familyIdx % 6;
+        if (fam === 0) {
+          // Los puentes ___ cruzan el río Ebro. (4-form adj)
+          const item = gPick([
+            { s: 'puente', p: 'puentes', g: 'm', after: ['cruza el río Ebro.', 'cruzan el río Ebro.'] },
+            { s: 'castillo', p: 'castillos', g: 'm', after: ['se ve desde el valle.', 'se ven desde el valle.'] },
+            { s: 'sendero', p: 'senderos', g: 'm', after: ['rodea el Pirineo.', 'rodean el Pirineo.'] },
+            { s: 'montaña', p: 'montañas', g: 'f', after: ['protege la comarca.', 'protegen la comarca.'] },
+            { s: 'biblioteca', p: 'bibliotecas', g: 'f', after: ['abre sus puertas hoy.', 'abren sus puertas hoy.'] },
+            { s: 'mural', p: 'murales', g: 'm', after: ['decora el pasillo del colegio.', 'decoran el pasillo del colegio.'] },
+            { s: 'historia', p: 'historias', g: 'f', after: ['sorprende a toda la clase.', 'sorprenden a toda la clase.'] },
+            { s: 'plaza', p: 'plazas', g: 'f', after: ['reúne a los vecinos del pueblo.', 'reúnen a los vecinos del pueblo.'] }
+          ]);
+          const n = gPick(['s', 'p']);
+          const det = gCap(gDetForm(gPick([LEX.detsDef, LEX.detsDem[2]]), item.g, n));
+          const adjForms = gPick([
+            ['antiguo', 'antigua', 'antiguos', 'antiguas'],
+            ['hermoso', 'hermosa', 'hermosos', 'hermosas'],
+            ['famoso', 'famosa', 'famosos', 'famosas'],
+            ['moderno', 'moderna', 'modernos', 'modernas'],
+            ['luminoso', 'luminosa', 'luminosos', 'luminosas'],
+            ['tranquilo', 'tranquila', 'tranquilos', 'tranquilas']
+          ]);
+          const correct = gInflect(adjForms, item.g, n);
+          const gTxt = item.g === 'm' ? 'masculino' : 'femenino';
+          const nTxt = n === 's' ? 'singular' : 'plural';
+          return {
+            before: `${det} ${gNounForm(item, n)}`,
+            after: item.after[n === 'p' ? 1 : 0],
+            correct,
+            options: [...adjForms],
+            cue: `${gTxt} · ${nTxt}`,
+            hint: `«${gCap(gNounForm(item, n))}» es ${gTxt} ${nTxt} → ${correct}.`
+          };
+        } else if (fam === 1) {
+          // Pronoun + conjugated verb (past/future/present, 4 options)
+          const verbBank = gPick([
+            {
+              after: 'muy bien el mapa de Huesca.',
+              forms: { yo: 'expliqué', tú: 'explicaste', él: 'explicó', nosotros: 'explicamos', vosotros: 'explicasteis', ellos: 'explicaron' }
+            },
+            {
+              after: 'el museo de Teruel la semana pasada.',
+              forms: { yo: 'visité', tú: 'visitaste', él: 'visitó', nosotros: 'visitamos', vosotros: 'visitasteis', ellos: 'visitaron' }
+            },
+            {
+              after: 'una redacción sobre el río Ebro.',
+              forms: { yo: 'escribí', tú: 'escribiste', él: 'escribió', nosotros: 'escribimos', vosotros: 'escribisteis', ellos: 'escribieron' }
+            },
+            {
+              after: 'los problemas de fracciones sin error.',
+              forms: { yo: 'resolví', tú: 'resolviste', él: 'resolvió', nosotros: 'resolvimos', vosotros: 'resolvisteis', ellos: 'resolvieron' }
+            },
+            {
+              after: 'el proyecto de Ciencias el próximo lunes.',
+              forms: { yo: 'presentaré', tú: 'presentarás', él: 'presentará', nosotros: 'presentaremos', vosotros: 'presentaréis', ellos: 'presentarán' }
+            },
+            {
+              after: 'varios cuentos de la biblioteca mañana.',
+              forms: { yo: 'leeré', tú: 'leerás', él: 'leerá', nosotros: 'leeremos', vosotros: 'leeréis', ellos: 'leerán' }
+            },
+            {
+              after: 'el puente de piedra durante la excursión.',
+              forms: { yo: 'crucé', tú: 'cruzaste', él: 'cruzó', nosotros: 'cruzamos', vosotros: 'cruzasteis', ellos: 'cruzaron' }
+            }
+          ]);
+          const proChoice = gPick([
+            { label: 'Vosotros', key: 'vosotros', cue: '2.ª persona · plural (vosotros)' },
+            { label: 'Vosotras', key: 'vosotros', cue: '2.ª persona · plural (vosotras)' },
+            { label: 'Nosotros', key: 'nosotros', cue: '1.ª persona · plural (nosotros)' },
+            { label: 'Nosotras', key: 'nosotros', cue: '1.ª persona · plural (nosotras)' },
+            { label: 'Tú', key: 'tú', cue: '2.ª persona · singular (tú)' },
+            { label: 'Ellas', key: 'ellos', cue: '3.ª persona · plural (ellas)' },
+            { label: 'Ellos', key: 'ellos', cue: '3.ª persona · plural (ellos)' },
+            { label: 'Ella', key: 'él', cue: '3.ª persona · singular (ella)' }
+          ]);
+          const correct = verbBank.forms[proChoice.key];
+          const otherKeys = gShuffle(Object.keys(verbBank.forms).filter(k => k !== proChoice.key)).slice(0, 3);
+          const opts = [correct, ...otherKeys.map(k => verbBank.forms[k])];
+          return {
+            before: proChoice.label,
+            after: verbBank.after,
+            correct,
+            options: opts,
+            cue: proChoice.cue,
+            hint: `Con el pronombre «${proChoice.label.toLowerCase()}» el verbo concuerda así: ${correct}.`
+          };
+        } else if (fam === 2) {
+          // Ellas estaban muy ___ con el resultado del taller. (4-form adj)
+          const subj = gPick([
+            { w: 'Ellas', v: 'estaban', g: 'f', n: 'p' },
+            { w: 'Ellos', v: 'estaban', g: 'm', n: 'p' },
+            { w: 'Nosotras', v: 'estábamos', g: 'f', n: 'p' },
+            { w: 'Nosotros', v: 'estábamos', g: 'm', n: 'p' },
+            { w: 'Vosotras', v: 'estabais', g: 'f', n: 'p' },
+            { w: 'Vosotros', v: 'estabais', g: 'm', n: 'p' },
+            { w: 'Ella', v: 'estaba', g: 'f', n: 's' },
+            { w: 'Él', v: 'estaba', g: 'm', n: 's' }
+          ]);
+          const adjForms = gPick(LEX.adj4FormPerson);
+          const correct = gInflect(adjForms, subj.g, subj.n);
+          const reason = gPick([
+            'con el resultado del taller.',
+            'por la excursión a Zaragoza.',
+            'durante la obra de teatro.',
+            'con el mural de Aragón.',
+            'en la visita al museo.',
+            'al terminar el reto de lectura.'
+          ]);
+          const gTxt = subj.g === 'm' ? 'masculino' : 'femenino';
+          const nTxt = subj.n === 's' ? 'singular' : 'plural';
+          return {
+            before: `${subj.w} ${subj.v} muy`,
+            after: reason,
+            correct,
+            options: [...adjForms],
+            cue: `${gTxt} · ${nTxt}`,
+            hint: `El pronombre «${subj.w.toLowerCase()}» es ${gTxt} ${nTxt} → ${correct}.`
+          };
+        } else if (fam === 3) {
+          // Stressed a-/ha- article agreement (singular -> El, plural -> Las)
+          const entry = gPick([
+            { s: 'águila real', p: 'águilas reales', vs: 'vuela alto sobre el Pirineo.', vp: 'vuelan alto sobre el Pirineo.' },
+            { s: 'agua fría', p: 'aguas frías', vs: 'baja rápida por el río.', vp: 'bajan rápidas por el río.' },
+            { s: 'aula nueva', p: 'aulas nuevas', vs: 'tiene mucha luz natural.', vp: 'tienen mucha luz natural.' },
+            { s: 'hada buena', p: 'hadas buenas', vs: 'aparece al final del cuento.', vp: 'aparecen al final del cuento.' },
+            { s: 'ala izquierda', p: 'alas extendidas', vs: 'del avión brilla al sol.', vp: 'del pájaro brillan al sol.' }
+          ]);
+          const n = gPick(['s', 'p']);
+          const correct = n === 's' ? 'El' : 'Las';
+          return {
+            before: '',
+            after: n === 's' ? `${entry.s} ${entry.vs}` : `${entry.p} ${entry.vp}`,
+            correct,
+            options: ['El', 'La', 'Los', 'Las'],
+            cue: n === 's' ? 'artículo ante «a-» tónica en singular' : 'femenino · plural (vuelve «las»)',
+            hint: n === 's'
+              ? `Delante de un sustantivo femenino singular que empieza por «a-» tónica usamos «el»: El ${entry.s}.`
+              : `En plural no hay choque de vocales y vuelve el artículo femenino plural: Las ${entry.p}.`
+          };
+        } else if (fam === 4) {
+          // Collective nouns in singular -> 3sg verb
+          const col = gPick([
+            { subj: 'El equipo de baloncesto', v: ['entrena', 'entrenan', 'entrenamos', 'entrenas'], after: ['todos los martes.', 'en el patio del colegio.', 'con mucha energía.'] },
+            { subj: 'El grupo de teatro', v: ['ensaya', 'ensayan', 'ensayamos', 'ensayas'], after: ['la obra de fin de curso.', 'en el salón de actos.', 'cada jueves por la tarde.'] },
+            { subj: 'La clase de cuarto', v: ['prepara', 'preparan', 'preparamos', 'preparas'], after: ['una exposición sobre Aragón.', 'un cuaderno de poemas.', 'la visita a la biblioteca.'] },
+            { subj: 'El rebaño de ovejas', v: ['pasea', 'pasean', 'paseamos', 'paseas'], after: ['tranquilo por la pradera.', 'cerca del río al amanecer.', 'por el sendero del valle.'] },
+            { subj: 'La orquesta escolar', v: ['toca', 'tocan', 'tocamos', 'tocas'], after: ['una melodía muy alegre.', 'en la fiesta de primavera.', 'con instrumentos de madera.'] },
+            { subj: 'La familia de Nora', v: ['viaja', 'viajan', 'viajamos', 'viajas'], after: ['a Huesca este fin de semana.', 'al pueblo en verano.', 'en tren hasta Zaragoza.'] },
+            { subj: 'La pandilla del barrio', v: ['organiza', 'organizan', 'organizamos', 'organizas'], after: ['una carrera en el parque.', 'un intercambio de cromos.', 'un torneo de ajedrez.'] }
+          ]);
+          return {
+            before: col.subj,
+            after: gPick(col.after),
+            correct: col.v[0],
+            options: [...col.v],
+            cue: 'sustantivo colectivo en singular',
+            hint: `«${col.subj}» es un sustantivo colectivo en singular → concuerda con «${col.v[0]}».`
+          };
+        } else {
+          // Possessive + plural subject + future/past 3pl verb
+          const subj = gPick([
+            'Nuestras amigas de Calatayud',
+            'Nuestros primos de Huesca',
+            'Los alumnos de cuarto',
+            'Las vecinas de Alhama',
+            'Mis compañeros de clase',
+            'Las jugadoras del equipo',
+            'Nuestros abuelos del pueblo'
+          ]);
+          const act = gPick([
+            { opts: ['vendrán', 'vendrá', 'vendremos', 'vendrás'], after: 'el sábado a la fiesta.' },
+            { opts: ['visitarán', 'visitará', 'visitaremos', 'visitarás'], after: 'el palacio de la Aljafería.' },
+            { opts: ['participarán', 'participará', 'participaremos', 'participarás'], after: 'en el concurso de cuentos.' },
+            { opts: ['llegaron', 'llegó', 'llegamos', 'llegaste'], after: 'puntuales a la excursión.' },
+            { opts: ['trajeron', 'trajo', 'trajimos', 'trajiste'], after: 'fotos antiguas de la comarca.' },
+            { opts: ['construyeron', 'construyó', 'construimos', 'construiste'], after: 'una maqueta del puente.' }
+          ]);
+          return {
+            before: subj,
+            after: act.after,
+            correct: act.opts[0],
+            options: [...act.opts],
+            cue: '3.ª persona · plural (ellos/as)',
+            hint: `«${subj}» equivale a ellos/as (plural) → ${act.opts[0]}.`
+          };
+        }
+      }
+    }
+
+    // ---- TAB 4 GENERATOR: SENTENCE (ORDER + SUBJECT/PREDICATE) ----
+    function genSentenceOrder(level) {
+      let tokens, hint;
+      if (level === 'inicial') {
+        const p = gPick([0, 1, 2]);
+        if (p === 0) {
+          // El gato duerme en el jardín.
+          const animal = gPick(LEX.animals);
+          const n = gPick(['s', 'p']);
+          const det = gDetForm(LEX.detsDef, animal.g, n);
+          const v = gPick([['duerme', 'duermen'], ['corre', 'corren'], ['juega', 'juegan'], ['salta', 'saltan'], ['descansa', 'descansan']])[n === 'p' ? 1 : 0];
+          const pl = gPick(LEX.outdoorPlaces);
+          tokens = gAddDot(gCapTokens([[det, 'det'], [gNounForm(animal, n), 'sus'], [v, 'ver'], [pl.prep, 'prep'], [pl.det, 'det'], [pl.noun, 'sus']]));
+          hint = `Empieza por «${tokens[0][0]} ${tokens[1][0]}» y termina con el punto en «${tokens[tokens.length - 1][0]}».`;
+        } else if (p === 1) {
+          // Vera come una pera dulce.
+          const name = gPick(ALL_NAMES);
+          const kind = gPick(['food', 'read', 'draw']);
+          let obj, adj, v;
+          if (kind === 'food') {
+            obj = gPick(LEX.foods);
+            adj = gInflect(gPick(LEX.adjFood), obj.g, 's');
+            v = gPick(['come', 'prepara', 'lleva']);
+          } else if (kind === 'read') {
+            obj = gPick(LEX.readables);
+            adj = gInflect(gPick(LEX.adjStory), obj.g, 's');
+            v = gPick(['lee', 'escribe', 'guarda']);
+          } else {
+            obj = gPick(LEX.drawables);
+            adj = gInflect(gPick(LEX.adjObject), obj.g, 's');
+            v = gPick(['pinta', 'dibuja', 'mira']);
+          }
+          const det = gDetForm(LEX.detsInd, obj.g, 's');
+          tokens = gAddDot(gCapTokens([[name, 'sus'], [v, 'ver'], [det, 'det'], [obj.s, 'sus'], [adj, 'adj']]));
+          hint = `Primero quién (${tokens[0][0]}), luego qué hace (${tokens[1][0]}) y acaba en «${tokens[tokens.length - 1][0]}».`;
+        } else {
+          // Mi abuelo lee un libro grande.
+          const person = gPick(LEX.people.slice(0, 10));
+          const det1 = gDetForm(LEX.detsPos[0], person.g, 's');
+          const obj = gPick(LEX.readables);
+          const det2 = gDetForm(LEX.detsInd, obj.g, 's');
+          const adj = gInflect(gPick(LEX.adjStory), obj.g, 's');
+          const v = gPick(['lee', 'abre', 'busca', 'guarda', 'escribe']);
+          tokens = gAddDot(gCapTokens([[det1, 'det'], [person.s, 'sus'], [v, 'ver'], [det2, 'det'], [obj.s, 'sus'], [adj, 'adj']]));
+          hint = `Empieza por «${tokens[0][0]} ${tokens[1][0]}» y termina en «${tokens[tokens.length - 1][0]}».`;
+        }
+      } else if (level === '3') {
+        const p = gPick([0, 1, 2]);
+        if (p === 0) {
+          // La perra alegre corre por el parque.
+          const animal = gPick(LEX.animals);
+          const n = gPick(['s', 'p']);
+          const det = gDetForm(gPick([LEX.detsDef, LEX.detsDem[2]]), animal.g, n);
+          const adj = gInflect(gPick(LEX.adjAnimal), animal.g, n);
+          const v = gPick([['corre', 'corren'], ['salta', 'saltan'], ['pasea', 'pasean'], ['juega', 'juegan']])[n === 'p' ? 1 : 0];
+          const pl = gPick(LEX.outdoorPlaces);
+          tokens = gAddDot(gCapTokens([[det, 'det'], [gNounForm(animal, n), 'sus'], [adj, 'adj'], [v, 'ver'], [pl.prep, 'prep'], [pl.det, 'det'], [pl.noun, 'sus']]));
+          hint = `Empieza por «${tokens[0][0]} ${tokens[1][0]} ${tokens[2][0]}» y sigue con el verbo «${tokens[3][0]}».`;
+        } else if (p === 1) {
+          // Nuestro colegio celebra una fiesta divertida.
+          const bld = gPick(LEX.buildings);
+          const det1 = gDetForm(LEX.detsPos[1], bld.g, 's');
+          const ev = gPick([
+            { v: 'celebra', s: 'fiesta', g: 'f', adj: ['divertida', 'alegre', 'bonita', 'especial'] },
+            { v: 'organiza', s: 'excursión', g: 'f', adj: ['interesante', 'divertida', 'especial', 'nueva'] },
+            { v: 'prepara', s: 'exposición', g: 'f', adj: ['creativa', 'interesante', 'bonita', 'moderna'] },
+            { v: 'estrena', s: 'obra', g: 'f', adj: ['divertida', 'misteriosa', 'bonita', 'nueva'] },
+            { v: 'abre', s: 'sala', g: 'f', adj: ['luminosa', 'nueva', 'espaciosa', 'tranquila'] }
+          ]);
+          const det2 = gDetForm(LEX.detsInd, ev.g, 's');
+          tokens = gAddDot(gCapTokens([[det1, 'det'], [bld.s, 'sus'], [ev.v, 'ver'], [det2, 'det'], [ev.s, 'sus'], [gPick(ev.adj), 'adj']]));
+          hint = `¿Quién realiza la acción? Empieza por «${tokens[0][0]} ${tokens[1][0]}» y cierra con «${tokens[tokens.length - 1][0]}».`;
+        } else {
+          // Las estrellas brillan en el cielo oscuro.
+          const scene = gPick([
+            [['las', 'det'], ['estrellas', 'sus'], ['brillan', 'ver'], ['en', 'prep'], ['el', 'det'], ['cielo', 'sus'], [gPick(['oscuro', 'limpio', 'nocturno', 'sereno']), 'adj']],
+            [['las', 'det'], ['nubes', 'sus'], ['flotan', 'ver'], ['en', 'prep'], ['el', 'det'], ['cielo', 'sus'], [gPick(['azul', 'claro', 'luminoso', 'tranquilo']), 'adj']],
+            [['los', 'det'], ['peces', 'sus'], ['nadan', 'ver'], ['en', 'prep'], ['el', 'det'], ['río', 'sus'], [gPick(['limpio', 'claro', 'tranquilo', 'frío']), 'adj']],
+            [['las', 'det'], ['flores', 'sus'], ['crecen', 'ver'], ['en', 'prep'], ['el', 'det'], ['huerto', 'sus'], [gPick(['soleado', 'verde', 'húmedo', 'cuidado']), 'adj']],
+            [['los', 'det'], ['pájaros', 'sus'], ['cantan', 'ver'], ['en', 'prep'], ['el', 'det'], ['bosque', 'sus'], [gPick(['tranquilo', 'verde', 'silencioso', 'fresco']), 'adj']],
+            [['las', 'det'], ['barcas', 'sus'], ['navegan', 'ver'], ['por', 'prep'], ['el', 'det'], ['lago', 'sus'], [gPick(['azul', 'sereno', 'tranquilo', 'claro']), 'adj']]
+          ]);
+          tokens = gAddDot(gCapTokens(scene));
+          hint = `Empieza por «${tokens[0][0]} ${tokens[1][0]} ${tokens[2][0]}» y termina en «${tokens[tokens.length - 1][0]}».`;
+        }
+      } else {
+        // Level 4 order: pronouns + adverbs / prepositional complements
+        const p = gPick([0, 1, 2]);
+        if (p === 0) {
+          // Ella escribió una carta muy interesante ayer.
+          const subj = gPick([
+            { w: 'ella', v: ['escribió', 'leyó', 'redactó', 'encontró'] },
+            { w: 'él', v: ['escribió', 'leyó', 'redactó', 'encontró'] },
+            { w: 'yo', v: ['escribí', 'leí', 'redacté', 'encontré'] },
+            { w: 'tú', v: ['escribiste', 'leíste', 'redactaste', 'encontraste'] },
+            { w: 'nosotros', v: ['escribimos', 'leímos', 'redactamos', 'encontramos'] },
+            { w: 'vosotros', v: ['escribisteis', 'leísteis', 'redactasteis', 'encontrasteis'] },
+            { w: 'ellas', v: ['escribieron', 'leyeron', 'redactaron', 'encontraron'] }
+          ]);
+          const obj = gPick(LEX.readables);
+          const det = gDetForm(LEX.detsInd, obj.g, 's');
+          const adj = gInflect(gPick(LEX.adjStory), obj.g, 's');
+          const adv = gPick(['ayer', 'anoche', 'antes']);
+          tokens = gAddDot(gCapTokens([[subj.w, 'pro'], [gPick(subj.v), 'ver'], [det, 'det'], [obj.s, 'sus'], ['muy', 'adv'], [adj, 'adj'], [adv, 'adv']]));
+          hint = `Empieza por el pronombre con mayúscula (${tokens[0][0]}) y termina en «${tokens[tokens.length - 1][0]}».`;
+        } else if (p === 1) {
+          // Nosotros cruzamos el puente de piedra juntos.
+          const subj = gPick([
+            { w: 'nosotros', v: ['cruzamos', 'visitamos', 'recorrimos', 'dibujamos'], end: 'juntos' },
+            { w: 'nosotras', v: ['cruzamos', 'visitamos', 'recorrimos', 'dibujamos'], end: 'juntas' },
+            { w: 'vosotros', v: ['cruzasteis', 'visitasteis', 'recorristeis', 'dibujasteis'], end: 'juntos' },
+            { w: 'ellos', v: ['cruzaron', 'visitaron', 'recorrieron', 'dibujaron'], end: 'juntos' },
+            { w: 'ellas', v: ['cruzaron', 'visitaron', 'recorrieron', 'dibujaron'], end: 'juntas' }
+          ]);
+          const tgt = gPick([
+            [['el', 'det'], ['puente', 'sus'], ['de', 'prep'], ['piedra', 'sus']],
+            [['el', 'det'], ['sendero', 'sus'], ['de', 'prep'], ['montaña', 'sus']],
+            [['la', 'det'], ['plaza', 'sus'], ['de', 'prep'], ['piedra', 'sus']],
+            [['el', 'det'], ['camino', 'sus'], ['de', 'prep'], ['tierra', 'sus']],
+            [['el', 'det'], ['castillo', 'sus'], ['de', 'prep'], ['madera', 'sus']]
+          ]);
+          tokens = gAddDot(gCapTokens([[subj.w, 'pro'], [gPick(subj.v), 'ver'], ...tgt, [subj.end, 'adj']]));
+          hint = `Empieza por «${tokens[0][0]} ${tokens[1][0]}» y acaba en «${tokens[tokens.length - 1][0]}».`;
+        } else {
+          // Aquellos alumnos preparan un mural colorido hoy.
+          const det1 = gPick(['aquellos', 'estos', 'nuestros']);
+          const pNoun = gPick(['alumnos', 'compañeros', 'amigos', 'vecinos']);
+          const v = gPick(['preparan', 'diseñan', 'construyen', 'ordenan']);
+          const obj = gPick(LEX.drawables);
+          const det2 = gDetForm(LEX.detsInd, obj.g, 's');
+          const adj = gInflect(gPick(LEX.adjObject), obj.g, 's');
+          const adv = gPick(['hoy', 'ahora', 'pronto']);
+          tokens = gAddDot(gCapTokens([[det1, 'det'], [pNoun, 'sus'], [v, 'ver'], [det2, 'det'], [obj.s, 'sus'], [adj, 'adj'], [adv, 'adv']]));
+          hint = `Primero el sujeto («${tokens[0][0]} ${tokens[1][0]}»), luego el verbo («${tokens[2][0]}») y termina en «${tokens[tokens.length - 1][0]}».`;
+        }
+      }
+      return { kind: 'order', tokens, hint };
+    }
+
+    function genSentenceSP(level) {
+      let words, subjectEnd, verbWord, qWord;
+      if (level === '3') {
+        const p = gPick([0, 1, 2]);
+        if (p === 0) {
+          // El perro blanco | corre por el parque.
+          const animal = gPick(LEX.animals);
+          const n = gPick(['s', 'p']);
+          const det = gCap(gDetForm(gPick([LEX.detsDef, LEX.detsDem[0], LEX.detsDem[2]]), animal.g, n));
+          const adj = gInflect(gPick(LEX.adjAnimal), animal.g, n);
+          const v = gPick([['corre', 'corren'], ['salta', 'saltan'], ['pasea', 'pasean'], ['descansa', 'descansan'], ['juega', 'juegan']])[n === 'p' ? 1 : 0];
+          const pl = gPick(LEX.outdoorPlaces);
+          words = [det, gNounForm(animal, n), adj, v, pl.prep, pl.det, pl.noun + '.'];
+          subjectEnd = 3;
+          verbWord = v;
+          qWord = n === 'p' ? 'quiénes' : 'quién';
+        } else if (p === 1) {
+          // Vera y Hugo | pintan un mural en clase.
+          const n1 = gPick(LEX.namesF);
+          const n2 = gPick(LEX.namesM);
+          const act = gPick([
+            { v: 'pintan', tail: ['un', 'mural', 'en', 'clase.'] },
+            { v: 'leen', tail: ['un', 'cuento', 'en', 'la', 'biblioteca.'] },
+            { v: 'plantan', tail: ['semillas', 'en', 'el', 'huerto.'] },
+            { v: 'preparan', tail: ['una', 'obra', 'de', 'teatro.'] },
+            { v: 'dibujan', tail: ['un', 'mapa', 'de', 'Aragón.'] },
+            { v: 'cantan', tail: ['una', 'canción', 'en', 'música.'] },
+            { v: 'escriben', tail: ['una', 'carta', 'muy', 'alegre.'] },
+            { v: 'juegan', tail: ['al', 'ajedrez', 'en', 'el', 'patio.'] }
+          ]);
+          words = [n1, 'y', n2, act.v, ...act.tail];
+          subjectEnd = 3;
+          verbWord = act.v;
+          qWord = 'quiénes';
+        } else {
+          // Mi abuela | cocina una sopa caliente.
+          const person = gPick(LEX.people.slice(0, 10));
+          const det = gCap(gDetForm(gPick([LEX.detsDef, LEX.detsPos[0]]), person.g, 's'));
+          const act = gPick([
+            { v: 'prepara', tail: ['una', 'sopa', 'caliente.'] },
+            { v: 'lee', tail: ['un', 'libro', 'de', 'aventuras.'] },
+            { v: 'riega', tail: ['las', 'flores', 'del', 'jardín.'] },
+            { v: 'ordena', tail: ['los', 'cuadernos', 'de', 'la', 'clase.'] },
+            { v: 'dibuja', tail: ['las', 'montañas', 'nevadas.'] },
+            { v: 'cuenta', tail: ['una', 'historia', 'muy', 'divertida.'] }
+          ]);
+          words = [det, person.s, act.v, ...act.tail];
+          subjectEnd = 2;
+          verbWord = act.v;
+          qWord = 'quién';
+        }
+      } else {
+        // Level 4: richer noun-phrase subjects (3–4 words)
+        const p = gPick([0, 1, 2, 3]);
+        if (p === 0) {
+          // Los alumnos de cuarto | preparan un mural sobre Aragón.
+          const subj = gPick([
+            ['Los', 'alumnos', 'de', 'cuarto'],
+            ['Las', 'alumnas', 'de', 'cuarto'],
+            ['Los', 'vecinos', 'de', 'Alhama'],
+            ['Las', 'familias', 'del', 'colegio'],
+            ['Los', 'niños', 'del', 'pueblo'],
+            ['Las', 'amigas', 'de', 'Zaragoza'],
+            ['Los', 'jugadores', 'del', 'equipo'],
+            ['Los', 'músicos', 'de', 'la', 'banda']
+          ]);
+          const pred = gPick([
+            ['preparan', 'un', 'mural', 'sobre', 'Aragón.'],
+            ['organizan', 'una', 'excursión', 'al', 'Pirineo.'],
+            ['visitan', 'el', 'palacio', 'de', 'la', 'Aljafería.'],
+            ['celebran', 'la', 'semana', 'de', 'la', 'lectura.'],
+            ['cuidan', 'las', 'plantas', 'del', 'huerto', 'escolar.'],
+            ['comparten', 'historias', 'antiguas', 'en', 'la', 'plaza.'],
+            ['recogen', 'libros', 'nuevos', 'para', 'la', 'biblioteca.']
+          ]);
+          words = [...subj, ...pred];
+          subjectEnd = subj.length;
+          verbWord = pred[0];
+          qWord = 'quiénes';
+        } else if (p === 1) {
+          // El abuelo de Vera | cuenta historias antiguas en la plaza.
+          const rel = gPick([
+            ['El', 'abuelo'], ['La', 'abuela'], ['El', 'hermano'], ['La', 'hermana'],
+            ['La', 'prima'], ['El', 'vecino'], ['La', 'vecina'], ['El', 'amigo']
+          ]);
+          const name = gPick(ALL_NAMES);
+          const pred = gPick([
+            ['cuenta', 'historias', 'antiguas', 'en', 'la', 'plaza.'],
+            ['cultiva', 'tomates', 'frescos', 'en', 'el', 'huerto.'],
+            ['fotografía', 'los', 'puentes', 'de', 'la', 'comarca.'],
+            ['colecciona', 'mapas', 'antiguos', 'de', 'Aragón.'],
+            ['toca', 'la', 'guitarra', 'todas', 'las', 'tardes.'],
+            ['pasea', 'junto', 'al', 'río', 'cada', 'mañana.'],
+            ['escribe', 'poemas', 'bonitos', 'en', 'su', 'cuaderno.']
+          ]);
+          words = [...rel, 'de', name, ...pred];
+          subjectEnd = 4;
+          verbWord = pred[0];
+          qWord = 'quién';
+        } else if (p === 2) {
+          // Las montañas del Pirineo | tienen nieve en invierno.
+          const entry = gPick([
+            { s: ['Las', 'montañas', 'del', 'Pirineo'], preds: [['tienen', 'nieve', 'en', 'invierno.'], ['ofrecen', 'paisajes', 'muy', 'hermosos.'], ['atraen', 'a', 'muchos', 'excursionistas', 'cada', 'año.']] },
+            { s: ['Los', 'bosques', 'de', 'Huesca'], preds: [['cambian', 'de', 'color', 'en', 'otoño.'], ['ofrecen', 'paisajes', 'muy', 'hermosos.'], ['cobijan', 'a', 'muchos', 'animales', 'silvestres.']] },
+            { s: ['Los', 'pueblos', 'de', 'Teruel'], preds: [['guardan', 'historias', 'muy', 'antiguas.'], ['atraen', 'a', 'muchos', 'visitantes', 'en', 'verano.'], ['conservan', 'torres', 'y', 'plazas', 'muy', 'bonitas.']] },
+            { s: ['Las', 'aguas', 'del', 'río'], preds: [['brillan', 'bajo', 'el', 'sol', 'de', 'primavera.'], ['riegan', 'los', 'campos', 'de', 'la', 'comarca.'], ['bajan', 'frescas', 'desde', 'las', 'montañas.']] },
+            { s: ['Los', 'árboles', 'del', 'parque'], preds: [['cambian', 'de', 'color', 'en', 'otoño.'], ['dan', 'buena', 'sombra', 'durante', 'el', 'verano.'], ['crecen', 'fuertes', 'junto', 'al', 'camino.']] },
+            { s: ['Las', 'calles', 'de', 'Alhama'], preds: [['guardan', 'historias', 'muy', 'antiguas.'], ['lucen', 'muy', 'alegres', 'en', 'las', 'fiestas.'], ['reúnen', 'a', 'vecinos', 'y', 'visitantes.']] }
+          ]);
+          const pred = gPick(entry.preds);
+          words = [...entry.s, ...pred];
+          subjectEnd = entry.s.length;
+          verbWord = pred[0];
+          qWord = 'qué';
+        } else {
+          // El río Ebro | atraviesa la ciudad de Zaragoza.
+          const entry = gPick([
+            { s: ['El', 'río', 'Ebro'], p: ['atraviesa', 'la', 'ciudad', 'de', 'Zaragoza.'] },
+            { s: ['El', 'río', 'Jalón'], p: ['pasa', 'muy', 'cerca', 'de', 'Alhama.'] },
+            { s: ['El', 'palacio', 'de', 'la', 'Aljafería'], p: ['recibe', 'a', 'muchos', 'escolares', 'en', 'primavera.'] },
+            { s: ['El', 'museo', 'de', 'Teruel'], p: ['conserva', 'fósiles', 'de', 'dinosaurios', 'enormes.'] },
+            { s: ['La', 'biblioteca', 'del', 'colegio'], p: ['presta', 'libros', 'nuevos', 'cada', 'viernes.'] },
+            { s: ['El', 'huerto', 'de', 'la', 'escuela'], p: ['produce', 'lechugas', 'y', 'tomates', 'frescos.'] },
+            { s: ['El', 'castillo', 'de', 'Loarre'], p: ['vigila', 'todo', 'el', 'valle', 'desde', 'lo', 'alto.'] },
+            { s: ['El', 'parque', 'del', 'pueblo'], p: ['reúne', 'a', 'muchas', 'familias', 'el', 'domingo.'] }
+          ]);
+          words = [...entry.s, ...entry.p];
+          subjectEnd = entry.s.length;
+          verbWord = entry.p[0];
+          qWord = 'qué';
+        }
+      }
+
+      const sujText = words.slice(0, subjectEnd).join(' ');
+      return {
+        kind: 'sp',
+        words,
+        subjectEnd,
+        verbIdx: subjectEnd,
+        hint: `Pregunta al verbo «${verbWord}»: ¿${qWord} ${verbWord}…? → «${sujText}».`
+      };
+    }
+
+    // ---- TAB 5 GENERATOR: TENSE ----
+    const TENSE_VERBS = [
+      {
+        inf: 'pintar',
+        past: { '3s': 'pintó', '3p': 'pintaron', '1p': 'pintamos', '2s': 'pintaste', '2p': 'pintasteis', imp3s: 'pintaba', imp1p: 'pintábamos' },
+        pres: { '3s': 'pinta', '3p': 'pintan', '1p': 'pintamos', '2s': 'pintas', '2p': 'pintáis' },
+        fut:  { '3s': 'pintará', '3p': 'pintarán', '1p': 'pintaremos', '2s': 'pintarás', '2p': 'pintaréis' },
+        comps: ['un sol grande en el cuaderno', 'un mural sobre Aragón', 'un paisaje de montañas', 'una estrella dorada en clase', 'un mapa con rotuladores'],
+        ambig1p: true
+      },
+      {
+        inf: 'leer',
+        past: { '3s': 'leyó', '3p': 'leyeron', '1p': 'leímos', '2s': 'leíste', '2p': 'leísteis', imp3s: 'leía', imp1p: 'leíamos' },
+        pres: { '3s': 'lee', '3p': 'leen', '1p': 'leemos', '2s': 'lees', '2p': 'leéis' },
+        fut:  { '3s': 'leerá', '3p': 'leerán', '1p': 'leeremos', '2s': 'leerás', '2p': 'leeréis' },
+        comps: ['un cuento en clase', 'una fábula en la biblioteca', 'un poema sobre el otoño', 'una carta muy divertida', 'una historia de aventuras'],
+        ambig1p: false
+      },
+      {
+        inf: 'visitar',
+        past: { '3s': 'visitó', '3p': 'visitaron', '1p': 'visitamos', '2s': 'visitaste', '2p': 'visitasteis', imp3s: 'visitaba', imp1p: 'visitábamos' },
+        pres: { '3s': 'visita', '3p': 'visitan', '1p': 'visitamos', '2s': 'visitas', '2p': 'visitáis' },
+        fut:  { '3s': 'visitará', '3p': 'visitarán', '1p': 'visitaremos', '2s': 'visitarás', '2p': 'visitaréis' },
+        comps: ['a su abuelo en el pueblo', 'el museo de Teruel', 'la biblioteca municipal', 'el palacio de la Aljafería', 'un castillo antiguo en Huesca'],
+        ambig1p: true
+      },
+      {
+        inf: 'escribir',
+        past: { '3s': 'escribió', '3p': 'escribieron', '1p': 'escribimos', '2s': 'escribiste', '2p': 'escribisteis', imp3s: 'escribía', imp1p: 'escribíamos' },
+        pres: { '3s': 'escribe', '3p': 'escriben', '1p': 'escribimos', '2s': 'escribes', '2p': 'escribís' },
+        fut:  { '3s': 'escribirá', '3p': 'escribirán', '1p': 'escribiremos', '2s': 'escribirás', '2p': 'escribiréis' },
+        comps: ['un cuento en su cuaderno', 'una postal desde Zaragoza', 'un diario de la excursión', 'una noticia para el mural', 'un poema muy creativo'],
+        ambig1p: true
+      },
+      {
+        inf: 'comer',
+        past: { '3s': 'comió', '3p': 'comieron', '1p': 'comimos', '2s': 'comiste', '2p': 'comisteis', imp3s: 'comía', imp1p: 'comíamos' },
+        pres: { '3s': 'come', '3p': 'comen', '1p': 'comemos', '2s': 'comes', '2p': 'coméis' },
+        fut:  { '3s': 'comerá', '3p': 'comerán', '1p': 'comeremos', '2s': 'comerás', '2p': 'comeréis' },
+        comps: ['sopa caliente en casa', 'unas cerezas dulces en el recreo', 'manzanas frescas del huerto', 'un bocadillo en el parque', 'tostadas ricas en el desayuno'],
+        ambig1p: false
+      },
+      {
+        inf: 'aprender',
+        past: { '3s': 'aprendió', '3p': 'aprendieron', '1p': 'aprendimos', '2s': 'aprendiste', '2p': 'aprendisteis', imp3s: 'aprendía', imp1p: 'aprendíamos' },
+        pres: { '3s': 'aprende', '3p': 'aprenden', '1p': 'aprendemos', '2s': 'aprendes', '2p': 'aprendéis' },
+        fut:  { '3s': 'aprenderá', '3p': 'aprenderán', '1p': 'aprenderemos', '2s': 'aprenderás', '2p': 'aprenderéis' },
+        comps: ['un juego nuevo de tablas', 'una canción alegre en música', 'los nombres de los ríos', 'una receta sencilla en casa', 'trucos nuevos de ortografía'],
+        ambig1p: false
+      },
+      {
+        inf: 'correr',
+        past: { '3s': 'corrió', '3p': 'corrieron', '1p': 'corrimos', '2s': 'corriste', '2p': 'corristeis', imp3s: 'corría', imp1p: 'corríamos' },
+        pres: { '3s': 'corre', '3p': 'corren', '1p': 'corremos', '2s': 'corres', '2p': 'corréis' },
+        fut:  { '3s': 'correrá', '3p': 'correrán', '1p': 'correremos', '2s': 'correrás', '2p': 'correréis' },
+        comps: ['por el patio del colegio', 'por el parque con alegría', 'junto al río al atardecer', 'en la carrera del pueblo', 'por el sendero del bosque'],
+        ambig1p: false
+      },
+      {
+        inf: 'plantar',
+        past: { '3s': 'plantó', '3p': 'plantaron', '1p': 'plantamos', '2s': 'plantaste', '2p': 'plantasteis', imp3s: 'plantaba', imp1p: 'plantábamos' },
+        pres: { '3s': 'planta', '3p': 'plantan', '1p': 'plantamos', '2s': 'plantas', '2p': 'plantáis' },
+        fut:  { '3s': 'plantará', '3p': 'plantarán', '1p': 'plantaremos', '2s': 'plantarás', '2p': 'plantaréis' },
+        comps: ['flores nuevas en el huerto', 'semillas de tomate en clase', 'un árbol joven en el patio', 'lechugas verdes en el jardín', 'girasoles junto a la valla'],
+        ambig1p: true
+      },
+      {
+        inf: 'escuchar',
+        past: { '3s': 'escuchó', '3p': 'escucharon', '1p': 'escuchamos', '2s': 'escuchaste', '2p': 'escuchasteis', imp3s: 'escuchaba', imp1p: 'escuchábamos' },
+        pres: { '3s': 'escucha', '3p': 'escuchan', '1p': 'escuchamos', '2s': 'escuchas', '2p': 'escucháis' },
+        fut:  { '3s': 'escuchará', '3p': 'escucharán', '1p': 'escucharemos', '2s': 'escucharás', '2p': 'escucharéis' },
+        comps: ['una canción alegre en música', 'una leyenda antigua de Aragón', 'el canto de los pájaros', 'las preguntas de la clase', 'un relato misterioso en grupo'],
+        ambig1p: true
+      },
+      {
+        inf: 'dibujar',
+        past: { '3s': 'dibujó', '3p': 'dibujaron', '1p': 'dibujamos', '2s': 'dibujaste', '2p': 'dibujasteis', imp3s: 'dibujaba', imp1p: 'dibujábamos' },
+        pres: { '3s': 'dibuja', '3p': 'dibujan', '1p': 'dibujamos', '2s': 'dibujas', '2p': 'dibujáis' },
+        fut:  { '3s': 'dibujará', '3p': 'dibujarán', '1p': 'dibujaremos', '2s': 'dibujarás', '2p': 'dibujaréis' },
+        comps: ['un mapa de Aragón con colores', 'el puente antiguo del pueblo', 'una mariposa en la lámina', 'un castillo en el cuaderno', 'las montañas del Pirineo'],
+        ambig1p: true
+      },
+      {
+        inf: 'recorrer',
+        past: { '3s': 'recorrió', '3p': 'recorrieron', '1p': 'recorrimos', '2s': 'recorriste', '2p': 'recorristeis', imp3s: 'recorría', imp1p: 'recorríamos' },
+        pres: { '3s': 'recorre', '3p': 'recorren', '1p': 'recorremos', '2s': 'recorres', '2p': 'recorréis' },
+        fut:  { '3s': 'recorrerá', '3p': 'recorrerán', '1p': 'recorreremos', '2s': 'recorrerás', '2p': 'recorreréis' },
+        comps: ['varios pueblos de Huesca', 'el sendero verde del valle', 'las calles tranquilas de Alhama', 'el casco antiguo de Calatayud', 'la orilla del río Ebro'],
+        ambig1p: false
+      },
+      {
+        inf: 'resolver',
+        past: { '3s': 'resolvió', '3p': 'resolvieron', '1p': 'resolvimos', '2s': 'resolviste', '2p': 'resolvisteis', imp3s: 'resolvía', imp1p: 'resolvíamos' },
+        pres: { '3s': 'resuelve', '3p': 'resuelven', '1p': 'resolvemos', '2s': 'resuelves', '2p': 'resolvéis' },
+        fut:  { '3s': 'resolverá', '3p': 'resolverán', '1p': 'resolveremos', '2s': 'resolverás', '2p': 'resolveréis' },
+        comps: ['el reto de fracciones en clase', 'un acertijo de palabras', 'tres problemas de medidas', 'el enigma de la biblioteca', 'un crucigrama sobre animales'],
+        ambig1p: false
+      },
+      {
+        inf: 'preparar',
+        past: { '3s': 'preparó', '3p': 'prepararon', '1p': 'preparamos', '2s': 'preparaste', '2p': 'preparasteis', imp3s: 'preparaba', imp1p: 'preparábamos' },
+        pres: { '3s': 'prepara', '3p': 'preparan', '1p': 'preparamos', '2s': 'preparas', '2p': 'preparáis' },
+        fut:  { '3s': 'preparará', '3p': 'prepararán', '1p': 'prepararemos', '2s': 'prepararás', '2p': 'prepararéis' },
+        comps: ['la obra de teatro escolar', 'una exposición sobre los ríos', 'la mochila para la excursión', 'un cartel para la biblioteca', 'los materiales del experimento'],
+        ambig1p: true
+      },
+      {
+        inf: 'recoger',
+        past: { '3s': 'recogió', '3p': 'recogieron', '1p': 'recogimos', '2s': 'recogiste', '2p': 'recogisteis', imp3s: 'recogía', imp1p: 'recogíamos' },
+        pres: { '3s': 'recoge', '3p': 'recogen', '1p': 'recogemos', '2s': 'recoges', '2p': 'recogéis' },
+        fut:  { '3s': 'recogerá', '3p': 'recogerán', '1p': 'recogeremos', '2s': 'recogerás', '2p': 'recogeréis' },
+        comps: ['hojas secas en el parque', 'los lápices de la mesa', 'manzanas maduras en el huerto', 'los libros de la estantería', 'piedras lisas junto al río'],
+        ambig1p: false
+      }
+    ];
+
+    const TENSE_CUES = {
+      inicial: {
+        pasado: [
+          ['Ayer', 'La palabra «Ayer» indica que ya ocurrió antes.'],
+          ['Anoche', '«Anoche» señala algo que ya pasó.'],
+          ['El lunes pasado', '«El lunes pasado» indica un momento anterior.'],
+          ['El domingo pasado', 'Ya ha pasado: es un tiempo pasado.'],
+          ['Hace dos días', '«Hace dos días» ocurrió antes de hoy.']
+        ],
+        presente: [
+          ['Hoy', 'La acción ocurre hoy, en el presente.'],
+          ['Ahora', '«Ahora» indica que sucede en este momento.'],
+          ['Ahora mismo', 'Ocurre en este mismo instante.'],
+          ['Cada día', 'Es una acción habitual en el presente.'],
+          ['Esta tarde', 'Ocurre hoy, en el presente.']
+        ],
+        futuro: [
+          ['Mañana', 'La palabra «Mañana» indica que ocurrirá después.'],
+          ['El próximo domingo', 'Todavía no ha ocurrido: pasará después.'],
+          ['El próximo lunes', 'Señala una acción que sucederá más adelante.'],
+          ['La semana que viene', 'Es un plan para más adelante.'],
+          ['Pronto', 'Todavía va a suceder en el futuro.']
+        ]
+      },
+      '3': {
+        pasado: [
+          ['Ayer', 'Fíjate en «Ayer»: es una acción ya terminada.'],
+          ['La semana pasada', 'Ocurrió en un tiempo anterior.'],
+          ['El mes pasado', 'Ya sucedió antes de hoy.'],
+          ['El viernes pasado', 'Indica una acción ya pasada.'],
+          ['Hace una semana', 'Ocurrió hace tiempo: es pasado.']
+        ],
+        presente: [
+          ['Hoy', 'Sucede en el momento actual.'],
+          ['En este momento', 'Ocurre ahora mismo.'],
+          ['Cada mañana', 'Acción habitual que ocurre en el presente.'],
+          ['Todos los martes', 'Hábito que se repite en el presente.'],
+          ['Ahora mismo', 'Pasa en este instante.']
+        ],
+        futuro: [
+          ['Mañana', 'Prueba con «mañana»: todavía va a suceder.'],
+          ['El mes que viene', 'Es un plan para más adelante.'],
+          ['La próxima semana', 'Ocurrirá en el futuro.'],
+          ['El próximo sábado', 'Todavía no ha pasado.'],
+          ['Dentro de dos días', 'Sucederá más adelante.']
+        ]
+      },
+      '4': {
+        pasado: [
+          ['El verano pasado', 'Acción acabada en un tiempo anterior.'],
+          ['El curso pasado', 'Ocurrió antes de este curso.'],
+          ['Ayer por la tarde', 'Indica una acción ya terminada.'],
+          ['Hace un mes', 'Sucedió en el pasado.'],
+          ['La semana pasada', 'Acción ocurrida en un tiempo anterior.']
+        ],
+        presente: [
+          ['Actualmente', 'Ocurre en la actualidad.'],
+          ['Cada viernes', 'Hábito habitual en el presente.'],
+          ['En este momento', 'Sucede ahora mismo.'],
+          ['Todos los jueves', 'Acción habitual en el presente.'],
+          ['Hoy en día', 'Ocurre en la época actual.']
+        ],
+        futuro: [
+          ['La semana próxima', 'Indica una acción que ocurrirá después.'],
+          ['El próximo curso', 'Plan para un tiempo futuro.'],
+          ['El próximo verano', 'Todavía no ha llegado.'],
+          ['Mañana por la mañana', 'Sucederá más adelante.'],
+          ['Dentro de una semana', 'Ocurrirá en el futuro.']
+        ]
+      }
+    };
+
+    const TENSE_SUBJECTS = {
+      inicial: [
+        { s: 'Vera', p: '3s' }, { s: 'Hugo', p: '3s' }, { s: 'Nora', p: '3s' }, { s: 'Mateo', p: '3s' },
+        { s: 'Alba', p: '3s' }, { s: 'Sofía', p: '3s' }, { s: 'Lucas', p: '3s' }, { s: 'mi abuelo', p: '3s' },
+        { s: 'la niña', p: '3s' }, { s: 'el niño', p: '3s' }, { s: 'nosotros', p: '1p' }, { s: 'los niños', p: '3p' }
+      ],
+      '3': [
+        { s: 'Vera', p: '3s' }, { s: 'Hugo', p: '3s' }, { s: 'Nora', p: '3s' }, { s: 'Clara', p: '3s' },
+        { s: 'Martín', p: '3s' }, { s: 'mi abuelo', p: '3s' }, { s: 'la maestra', p: '3s' },
+        { s: 'los alumnos', p: '3p' }, { s: 'las niñas', p: '3p' }, { s: 'Vera y Hugo', p: '3p' },
+        { s: 'mis amigos', p: '3p' }, { s: 'nosotros', p: '1p' }, { s: 'mi hermana y yo', p: '1p' }
+      ],
+      '4': [
+        { s: 'Vera', p: '3s' }, { s: 'Hugo', p: '3s' }, { s: 'Nora', p: '3s' }, { s: 'Elena', p: '3s' },
+        { s: 'el abuelo de Vera', p: '3s' }, { s: 'la clase de cuarto', p: '3s' },
+        { s: 'los alumnos de cuarto', p: '3p' }, { s: 'mis compañeros', p: '3p' },
+        { s: 'nosotros', p: '1p' }, { s: 'nosotras', p: '1p' },
+        { s: 'tú', p: '2s' }, { s: 'vosotros', p: '2p' }, { s: 'ellas', p: '3p' }
+      ]
+    };
+
+    function genTenseOne(level, tense) {
+      const verbPool = level === 'inicial' ? TENSE_VERBS.slice(0, 9) : TENSE_VERBS;
+      const vEntry = gPick(verbPool);
+      const subj = gPick(TENSE_SUBJECTS[level]);
+      const comp = gPick(vEntry.comps);
+
+      // In level 3 and 4, ~30% of items omit the explicit adverb cue so students read the verb ending!
+      const useImperfect = level !== 'inicial' && tense === 'pasado' && (subj.p === '3s' || subj.p === '1p') && Math.random() < 0.35;
+      const omitCue = level !== 'inicial' && !useImperfect && Math.random() < 0.28 && !(subj.p === '1p' && vEntry.ambig1p && tense !== 'futuro');
+
+      let verb, cue, hint, sentence;
+      if (useImperfect) {
+        verb = subj.p === '1p' ? vEntry.past.imp1p : vEntry.past.imp3s;
+        if (level === '4' && Math.random() < 0.5) {
+          cue = gPick(['Mientras llovía', 'Cuando éramos pequeños', 'Antes de merendar']);
+          sentence = `${cue}, ${subj.s} ${verb} ${comp}.`;
+          hint = `Es pretérito imperfecto («${verb}»): indica una acción pasada.`;
+        } else {
+          cue = verb;
+          sentence = `${gCap(subj.s)} ${verb} ${comp}.`;
+          hint = `La terminación del verbo «${verb}» indica tiempo pasado (pretérito imperfecto).`;
+        }
+      } else {
+        const key = tense === 'pasado' ? 'past' : (tense === 'presente' ? 'pres' : 'fut');
+        verb = vEntry[key][subj.p];
+        if (omitCue) {
+          cue = verb;
+          sentence = `${gCap(subj.s)} ${verb} ${comp}.`;
+          hint = tense === 'pasado'
+            ? `Prueba a poner «ayer» delante: «Ayer ${subj.s} ${verb}…» → pasado.`
+            : (tense === 'presente'
+              ? `Prueba a poner «hoy» delante: «Hoy ${subj.s} ${verb}…» → presente.`
+              : `Prueba a poner «mañana» delante: «Mañana ${subj.s} ${verb}…» → futuro.`);
+        } else {
+          const cuePair = gPick(TENSE_CUES[level][tense]);
+          cue = cuePair[0];
+          hint = cuePair[1];
+          sentence = `${cue} ${subj.s} ${verb} ${comp}.`;
+        }
+      }
+
+      // Avoid "a su abuelo" with 1p/2s/2p if subj is tú/nosotros/vosotros
+      if (comp.includes('a su abuelo') && (subj.p === '1p' || subj.p === '2s' || subj.p === '2p')) {
+        sentence = sentence.replace('a su abuelo', subj.p === '1p' ? 'a nuestro abuelo' : (subj.p === '2s' ? 'a tu abuelo' : 'a vuestro abuelo'));
+      }
+      if (comp.includes('en su cuaderno') && (subj.p === '1p' || subj.p === '2s' || subj.p === '2p')) {
+        sentence = sentence.replace('en su cuaderno', subj.p === '1p' ? 'en nuestro cuaderno' : (subj.p === '2s' ? 'en tu cuaderno' : 'en vuestro cuaderno'));
+      }
+
+      return { sentence, verb, ans: tense, cue, hint };
+    }
+
+    // ---- TAB 6 GENERATOR: MODALITY ----
+    function genModalityOne(level, ans) {
+      const name = gPick(ALL_NAMES);
+      const city = gPick(LEX.properCities);
+
+      if (ans === 'enunciativa') {
+        const neg = Math.random() < (level === 'inicial' ? 0.3 : 0.45);
+        if (level === 'inicial') {
+          if (!neg) {
+            const tpl = gPick([
+              () => `${gPick(['La biblioteca', 'El patio', 'El parque', 'El museo', 'El colegio'])} abre hoy por la ${gPick(['mañana', 'tarde'])}.`,
+              () => `${name} tiene ${gPick(['un perro muy simpático', 'una gata blanca', 'una mochila azul', 'un cuento nuevo', 'un lápiz verde', 'una bicicleta roja'])}.`,
+              () => `${gPick(['Mi abuelo', 'Mi abuela', 'La maestra', name])} lee un cuento en ${gPick(['la biblioteca', 'el patio', 'el jardín', 'la clase'])}.`,
+              () => `Las flores del ${gPick(['jardín', 'huerto', 'parque', 'patio'])} son muy ${gPick(['bonitas', 'alegres', 'rojas', 'amarillas'])}.`,
+              () => `${gPick(['El gato', 'El perro', 'El conejo'])} duerme tranquilo en ${gPick(['el sofá', 'la alfombra', 'el jardín', 'su cama'])}.`
+            ]);
+            return { sentence: tpl(), ans: 'enunciativa', hint: 'Informa de un hecho con tranquilidad y termina con punto.' };
+          } else {
+            const tpl = gPick([
+              () => `Hoy no ha llovido durante el ${gPick(['recreo', 'paseo', 'camino al colegio', 'taller de huerto'])}.`,
+              () => `${name} no ha olvidado su ${gPick(['estuche', 'cuaderno', 'mochila', 'libro', 'agenda'])} en casa.`,
+              () => `La puerta del ${gPick(['patio', 'huerto', 'gimnasio', 'parque'])} no está cerrada.`,
+              () => `Este cuento no es largo, pero es muy ${gPick(['bonito', 'divertido', 'alegre'])}.`
+            ]);
+            return { sentence: tpl(), ans: 'enunciativa', hint: 'Aunque niega («no»), informa de un hecho y cierra con punto: es enunciativa negativa.' };
+          }
+        } else if (level === '3') {
+          if (!neg) {
+            const tpl = gPick([
+              () => `El autobús de la excursión sale a las ${gPick(['ocho', 'nueve', 'diez'])} en punto hacia ${city}.`,
+              () => `La clase de tercero prepara un ${gPick(['mural sobre los ríos', 'cuaderno de poemas', 'taller de semillas', 'mapa de la comarca'])}.`,
+              () => `${name} y su ${gPick(['abuelo', 'abuela', 'hermana', 'hermano'])} pasean cada domingo por ${gPick(['Alhama', 'el parque', 'el sendero del río', 'la plaza'])}.`,
+              () => `En el huerto escolar crecen ${gPick(['tomates rojos', 'lechugas verdes', 'fresas dulces', 'girasoles altos'])} esta primavera.`,
+              () => `El viernes celebraremos una ${gPick(['sesión de lectura', 'exposición de dibujos', 'obra de teatro', 'carrera cooperativa'])} en el colegio.`
+            ]);
+            return { sentence: tpl(), ans: 'enunciativa', hint: 'Comunica un dato o hecho real (enunciativa afirmativa) y termina en punto.' };
+          } else {
+            const tpl = gPick([
+              () => `Hoy no hemos salido al patio porque ${gPick(['hacía mucho viento', 'llovía con fuerza', 'había charcos grandes'])}.`,
+              () => `${name} todavía no ha terminado el ${gPick(['dibujo del mapa', 'problema de manzanas', 'resumen del cuento', 'cartel del taller'])}.`,
+              () => `En esta calle no pasan ${gPick(['camiones grandes', 'coches rápidos', 'autobuses por la mañana'])}.`,
+              () => `Esta semana no tendremos clase de ${gPick(['música el martes', 'plástica el jueves', 'ajedrez el lunes'])}.`
+            ]);
+            return { sentence: tpl(), ans: 'enunciativa', hint: 'Niega un hecho («no»), pero solo informa: es una oración enunciativa negativa.' };
+          }
+        } else {
+          if (!neg) {
+            const tpl = gPick([
+              () => `${gPick(['El palacio de la Aljafería', 'El puente de Piedra', 'La basílica del Pilar'])} se encuentra en Zaragoza.`,
+              () => `El río ${gPick(['Ebro', 'Jalón', 'Gállego', 'Aragón'])} aporta agua a muchos cultivos de nuestra comunidad.`,
+              () => `El museo de ${gPick(['Teruel', 'Huesca', 'Zaragoza', 'Calatayud'])} organiza visitas guiadas para los colegios.`,
+              () => `El equipo de cuarto presentará su ${gPick(['proyecto sobre el Pirineo', 'periódico escolar', 'maqueta del castillo', 'cuaderno de leyendas'])} el viernes.`,
+              () => `Las cigüeñas regresan a las torres de ${city} al comienzo de la primavera.`
+            ]);
+            return { sentence: tpl(), ans: 'enunciativa', hint: 'Afirma un hecho objetivo y termina con punto: es enunciativa afirmativa.' };
+          } else {
+            const tpl = gPick([
+              () => `Todavía no hemos decidido el ${gPick(['título del cuento', 'recorrido de la excursión', 'tema de la exposición', 'nombre del equipo'])}.`,
+              () => `En el aula de cuarto nunca dejamos los ${gPick(['libros desordenados', 'cuadernos sin recoger', 'materiales fuera de su caja'])}.`,
+              () => `Aún no ha llegado el correo con las ${gPick(['fotos de la visita', 'entradas del teatro', 'invitaciones de la fiesta'])}.`,
+              () => `${name} no conocía el castillo de ${gPick(['Loarre', 'Alcañiz', 'Mora de Rubielos', 'Monzón'])} hasta este curso.`
+            ]);
+            return { sentence: tpl(), ans: 'enunciativa', hint: 'Es enunciativa negativa: informa de algo que no ocurre o aún no ha ocurrido.' };
+          }
+        }
+      } else if (ans === 'interrogativa') {
+        if (level === 'inicial') {
+          const tpl = gPick([
+            () => `¿Dónde está mi ${gPick(['estuche azul', 'mochila verde', 'cuaderno nuevo', 'lápiz rojo', 'libro de cuentos'])}?`,
+            () => `¿Quieres jugar con nosotros en ${gPick(['el patio', 'el parque', 'el jardín', 'la plaza'])}?`,
+            () => `¿De qué color es la ${gPick(['pelota', 'camiseta', 'bicicleta', 'flor', 'carpeta'])} de ${name}?`,
+            () => `¿Cuándo vamos a visitar ${gPick(['la biblioteca', 'el huerto', 'el parque', 'el museo'])}?`,
+            () => `¿Has traído tu ${gPick(['almuerzo', 'agenda', 'botella de agua', 'cuento favorito'])} hoy?`,
+            () => `¿Quién ha dibujado ese ${gPick(['sol tan grande', 'perro tan simpático', 'árbol tan alto', 'castillo tan bonito'])}?`
+          ]);
+          return { sentence: tpl(), ans: 'interrogativa', hint: 'Lleva signos ¿ ? al principio y al final porque hace una pregunta.' };
+        } else if (level === '3') {
+          const tpl = gPick([
+            () => `¿Cuántos kilómetros hay desde Alhama hasta ${gPick(['Zaragoza', 'Calatayud', 'Teruel', 'Huesca'])}?`,
+            () => `¿Has terminado ya el ${gPick(['problema de las manzanas', 'mapa de Aragón', 'dictado de hoy', 'resumen del cuento', 'dibujo del huerto'])}?`,
+            () => `¿A qué hora sale el autobús hacia ${city}?`,
+            () => `¿Qué materiales necesitamos para el taller de ${gPick(['pintura', 'lectura', 'ciencias', 'teatro', 'papiroflexia'])}?`,
+            () => `¿Quién se encarga hoy de ${gPick(['regar las plantas', 'repartir los cuadernos', 'ordenar la biblioteca', 'borrar la pizarra'])}?`,
+            () => `¿Dónde guardamos las ${gPick(['tijeras de la clase', 'carpetas de plástica', 'reglas nuevas', 'semillas del huerto'])}?`
+          ]);
+          return { sentence: tpl(), ans: 'interrogativa', hint: 'Formula una pregunta directa entre signos ¿ ? para obtener una respuesta.' };
+        } else {
+          const tpl = gPick([
+            () => `¿Por qué cambian de color las ${gPick(['hojas en otoño', 'nubes al atardecer', 'montañas en invierno'])}?`,
+            () => `¿Qué ${gPick(['libro de aventuras', 'cómic divertido', 'poema corto', 'relato de misterio'])} me recomiendas para el fin de semana?`,
+            () => `¿Cómo podemos mejorar la ${gPick(['convivencia en el patio', 'biblioteca del aula', 'recogida de reciclaje', 'exposición de cuarto'])}?`,
+            () => `¿Cuántos afluentes importantes desembocan en el río ${gPick(['Ebro', 'Jalón', 'Aragón'])}?`,
+            () => `¿Habéis preparado ya las preguntas para la entrevista a ${gPick(['la bibliotecaria', 'el jardinero', 'los abuelos del pueblo', 'la escritora'])}?`,
+            () => `¿En qué provincia aragonesa se encuentra ${gPick(['el castillo de Loarre', 'la ciudad de Calatayud', 'el palacio de la Aljafería', 'el museo de dinosaurios'])}?`
+          ]);
+          return { sentence: tpl(), ans: 'interrogativa', hint: 'Plantea una pregunta directa y va entre signos de interrogación ¿ ?.' };
+        }
+      } else {
+        // exclamativa
+        if (level === 'inicial') {
+          const tpl = gPick([
+            () => `¡Qué ${gPick(['dibujo', 'cuento', 'sombrero', 'castillo', 'paisaje'])} tan bonito has hecho!`,
+            () => `¡Cuánto ha crecido la ${gPick(['planta del huerto', 'flor del jardín', 'tortuga de la clase', 'semilla de tomate'])}!`,
+            () => `¡Qué bien lo hemos pasado hoy en ${gPick(['el patio', 'el parque', 'la excursión', 'el huerto'])}!`,
+            () => `¡Mira qué ${gPick(['arcoíris tan grande', 'nube tan blanca', 'mariposa tan alegre', 'estrella tan brillante'])}!`,
+            () => `¡Qué alegría volver a ver a ${name} en ${gPick(['el colegio', 'la plaza', 'el parque'])}!`,
+            () => `¡Qué rica está esta ${gPick(['manzana dulce', 'sopa caliente', 'tostada de miel', 'pera fresca'])}!`
+          ]);
+          return { sentence: tpl(), ans: 'exclamativa', hint: 'Lleva signos ¡ ! y expresa alegría, sorpresa o admiración.' };
+        } else if (level === '3') {
+          const tpl = gPick([
+            () => `¡Menuda sorpresa nos dio ${gPick(['el abuelo de Vera', 'la maestra de música', 'la clase de cuarto', name])} esta mañana!`,
+            () => `¡Qué rápido has resuelto ${gPick(['las multiplicaciones', 'el problema del huerto', 'el crucigrama de verbos', 'el reto de lectura'])}!`,
+            () => `¡Qué interesante fue la visita a ${gPick(['la biblioteca', 'el museo', 'el castillo', 'la granja escuela'])}!`,
+            () => `¡Cuántas ${gPick(['estrellas brillan', 'flores han brotado', 'aves vuelan', 'hojas han caído'])} hoy en ${gPick(['el parque', 'el campo', 'el cielo', 'el huerto'])}!`,
+            () => `¡Por fin ha llegado el día de la ${gPick(['excursión a Zaragoza', 'fiesta de primavera', 'obra de teatro', 'feria del libro'])}!`,
+            () => `¡Bravo, ${name}, has leído el poema con una entonación genial!`
+          ]);
+          return { sentence: tpl(), ans: 'exclamativa', hint: 'Transmite emoción, entusiasmo o sorpresa entre signos de exclamación ¡ !.' };
+        } else {
+          const tpl = gPick([
+            () => `¡Enhorabuena, habéis conseguido terminar ${gPick(['el reto en equipo', 'el mural de Aragón', 'el periódico escolar', 'la maqueta del puente'])}!`,
+            () => `¡Cuidado con ${gPick(['el escalón al bajar al patio', 'el suelo mojado del pasillo', 'las ramas bajas del sendero', 'la puerta al salir al recreo'])}!`,
+            () => `¡Qué vistas tan espectaculares se contemplan desde ${gPick(['el Pirineo', 'el castillo de Loarre', 'lo alto del valle', 'el mirador del pueblo'])}!`,
+            () => `¡Cuánto hemos aprendido esta semana sobre ${gPick(['el río Ebro', 'los dinosaurios de Teruel', 'la historia de Zaragoza', 'las plantas del huerto'])}!`,
+            () => `¡Qué maravilla de ${gPick(['exposición habéis montado', 'leyenda nos ha contado el abuelo', 'concierto ha dado la orquesta', 'ilustración has diseñado'])}!`,
+            () => `¡Menudo trabajo en equipo ha hecho toda la clase de cuarto!`
+          ]);
+          return { sentence: tpl(), ans: 'exclamativa', hint: 'Expresa emoción, felicitación o aviso con entonación enfática entre signos ¡ !.' };
+        }
+      }
+    }
+
+    function genItemSignature(tab, item) {
+      if (tab === 'detect') return `${item.target}|${item.tokens.map(t => t[0]).join(' ')}`;
+      if (tab === 'classify') return item.words.map(w => w[0]).sort().join('|');
+      if (tab === 'agree') return `${item.before}|${item.correct}|${item.after}`;
+      if (tab === 'sentence') return item.kind === 'sp' ? `sp|${item.words.join(' ')}` : `ord|${item.tokens.map(t => t[0]).join(' ')}`;
+      if (tab === 'tense') return `${item.verb}|${item.sentence}`;
+      return item.sentence;
+    }
+
+    function generateTabDeck(tab, level, size = 18) {
+      const deck = [];
+      const seen = new Set();
+
+      function pushUnique(fn) {
+        let last = null;
+        for (let tries = 0; tries < 40; tries++) {
+          const item = fn();
+          last = item;
+          const sig = genItemSignature(tab, item);
+          if (!seen.has(sig)) {
+            seen.add(sig);
+            deck.push(item);
+            return;
+          }
+        }
+        if (last) deck.push(last);
+      }
+
+      if (tab === 'detect') {
+        const targets = GEN_LEVEL_CATS[level] || GEN_LEVEL_CATS.inicial;
+        for (let i = 0; i < size; i++) {
+          const target = targets[i % targets.length];
+          pushUnique(() => genDetectOne(level, target));
+        }
+      } else if (tab === 'classify') {
+        for (let i = 0; i < size; i++) {
+          pushUnique(() => genClassifyOne(level));
+        }
+      } else if (tab === 'agree') {
+        for (let i = 0; i < size; i++) {
+          pushUnique(() => genAgreeOne(level, i));
+        }
+      } else if (tab === 'sentence') {
+        if (level === 'inicial') {
+          for (let i = 0; i < size; i++) pushUnique(() => genSentenceOrder('inicial'));
+        } else {
+          const spCount = level === '4' ? Math.round(size * 0.6) : Math.round(size * 0.45);
+          for (let i = 0; i < size; i++) {
+            const isSp = i < spCount;
+            pushUnique(() => (isSp ? genSentenceSP(level) : genSentenceOrder(level)));
+          }
+        }
+      } else if (tab === 'tense') {
+        const tenses = ['pasado', 'presente', 'futuro'];
+        for (let i = 0; i < size; i++) {
+          const t = tenses[i % tenses.length];
+          pushUnique(() => genTenseOne(level, t));
+        }
+      } else if (tab === 'modality') {
+        const mods = ['enunciativa', 'interrogativa', 'exclamativa'];
+        for (let i = 0; i < size; i++) {
+          const m = mods[i % mods.length];
+          pushUnique(() => genModalityOne(level, m));
+        }
+      }
+
+      return gShuffle(deck);
+    }
+    /* === GENERATOR_END === */
+
+    const DECK_SIZE = 18;
     const DATA = {
       detect: {
-        inicial: [
-          { target: 'sus', tokens: [['El','det'],['perro','sus'],['negro','adj'],['corre','ver']], hint: 'Busca el nombre de un animal.' },
-          { target: 'ver', tokens: [['Vera','sus'],['lee','ver'],['un','det'],['cuento','sus']], hint: 'Busca la palabra que indica qué acción hace Vera.' },
-          { target: 'adj', tokens: [['La','det'],['mesa','sus'],['grande','adj'],['brilla','ver']], hint: 'Busca la palabra que dice cómo es la mesa.' },
-          { target: 'sus', tokens: [['Hugo','sus'],['pinta','ver'],['una','det'],['casa','sus']], hint: 'Hay 2 sustantivos: un nombre de persona y una cosa.' },
-          { target: 'ver', tokens: [['Nora','sus'],['salta','ver'],['en','prep'],['el','det'],['patio','sus']], hint: '¿Qué hace Nora? Esa palabra es el verbo.' },
-          { target: 'adj', tokens: [['Un','det'],['gato','sus'],['suave','adj'],['duerme','ver']], hint: '¿Cómo es el gato?' }
-        ],
-        '3': [
-          { target: 'sus', tokens: [['La','det'],['mochila','sus'],['azul','adj'],['pesa','ver'],['mucho','adv']], hint: 'Busca el nombre de un objeto.' },
-          { target: 'adj', tokens: [['El','det'],['río','sus'],['Ebro','sus'],['lleva','ver'],['agua','sus'],['fría','adj']], hint: 'Busca la palabra que describe cómo está el agua.' },
-          { target: 'ver', tokens: [['Los','det'],['niños','sus'],['dibujan','ver'],['y','conj'],['recortan','ver'],['estrellas','sus']], hint: 'Hay 2 verbos: indican dos acciones que hacen los niños.' },
-          { target: 'det', tokens: [['Aquella','det'],['biblioteca','sus'],['tiene','ver'],['muchos','det'],['libros','sus']], hint: 'Los determinantes acompañan y presentan a los sustantivos (biblioteca, libros).' },
-          { target: 'sus', tokens: [['Mi','det'],['abuelo','sus'],['pasea','ver'],['por','prep'],['Alhama','sus']], hint: 'Hay 2 sustantivos: una persona y un lugar.' },
-          { target: 'adj', tokens: [['Unas','det'],['montañas','sus'],['altas','adj'],['y','conj'],['verdes','adj'],['rodean','ver'],['el','det'],['pueblo','sus']], hint: 'Hay 2 adjetivos que dicen cómo son las montañas.' }
-        ],
-        '4': [
-          { target: 'pro', tokens: [['Ella','pro'],['prepara','ver'],['la','det'],['excursión','sus'],['con','prep'],['nosotros','pro']], hint: 'Los pronombres sustituyen a nombres de personas (ella, nosotros).' },
-          { target: 'ver', tokens: [['Nosotros','pro'],['visitamos','ver'],['la','det'],['Aljafería','sus'],['y','conj'],['aprendimos','ver'],['historia','sus']], hint: 'Hay 2 verbos en pasado.' },
-          { target: 'det', tokens: [['Estas','det'],['tres','det'],['lámparas','sus'],['iluminan','ver'],['nuestra','det'],['clase','sus']], hint: 'Busca las 3 palabras que acompañan a «lámparas» y «clase».' },
-          { target: 'adj', tokens: [['El','det'],['viento','sus'],['fuerte','adj'],['mueve','ver'],['las','det'],['ramas','sus'],['secas','adj']], hint: 'Hay 2 adjetivos: uno dice cómo es el viento y otro cómo están las ramas.' },
-          { target: 'pro', tokens: [['Tú','pro'],['escribes','ver'],['muy','adv'],['bien','adv'],['y','conj'],['él','pro'],['dibuja','ver'],['genial','adj']], hint: 'Busca los 2 pronombres personales con tilde.' },
-          { target: 'sus', tokens: [['El','det'],['museo','sus'],['de','prep'],['Teruel','sus'],['guarda','ver'],['fósiles','sus'],['antiguos','adj']], hint: 'Hay 3 sustantivos: un edificio, una ciudad y un objeto.' }
-        ]
+        inicial: generateTabDeck('detect', 'inicial', DECK_SIZE),
+        '3': generateTabDeck('detect', '3', DECK_SIZE),
+        '4': generateTabDeck('detect', '4', DECK_SIZE)
       },
-
       classify: {
-        inicial: [
-          { words: [['lápiz','sus'],['bonito','adj'],['salta','ver']], hint: 'lápiz = cosa; bonito = cómo es; salta = acción.' },
-          { words: [['perro','sus'],['rápido','adj'],['corre','ver']], hint: 'perro = animal; rápido = cómo es; corre = acción.' },
-          { words: [['manzana','sus'],['roja','adj'],['come','ver']], hint: 'manzana = fruta/cosa; roja = cómo es; come = acción.' },
-          { words: [['colegio','sus'],['alegre','adj'],['juega','ver']], hint: 'colegio = lugar; alegre = cómo es; juega = acción.' },
-          { words: [['sol','sus'],['caliente','adj'],['brilla','ver']], hint: 'sol = cosa; caliente = cómo es; brilla = acción.' }
-        ],
-        '3': [
-          { words: [['árbol','sus'],['verde','adj'],['crece','ver'],['aquel','det']], hint: '«aquel» acompaña al sustantivo (determinante); «crece» es una acción (verbo).' },
-          { words: [['cuaderno','sus'],['limpio','adj'],['escribe','ver'],['mi','det']], hint: '«mi» es determinante posesivo; «limpio» dice cómo está el cuaderno.' },
-          { words: [['Zaragoza','sus'],['antigua','adj'],['viajan','ver'],['las','det']], hint: '«Zaragoza» es sustantivo propio; «las» es determinante artículo.' },
-          { words: [['cesto','sus'],['pesado','adj'],['llevamos','ver'],['tres','det']], hint: '«tres» es determinante numeral; «llevamos» es verbo.' },
-          { words: [['nube','sus'],['blanca','adj'],['flota','ver'],['esta','det']], hint: '«esta» señala cercanía antes del sustantivo (determinante).' }
-        ],
-        '4': [
-          { words: [['puente','sus'],['largo','adj'],['cruzamos','ver'],['ese','det'],['nosotros','pro']], hint: '«nosotros» sustituye a las personas (pronombre); «ese» acompaña al sustantivo (determinante).' },
-          { words: [['música','sus'],['suave','adj'],['escuchan','ver'],['nuestra','det'],['ellas','pro']], hint: '«ellas» es pronombre personal; «nuestra» es determinante posesivo.' },
-          { words: [['castillo','sus'],['enorme','adj'],['descubrí','ver'],['unos','det'],['yo','pro']], hint: '«yo» sustituye al hablante (pronombre); «descubrí» es acción (verbo).' },
-          { words: [['montaña','sus'],['nevada','adj'],['subiréis','ver'],['aquella','det'],['vosotros','pro']], hint: '«vosotros» es pronombre personal; «aquella» acompaña al sustantivo.' },
-          { words: [['carta','sus'],['divertida','adj'],['leyó','ver'],['varias','det'],['tú','pro']], hint: '«tú» con tilde es pronombre personal; «varias» es determinante indefinido.' }
-        ]
+        inicial: generateTabDeck('classify', 'inicial', DECK_SIZE),
+        '3': generateTabDeck('classify', '3', DECK_SIZE),
+        '4': generateTabDeck('classify', '4', DECK_SIZE)
       },
-
       agree: {
-        inicial: [
-          { before: 'La gata', after: 'duerme en el sofá.', correct: 'blanca', options: ['blanca', 'blanco', 'blancas'], cue: '«La gata» es femenino · singular', hint: 'Como «gata» es una sola (singular) y femenino, el adjetivo termina en -a: blanca.' },
-          { before: 'Los perros', after: 'corren en el parque.', correct: 'pequeños', options: ['pequeños', 'pequeño', 'pequeña'], cue: '«Los perros» es masculino · plural', hint: 'Son varios perros (masculino plural) → pequeños.' },
-          { before: 'Unas flores', after: 'crecen en el jardín.', correct: 'rojas', options: ['rojas', 'rojo', 'roja'], cue: '«Unas flores» es femenino · plural', hint: '«Flores» es femenino plural → rojas.' },
-          { before: 'El niño', after: 'un libro nuevo.', correct: 'lee', options: ['lee', 'leen'], cue: '«El niño» es singular (1 persona)', hint: 'Solo hay un niño → él lee.' },
-          { before: 'Las niñas', after: 'a la comba.', correct: 'saltan', options: ['saltan', 'salta'], cue: '«Las niñas» es plural (varias)', hint: 'Son varias niñas → ellas saltan.' },
-          { before: 'Un coche', after: 'pasa por la calle.', correct: 'azul', options: ['azul', 'azules'], cue: '«Un coche» es singular (1 cosa)', hint: 'Es un solo coche → azul.' }
-        ],
-        '3': [
-          { before: 'Estas mochilas', after: 'son de la clase de 3.º.', correct: 'ligeras', options: ['ligeras', 'ligero', 'ligera', 'ligeros'], cue: 'femenino · plural', hint: '«Mochilas» está en femenino plural → ligeras.' },
-          { before: 'Vera y su abuelo', after: 'juntos por Alhama.', correct: 'pasean', options: ['pasean', 'pasea', 'paseo', 'paseas'], cue: '3.ª persona · plural (ellos)', hint: 'Son dos personas (Vera y su abuelo = ellos) → pasean.' },
-          { before: '', after: 'árboles del patio dan buena sombra.', correct: 'Aquellos', options: ['Aquellos', 'Aquellas', 'Aquel', 'Aquella'], cue: 'masculino · plural', hint: '«Árboles» es masculino plural → Aquellos.' },
-          { before: 'Comimos unas cerezas muy', after: 'en el recreo.', correct: 'dulces', options: ['dulces', 'dulce', 'dulzo'], cue: 'plural', hint: 'Como son varias cerezas (plural), añadimos -s: dulces.' },
-          { before: 'Mi hermana y yo', after: 'un mural sobre Aragón.', correct: 'pintamos', options: ['pintamos', 'pinta', 'pintan', 'pintas'], cue: '1.ª persona · plural (nosotros/as)', hint: '«Mi hermana y yo» equivale a nosotros/as → pintamos.' },
-          { before: 'El agua del río estaba', after: 'esta mañana.', correct: 'fría', options: ['fría', 'frío', 'frías', 'fríos'], cue: '«agua» es sustantivo femenino singular', hint: '¡Ojo! Aunque decimos «el agua», agua es femenino singular → fría.' }
-        ],
-        '4': [
-          { before: 'Los puentes', after: 'cruzan el río Ebro.', correct: 'antiguos', options: ['antiguos', 'antiguas', 'antiguo', 'antigua'], cue: 'masculino · plural', hint: '«Puentes» es masculino plural → antiguos.' },
-          { before: 'Vosotros', after: 'muy bien el mapa de Huesca.', correct: 'explicasteis', options: ['explicasteis', 'explicaron', 'explicamos', 'explicaste'], cue: '2.ª persona · plural (vosotros)', hint: 'Con el pronombre «vosotros» el verbo termina en -eis: explicasteis.' },
-          { before: 'La águila no se dice así; decimos', after: 'águila real vuela alto.', correct: 'el', options: ['el', 'la', 'los', 'las'], cue: 'artículo ante «a-» tónica', hint: 'Delante de sustantivo femenino que empieza por «a-» tónica usamos «el»: el águila.' },
-          { before: 'Nuestras amigas de Calatayud', after: 'el sábado.', correct: 'vendrán', options: ['vendrán', 'vendrá', 'vendremos', 'vendrás'], cue: '3.ª persona · plural (ellas)', hint: '«Nuestras amigas» equivale a ellas → vendrán.' },
-          { before: 'Ellas estaban muy', after: 'con el resultado del taller.', correct: 'contentas', options: ['contentas', 'contentos', 'contenta', 'contento'], cue: 'femenino · plural', hint: 'El pronombre «ellas» es femenino plural → contentas.' },
-          { before: 'El equipo de baloncesto', after: 'todos los martes.', correct: 'entrena', options: ['entrena', 'entrenan', 'entrenamos', 'entrenas'], cue: 'sustantivo colectivo en singular', hint: '«El equipo» es un sustantivo colectivo en singular → entrena.' }
-        ]
+        inicial: generateTabDeck('agree', 'inicial', DECK_SIZE),
+        '3': generateTabDeck('agree', '3', DECK_SIZE),
+        '4': generateTabDeck('agree', '4', DECK_SIZE)
       },
-
       sentence: {
-        inicial: [
-          { kind: 'order', tokens: [['El','det'],['gato','sus'],['duerme','ver'],['en','prep'],['la','det'],['cama.','sus']], hint: 'Empieza por la palabra con mayúscula (El) y termina con el punto (cama.).' },
-          { kind: 'order', tokens: [['Vera','sus'],['come','ver'],['una','det'],['pera','sus'],['dulce.','adj']], hint: 'Primero quién (Vera), luego qué hace (come) y después qué come (una pera dulce.).' },
-          { kind: 'order', tokens: [['Los','det'],['niños','sus'],['juegan','ver'],['en','prep'],['el','det'],['patio.','sus']], hint: 'Sujeto (Los niños) + verbo (juegan) + lugar (en el patio.).' },
-          { kind: 'order', tokens: [['Mi','det'],['abuelo','sus'],['lee','ver'],['un','det'],['libro','sus'],['grande.','adj']], hint: 'Empieza por «Mi abuelo» y acaba en «grande.».' }
-        ],
-        '3': [
-          { kind: 'order', tokens: [['La','det'],['perra','sus'],['alegre','adj'],['corre','ver'],['por','prep'],['el','det'],['parque.','sus']], hint: 'Empieza con «La perra alegre» y sigue con el verbo «corre».' },
-          { kind: 'order', tokens: [['Hugo','sus'],['y','conj'],['Nora','sus'],['visitan','ver'],['la','det'],['biblioteca','sus'],['nueva.','adj']], hint: 'Primero las personas (Hugo y Nora), luego la acción (visitan).' },
-          { kind: 'order', tokens: [['Las','det'],['estrellas','sus'],['brillan','ver'],['en','prep'],['el','det'],['cielo','sus'],['oscuro.','adj']], hint: 'Empieza con «Las estrellas brillan».' },
-          { kind: 'order', tokens: [['Nuestro','det'],['colegio','sus'],['celebra','ver'],['una','det'],['fiesta','sus'],['divertida.','adj']], hint: '¿Quién celebra? Nuestro colegio.' },
-          {
-            kind: 'sp',
-            words: ['El','perro','blanco','corre','por','el','parque.'],
-            subjectEnd: 3,
-            hint: 'Pregunta al verbo «corre»: ¿quién corre por el parque? → «El perro blanco».'
-          },
-          {
-            kind: 'sp',
-            words: ['Vera','y','Hugo','pintan','un','mural','en','clase.'],
-            subjectEnd: 3,
-            hint: 'Pregunta al verbo «pintan»: ¿quiénes pintan un mural? → «Vera y Hugo».'
-          }
-        ],
-        '4': [
-          {
-            kind: 'sp',
-            words: ['Los','alumnos','de','cuarto','preparan','un','mural','sobre','Aragón.'],
-            subjectEnd: 4,
-            hint: 'Pregunta al verbo «preparan»: ¿quiénes preparan el mural? → «Los alumnos de cuarto».'
-          },
-          {
-            kind: 'order',
-            tokens: [['Ella','pro'],['escribió','ver'],['una','det'],['carta','sus'],['muy','adv'],['interesante','adj'],['ayer.','adv']],
-            hint: 'Empieza por el pronombre con mayúscula (Ella) y termina en «ayer.».'
-          },
-          {
-            kind: 'sp',
-            words: ['El','abuelo','de','Vera','cuenta','historias','antiguas','en','la','plaza.'],
-            subjectEnd: 4,
-            hint: 'Pregunta al verbo «cuenta»: ¿quién cuenta historias? → «El abuelo de Vera».'
-          },
-          {
-            kind: 'sp',
-            words: ['Las','montañas','del','Pirineo','tienen','nieve','en','invierno.'],
-            subjectEnd: 4,
-            hint: 'Pregunta al verbo «tienen»: ¿qué tienen nieve? → «Las montañas del Pirineo».'
-          },
-          {
-            kind: 'order',
-            tokens: [['Nosotros','pro'],['cruzamos','ver'],['el','det'],['puente','sus'],['de','prep'],['piedra','sus'],['juntos.','adj']],
-            hint: 'Empieza por «Nosotros cruzamos» y termina en «juntos.».'
-          },
-          {
-            kind: 'sp',
-            words: ['El','río','Ebro','atraviesa','la','ciudad','de','Zaragoza.'],
-            subjectEnd: 3,
-            hint: 'Pregunta al verbo «atraviesa»: ¿qué atraviesa Zaragoza? → «El río Ebro».'
-          }
-        ]
+        inicial: generateTabDeck('sentence', 'inicial', DECK_SIZE),
+        '3': generateTabDeck('sentence', '3', DECK_SIZE),
+        '4': generateTabDeck('sentence', '4', DECK_SIZE)
+      },
+      tense: {
+        inicial: generateTabDeck('tense', 'inicial', DECK_SIZE),
+        '3': generateTabDeck('tense', '3', DECK_SIZE),
+        '4': generateTabDeck('tense', '4', DECK_SIZE)
+      },
+      modality: {
+        inicial: generateTabDeck('modality', 'inicial', DECK_SIZE),
+        '3': generateTabDeck('modality', '3', DECK_SIZE),
+        '4': generateTabDeck('modality', '4', DECK_SIZE)
       }
     };
 
@@ -740,7 +2630,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 
     let currentLevel = null;
     let currentTab = 'detect';
-    let idxByTab = { detect: 0, classify: 0, agree: 0, sentence: 0 };
+    let idxByTab = { detect: 0, classify: 0, agree: 0, sentence: 0, tense: 0, modality: 0 };
     let score = 0;
     let solved = false;
     let selectedWordIdx = null;
@@ -750,6 +2640,8 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
     let missedByBucket = {};
     let reviewingMissed = false;
     let activeItemIdx = 0;
+    let activeReviewKey = null;
+    let activeReviewItem = null;
 
     function shuffle(arr) {
       const c = [...arr];
@@ -789,21 +2681,23 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       return `${currentLevel}|${currentTab}`;
     }
 
-    function getMissedSet() {
+    function getMissedMap() {
       const key = bucketKey();
-      if (!missedByBucket[key]) missedByBucket[key] = new Set();
+      if (!missedByBucket[key]) missedByBucket[key] = new Map();
       return missedByBucket[key];
     }
 
     function recordMiss() {
-      getMissedSet().add(activeItemIdx);
+      const item = currentItem();
+      getMissedMap().set(genItemSignature(currentTab, item), item);
       updateReviewBtn();
     }
 
     function clearMiss() {
-      const set = getMissedSet();
-      if (set.has(activeItemIdx)) {
-        set.delete(activeItemIdx);
+      const map = getMissedMap();
+      const sig = genItemSignature(currentTab, currentItem());
+      if (map.has(sig)) {
+        map.delete(sig);
         updateReviewBtn();
       }
     }
@@ -811,7 +2705,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
     function updateReviewBtn() {
       const btn = $('reviewMissedBtn');
       if (!btn || !currentLevel) return;
-      const count = getMissedSet().size;
+      const count = getMissedMap().size;
       btn.hidden = count === 0 && !reviewingMissed;
       btn.setAttribute('aria-pressed', String(reviewingMissed));
       btn.textContent = reviewingMissed
@@ -851,12 +2745,14 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
     function selectLevel(lvl) {
       currentLevel = lvl;
       reviewingMissed = false;
+      activeReviewKey = null;
+      activeReviewItem = null;
       document.querySelectorAll('.level-btn').forEach(b => {
         b.setAttribute('aria-pressed', String(b.dataset.pick === lvl));
       });
       $('welcomeView').hidden = true;
       $('workView').hidden = false;
-      idxByTab = { detect: 0, classify: 0, agree: 0, sentence: 0 };
+      idxByTab = { detect: 0, classify: 0, agree: 0, sentence: 0, tense: 0, modality: 0 };
       renderLegend();
       loadCurrentActivity();
     }
@@ -864,6 +2760,8 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
     function selectTab(tab) {
       currentTab = tab;
       reviewingMissed = false;
+      activeReviewKey = null;
+      activeReviewItem = null;
       document.querySelectorAll('.tab-btn').forEach(b => {
         b.setAttribute('aria-selected', String(b.dataset.tab === tab));
       });
@@ -871,23 +2769,31 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
     }
 
     function currentItem() {
+      if (reviewingMissed && activeReviewItem) return activeReviewItem;
       const list = DATA[currentTab][currentLevel];
       return list[activeItemIdx % list.length];
     }
 
     function nextItem() {
-      const list = DATA[currentTab][currentLevel];
       if (reviewingMissed) {
-        const missed = [...getMissedSet()];
-        if (missed.length) {
-          const nextMissed = missed.find(i => i !== activeItemIdx) ?? missed[0];
-          activeItemIdx = nextMissed;
+        const entries = [...getMissedMap().entries()];
+        if (entries.length) {
+          const nextEntry = entries.find(([k]) => k !== activeReviewKey) ?? entries[0];
+          activeReviewKey = nextEntry[0];
+          activeReviewItem = nextEntry[1];
           loadCurrentActivity();
           return;
         }
         reviewingMissed = false;
+        activeReviewKey = null;
+        activeReviewItem = null;
       }
-      idxByTab[currentTab] = (idxByTab[currentTab] + 1) % list.length;
+      const list = DATA[currentTab][currentLevel];
+      idxByTab[currentTab] += 1;
+      if (idxByTab[currentTab] >= list.length) {
+        DATA[currentTab][currentLevel] = generateTabDeck(currentTab, currentLevel, DECK_SIZE);
+        idxByTab[currentTab] = 0;
+      }
       activeItemIdx = idxByTab[currentTab];
       loadCurrentActivity();
     }
@@ -912,6 +2818,8 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       if (currentTab === 'detect') renderDetect();
       else if (currentTab === 'classify') renderClassify();
       else if (currentTab === 'agree') renderAgree();
+      else if (currentTab === 'tense') renderTense();
+      else if (currentTab === 'modality') renderModality();
       else renderSentence();
     }
 
@@ -1478,15 +3386,214 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       $('nextBtn').addEventListener('click', nextItem);
     }
 
+    // ---- TAB 5: VERB TENSES (PRESENTE, PASADO, FUTURO) ----
+    function renderTense() {
+      const item = currentItem();
+      const modeName = 'Tiempos verbales';
+      let picked = '';
+
+      Aula.activate(modeName);
+      Aula.begin(modeName, `Tiempo verbal (${item.verb}): ${item.sentence}`, LEVEL_LABELS[currentLevel]);
+
+      const escapedVerb = item.verb.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const highlighted = escapeHtml(item.sentence).replace(
+        new RegExp(`(^|[^\\p{L}\\p{N}_])(${escapedVerb})(?=$|[^\\p{L}\\p{N}_])`, 'iu'),
+        '$1<span class="tag ver" style="padding:2px 9px;font-size:inherit;">$2</span>'
+      );
+
+      const opts = [
+        { val: 'pasado', label: '⏪ Pasado', sub: 'Ya ocurrió (antes / ayer)' },
+        { val: 'presente', label: '⏺️ Presente', sub: 'Ocurre ahora (hoy)' },
+        { val: 'futuro', label: '⏩ Futuro', sub: 'Ocurrirá después (mañana)' }
+      ];
+
+      const area = $('activityArea');
+      area.innerHTML = `
+        <div class="prompt-card" data-aula-read>
+          <div class="prompt-head">
+            <span class="prompt-eyebrow">${eyebrowText('Tiempos verbales')}</span>
+            <button type="button" class="read-btn" id="readTenseBtn">🔊 Escuchar oración</button>
+          </div>
+          <p class="prompt-title">¿En qué tiempo está el verbo destacado?</p>
+          <p class="prompt-sub">Piensa cuándo ocurre la acción: antes (pasado), ahora (presente) o después (futuro).</p>
+        </div>
+
+        <div class="sentence-box" style="font-size:clamp(1.15rem,2.4vw,1.45rem);line-height:1.75;font-weight:700;">
+          ${highlighted}
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin:16px 0;">
+          ${opts.map(o => `
+            <button type="button" class="tab-btn" data-tense="${o.val}" aria-pressed="false" style="padding:14px 12px;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;">
+              <span style="font-size:1.05rem;">${o.label}</span>
+              <small style="font-weight:600;opacity:.85;">${o.sub}</small>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="checkBtn">Comprobar</button>
+          <button type="button" class="btn" id="hintBtn">💡 Pista</button>
+          <button type="button" class="btn" id="revealBtn">Ver solución</button>
+          <button type="button" class="btn btn-primary" id="nextBtn" hidden>Siguiente →</button>
+        </div>
+      `;
+
+      $('readTenseBtn').addEventListener('click', () => speakText(item.sentence));
+
+      area.querySelectorAll('[data-tense]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (solved) return;
+          picked = btn.dataset.tense;
+          area.querySelectorAll('[data-tense]').forEach(b => {
+            const on = b === btn;
+            b.setAttribute('aria-pressed', String(on));
+            b.style.background = on ? 'var(--accent)' : '#fff';
+            b.style.color = on ? '#fff' : 'var(--ink)';
+            b.style.borderColor = on ? 'var(--accent)' : 'var(--line)';
+          });
+        });
+      });
+
+      $('checkBtn').addEventListener('click', () => {
+        if (!picked) {
+          setFeedback('Elige primero si el verbo está en pasado, presente o futuro.', 'try');
+          return;
+        }
+        const ok = picked === item.ans;
+        Aula.attempt(modeName, ok, `${item.verb} -> ${picked}`);
+        if (ok) {
+          addScoreOnce();
+          setFeedback(`¡Exacto! «${item.verb}» está en ${item.ans}. ${item.hint}`, 'good');
+          $('nextBtn').hidden = false;
+        } else {
+          recordMiss();
+          setFeedback(`Revisa cuándo ocurre «${item.verb}». Prueba a poner delante «ayer», «hoy» o «mañana».`, 'try');
+        }
+      });
+
+      $('hintBtn').addEventListener('click', () => {
+        Aula.hint(modeName);
+        setHint(`Fíjate en la pista temporal («${item.cue}»). ${item.hint}`);
+      });
+
+      $('revealBtn').addEventListener('click', () => {
+        if (!solved) recordMiss();
+        Aula.reveal(modeName);
+        setHint(`Solución: el verbo «${item.verb}» está en ${item.ans}. ${item.hint}`);
+        $('nextBtn').hidden = false;
+      });
+
+      $('nextBtn').addEventListener('click', nextItem);
+    }
+
+    // ---- TAB 6: SENTENCE MODALITY (ENUNCIATIVA, INTERROGATIVA, EXCLAMATIVA) ----
+    function renderModality() {
+      const item = currentItem();
+      const modeName = 'Tipo de oración';
+      let picked = '';
+
+      Aula.activate(modeName);
+      Aula.begin(modeName, `Modalidad: ${item.sentence}`, LEVEL_LABELS[currentLevel]);
+
+      const opts = [
+        { val: 'enunciativa', label: '📘 Enunciativa', sub: 'Informa de un hecho (afirma o niega)' },
+        { val: 'interrogativa', label: '❓ Interrogativa', sub: 'Hace una pregunta (¿ ?)' },
+        { val: 'exclamativa', label: '❗ Exclamativa', sub: 'Expresa emoción o sorpresa (¡ !)' }
+      ];
+
+      const area = $('activityArea');
+      area.innerHTML = `
+        <div class="prompt-card" data-aula-read>
+          <div class="prompt-head">
+            <span class="prompt-eyebrow">${eyebrowText('Tipo de oración')}</span>
+            <button type="button" class="read-btn" id="readModBtn">🔊 Escuchar entonación</button>
+          </div>
+          <p class="prompt-title">¿Qué tipo de oración es según la intención del hablante?</p>
+          <p class="prompt-sub">Observa los signos y escucha la entonación al leerla en voz alta.</p>
+        </div>
+
+        <div class="sentence-box" style="font-size:clamp(1.2rem,2.5vw,1.5rem);line-height:1.7;font-weight:800;">
+          ${escapeHtml(item.sentence)}
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin:16px 0;">
+          ${opts.map(o => `
+            <button type="button" class="tab-btn" data-mod="${o.val}" aria-pressed="false" style="padding:14px 12px;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;">
+              <span style="font-size:1.05rem;">${o.label}</span>
+              <small style="font-weight:600;opacity:.85;">${o.sub}</small>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="checkBtn">Comprobar</button>
+          <button type="button" class="btn" id="hintBtn">💡 Pista</button>
+          <button type="button" class="btn" id="revealBtn">Ver solución</button>
+          <button type="button" class="btn btn-primary" id="nextBtn" hidden>Siguiente →</button>
+        </div>
+      `;
+
+      $('readModBtn').addEventListener('click', () => speakText(item.sentence));
+
+      area.querySelectorAll('[data-mod]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (solved) return;
+          picked = btn.dataset.mod;
+          area.querySelectorAll('[data-mod]').forEach(b => {
+            const on = b === btn;
+            b.setAttribute('aria-pressed', String(on));
+            b.style.background = on ? 'var(--accent)' : '#fff';
+            b.style.color = on ? '#fff' : 'var(--ink)';
+            b.style.borderColor = on ? 'var(--accent)' : 'var(--line)';
+          });
+        });
+      });
+
+      $('checkBtn').addEventListener('click', () => {
+        if (!picked) {
+          setFeedback('Elige primero si la oración es enunciativa, interrogativa o exclamativa.', 'try');
+          return;
+        }
+        const ok = picked === item.ans;
+        Aula.attempt(modeName, ok, `${picked} | ${item.sentence}`);
+        if (ok) {
+          addScoreOnce();
+          setFeedback(`¡Muy bien! Es una oración ${item.ans}. ${item.hint}`, 'good');
+          $('nextBtn').hidden = false;
+        } else {
+          recordMiss();
+          setFeedback('Observa los signos al principio y al final, y piensa si informa, pregunta o exclama.', 'try');
+        }
+      });
+
+      $('hintBtn').addEventListener('click', () => {
+        Aula.hint(modeName);
+        setHint(item.hint);
+      });
+
+      $('revealBtn').addEventListener('click', () => {
+        if (!solved) recordMiss();
+        Aula.reveal(modeName);
+        setHint(`Solución: es una oración ${item.ans}. ${item.hint}`);
+        $('nextBtn').hidden = false;
+      });
+
+      $('nextBtn').addEventListener('click', nextItem);
+    }
+
     $('reviewMissedBtn').addEventListener('click', () => {
-      const missed = [...getMissedSet()];
-      if (reviewingMissed || !missed.length) {
+      const entries = [...getMissedMap().entries()];
+      if (reviewingMissed || !entries.length) {
         reviewingMissed = false;
+        activeReviewKey = null;
+        activeReviewItem = null;
         loadCurrentActivity();
         return;
       }
       reviewingMissed = true;
-      activeItemIdx = missed[0];
+      activeReviewKey = entries[0][0];
+      activeReviewItem = entries[0][1];
       loadCurrentActivity();
     });
 

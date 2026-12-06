@@ -31,7 +31,7 @@ export const BUILT_IN_APPS = [
     cycle: '2.º ciclo',
     courses: ['3.º', '4.º'],
     unit: 'U2',
-    description: 'Practica las tildes y clasifica palabras. Corrige mayúsculas y coloca los tipos de punto en textos con párrafos.',
+    description: 'Practica tildes, mayúsculas, tipos de punto, letras dudosas (b/v, g/j, h, r/rr, ll/y, -d/-z) y signos de puntuación (¿? ¡! , : —).',
     coverType: 'ortho',
     position: 3
   },
@@ -97,7 +97,7 @@ export const BUILT_IN_APPS = [
     cycle: '3.º y 4.º',
     courses: ['3.º', '4.º'],
     unit: 'Problemas',
-    description: 'Lee despacio, selecciona los datos clave, elige el esquema visual y resuelve problemas de nivel inicial, 3.º y 4.º paso a paso.',
+    description: 'Lee despacio, selecciona los datos clave (incluye modo «Datos que sobran»), elige el esquema visual y resuelve problemas paso a paso.',
     coverType: 'problems',
     position: 9
   },
@@ -108,7 +108,7 @@ export const BUILT_IN_APPS = [
     cycle: '3.º y 4.º',
     courses: ['3.º', '4.º'],
     unit: 'Gramática',
-    description: 'Identifica sustantivos, adjetivos, verbos, determinantes y pronombres con código de color DUA, practica concordancia y construye oraciones.',
+    description: 'Identifica clases de palabras con código de color DUA, practica concordancia, sujeto/predicado, tiempos verbales y tipos de oración.',
     coverType: 'grammar',
     position: 10
   },
@@ -133,6 +133,61 @@ export const BUILT_IN_APPS = [
     description: 'Entrena estrategias de cálculo mental en tres niveles con trucos visuales paso a paso, teclado táctil u opciones y repaso de fallos.',
     coverType: 'mental',
     position: 12
+  },
+  {
+    id: 'operaciones-caja',
+    title: 'Operaciones y división en caja',
+    area: 'Matemáticas',
+    cycle: '2.º ciclo',
+    courses: ['3.º', '4.º'],
+    unit: 'Operaciones',
+    description: 'Sumas y restas con préstamo en columna, multiplicación por 1 y 2 cifras, división española en caja con resto y pruebas de la operación.',
+    coverType: 'ops-box',
+    position: 13
+  },
+  {
+    id: 'dictados',
+    title: 'Taller de dictados con audio',
+    area: 'Lengua',
+    cycle: '2.º ciclo',
+    courses: ['3.º', '4.º'],
+    unit: 'Ortografía',
+    description: 'Dictados interactivos con voz normal o lenta, signos dictados, tres modos DUA (huecos, guiado y completo) y corrección palabra a palabra.',
+    coverType: 'dictation',
+    position: 14
+  },
+  {
+    id: 'reloj-medidas',
+    title: 'Taller de reloj y medidas',
+    area: 'Matemáticas',
+    cycle: '2.º ciclo',
+    courses: ['3.º', '4.º'],
+    unit: 'Medida',
+    description: 'Lee y pon la hora en relojes analógicos, calcula duraciones y practica conversiones con escalera visual DUA y forma compleja e incompleja.',
+    coverType: 'clock-measure',
+    position: 15
+  },
+  {
+    id: 'fracciones-decimales',
+    title: 'Fracciones, decimales y porcentajes',
+    area: 'Matemáticas',
+    cycle: '2.º ciclo',
+    courses: ['3.º', '4.º'],
+    unit: 'Fracciones',
+    description: 'Colorea y compara fracciones con barras y círculos manipulativos, calcula la fracción de una cantidad, opera decimales cotidianos y porcentajes.',
+    coverType: 'fractions',
+    position: 16
+  },
+  {
+    id: 'geometria-robot',
+    title: 'Geometría y el robot de las flechas',
+    area: 'Matemáticas',
+    cycle: '2.º ciclo',
+    courses: ['3.º', '4.º'],
+    unit: 'Geometría',
+    description: 'Traza y programa rutas con el robot de las flechas, dibuja simetrías en cuadrícula y practica perímetros, rectas, ángulos y figuras.',
+    coverType: 'geo-robot',
+    position: 17
   }
 ];
 

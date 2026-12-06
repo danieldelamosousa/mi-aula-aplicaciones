@@ -3,12 +3,15 @@
 .session strong::before{content:'★';font-family:Arial,sans-serif;font-size:15px;color:#b38c4c;margin-right:7px;vertical-align:middle}
 
 .point-reading .point-paragraph{display:block;margin:0 0 25px;line-height:2.5}.point-reading .point-paragraph:last-child{margin-bottom:0}.gap.none{font-size:16px;color:#8c987f}
-.tabs{grid-template-columns:repeat(4,1fr)}
+.tabs{grid-template-columns:repeat(5,1fr)}
 .tonic-syl{display:inline-block;padding:1px 6px;border-radius:6px;background:#f6e3d9;color:var(--accent);font-weight:bold}
 .speak-mini{margin-left:auto;border:1px solid #d4ddcb;background:#fff;border-radius:99px;padding:6px 12px;min-height:36px;font-size:12px;font-weight:bold;color:var(--green)}
 .speak-mini:hover{background:#edf5e8;border-color:var(--green)}
 .letters-board{margin:22px 25px 15px;border-radius:14px;background:#f7f8f2;text-align:center;padding:24px 16px 20px;border:1px solid #edf0e7}
 .letters-word{font-size:clamp(30px,4.5vw,50px);font-weight:700;letter-spacing:.5px;color:var(--ink);margin-bottom:12px;min-height:64px;display:flex;justify-content:center;align-items:center;flex-wrap:wrap}
+.signs-sentence{font-size:clamp(20px,2.8vw,28px);font-weight:700;line-height:1.6;color:var(--ink);margin:0 auto 14px;max-width:34ch;text-align:center}
+.sign-slot{display:inline-flex;align-items:center;justify-content:center;min-width:1.45em;padding:0 8px;margin:0 3px;border-bottom:3px solid var(--accent);border-radius:7px;background:#fff;color:var(--accent)}
+.sign-slot.filled{background:#e5f0e3;border-color:var(--green);color:var(--green)}
 .letter-blank{display:inline-flex;align-items:center;justify-content:center;min-width:1.4em;padding:0 8px;margin:0 2px;border-bottom:4px solid var(--accent);border-radius:7px;background:#fff;color:var(--accent)}
 .letter-blank.filled{background:#e5f0e3;border-color:var(--green);color:var(--green)}
 .letter-choices{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:18px}
@@ -17,6 +20,7 @@
 .letter-choice[aria-pressed=true]{background:#e5f0e3;border-color:var(--green);color:var(--green);box-shadow:0 0 0 1px var(--green)}
 .review-btn{border-color:#e0b67d;background:#fff6e8;color:#7d4910}
 .review-btn:hover{background:#ffebd0}
-@media(max-width:760px){.tabs{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:920px){.tabs{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.tabs{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:480px){.letters-board{margin-left:13px;margin-right:13px;padding:18px 10px}}
 

@@ -25,7 +25,7 @@ import {
   summarizeSessionRow,
   buildTasksFromDbEvents
 } from '../_lib/db.js';
-import { aggregateDashboard, buildStudentReport } from '../_lib/core.mjs';
+import { aggregateDashboard, buildStudentReport, BUILT_IN_APPS, DEFAULT_STUDENTS } from '../_lib/core.mjs';
 
 async function readJson(request) {
   try {
@@ -48,11 +48,34 @@ export async function onRequest(context) {
   const db = env.DB;
 
   try {
-    await ensureDb(db);
-
     const url = new URL(request.url);
     const pathname = url.pathname;
     const method = request.method.toUpperCase();
+
+    // Graceful read-only fallback for Cloudflare Pages Preview deployments without D1 binding
+    if (!db) {
+      if (method === 'GET' && pathname === '/api/apps') {
+        return jsonResponse({
+          aulaName: 'Mi aula · Vista previa',
+          subtitle: '2.º ciclo de Primaria',
+          apps: BUILT_IN_APPS.map(a => ({ ...a, visible: true, builtIn: true }))
+        });
+      }
+      if (method === 'GET' && pathname === '/api/profile') {
+        return jsonResponse({
+          aulaName: 'Mi aula · Vista previa',
+          sessionTtlHours: 8,
+          classCodeRequired: false,
+          unlocked: true,
+          allowGuestStudents: true,
+          students: DEFAULT_STUDENTS.map(s => s.name),
+          roster: DEFAULT_STUDENTS
+        });
+      }
+    }
+
+    await ensureDb(db);
+
     const isSecure = url.protocol === 'https:';
     const cookieFlags = `HttpOnly; Path=/; SameSite=Lax${isSecure ? '; Secure' : ''}`;
 

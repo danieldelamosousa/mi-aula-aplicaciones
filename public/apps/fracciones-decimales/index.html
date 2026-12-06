@@ -1,0 +1,3645 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#183d6a">
+<title>Fracciones, decimales y porcentajes · Matemáticas</title>
+<style>
+:root {
+  font-family: Arial, "Liberation Sans", system-ui, -apple-system, sans-serif;
+  color: #162e29;
+  background: #f2f7fe;
+  --ink: #162e29;
+  --muted: #4a635d;
+  --line: #d4e0dc;
+  --navy: #183d6a;
+  --accent: #1d5799;
+  --accent-2: #e08e24;
+  --soft: #e6f0fc;
+  --glow: #9bc4f0;
+  --wash: #f2f7fe;
+  --white: #ffffff;
+  --good-bg: #e2f6ea;
+  --good: #14532d;
+  --warn-bg: #fff2e4;
+  --warn: #8a3a0e;
+  --hint-bg: #ebf3fc;
+  --hint: #1b4275;
+}
+body[data-level="facil"] {
+  --navy: #183d6a;
+  --accent: #1d5799;
+  --accent-2: #e08e24;
+  --soft: #e6f0fc;
+  --glow: #9bc4f0;
+  --wash: #f2f7fe;
+}
+body[data-level="medio"] {
+  --navy: #14402c;
+  --accent: #176641;
+  --accent-2: #d97706;
+  --soft: #e4f6ec;
+  --glow: #9edbb9;
+  --wash: #f1fbf5;
+}
+body[data-level="dificil"] {
+  --navy: #5c310d;
+  --accent: #8c4810;
+  --accent-2: #1d64a8;
+  --soft: #fff0d9;
+  --glow: #f0bf77;
+  --wash: #fffaf0;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 280px;
+  background: var(--wash);
+  color: var(--ink);
+  line-height: 1.5;
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }
+button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
+  outline: 3px solid #1d64c2;
+  outline-offset: 2px;
+}
+[hidden] { display: none !important; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Header */
+.top {
+  background: var(--navy);
+  color: #fff;
+}
+.top-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.06rem;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  padding: 4px 6px;
+  border-radius: 10px;
+  text-align: left;
+}
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #ffd166;
+  color: #16332d;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 1.15rem;
+  flex-shrink: 0;
+}
+.level-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.level-btn {
+  border: 1.5px solid rgba(255,255,255,.35);
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  border-radius: 12px;
+  padding: 10px 16px;
+  min-height: 48px;
+  font-weight: 800;
+  font-size: .95rem;
+  transition: transform .12s ease, background .15s ease;
+}
+.level-btn:hover { background: rgba(255,255,255,.22); }
+.level-btn[data-pick="facil"][aria-pressed="true"] {
+  background: #cfe5ff;
+  border-color: #cfe5ff;
+  color: #133968;
+}
+.level-btn[data-pick="medio"][aria-pressed="true"] {
+  background: #c9f2d8;
+  border-color: #c9f2d8;
+  color: #12472b;
+}
+.level-btn[data-pick="dificil"][aria-pressed="true"] {
+  background: #ffe0ae;
+  border-color: #ffe0ae;
+  color: #5c310d;
+}
+
+.wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 20px 18px 48px;
+}
+
+/* Main Card Shell */
+.card-shell {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: clamp(18px, 3.6vw, 34px);
+  box-shadow: 0 10px 28px rgba(20,59,52,.07);
+}
+.welcome-head h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.65rem, 4vw, 2.35rem);
+  letter-spacing: -.03em;
+  line-height: 1.15;
+}
+.welcome-lead {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 1.03rem;
+  max-width: 70ch;
+}
+.section-label {
+  font-size: .84rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+
+/* Level picker cards */
+.level-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.pick-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  padding: 18px;
+  border-radius: 16px;
+  border: 2.5px solid #a9cdf2;
+  background: #eef5ff;
+  color: #164173;
+  min-height: 156px;
+  transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+}
+.pick-card[data-level="medio"] {
+  border-color: #9ad8b3;
+  background: #edf9f1;
+  color: #145032;
+}
+.pick-card[data-level="dificil"] {
+  border-color: #ecc07d;
+  background: #fff6e6;
+  color: #70370a;
+}
+.pick-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(20,59,52,.11); }
+.pick-card[aria-pressed="true"] {
+  box-shadow: 0 0 0 4px rgba(29,87,153,.22);
+  border-color: #1d5799;
+}
+.pick-card[data-level="medio"][aria-pressed="true"] {
+  box-shadow: 0 0 0 4px rgba(23,102,65,.22);
+  border-color: #176641;
+}
+.pick-card[data-level="dificil"][aria-pressed="true"] {
+  box-shadow: 0 0 0 4px rgba(140,72,16,.22);
+  border-color: #8c4810;
+}
+.pick-badge {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.88);
+  font-size: .78rem;
+  font-weight: 800;
+}
+.pick-card strong { font-size: 1.3rem; line-height: 1.15; }
+.pick-card span { font-size: .92rem; line-height: 1.42; }
+
+/* Mode selector grid */
+.mode-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.mode-chip {
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 10px 14px;
+  min-height: 48px;
+  font-weight: 700;
+  font-size: .93rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transition: background .14s ease, border-color .14s ease, color .14s ease;
+}
+.mode-chip:hover {
+  border-color: var(--accent);
+  background: var(--wash);
+}
+.mode-chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* Setup bottom bar */
+.setup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.calm-note {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border-radius: 13px;
+  background: var(--soft);
+  border: 1px solid var(--glow);
+  color: var(--accent);
+  font-weight: 700;
+  font-size: .92rem;
+}
+
+/* Primary & Secondary buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: 13px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: .96rem;
+  transition: transform .1s ease, background .14s ease, border-color .14s ease;
+}
+.btn:hover:not(:disabled) {
+  background: var(--wash);
+  border-color: var(--accent);
+}
+.btn:active:not(:disabled) { transform: scale(.98); }
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--navy);
+  border-color: var(--navy);
+}
+.btn-lg {
+  min-height: 54px;
+  padding: 12px 26px;
+  font-size: 1.05rem;
+}
+.btn-hint {
+  background: var(--hint-bg);
+  border-color: #9ec0e8;
+  color: var(--hint);
+}
+.btn-hint.pulse-tip {
+  box-shadow: 0 0 0 4px rgba(29,87,153,.24);
+  border-color: #1d5799;
+}
+
+/* Practice toolbar */
+.practice-modes {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.practice-modes .mode-grid { margin-bottom: 0; }
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.status-left, .status-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 13px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  font-weight: 800;
+  font-size: .94rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.stat-pill.accent {
+  background: var(--soft);
+  border-color: var(--glow);
+  color: var(--accent);
+}
+.stat-pill.review-pill {
+  background: #fff4dd;
+  border-color: #e8be6c;
+  color: #7c4709;
+}
+
+/* Progress track */
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background: #dde7e3;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width .25s ease;
+}
+
+/* Challenge Card */
+.challenge-card {
+  background: var(--wash);
+  border: 2px solid var(--glow);
+  border-radius: 20px;
+  padding: clamp(18px, 3vw, 28px);
+  margin-bottom: 18px;
+  text-align: center;
+}
+.challenge-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.strategy-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--glow);
+  color: var(--accent);
+  font-size: .85rem;
+  font-weight: 800;
+}
+.challenge-instruction {
+  margin: 0 0 10px;
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* Stacked Mathematical Fraction Display */
+.challenge-expr {
+  margin: 6px 0 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: clamp(1.85rem, 5vw, 2.85rem);
+  font-weight: 900;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.frac {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  vertical-align: middle;
+  line-height: 1.05;
+  padding: 0 4px;
+}
+.frac-num {
+  padding: 0 8px 4px;
+  border-bottom: 3.5px solid currentColor;
+  min-width: 1.45em;
+  text-align: center;
+}
+.frac-den {
+  padding: 4px 8px 0;
+  min-width: 1.45em;
+  text-align: center;
+}
+.frac.sm .frac-num {
+  border-bottom-width: 2.5px;
+  padding: 0 6px 2px;
+}
+.frac.sm .frac-den {
+  padding: 2px 6px 0;
+}
+.math-op {
+  font-size: 1.05em;
+  color: var(--accent);
+  font-weight: 900;
+}
+.math-word {
+  font-size: .72em;
+  font-weight: 800;
+  color: var(--muted);
+}
+.compare-slot {
+  display: inline-grid;
+  place-items: center;
+  min-width: 62px;
+  min-height: 62px;
+  padding: 4px 12px;
+  border-radius: 15px;
+  border: 2.5px dashed var(--accent);
+  background: #fff;
+  color: var(--accent);
+  font-size: 1.15em;
+  font-weight: 900;
+}
+.compare-slot.filled {
+  border-style: solid;
+  background: var(--good-bg);
+  border-color: #1f8a4c;
+  color: var(--good);
+}
+.expr-subtitle {
+  margin: 4px 0 0;
+  font-size: .98rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* Visual Stage (SVG Manipulatives & Models) */
+.visual-stage {
+  margin: 16px auto 6px;
+  padding: 16px;
+  border-radius: 18px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  max-width: 620px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.visual-stage.hint-unlocked {
+  border-color: #88b5e6;
+  background: #fbfdff;
+}
+.visual-caption {
+  font-size: .88rem;
+  font-weight: 800;
+  color: var(--muted);
+  margin: 0;
+}
+.svg-manip {
+  width: 100%;
+  max-width: 460px;
+  height: auto;
+  display: block;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.svg-pie {
+  max-width: 248px;
+}
+.svg-grid100 {
+  max-width: 256px;
+}
+.seg-interactive {
+  cursor: pointer;
+  transition: fill .15s ease, opacity .15s ease, filter .15s ease;
+}
+.seg-interactive:hover {
+  filter: brightness(.95);
+}
+.shade-controls {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.shade-counter {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: var(--soft);
+  border: 1.5px solid var(--glow);
+  color: var(--accent);
+  font-weight: 800;
+  font-size: .96rem;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Hint Box & Aligned Decimal Table */
+.hint-box {
+  margin-top: 16px;
+  text-align: left;
+  background: #fff;
+  border: 2px solid #9ec0e8;
+  border-radius: 16px;
+  padding: 16px 18px;
+}
+.hint-title {
+  margin: 0 0 10px;
+  font-size: .95rem;
+  font-weight: 800;
+  color: var(--hint);
+}
+.hint-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hint-step {
+  background: var(--hint-bg);
+  color: var(--hint);
+  border: 1px solid #bcd4f0;
+  border-radius: 11px;
+  padding: 9px 13px;
+  font-weight: 700;
+  font-size: .96rem;
+  line-height: 1.45;
+}
+.dec-align-box {
+  margin-top: 12px;
+  padding: 12px;
+  border-radius: 12px;
+  background: #f6f9fd;
+  border: 1px dashed #9ec0e8;
+  display: inline-block;
+}
+.dec-table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  font-size: 1.15rem;
+}
+.dec-table th {
+  font-size: .74rem;
+  text-transform: uppercase;
+  color: var(--muted);
+  padding: 2px 8px 6px;
+  text-align: center;
+}
+.dec-table td {
+  padding: 4px 10px;
+  text-align: center;
+  color: var(--ink);
+}
+.dec-table .col-comma {
+  color: var(--accent);
+  font-size: 1.35rem;
+  padding: 4px 2px;
+}
+.dec-table tr.op-row td {
+  border-bottom: 2.5px solid var(--navy);
+}
+.dec-table tr.res-row td {
+  color: var(--accent);
+  padding-top: 6px;
+}
+
+/* Feedback Banner */
+.feedback {
+  margin-top: 14px;
+  padding: 13px 16px;
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 1rem;
+  text-align: left;
+  line-height: 1.45;
+}
+.feedback.ok {
+  background: var(--good-bg);
+  color: var(--good);
+  border: 1.5px solid #96d8b0;
+}
+.feedback.err {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border: 1.5px solid #e8b382;
+}
+.feedback.info {
+  background: var(--hint-bg);
+  color: var(--hint);
+  border: 1.5px solid #9ec0e8;
+}
+
+/* Multiple Choice Grid */
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.options-grid.cols-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.opt-btn {
+  min-height: 82px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.45rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: transform .1s ease, border-color .14s ease, background .14s ease;
+}
+.opt-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--wash);
+  transform: translateY(-2px);
+}
+.opt-btn.correct {
+  background: var(--good-bg);
+  border-color: #1f8a4c;
+  color: var(--good);
+}
+.opt-btn.wrong {
+  background: var(--warn-bg);
+  border-color: #d67638;
+  color: var(--warn);
+}
+.opt-sub {
+  font-size: .84rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.opt-btn.correct .opt-sub { color: var(--good); }
+.opt-btn.wrong .opt-sub { color: var(--warn); }
+
+/* Compare Buttons */
+.compare-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 560px;
+  margin: 0 auto 18px;
+}
+.cmp-btn {
+  min-height: 86px;
+  padding: 14px 12px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  transition: transform .1s ease, border-color .14s ease, background .14s ease;
+}
+.cmp-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--wash);
+  transform: translateY(-2px);
+}
+.cmp-sym {
+  font-size: 2.2rem;
+  font-weight: 900;
+  line-height: 1;
+}
+.cmp-lbl {
+  font-size: .85rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+.cmp-btn.correct {
+  background: var(--good-bg);
+  border-color: #1f8a4c;
+  color: var(--good);
+}
+.cmp-btn.correct .cmp-lbl { color: var(--good); }
+.cmp-btn.wrong {
+  background: var(--warn-bg);
+  border-color: #d67638;
+  color: var(--warn);
+}
+.cmp-btn.wrong .cmp-lbl { color: var(--warn); }
+
+/* Shade Action Wrap */
+.shade-submit-wrap {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+/* Tactile Numeric Keypad (with Spanish decimal comma) */
+.keypad-shell {
+  max-width: 410px;
+  margin: 0 auto 18px;
+}
+.answer-screen {
+  min-height: 62px;
+  padding: 10px 14px;
+  border-radius: 15px;
+  border: 2px solid var(--glow);
+  background: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.answer-value-wrap {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  overflow: hidden;
+}
+.answer-text {
+  font-size: 1.9rem;
+  font-weight: 900;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.answer-unit {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+.answer-placeholder {
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: #79908a;
+}
+.keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.key-btn {
+  min-height: 58px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.4rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  transition: transform .08s ease, background .12s ease, border-color .12s ease;
+}
+.key-btn:hover:not(:disabled) {
+  background: var(--wash);
+  border-color: var(--accent);
+}
+.key-btn:active:not(:disabled) { transform: scale(.96); }
+.key-btn.key-comma {
+  background: var(--soft);
+  border-color: var(--glow);
+  color: var(--accent);
+  font-size: 1.7rem;
+}
+.key-btn.key-del {
+  background: #f6f8f7;
+  font-size: 1.08rem;
+}
+.key-btn.key-ok {
+  grid-column: 1 / -1;
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-size: 1.1rem;
+  min-height: 54px;
+}
+.key-btn.key-ok:hover:not(:disabled) {
+  background: var(--navy);
+  border-color: var(--navy);
+}
+
+/* Action Row */
+.action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.action-left, .action-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Round Summary */
+.summary-header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+.summary-star {
+  width: 66px;
+  height: 66px;
+  border-radius: 50%;
+  background: var(--soft);
+  border: 2px solid var(--glow);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  margin: 0 auto 12px;
+  font-size: 2rem;
+}
+.summary-header h2 {
+  margin: 0 0 6px;
+  font-size: clamp(1.5rem, 3.6vw, 2.1rem);
+}
+.summary-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+.summary-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.kpi-box {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--wash);
+  border: 1.5px solid var(--glow);
+  text-align: center;
+}
+.kpi-label {
+  font-size: .8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+.kpi-val {
+  font-size: 1.9rem;
+  font-weight: 900;
+  color: var(--ink);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.insight-card {
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+}
+.insight-card.best {
+  background: var(--good-bg);
+  border-color: #9bdab3;
+  color: var(--good);
+}
+.insight-card.focus {
+  background: var(--warn-bg);
+  border-color: #e9b98b;
+  color: var(--warn);
+}
+.insight-label {
+  font-size: .8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  opacity: .88;
+}
+.insight-name {
+  font-size: 1.15rem;
+  font-weight: 900;
+  margin-top: 4px;
+}
+.insight-sub {
+  font-size: .9rem;
+  margin-top: 2px;
+}
+.strategy-list {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.strategy-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #f8faf9;
+  border: 1px solid var(--line);
+  font-weight: 700;
+  font-size: .94rem;
+}
+.summary-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@media (max-width: 760px) {
+  .level-cards,
+  .summary-kpis,
+  .insights-grid {
+    grid-template-columns: 1fr;
+  }
+  .options-grid {
+    grid-template-columns: 1fr;
+  }
+  .options-grid.cols-4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .top-inner {
+    padding: 10px 14px;
+  }
+  .wrap {
+    padding: 14px 12px 36px;
+  }
+}
+</style>
+</head>
+<body data-level="facil">
+  <header class="top">
+    <div class="top-inner">
+      <button id="homeBrandBtn" class="brand" type="button" title="Volver al inicio del taller">
+        <span class="brand-icon" aria-hidden="true">¾</span>
+        <span>Fracciones, decimales y porcentajes</span>
+      </button>
+      <div class="level-pills" role="group" aria-label="Elegir nivel">
+        <button class="level-btn" type="button" data-pick="facil" aria-pressed="true">Fácil</button>
+        <button class="level-btn" type="button" data-pick="medio" aria-pressed="false">Medio</button>
+        <button class="level-btn" type="button" data-pick="dificil" aria-pressed="false">Difícil</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- WELCOME / SETUP -->
+    <section id="welcomeScreen" class="card-shell">
+      <div class="welcome-head">
+        <h1 data-aula-read="1">Fracciones, decimales y porcentajes</h1>
+        <p class="welcome-lead" data-aula-read="2">
+          Manipula barras y círculos, compara fracciones, reparte cantidades en partes iguales y practica decimales y porcentajes cotidianos a tu ritmo, sin prisas ni reloj.
+        </p>
+      </div>
+
+      <p class="section-label">1. Elige tu nivel</p>
+      <div class="level-cards" role="group" aria-label="Niveles de práctica">
+        <button class="pick-card" type="button" data-level="facil" aria-pressed="true">
+          <span class="pick-badge">Denominadores 2 a 6</span>
+          <strong>Fácil</strong>
+          <span>Colorear barras y círculos, leer fracciones con 3 opciones, comparar con barras visibles, mitades y cuartos, décimas sencillas (0,5) y 50 %.</span>
+        </button>
+        <button class="pick-card" type="button" data-level="medio" aria-pressed="false">
+          <span class="pick-badge">Denominadores 2 a 10</span>
+          <strong>Medio</strong>
+          <span>Representar y leer, comparar con igual denominador o numerador, sumar y restar fracciones, fracción de una cantidad, décimas y 50 % / 25 %.</span>
+        </button>
+        <button class="pick-card" type="button" data-level="dificil" aria-pressed="false">
+          <span class="pick-badge">Denominadores 2 a 12</span>
+          <strong>Difícil</strong>
+          <span>Comparar fracciones variadas con pistas visuales, sumar y restar, varias partes de una cantidad, decimales con centésimas (€ y m) y 50 %, 25 %, 75 % y 10 %.</span>
+        </button>
+      </div>
+
+      <p class="section-label">2. Elige qué practicar</p>
+      <div id="welcomeModeGrid" class="mode-grid" role="group" aria-label="Modos de práctica"></div>
+
+      <div class="setup-footer">
+        <div class="calm-note" data-aula-read="3">
+          <span>🌿</span>
+          <span>Rondas de 10 retos a tu ritmo · Sin reloj · Pistas visuales paso a paso</span>
+        </div>
+        <button id="startRoundBtn" class="btn btn-primary btn-lg" type="button">Empezar ronda →</button>
+      </div>
+    </section>
+
+    <!-- PRACTICE WORKSPACE -->
+    <section id="practiceScreen" hidden>
+      <div class="practice-modes">
+        <div id="practiceModeGrid" class="mode-grid" role="group" aria-label="Cambiar modo de práctica"></div>
+      </div>
+
+      <div class="status-bar">
+        <div class="status-left">
+          <span id="levelStatusPill" class="stat-pill">Nivel: Fácil</span>
+          <span id="reviewBadge" class="stat-pill review-pill" hidden>Repaso de fallos</span>
+        </div>
+        <div class="status-right">
+          <span id="progressPill" class="stat-pill accent">Reto 1 / 10</span>
+          <span id="scorePill" class="stat-pill">✓ 0 · Racha 0</span>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div class="card-shell">
+        <div class="challenge-card">
+          <div class="challenge-top">
+            <span id="modeBadge" class="strategy-tag">Reto mixto</span>
+            <button id="speakBtn" class="btn" type="button">🔊 Escuchar reto</button>
+          </div>
+
+          <p id="challengeInstruction" class="challenge-instruction" data-aula-read="1">Observa y resuelve</p>
+          <div id="challengeExpr" class="challenge-expr" data-aula-read="2" aria-live="polite"></div>
+          <p id="challengeSub" class="expr-subtitle" hidden></p>
+
+          <!-- Visual SVG Stage (shown initially or unlocked via hint/solution) -->
+          <div id="visualStage" class="visual-stage" hidden></div>
+
+          <!-- Step-by-step Hint Box -->
+          <div id="hintBox" class="hint-box" data-aula-read="3" hidden>
+            <p class="hint-title">💡 Pista paso a paso</p>
+            <ol id="hintSteps" class="hint-steps"></ol>
+            <div id="hintExtra" hidden></div>
+          </div>
+
+          <!-- Feedback Banner -->
+          <div id="feedbackBox" class="feedback" role="status" aria-live="polite" hidden></div>
+        </div>
+
+        <!-- Interactive Shade Submit Area -->
+        <div id="shadeWrap" class="shade-submit-wrap" hidden>
+          <button id="clearShadeBtn" class="btn" type="button">Borrar colores</button>
+          <button id="checkShadeBtn" class="btn btn-primary btn-lg" type="button">Comprobar ✓</button>
+        </div>
+
+        <!-- Multiple Choice Area (Read & Operate) -->
+        <div id="optionsWrap" class="options-grid" hidden></div>
+
+        <!-- Compare Area (<, =, >) -->
+        <div id="compareWrap" class="compare-grid" hidden>
+          <button class="cmp-btn" type="button" data-cmp="<" aria-label="Menor que">
+            <span class="cmp-sym">&lt;</span>
+            <span class="cmp-lbl">Menor que</span>
+          </button>
+          <button class="cmp-btn" type="button" data-cmp="=" aria-label="Igual a">
+            <span class="cmp-sym">=</span>
+            <span class="cmp-lbl">Igual a</span>
+          </button>
+          <button class="cmp-btn" type="button" data-cmp=">" aria-label="Mayor que">
+            <span class="cmp-sym">&gt;</span>
+            <span class="cmp-lbl">Mayor que</span>
+          </button>
+        </div>
+
+        <!-- Tactile Numeric Keypad (with Spanish comma) -->
+        <div id="keypadWrap" class="keypad-shell" hidden>
+          <div class="answer-screen" aria-live="polite">
+            <div class="answer-value-wrap">
+              <span id="answerDisplay" class="answer-placeholder">Escribe tu respuesta…</span>
+              <span id="answerUnitBadge" class="answer-unit" hidden></span>
+            </div>
+            <button id="clearInputBtn" class="btn" type="button" style="min-height:40px;padding:6px 12px;font-size:.86rem;">Limpiar</button>
+          </div>
+          <div class="keypad-grid" role="group" aria-label="Teclado numérico con coma decimal">
+            <button class="key-btn" type="button" data-key="7">7</button>
+            <button class="key-btn" type="button" data-key="8">8</button>
+            <button class="key-btn" type="button" data-key="9">9</button>
+            <button class="key-btn" type="button" data-key="4">4</button>
+            <button class="key-btn" type="button" data-key="5">5</button>
+            <button class="key-btn" type="button" data-key="6">6</button>
+            <button class="key-btn" type="button" data-key="1">1</button>
+            <button class="key-btn" type="button" data-key="2">2</button>
+            <button class="key-btn" type="button" data-key="3">3</button>
+            <button id="commaKeyBtn" class="key-btn key-comma" type="button" data-key="," aria-label="Coma decimal">,</button>
+            <button class="key-btn" type="button" data-key="0">0</button>
+            <button class="key-btn key-del" type="button" data-key="del" aria-label="Borrar último carácter">⌫</button>
+            <button class="key-btn key-ok" type="button" data-key="ok">Comprobar ✓</button>
+          </div>
+        </div>
+
+        <div class="action-row">
+          <div class="action-left">
+            <button id="hintBtn" class="btn btn-hint" type="button">💡 Una pista</button>
+            <button id="revealBtn" class="btn" type="button">👁 Ver solución</button>
+          </div>
+          <div class="action-right">
+            <button id="nextBtn" class="btn btn-primary" type="button" hidden>Siguiente reto →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ROUND SUMMARY -->
+    <section id="summaryScreen" class="card-shell" hidden>
+      <div class="summary-header">
+        <div class="summary-star" aria-hidden="true">★</div>
+        <h2 id="summaryTitle" data-aula-read="1">¡Ronda completada!</h2>
+        <p id="summarySub" data-aula-read="2">Buen trabajo con fracciones, decimales y porcentajes.</p>
+      </div>
+
+      <div class="summary-kpis">
+        <div class="kpi-box">
+          <div class="kpi-label">Aciertos</div>
+          <div id="sumCorrect" class="kpi-val">0 / 10</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Acierto</div>
+          <div id="sumAccuracy" class="kpi-val">0%</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Mejor racha</div>
+          <div id="sumStreak" class="kpi-val">0</div>
+        </div>
+      </div>
+
+      <div class="insights-grid">
+        <div class="insight-card best">
+          <div class="insight-label">Bloque mejor dominado</div>
+          <div id="bestModeName" class="insight-name">—</div>
+          <div id="bestModeSub" class="insight-sub"></div>
+        </div>
+        <div class="insight-card focus">
+          <div class="insight-label">Bloque a reforzar</div>
+          <div id="weakModeName" class="insight-name">—</div>
+          <div id="weakModeSub" class="insight-sub"></div>
+        </div>
+      </div>
+
+      <ul id="summaryModeList" class="strategy-list"></ul>
+
+      <div class="summary-actions">
+        <button id="reviewMissedBtn" class="btn btn-hint btn-lg" type="button" hidden>Repasar fallos</button>
+        <button id="newRoundBtn" class="btn btn-primary btn-lg" type="button">Nueva ronda →</button>
+        <button id="backSetupBtn" class="btn btn-lg" type="button">Cambiar nivel o modo</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/registro.js"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    /* === GENERATOR_START === */
+    const LEVELS = {
+      facil: {
+        key: 'facil',
+        name: 'Fácil',
+        themeColor: '#183d6a',
+        denominators: [2, 3, 4, 5, 6],
+        optionsCount: 3
+      },
+      medio: {
+        key: 'medio',
+        name: 'Medio',
+        themeColor: '#14402c',
+        denominators: [2, 3, 4, 5, 6, 7, 8, 9, 10],
+        optionsCount: 4
+      },
+      dificil: {
+        key: 'dificil',
+        name: 'Difícil',
+        themeColor: '#5c310d',
+        denominators: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
+        optionsCount: 4
+      }
+    };
+
+    const PRACTICE_MODES = [
+      { key: 'mixto', label: 'Reto mixto', icon: '🎲' },
+      { key: 'colorear', label: 'Colorea y lee fracciones', icon: '🥧' },
+      { key: 'comparar', label: 'Comparar fracciones', icon: '⚖️' },
+      { key: 'operar', label: 'Sumar y restar fracciones', icon: '➕' },
+      { key: 'cantidad', label: 'Fracción de una cantidad', icon: '🧺' },
+      { key: 'decimales', label: 'Decimales y porcentajes', icon: '💯' }
+    ];
+
+    const CONCRETE_MODES = ['colorear', 'comparar', 'operar', 'cantidad', 'decimales'];
+
+    const MODE_MAP = Object.fromEntries(PRACTICE_MODES.map(m => [m.key, m]));
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffle(arr) {
+      const copy = arr.slice();
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        const tmp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = tmp;
+      }
+      return copy;
+    }
+
+    function gcd(a, b) {
+      let x = Math.abs(a);
+      let y = Math.abs(b);
+      while (y !== 0) {
+        const t = y;
+        y = x % y;
+        x = t;
+      }
+      return x || 1;
+    }
+
+    function compareFractions(a, b, c, d) {
+      const left = a * d;
+      const right = c * b;
+      if (left < right) return '<';
+      if (left > right) return '>';
+      return '=';
+    }
+
+    function fractionToWords(a, b) {
+      const numWords = [
+        '', 'un', 'dos', 'tres', 'cuatro', 'cinco', 'seis',
+        'siete', 'ocho', 'nueve', 'diez', 'once', 'doce'
+      ];
+      const denWords = {
+        2: ['medio', 'medios'],
+        3: ['tercio', 'tercios'],
+        4: ['cuarto', 'cuartos'],
+        5: ['quinto', 'quintos'],
+        6: ['sexto', 'sextos'],
+        7: ['séptimo', 'séptimos'],
+        8: ['octavo', 'octavos'],
+        9: ['noveno', 'novenos'],
+        10: ['décimo', 'décimos'],
+        11: ['onceavo', 'onceavos'],
+        12: ['doceavo', 'doceavos']
+      };
+      const nWord = numWords[a] || String(a);
+      const dPair = denWords[b] || [`${b}-avo`, `${b}-avos`];
+      return `${nWord} ${a === 1 ? dPair[0] : dPair[1]}`;
+    }
+
+    function formatDecimalEs(cents, minDecimals = 0) {
+      const sign = cents < 0 ? '−' : '';
+      const abs = Math.abs(Math.round(cents));
+      const whole = Math.floor(abs / 100);
+      const frac = abs % 100;
+      if (frac === 0 && minDecimals === 0) return `${sign}${whole}`;
+      const two = String(frac).padStart(2, '0');
+      if (minDecimals === 2) return `${sign}${whole},${two}`;
+      if (frac % 10 === 0) return `${sign}${whole},${two[0]}`;
+      return `${sign}${whole},${two}`;
+    }
+
+    function parseDecimalInput(raw) {
+      const cleaned = String(raw ?? '').trim().replace(/\s+/g, '').replace(',', '.');
+      if (!/^\d+(\.\d{1,2})?$/.test(cleaned)) return null;
+      const parts = cleaned.split('.');
+      const whole = parseInt(parts[0], 10);
+      const decStr = (parts[1] || '').padEnd(2, '0');
+      const dec = parseInt(decStr, 10);
+      if (!Number.isFinite(whole) || !Number.isFinite(dec)) return null;
+      return whole * 100 + dec;
+    }
+
+    function decimalToSpeech(cents, unit = '') {
+      const txt = formatDecimalEs(cents, 0).replace(',', ' coma ');
+      if (unit === '€') return `${txt} euros`;
+      if (unit === 'm') return `${txt} metros`;
+      return txt;
+    }
+
+    // ---- 1. COLOREA Y LEE FRACCIONES ----
+    function buildColorearChallenge(levelKey) {
+      const cfg = LEVELS[levelKey];
+      const isShade = Math.random() < 0.5;
+      let denPool = cfg.denominators;
+      if (levelKey === 'medio') denPool = [3, 4, 5, 6, 7, 8, 9, 10];
+      if (levelKey === 'dificil') denPool = [5, 6, 7, 8, 9, 10, 12];
+      const b = pick(denPool);
+      const a = randInt(1, b - 1);
+      const shape = pick(['circle', 'bar']);
+      const words = fractionToWords(a, b);
+      const modeLabel = MODE_MAP.colorear.label;
+
+      if (isShade) {
+        return {
+          id: `shade-${levelKey}-${a}of${b}-${shape}`,
+          levelKey,
+          levelName: cfg.name,
+          modeKey: 'colorear',
+          modeLabel,
+          kind: 'shade',
+          inputType: 'shade',
+          instruction: `Toca la figura para colorear la fracción (${words})`,
+          promptText: `Colorea ${a}/${b} (${words})`,
+          promptData: { type: 'single_frac', a, b, subtitle: words },
+          answer: a,
+          answerDen: b,
+          answerDisplay: `${a}/${b}`,
+          unit: '',
+          options: null,
+          visual: {
+            type: 'interactive_shape',
+            shape,
+            den: b,
+            targetNum: a,
+            showInitially: true
+          },
+          hintSteps: [
+            `El denominador (el número de abajo, ${b}) indica todas las partes iguales en las que está dividida la figura.`,
+            `El numerador (el número de arriba) te indica cuántas partes iguales debes pulsar para colorear.`
+          ],
+          solutionText: `Para representar ${a}/${b} (${words}) se colorean ${a} de las ${b} partes iguales.`,
+          speechText: `Colorea la fracción ${words} en la figura dividida en ${b} partes iguales.`
+        };
+      }
+
+      // Read a shaded SVG fraction
+      const optionsCount = cfg.optionsCount;
+      const correctVal = `${a}/${b}`;
+      const chosen = [{ value: correctVal, a, b, sub: levelKey === 'facil' ? words : '' }];
+      const usedKeys = new Set([correctVal]);
+
+      const candidates = [];
+      // Complement (unshaded parts) if distinct and not equivalent
+      if (b - a !== a) candidates.push([b - a, b]);
+      // Nearby numerators with same denominator
+      for (let dn = -2; dn <= 2; dn++) {
+        const na = a + dn;
+        if (na >= 1 && na < b && na !== a) candidates.push([na, b]);
+      }
+      // Nearby denominators with same numerator
+      for (const db of cfg.denominators) {
+        if (db !== b && a < db && a * b !== a * db) candidates.push([a, db]);
+      }
+      // Extra varied distractors from level denominators
+      for (const db of shuffle(cfg.denominators)) {
+        const na = randInt(1, db - 1);
+        candidates.push([na, db]);
+      }
+
+      for (const [ca, cb] of shuffle(candidates)) {
+        if (chosen.length >= optionsCount) break;
+        const key = `${ca}/${cb}`;
+        if (usedKeys.has(key)) continue;
+        // Avoid mathematically equivalent distractors to prevent ambiguity
+        if (ca * b === a * cb) continue;
+        // Also avoid two distractors equivalent to each other in Fácil
+        if (chosen.some(o => o.a * cb === ca * o.b)) continue;
+        usedKeys.add(key);
+        chosen.push({ value: key, a: ca, b: cb, sub: levelKey === 'facil' ? fractionToWords(ca, cb) : '' });
+      }
+
+      return {
+        id: `read-${levelKey}-${a}of${b}-${shape}`,
+        levelKey,
+        levelName: cfg.name,
+        modeKey: 'colorear',
+        modeLabel,
+        kind: 'read',
+        inputType: 'options',
+        instruction: 'Observa la figura y elige qué fracción está coloreada',
+        promptText: `Leer fracción sombreada: ${a}/${b}`,
+        promptData: { type: 'text_only', text: '¿Qué fracción está coloreada?' },
+        answer: correctVal,
+        answerDisplay: correctVal,
+        unit: '',
+        options: shuffle(chosen).map(o => ({
+          value: o.value,
+          frac: [o.a, o.b],
+          sub: o.sub
+        })),
+        visual: {
+          type: 'static_shape',
+          shape,
+          den: b,
+          num: a,
+          showInitially: true
+        },
+        hintSteps: [
+          'Cuenta primero cuántas partes iguales tiene toda la figura en total: ese número va abajo (denominador).',
+          'Después cuenta solo las partes coloreadas: ese número va arriba (numerador).'
+        ],
+        solutionText: `Hay ${a} ${a === 1 ? 'parte coloreada' : 'partes coloreadas'} de ${b} partes iguales: la fracción es ${a}/${b} (${words}).`,
+        speechText: 'Observa la figura y elige qué fracción representa la parte coloreada.'
+      };
+    }
+
+    // ---- 2. COMPARAR FRACCIONES ----
+    function buildCompararChallenge(levelKey) {
+      const cfg = LEVELS[levelKey];
+      const modeLabel = MODE_MAP.comparar.label;
+      let a, b, c, d;
+
+      const equivEasy = [
+        [1, 2, 2, 4], [1, 2, 3, 6], [1, 3, 2, 6], [2, 3, 4, 6]
+      ];
+      const equivMedium = [
+        [1, 2, 3, 6], [1, 2, 4, 8], [1, 2, 5, 10], [2, 4, 3, 6],
+        [1, 3, 2, 6], [1, 3, 3, 9], [2, 3, 4, 6], [2, 3, 6, 9],
+        [1, 4, 2, 8], [3, 4, 6, 8], [1, 5, 2, 10], [2, 5, 4, 10],
+        [3, 5, 6, 10], [4, 5, 8, 10]
+      ];
+      const equivHard = [
+        [1, 2, 6, 12], [1, 3, 4, 12], [2, 3, 8, 12], [1, 4, 3, 12],
+        [3, 4, 9, 12], [1, 6, 2, 12], [5, 6, 10, 12], [2, 4, 5, 10],
+        [3, 4, 6, 8], [2, 3, 6, 9], [3, 5, 6, 10], [4, 6, 8, 12]
+      ];
+
+      const r = Math.random();
+      if (levelKey === 'facil') {
+        if (r < 0.25) {
+          [a, b, c, d] = pick(equivEasy);
+        } else if (r < 0.72) {
+          // Same denominator
+          b = pick([3, 4, 5, 6]);
+          d = b;
+          a = randInt(1, b - 1);
+          c = randInt(1, b - 1);
+          while (c === a) c = randInt(1, b - 1);
+        } else {
+          // Unit fractions
+          a = 1;
+          c = 1;
+          b = pick([2, 3, 4, 5, 6]);
+          d = pick([2, 3, 4, 5, 6].filter(x => x !== b));
+        }
+      } else if (levelKey === 'medio') {
+        if (r < 0.24) {
+          [a, b, c, d] = pick(equivMedium);
+        } else if (r < 0.62) {
+          // Same denominator
+          b = pick([4, 5, 6, 7, 8, 9, 10]);
+          d = b;
+          a = randInt(1, b - 1);
+          c = randInt(1, b - 1);
+          while (c === a) c = randInt(1, b - 1);
+        } else {
+          // Same numerator
+          const dens = [3, 4, 5, 6, 7, 8, 9, 10];
+          b = pick(dens);
+          d = pick(dens.filter(x => x !== b));
+          const maxN = Math.min(b, d) - 1;
+          a = randInt(1, Math.min(maxN, 5));
+          c = a;
+        }
+      } else {
+        if (r < 0.24) {
+          [a, b, c, d] = pick(equivHard);
+        } else if (r < 0.45) {
+          // Same numerator with larger denominators
+          const dens = [4, 5, 6, 7, 8, 9, 10, 11, 12];
+          b = pick(dens);
+          d = pick(dens.filter(x => x !== b));
+          const maxN = Math.min(b, d) - 1;
+          a = randInt(2, Math.min(maxN, 6));
+          c = a;
+        } else {
+          // Varied cross-denominator pairs with clear visual difference (>= 0.08)
+          const dens = [3, 4, 5, 6, 7, 8, 9, 10, 12];
+          let tries = 0;
+          do {
+            b = pick(dens);
+            d = pick(dens.filter(x => x !== b));
+            a = randInt(1, b - 1);
+            c = randInt(1, d - 1);
+            tries++;
+          } while (tries < 60 && (a * d === c * b || Math.abs(a / b - c / d) < 0.08));
+          if (a * d === c * b) {
+            a = 3; b = 4; c = 5; d = 8;
+          }
+        }
+      }
+
+      // Randomly flip left & right so < and > are balanced
+      if (Math.random() < 0.5) {
+        const ta = a, tb = b;
+        a = c; b = d;
+        c = ta; d = tb;
+      }
+
+      const sym = compareFractions(a, b, c, d);
+      const showInitially = levelKey === 'facil';
+
+      let hintSteps;
+      if (b === d) {
+        hintSteps = [
+          `Las dos fracciones tienen el mismo denominador (${b}), así que cada trozo mide lo mismo.`,
+          'Compara los numeradores y observa en las barras cuál tiene más partes coloreadas.'
+        ];
+      } else if (a === c) {
+        hintSteps = [
+          `Las dos fracciones toman el mismo número de partes (${a}), pero están divididas en distinto total.`,
+          'Cuanto mayor es el denominador, más pequeño es cada trozo. Comprueba las barras de apoyo.'
+        ];
+      } else {
+        hintSteps = [
+          `Observa las dos barras del mismo tamaño: arriba dividida en ${b} partes y abajo en ${d} partes.`,
+          'Fíjate en la línea vertical: ¿qué barra coloreada llega más lejos o llegan al mismo punto?'
+        ];
+      }
+
+      const symWords = sym === '<' ? 'es menor que' : sym === '>' ? 'es mayor que' : 'es igual a';
+      const solutionText = `${a}/${b} ${sym} ${c}/${d} porque ${fractionToWords(a, b)} ${symWords} ${fractionToWords(c, d)}.`;
+
+      return {
+        id: `cmp-${levelKey}-${a}o${b}-vs-${c}o${d}`,
+        levelKey,
+        levelName: cfg.name,
+        modeKey: 'comparar',
+        modeLabel,
+        kind: 'compare',
+        inputType: 'compare',
+        instruction: 'Compara las dos fracciones y elige el signo correcto',
+        promptText: `Comparar ${a}/${b} y ${c}/${d}`,
+        promptData: { type: 'compare_fracs', a, b, c, d },
+        answer: sym,
+        answerDisplay: sym,
+        unit: '',
+        options: [
+          { value: '<', label: '<' },
+          { value: '=', label: '=' },
+          { value: '>', label: '>' }
+        ],
+        visual: {
+          type: 'compare_bars',
+          a, b, c, d,
+          showInitially
+        },
+        hintSteps,
+        solutionText,
+        speechText: `Compara ${fractionToWords(a, b)} con ${fractionToWords(c, d)}. ¿Es menor, igual o mayor?`
+      };
+    }
+
+    // ---- 3. SUMAR Y RESTAR FRACCIONES (mismo denominador) ----
+    function buildOperarChallenge(levelKey) {
+      const cfg = LEVELS[levelKey];
+      const modeLabel = MODE_MAP.operar.label;
+      let denPool;
+      if (levelKey === 'facil') denPool = [3, 4, 5, 6];
+      else if (levelKey === 'medio') denPool = [4, 5, 6, 7, 8, 9, 10];
+      else denPool = [5, 6, 7, 8, 9, 10, 12];
+
+      const b = pick(denPool);
+      const isAdd = Math.random() < 0.5;
+      let a, c, resNum;
+
+      if (isAdd) {
+        resNum = randInt(2, b);
+        a = randInt(1, resNum - 1);
+        c = resNum - a;
+      } else {
+        a = randInt(2, b);
+        c = randInt(1, a - 1);
+        resNum = a - c;
+      }
+
+      const op = isAdd ? '+' : '−';
+      const correctVal = `${resNum}/${b}`;
+      const optionsCount = cfg.optionsCount;
+      const chosen = [{ value: correctVal, a: resNum, b, sub: levelKey === 'facil' ? fractionToWords(resNum, b) : '' }];
+      const usedKeys = new Set([correctVal]);
+
+      const cand = [];
+      // Classic error: operating denominators too (only in Medio/Difícil)
+      if (levelKey !== 'facil' && isAdd) {
+        cand.push([resNum, b * 2]);
+      }
+      // Wrong operation error
+      if (isAdd && Math.abs(a - c) >= 1 && Math.abs(a - c) !== resNum) {
+        cand.push([Math.abs(a - c), b]);
+      }
+      if (!isAdd && a + c <= b && a + c !== resNum) {
+        cand.push([a + c, b]);
+      }
+      // Nearby numerators
+      for (let d = -2; d <= 2; d++) {
+        const na = resNum + d;
+        if (na >= 1 && na <= b && na !== resNum) cand.push([na, b]);
+      }
+      if (resNum + 1 <= b + 1 && resNum + 1 !== resNum) cand.push([resNum + 1, b]);
+      // Fallback numerators
+      for (let na = 1; na <= b + 2; na++) {
+        if (na !== resNum) cand.push([na, b]);
+      }
+
+      for (const [ca, cb] of shuffle(cand)) {
+        if (chosen.length >= optionsCount) break;
+        const key = `${ca}/${cb}`;
+        if (usedKeys.has(key)) continue;
+        if (ca * b === resNum * cb) continue; // Avoid equivalent fractions as distractors
+        usedKeys.add(key);
+        chosen.push({
+          value: key,
+          a: ca,
+          b: cb,
+          sub: levelKey === 'facil' && ca <= cb ? fractionToWords(ca, cb) : ''
+        });
+      }
+
+      const hintSteps = isAdd
+        ? [
+            `Como tienen el mismo denominador (${b}), el número de abajo se queda igual.`,
+            `Suma solo los numeradores (${a} y ${c}) y fíjate en las partes coloreadas juntas en la barra.`
+          ]
+        : [
+            `Como tienen el mismo denominador (${b}), el número de abajo no cambia.`,
+            `Resta los numeradores: de las ${a} partes coloreadas, quita las ${c} partes tachadas.`
+          ];
+
+      const unitNote = resNum === b ? ' (que equivale a 1 unidad entera)' : '';
+      const solutionText = `${a}/${b} ${op} ${c}/${b} = ${resNum}/${b}${unitNote}.`;
+
+      return {
+        id: `op-${levelKey}-${a}o${b}-${isAdd ? 'add' : 'sub'}-${c}o${b}`,
+        levelKey,
+        levelName: cfg.name,
+        modeKey: 'operar',
+        modeLabel,
+        kind: 'operate',
+        inputType: 'options',
+        instruction: isAdd ? 'Suma las fracciones con igual denominador' : 'Resta las fracciones con igual denominador',
+        promptText: `${a}/${b} ${op} ${c}/${b} = ?`,
+        promptData: { type: 'operate_fracs', a, b, c, op },
+        answer: correctVal,
+        answerDisplay: correctVal,
+        unit: '',
+        options: shuffle(chosen).map(o => ({
+          value: o.value,
+          frac: [o.a, o.b],
+          sub: o.sub
+        })),
+        visual: {
+          type: 'operate_bar',
+          op: isAdd ? '+' : '-',
+          a, c, b,
+          showInitially: levelKey === 'facil'
+        },
+        hintSteps,
+        solutionText,
+        speechText: `Calcula ${fractionToWords(a, b)} ${isAdd ? 'más' : 'menos'} ${fractionToWords(c, b)}.`
+      };
+    }
+
+    // ---- 4. FRACCIÓN DE UNA CANTIDAD ----
+    function buildCantidadChallenge(levelKey) {
+      const cfg = LEVELS[levelKey];
+      const modeLabel = MODE_MAP.cantidad.label;
+      const items = ['cromos', 'canicas', 'lápices', 'libros', 'euros', 'galletas', 'fichas'];
+      const item = Math.random() < 0.55 ? pick(items) : '';
+
+      let a, b, total;
+      if (levelKey === 'facil') {
+        const easyBank = [
+          [1, 2, 4], [1, 2, 6], [1, 2, 8], [1, 2, 10], [1, 2, 12],
+          [1, 2, 14], [1, 2, 16], [1, 2, 18], [1, 2, 20],
+          [1, 4, 8], [1, 4, 12], [1, 4, 16], [1, 4, 20],
+          [1, 3, 6], [1, 3, 9], [1, 3, 12], [1, 3, 15]
+        ];
+        [a, b, total] = pick(easyBank);
+      } else if (levelKey === 'medio') {
+        const medBank = [
+          [1, 3, 15], [1, 3, 18], [1, 3, 21], [2, 3, 12], [2, 3, 15], [2, 3, 18],
+          [1, 4, 16], [1, 4, 20], [2, 4, 12], [2, 4, 16], [3, 4, 12], [3, 4, 16], [3, 4, 20],
+          [1, 5, 15], [1, 5, 20], [1, 5, 25], [2, 5, 15], [2, 5, 20], [3, 5, 20], [3, 5, 25],
+          [1, 6, 18], [1, 6, 24], [2, 6, 18], [2, 6, 24], [3, 6, 18],
+          [1, 2, 24], [1, 2, 30], [1, 2, 36]
+        ];
+        [a, b, total] = pick(medBank);
+      } else {
+        const hardBank = [
+          [3, 4, 24], [3, 4, 28], [3, 4, 32], [3, 4, 36], [3, 4, 40],
+          [2, 5, 35], [3, 5, 30], [4, 5, 25], [4, 5, 40], [3, 5, 45],
+          [3, 6, 30], [5, 6, 24], [5, 6, 36], [5, 6, 42],
+          [2, 7, 28], [3, 7, 21], [4, 7, 35], [3, 7, 28],
+          [3, 8, 24], [3, 8, 32], [5, 8, 32], [5, 8, 40], [7, 8, 32], [7, 8, 48],
+          [4, 9, 27], [5, 9, 36], [3, 10, 50], [3, 10, 60], [7, 10, 40], [7, 10, 70]
+        ];
+        [a, b, total] = pick(hardBank);
+      }
+
+      const unitVal = total / b;
+      const ans = unitVal * a;
+      const suffix = item ? ` ${item}` : '';
+
+      const hintSteps = a === 1
+        ? [
+            `Paso 1 · Reparte ${total} en ${b} grupos iguales: calcula ${total} ÷ ${b}.`,
+            'Paso 2 · Como el numerador es 1, el resultado es lo que cabe en un solo grupo.'
+          ]
+        : [
+            `Paso 1 · Reparte ${total} en ${b} grupos iguales: calcula ${total} ÷ ${b}.`,
+            `Paso 2 · Cuando tengas el valor de 1 grupo, multiplícalo por ${a} para tomar ${a} partes.`
+          ];
+
+      const solutionText = a === 1
+        ? `${total} ÷ ${b} = ${ans}. Así que ${a}/${b} de ${total}${suffix} son ${ans}${suffix}.`
+        : `${total} ÷ ${b} = ${unitVal} en cada parte; y ${unitVal} × ${a} = ${ans}. Así que ${a}/${b} de ${total}${suffix} son ${ans}${suffix}.`;
+
+      return {
+        id: `qty-${levelKey}-${a}o${b}-of-${total}`,
+        levelKey,
+        levelName: cfg.name,
+        modeKey: 'cantidad',
+        modeLabel,
+        kind: 'quantity',
+        inputType: 'keypad',
+        allowDecimal: false,
+        instruction: 'Calcula la fracción de esta cantidad',
+        promptText: `${a}/${b} de ${total}${suffix}`,
+        promptData: { type: 'quantity', a, b, total, item },
+        answer: ans,
+        answerCents: ans * 100,
+        answerDisplay: `${ans}${suffix}`,
+        unit: item,
+        options: null,
+        visual: {
+          type: 'groups_bar',
+          a, b, total, unitVal, ans,
+          showInitially: levelKey === 'facil'
+        },
+        hintSteps,
+        solutionText,
+        speechText: `Calcula ${fractionToWords(a, b)} de ${total}${suffix}.`
+      };
+    }
+
+    // ---- 5. DECIMALES COTIDIANOS Y PORCENTAJES ----
+    function buildDecimalesChallenge(levelKey) {
+      const cfg = LEVELS[levelKey];
+      const modeLabel = MODE_MAP.decimales.label;
+      const r = Math.random();
+
+      // ~45% Percentages, ~55% Everyday Decimals
+      if (r < 0.45) {
+        return buildPercentChallenge(levelKey);
+      }
+
+      if (levelKey === 'facil') {
+        // Subtype A: Read a tenth decimal from 10-part unit bar (includes 0,5 = mitad)
+        if (Math.random() < 0.42) {
+          const tenths = pick([1, 2, 3, 4, 5, 5, 6, 7, 8, 9]);
+          const cents = tenths * 10;
+          const ansStr = formatDecimalEs(cents, 1);
+          const isHalf = tenths === 5;
+          return {
+            id: `dec-read-facil-${tenths}`,
+            levelKey,
+            levelName: cfg.name,
+            modeKey: 'decimales',
+            modeLabel,
+            kind: 'decimal',
+            inputType: 'keypad',
+            allowDecimal: true,
+            instruction: isHalf
+              ? 'La barra tiene 10 décimas y está coloreada justo la mitad. Escribe el número decimal'
+              : 'La barra está dividida en 10 décimas. Escribe el número decimal coloreado',
+            promptText: `Leer decimal en barra de décimas: ${ansStr}`,
+            promptData: { type: 'text_only', text: isHalf ? '¿Qué decimal es la mitad (1/2)?' : '¿Qué número decimal está coloreado?' },
+            answer: cents / 100,
+            answerCents: cents,
+            answerDisplay: ansStr,
+            unit: '',
+            options: null,
+            visual: {
+              type: 'decimal_bars',
+              mode: 'read',
+              aTenths: tenths,
+              bTenths: 0,
+              showInitially: true
+            },
+            hintSteps: [
+              'La barra entera vale 1 unidad y tiene 10 partes iguales (décimas: 0,1 cada una).',
+              'Como no llega a la unidad entera, empieza por «0,» seguido del número de décimas coloreadas.'
+            ],
+            solutionText: `Hay ${tenths} ${tenths === 1 ? 'décima coloreada' : 'décimas coloreadas'}: se escribe ${ansStr}${isHalf ? ' (la mitad exacta de 1)' : ''}.`,
+            speechText: isHalf
+              ? 'La barra de diez décimas tiene coloreada la mitad. ¿Qué número decimal representa?'
+              : 'Observa la barra de diez décimas y escribe el número decimal coloreado.'
+          };
+        }
+
+        // Subtype B: Simple tenths sums and subtractions
+        const easyOps = [
+          [50, '+', 50], [20, '+', 30], [40, '+', 50], [30, '+', 40],
+          [10, '+', 60], [50, '+', 20], [120, '+', 30], [150, '+', 50],
+          [210, '+', 40], [140, '+', 40], [250, '+', 50], [110, '+', 70],
+          [80, '−', 30], [90, '−', 40], [70, '−', 20], [60, '−', 50],
+          [150, '−', 50], [180, '−', 60], [250, '−', 50], [190, '−', 40]
+        ];
+        const [aC, op, bC] = pick(easyOps);
+        const resC = op === '+' ? aC + bC : aC - bC;
+        const aStr = formatDecimalEs(aC, 1);
+        const bStr = formatDecimalEs(bC, 1);
+        const resStr = formatDecimalEs(resC, resC % 100 === 0 ? 0 : 1);
+        const showBar = (op === '+' && resC <= 100) || (op === '−' && aC <= 100);
+
+        return {
+          id: `dec-op-facil-${aC}-${op === '+' ? 'p' : 'm'}-${bC}`,
+          levelKey,
+          levelName: cfg.name,
+          modeKey: 'decimales',
+          modeLabel,
+          kind: 'decimal',
+          inputType: 'keypad',
+          allowDecimal: true,
+          instruction: op === '+' ? 'Suma estos números decimales' : 'Resta estos números decimales',
+          promptText: `${aStr} ${op} ${bStr} = ?`,
+          promptData: { type: 'decimal_op', aStr, bStr, op, unit: '' },
+          answer: resC / 100,
+          answerCents: resC,
+          answerDisplay: resStr,
+          unit: '',
+          options: null,
+          visual: showBar
+            ? {
+                type: 'decimal_bars',
+                mode: op === '+' ? 'add' : 'sub',
+                aTenths: aC / 10,
+                bTenths: bC / 10,
+                showInitially: true
+              }
+            : null,
+          alignHint: { aC, bC, op, hasHundredths: false },
+          hintSteps: [
+            'Coloca las comas alineadas: unidades con unidades y décimas con décimas.',
+            op === '+'
+              ? 'Suma primero las décimas (a la derecha de la coma). Si juntas 10 décimas, forman 1 unidad entera.'
+              : 'Resta primero las décimas (a la derecha de la coma) y después las unidades.'
+          ],
+          solutionText: `${aStr} ${op} ${bStr} = ${resStr}.`,
+          speechText: `Calcula ${decimalToSpeech(aC)} ${op === '+' ? 'más' : 'menos'} ${decimalToSpeech(bC)}.`
+        };
+      }
+
+      if (levelKey === 'medio') {
+        const isAdd = Math.random() < 0.52;
+        const ctx = pick([
+          { unit: '€', label: 'Compra en la papelería' },
+          { unit: 'm', label: 'Medida de una cinta' },
+          { unit: '', label: 'Cálculo con décimas' }
+        ]);
+        let aT, bT;
+        if (isAdd) {
+          aT = randInt(11, 68);
+          bT = randInt(11, 45);
+          if (aT % 10 === 0) aT += randInt(1, 9);
+          if (bT % 10 === 0) bT += randInt(1, 9);
+        } else {
+          aT = randInt(25, 89);
+          if (aT % 10 === 0) aT += randInt(1, 8);
+          bT = randInt(11, aT - 6);
+          if (bT % 10 === 0) bT += randInt(1, 5);
+          if (bT >= aT) bT = aT - 4;
+        }
+        const aC = aT * 10;
+        const bC = bT * 10;
+        const op = isAdd ? '+' : '−';
+        const resC = isAdd ? aC + bC : aC - bC;
+        const aStr = formatDecimalEs(aC, 1);
+        const bStr = formatDecimalEs(bC, 1);
+        const resStr = formatDecimalEs(resC, resC % 100 === 0 ? 0 : 1);
+        const uSuffix = ctx.unit ? ` ${ctx.unit}` : '';
+
+        return {
+          id: `dec-op-medio-${aC}-${isAdd ? 'p' : 'm'}-${bC}`,
+          levelKey,
+          levelName: cfg.name,
+          modeKey: 'decimales',
+          modeLabel,
+          kind: 'decimal',
+          inputType: 'keypad',
+          allowDecimal: true,
+          instruction: `${ctx.label} · ${isAdd ? 'Suma' : 'Resta'} los decimales`,
+          promptText: `${aStr}${uSuffix} ${op} ${bStr}${uSuffix} = ?`,
+          promptData: { type: 'decimal_op', aStr, bStr, op, unit: ctx.unit },
+          answer: resC / 100,
+          answerCents: resC,
+          answerDisplay: `${resStr}${uSuffix}`,
+          unit: ctx.unit,
+          options: null,
+          visual: null,
+          alignHint: { aC, bC, op, hasHundredths: false },
+          hintSteps: [
+            'Alinea las comas una debajo de la otra: unidades con unidades y décimas con décimas.',
+            isAdd
+              ? 'Suma las décimas primero; si pasan de 9, llévate 1 a las unidades.'
+              : 'Resta las décimas primero; si la cifra de arriba es menor, pide 1 unidad (= 10 décimas).'
+          ],
+          solutionText: `${aStr}${uSuffix} ${op} ${bStr}${uSuffix} = ${resStr}${uSuffix}.`,
+          speechText: `Calcula ${decimalToSpeech(aC, ctx.unit)} ${isAdd ? 'más' : 'menos'} ${decimalToSpeech(bC, ctx.unit)}.`
+        };
+      }
+
+      // Difícil: tenths & hundredths with everyday € and m contexts
+      const isAdd = Math.random() < 0.5;
+      const ctx = pick([
+        { unit: '€', label: 'Compra con euros y céntimos' },
+        { unit: 'm', label: 'Longitud en metros' }
+      ]);
+      const mixedPlaces = Math.random() < 0.5; // e.g. 6,8 - 2,35
+      let aC, bC, aMinDec = 2, bMinDec = 2;
+
+      if (isAdd) {
+        if (mixedPlaces) {
+          aC = randInt(12, 89) * 10; // 1 decimal
+          if (aC % 100 === 0) aC += 40;
+          bC = randInt(115, 585);
+          if (bC % 10 === 0) bC += 5;
+          aMinDec = 1;
+          bMinDec = 2;
+        } else {
+          aC = randInt(125, 875);
+          bC = randInt(115, 595);
+          if (aC % 10 === 0 && bC % 10 === 0) bC += 5;
+        }
+      } else {
+        if (mixedPlaces) {
+          aC = randInt(42, 128) * 10; // e.g. 6,8
+          if (aC % 100 === 0) aC += 50;
+          bC = randInt(125, aC - 85);
+          if (bC % 10 === 0) bC += 5;
+          aMinDec = 1;
+          bMinDec = 2;
+        } else {
+          aC = randInt(425, 1395);
+          if (aC % 10 === 0) aC += 5;
+          bC = randInt(115, aC - 85);
+          if (bC % 10 === 0) bC += 5;
+        }
+      }
+
+      const op = isAdd ? '+' : '−';
+      const resC = isAdd ? aC + bC : aC - bC;
+      const aStr = formatDecimalEs(aC, aMinDec);
+      const bStr = formatDecimalEs(bC, bMinDec);
+      const resMinDec = ctx.unit === '€' && resC % 100 !== 0 ? 2 : (resC % 10 !== 0 ? 2 : (resC % 100 !== 0 ? 1 : 0));
+      const resStr = formatDecimalEs(resC, resMinDec);
+      const uSuffix = ctx.unit ? ` ${ctx.unit}` : '';
+
+      const hintSteps = [
+        'Alinea las comas en columna: unidades, décimas y centésimas.',
+        mixedPlaces
+          ? `Iguala las cifras decimales escribiendo un 0 al final (${formatDecimalEs(aC, 2)}) y ${isAdd ? 'suma' : 'resta'} desde las centésimas.`
+          : `${isAdd ? 'Suma' : 'Resta'} primero las centésimas, luego las décimas y por último las unidades sin olvidar la coma.`
+      ];
+
+      return {
+        id: `dec-op-dificil-${aC}-${isAdd ? 'p' : 'm'}-${bC}`,
+        levelKey,
+        levelName: cfg.name,
+        modeKey: 'decimales',
+        modeLabel,
+        kind: 'decimal',
+        inputType: 'keypad',
+        allowDecimal: true,
+        instruction: `${ctx.label} · ${isAdd ? 'Suma' : 'Resta'} con centésimas`,
+        promptText: `${aStr}${uSuffix} ${op} ${bStr}${uSuffix} = ?`,
+        promptData: { type: 'decimal_op', aStr, bStr, op, unit: ctx.unit },
+        answer: resC / 100,
+        answerCents: resC,
+        answerDisplay: `${resStr}${uSuffix}`,
+        unit: ctx.unit,
+        options: null,
+        visual: null,
+        alignHint: { aC, bC, op, hasHundredths: true },
+        hintSteps,
+        solutionText: `${aStr}${uSuffix} ${op} ${bStr}${uSuffix} = ${resStr}${uSuffix}.`,
+        speechText: `Calcula ${decimalToSpeech(aC, ctx.unit)} ${isAdd ? 'más' : 'menos'} ${decimalToSpeech(bC, ctx.unit)}.`
+      };
+    }
+
+    function buildPercentChallenge(levelKey) {
+      const cfg = LEVELS[levelKey];
+      const modeLabel = MODE_MAP.decimales.label;
+      let pct, total;
+
+      if (levelKey === 'facil') {
+        pct = 50;
+        total = pick([4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 30, 40]);
+      } else if (levelKey === 'medio') {
+        pct = pick([50, 25]);
+        total = pct === 50
+          ? pick([12, 16, 20, 24, 28, 30, 36, 40, 50, 60, 80, 100])
+          : pick([8, 12, 16, 20, 24, 28, 32, 36, 40, 60, 80, 100]);
+      } else {
+        pct = pick([50, 25, 75, 10]);
+        if (pct === 50) total = pick([24, 36, 48, 60, 70, 80, 90, 120, 140, 200]);
+        else if (pct === 25) total = pick([20, 24, 32, 40, 48, 60, 80, 100, 120, 160, 200]);
+        else if (pct === 75) total = pick([12, 16, 20, 24, 28, 32, 40, 60, 80, 100, 120]);
+        else total = pick([20, 30, 40, 50, 60, 70, 80, 90, 100, 120, 150, 200, 300]);
+      }
+
+      const ans = (total * pct) / 100;
+      const items = ['euros', 'puntos', 'cromos', 'páginas', 'canicas'];
+      const item = Math.random() < 0.5 ? pick(items) : '';
+      const suffix = item ? ` ${item}` : '';
+
+      let hintSteps, solutionText;
+      if (pct === 50) {
+        hintSteps = [
+          'El 50 % siempre es la mitad exacta (1/2) del total.',
+          `Divide ${total} entre 2 para calcular la mitad.`
+        ];
+        solutionText = `El 50 % de ${total}${suffix} es la mitad: ${total} ÷ 2 = ${ans}${suffix}.`;
+      } else if (pct === 25) {
+        hintSteps = [
+          'El 25 % es la cuarta parte (1/4), es decir, la mitad de la mitad.',
+          `Reparte ${total} en 4 partes iguales (${total} ÷ 4).`
+        ];
+        solutionText = `El 25 % de ${total}${suffix} es un cuarto: ${total} ÷ 4 = ${ans}${suffix}.`;
+      } else if (pct === 75) {
+        const quarter = total / 4;
+        hintSteps = [
+          'El 75 % son tres cuartas partes (3/4) del total.',
+          `Calcula primero 1/4 de ${total} (dividiendo entre 4) y después multiplícalo por 3.`
+        ];
+        solutionText = `1/4 de ${total} es ${quarter}; tres cuartos son ${quarter} × 3 = ${ans}. El 75 % de ${total}${suffix} es ${ans}${suffix}.`;
+      } else {
+        hintSteps = [
+          'El 10 % es una décima parte (1/10): 10 de cada 100.',
+          `Divide ${total} entre 10 (quita un cero al final).`
+        ];
+        solutionText = `El 10 % de ${total}${suffix} es ${total} ÷ 10 = ${ans}${suffix}.`;
+      }
+
+      const useGrid100 = levelKey === 'dificil' && (pct === 10 || total === 100);
+      const visual = useGrid100
+        ? {
+            type: 'percent_grid100',
+            pct, total, ans,
+            showInitially: false
+          }
+        : {
+            type: 'percent_bar',
+            pct, total, ans,
+            parts: levelKey === 'facil' ? 2 : 4,
+            filledParts: levelKey === 'facil' ? 1 : pct / 25,
+            showInitially: levelKey === 'facil'
+          };
+
+      return {
+        id: `pct-${levelKey}-${pct}of${total}`,
+        levelKey,
+        levelName: cfg.name,
+        modeKey: 'decimales',
+        modeLabel,
+        kind: 'percent',
+        inputType: 'keypad',
+        allowDecimal: false,
+        instruction: 'Calcula este porcentaje de forma intuitiva',
+        promptText: `${pct} % de ${total}${suffix}`,
+        promptData: { type: 'percent', pct, total, item },
+        answer: ans,
+        answerCents: ans * 100,
+        answerDisplay: `${ans}${suffix}`,
+        unit: item,
+        options: null,
+        visual,
+        hintSteps,
+        solutionText,
+        speechText: `Calcula el ${pct} por ciento de ${total}${suffix}.`
+      };
+    }
+
+    function generateChallenge(levelKey, modeKey) {
+      const lvl = LEVELS[levelKey] ? levelKey : 'facil';
+      const chosenMode = modeKey === 'mixto' || !MODE_MAP[modeKey]
+        ? pick(CONCRETE_MODES)
+        : modeKey;
+
+      switch (chosenMode) {
+        case 'colorear': return buildColorearChallenge(lvl);
+        case 'comparar': return buildCompararChallenge(lvl);
+        case 'operar': return buildOperarChallenge(lvl);
+        case 'cantidad': return buildCantidadChallenge(lvl);
+        case 'decimales': return buildDecimalesChallenge(lvl);
+        default: return buildColorearChallenge(lvl);
+      }
+    }
+    /* === GENERATOR_END === */
+
+    // ---- AULA INTEGRATION ----
+    const Aula = window.Aula || {
+      activate() {},
+      begin() {},
+      attempt() {},
+      hint() {},
+      reveal() {}
+    };
+
+    const $ = id => document.getElementById(id);
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    const ROUND_SIZE = 10;
+
+    // ---- APP STATE ----
+    let levelKey = 'facil';
+    let modeKey = 'mixto';
+    let roundActive = false;
+    let reviewMode = false;
+    let completedCount = 0;
+    let correctCount = 0;
+    let streakOk = 0;
+    let streakErr = 0;
+    let bestStreak = 0;
+    let currentChallenge = null;
+    let challengeDone = false;
+    let challengeMissed = false;
+    let hintUsed = false;
+    let visualUnlocked = false;
+    let solutionRevealed = false;
+    let typedValue = '';
+    let selectedSegments = new Set();
+    let modeDeck = [];
+    let missedItems = [];
+    let reviewQueue = [];
+    let modeStats = {};
+    let recentIds = [];
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function stopSpeech() {
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch {}
+    }
+
+    function speakCurrentChallenge() {
+      if (!currentChallenge || !('speechSynthesis' in window)) return;
+      stopSpeech();
+      try {
+        const utter = new SpeechSynthesisUtterance(currentChallenge.speechText || currentChallenge.promptText);
+        utter.lang = 'es-ES';
+        utter.rate = 0.94;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const esVoice = voices.find(v => /^es(-ES)?/i.test(v.lang));
+        if (esVoice) utter.voice = esVoice;
+        window.speechSynthesis.speak(utter);
+      } catch {}
+    }
+
+    function showScreen(id) {
+      ['welcomeScreen', 'practiceScreen', 'summaryScreen'].forEach(s => {
+        $(s).hidden = s !== id;
+      });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function makeStackedFracEl(a, b, isSmall = false) {
+      const wrap = document.createElement('span');
+      wrap.className = isSmall ? 'frac sm' : 'frac';
+      wrap.setAttribute('aria-label', fractionToWords(a, b));
+      const num = document.createElement('span');
+      num.className = 'frac-num';
+      num.textContent = String(a);
+      const sr = document.createElement('span');
+      sr.className = 'sr-only';
+      sr.textContent = ' partido por ';
+      const den = document.createElement('span');
+      den.className = 'frac-den';
+      den.textContent = String(b);
+      wrap.append(num, sr, den);
+      return wrap;
+    }
+
+    // ---- SVG BUILDERS ----
+    function svgEl(tag, attrs = {}) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, String(v));
+      }
+      return el;
+    }
+
+    function getThemeColors() {
+      const styles = getComputedStyle(document.body);
+      return {
+        accent: styles.getPropertyValue('--accent').trim() || '#1d5799',
+        accent2: styles.getPropertyValue('--accent-2').trim() || '#e08e24',
+        navy: styles.getPropertyValue('--navy').trim() || '#183d6a',
+        soft: styles.getPropertyValue('--soft').trim() || '#e6f0fc',
+        glow: styles.getPropertyValue('--glow').trim() || '#9bc4f0',
+        good: '#1c8556'
+      };
+    }
+
+    function buildPieSlicePath(cx, cy, r, idx, total) {
+      if (total === 2) {
+        // Left / right crisp semicircles
+        if (idx === 0) {
+          return `M ${cx} ${cy - r} A ${r} ${r} 0 0 1 ${cx} ${cy + r} L ${cx} ${cy} Z`;
+        }
+        return `M ${cx} ${cy + r} A ${r} ${r} 0 0 1 ${cx} ${cy - r} L ${cx} ${cy} Z`;
+      }
+      const startAngle = -Math.PI / 2 + (idx * 2 * Math.PI) / total;
+      const endAngle = -Math.PI / 2 + ((idx + 1) * 2 * Math.PI) / total;
+      const x1 = cx + r * Math.cos(startAngle);
+      const y1 = cy + r * Math.sin(startAngle);
+      const x2 = cx + r * Math.cos(endAngle);
+      const y2 = cy + r * Math.sin(endAngle);
+      const largeArc = (endAngle - startAngle) > Math.PI ? 1 : 0;
+      return `M ${cx} ${cy} L ${x1.toFixed(2)} ${y1.toFixed(2)} A ${r} ${r} 0 ${largeArc} 1 ${x2.toFixed(2)} ${y2.toFixed(2)} Z`;
+    }
+
+    function renderShapeSvg(vis, interactive) {
+      const colors = getThemeColors();
+      const wrap = document.createElement('div');
+      wrap.style.width = '100%';
+      wrap.style.display = 'flex';
+      wrap.style.flexDirection = 'column';
+      wrap.style.alignItems = 'center';
+      wrap.style.gap = '10px';
+
+      const den = vis.den;
+      const isFilled = i => interactive ? selectedSegments.has(i) : i < vis.num;
+
+      if (vis.shape === 'circle') {
+        const svg = svgEl('svg', {
+          viewBox: '0 0 240 240',
+          class: 'svg-manip svg-pie',
+          role: 'img',
+          'aria-label': interactive
+            ? `Círculo dividido en ${den} partes iguales. Toca para colorear.`
+            : `Círculo dividido en ${den} partes iguales con partes coloreadas.`
+        });
+        const cx = 120, cy = 120, r = 98;
+        for (let i = 0; i < den; i++) {
+          const filled = isFilled(i);
+          const p = svgEl('path', {
+            d: buildPieSlicePath(cx, cy, r, i, den),
+            fill: filled ? colors.accent : '#f4f7f9',
+            stroke: colors.navy,
+            'stroke-width': 2.6,
+            'stroke-linejoin': 'round'
+          });
+          if (interactive && !challengeDone) {
+            p.setAttribute('class', 'seg-interactive');
+            p.setAttribute('role', 'button');
+            p.setAttribute('tabindex', '0');
+            p.setAttribute('aria-pressed', String(filled));
+            p.setAttribute('aria-label', `Porción ${i + 1} de ${den}`);
+            const toggle = () => toggleSegment(i);
+            p.addEventListener('click', toggle);
+            p.addEventListener('keydown', e => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggle();
+              }
+            });
+          }
+          svg.append(p);
+        }
+        // Outer crisp ring
+        svg.append(svgEl('circle', {
+          cx, cy, r,
+          fill: 'none',
+          stroke: colors.navy,
+          'stroke-width': 3.2,
+          'pointer-events': 'none'
+        }));
+        wrap.append(svg);
+      } else {
+        const svg = svgEl('svg', {
+          viewBox: '0 0 420 96',
+          class: 'svg-manip',
+          role: 'img',
+          'aria-label': interactive
+            ? `Barra dividida en ${den} partes iguales. Toca para colorear.`
+            : `Barra dividida en ${den} partes iguales con partes coloreadas.`
+        });
+        const padX = 14, padY = 14, totalW = 392, barH = 68;
+        const segW = totalW / den;
+        for (let i = 0; i < den; i++) {
+          const filled = isFilled(i);
+          const rect = svgEl('rect', {
+            x: (padX + i * segW).toFixed(2),
+            y: padY,
+            width: segW.toFixed(2),
+            height: barH,
+            fill: filled ? colors.accent : '#f4f7f9',
+            stroke: colors.navy,
+            'stroke-width': 2.5
+          });
+          if (interactive && !challengeDone) {
+            rect.setAttribute('class', 'seg-interactive');
+            rect.setAttribute('role', 'button');
+            rect.setAttribute('tabindex', '0');
+            rect.setAttribute('aria-pressed', String(filled));
+            rect.setAttribute('aria-label', `Parte ${i + 1} de ${den}`);
+            const toggle = () => toggleSegment(i);
+            rect.addEventListener('click', toggle);
+            rect.addEventListener('keydown', e => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                toggle();
+              }
+            });
+          }
+          svg.append(rect);
+        }
+        svg.append(svgEl('rect', {
+          x: padX, y: padY, width: totalW, height: barH, rx: 6,
+          fill: 'none', stroke: colors.navy, 'stroke-width': 3.2, 'pointer-events': 'none'
+        }));
+        wrap.append(svg);
+      }
+
+      if (interactive) {
+        const ctr = document.createElement('div');
+        ctr.className = 'shade-controls';
+        const pill = document.createElement('span');
+        pill.className = 'shade-counter';
+        pill.textContent = `Partes coloreadas: ${selectedSegments.size} de ${den}`;
+        ctr.append(pill);
+        wrap.append(ctr);
+      }
+      return wrap;
+    }
+
+    function renderCompareBarsSvg(vis) {
+      const colors = getThemeColors();
+      const svg = svgEl('svg', {
+        viewBox: '0 0 460 144',
+        class: 'svg-manip',
+        role: 'img',
+        'aria-label': `Barras comparativas para ${vis.a}/${vis.b} y ${vis.c}/${vis.d}`
+      });
+
+      const leftX = 68, barW = 374, barH = 42;
+      const rows = [
+        { num: vis.a, den: vis.b, y: 18, color: colors.accent },
+        { num: vis.c, den: vis.d, y: 84, color: colors.accent2 }
+      ];
+
+      rows.forEach(row => {
+        const lbl = svgEl('text', {
+          x: 34, y: row.y + 27,
+          'text-anchor': 'middle',
+          'font-size': 20,
+          'font-weight': 900,
+          fill: '#162e29'
+        });
+        lbl.textContent = `${row.num}/${row.den}`;
+        svg.append(lbl);
+
+        const segW = barW / row.den;
+        for (let i = 0; i < row.den; i++) {
+          svg.append(svgEl('rect', {
+            x: (leftX + i * segW).toFixed(2),
+            y: row.y,
+            width: segW.toFixed(2),
+            height: barH,
+            fill: i < row.num ? row.color : '#f4f7f9',
+            stroke: colors.navy,
+            'stroke-width': 2
+          }));
+        }
+        svg.append(svgEl('rect', {
+          x: leftX, y: row.y, width: barW, height: barH, rx: 4,
+          fill: 'none', stroke: colors.navy, 'stroke-width': 2.8
+        }));
+      });
+
+      // Vertical dashed guide from end of top shaded bar down to bottom bar
+      const guideX = leftX + (vis.a / vis.b) * barW;
+      svg.append(svgEl('line', {
+        x1: guideX.toFixed(2), y1: 10,
+        x2: guideX.toFixed(2), y2: 134,
+        stroke: colors.navy,
+        'stroke-width': 2.2,
+        'stroke-dasharray': '5 4'
+      }));
+
+      return svg;
+    }
+
+    function renderOperateBarSvg(vis) {
+      const colors = getThemeColors();
+      const svg = svgEl('svg', {
+        viewBox: '0 0 440 112',
+        class: 'svg-manip',
+        role: 'img',
+        'aria-label': `Barra visual para operar fracciones de denominador ${vis.b}`
+      });
+
+      const padX = 18, padY = 24, totalW = 404, barH = 58;
+      const segW = totalW / vis.b;
+
+      for (let i = 0; i < vis.b; i++) {
+        const x = padX + i * segW;
+        let fill = '#f4f7f9';
+        let crossed = false;
+
+        if (vis.op === '+') {
+          if (i < vis.a) fill = colors.accent;
+          else if (i < vis.a + vis.c) fill = colors.accent2;
+        } else {
+          const keep = vis.a - vis.c;
+          if (i < keep) fill = colors.accent;
+          else if (i < vis.a) {
+            fill = '#fde8d8';
+            crossed = true;
+          }
+        }
+
+        svg.append(svgEl('rect', {
+          x: x.toFixed(2), y: padY, width: segW.toFixed(2), height: barH,
+          fill, stroke: colors.navy, 'stroke-width': 2.2
+        }));
+
+        if (crossed) {
+          svg.append(svgEl('line', {
+            x1: (x + 6).toFixed(2), y1: padY + 6,
+            x2: (x + segW - 6).toFixed(2), y2: padY + barH - 6,
+            stroke: '#b83c1c', 'stroke-width': 3, 'stroke-linecap': 'round'
+          }));
+          svg.append(svgEl('line', {
+            x1: (x + segW - 6).toFixed(2), y1: padY + 6,
+            x2: (x + 6).toFixed(2), y2: padY + barH - 6,
+            stroke: '#b83c1c', 'stroke-width': 3, 'stroke-linecap': 'round'
+          }));
+        }
+      }
+
+      svg.append(svgEl('rect', {
+        x: padX, y: padY, width: totalW, height: barH, rx: 5,
+        fill: 'none', stroke: colors.navy, 'stroke-width': 3
+      }));
+
+      // Legend line below bar
+      const cap = svgEl('text', {
+        x: 220, y: 102,
+        'text-anchor': 'middle',
+        'font-size': 13,
+        'font-weight': 800,
+        fill: '#4a635d'
+      });
+      cap.textContent = vis.op === '+'
+        ? `Primer sumando: ${vis.a}/${vis.b}  ·  Segundo sumando: +${vis.c}/${vis.b}`
+        : `Inicio: ${vis.a}/${vis.b}  ·  Tachadas (quitamos): −${vis.c}/${vis.b}`;
+      svg.append(cap);
+
+      return svg;
+    }
+
+    function renderGroupsBarSvg(vis, showValues) {
+      const colors = getThemeColors();
+      const svg = svgEl('svg', {
+        viewBox: '0 0 460 140',
+        class: 'svg-manip',
+        role: 'img',
+        'aria-label': `Barra de reparto de ${vis.total} en ${vis.b} partes iguales, tomando ${vis.a}`
+      });
+
+      const padX = 18, totalW = 424, barY = 44, barH = 54;
+      const segW = totalW / vis.b;
+
+      // Top total bracket
+      svg.append(svgEl('path', {
+        d: `M ${padX} 34 L ${padX} 26 L ${padX + totalW} 26 L ${padX + totalW} 34`,
+        fill: 'none', stroke: colors.navy, 'stroke-width': 2.2
+      }));
+      const topLbl = svgEl('text', {
+        x: 230, y: 19,
+        'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: colors.navy
+      });
+      topLbl.textContent = `Total: ${vis.total} repartido en ${vis.b} partes iguales`;
+      svg.append(topLbl);
+
+      for (let i = 0; i < vis.b; i++) {
+        const x = padX + i * segW;
+        const selected = i < vis.a;
+        svg.append(svgEl('rect', {
+          x: x.toFixed(2), y: barY, width: segW.toFixed(2), height: barH,
+          fill: selected ? colors.soft : '#f8faf9',
+          stroke: selected ? colors.accent : '#9fb2ac',
+          'stroke-width': selected ? 2.8 : 1.8
+        }));
+        const t = svgEl('text', {
+          x: (x + segW / 2).toFixed(2), y: barY + 34,
+          'text-anchor': 'middle',
+          'font-size': vis.b > 8 ? 14 : 18,
+          'font-weight': 900,
+          fill: selected ? colors.accent : '#6d827c'
+        });
+        t.textContent = showValues ? String(vis.unitVal) : '?';
+        svg.append(t);
+      }
+
+      // Bottom bracket under the first 'a' parts
+      const takeW = segW * vis.a;
+      svg.append(svgEl('path', {
+        d: `M ${padX} 104 L ${padX} 112 L ${(padX + takeW).toFixed(2)} 112 L ${(padX + takeW).toFixed(2)} 104`,
+        fill: 'none', stroke: colors.accent, 'stroke-width': 2.8
+      }));
+      const botLbl = svgEl('text', {
+        x: Math.max(85, Math.min(375, padX + takeW / 2)).toFixed(2),
+        y: 131,
+        'text-anchor': 'middle', 'font-size': 14, 'font-weight': 900, fill: colors.accent
+      });
+      botLbl.textContent = showValues
+        ? `Tomamos ${vis.a}: ${vis.ans}`
+        : `Tomamos ${vis.a} ${vis.a === 1 ? 'parte' : 'partes'}`;
+      svg.append(botLbl);
+
+      return svg;
+    }
+
+    function renderPercentBarSvg(vis, showValues) {
+      const colors = getThemeColors();
+      const svg = svgEl('svg', {
+        viewBox: '0 0 460 136',
+        class: 'svg-manip',
+        role: 'img',
+        'aria-label': `Barra visual del ${vis.pct} por ciento de ${vis.total}`
+      });
+
+      const padX = 18, totalW = 424, barY = 42, barH = 54;
+      const parts = vis.parts; // 2 or 4
+      const segW = totalW / parts;
+      const partPct = 100 / parts;
+      const partVal = vis.total / parts;
+
+      const topLbl = svgEl('text', {
+        x: 230, y: 22,
+        'text-anchor': 'middle', 'font-size': 15, 'font-weight': 900, fill: colors.navy
+      });
+      topLbl.textContent = `100 % = ${vis.total}`;
+      svg.append(topLbl);
+
+      for (let i = 0; i < parts; i++) {
+        const x = padX + i * segW;
+        const filled = i < vis.filledParts;
+        svg.append(svgEl('rect', {
+          x: x.toFixed(2), y: barY, width: segW.toFixed(2), height: barH,
+          fill: filled ? colors.accent : '#f4f7f9',
+          stroke: colors.navy, 'stroke-width': 2.4
+        }));
+
+        const pctTxt = svgEl('text', {
+          x: (x + segW / 2).toFixed(2), y: barY + 23,
+          'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800,
+          fill: filled ? '#ffffff' : '#4a635d'
+        });
+        pctTxt.textContent = `${partPct} %`;
+        svg.append(pctTxt);
+
+        const valTxt = svgEl('text', {
+          x: (x + segW / 2).toFixed(2), y: barY + 44,
+          'text-anchor': 'middle', 'font-size': 16, 'font-weight': 900,
+          fill: filled ? '#ffd166' : '#6d827c'
+        });
+        valTxt.textContent = showValues ? String(partVal) : '?';
+        svg.append(valTxt);
+      }
+
+      svg.append(svgEl('rect', {
+        x: padX, y: barY, width: totalW, height: barH, rx: 5,
+        fill: 'none', stroke: colors.navy, 'stroke-width': 3
+      }));
+
+      const botLbl = svgEl('text', {
+        x: 230, y: 122,
+        'text-anchor': 'middle', 'font-size': 14, 'font-weight': 900, fill: colors.accent
+      });
+      botLbl.textContent = showValues
+        ? `${vis.pct} % de ${vis.total} = ${vis.ans}`
+        : `Parte coloreada: ${vis.pct} % (${vis.filledParts}/${parts} del total)`;
+      svg.append(botLbl);
+
+      return svg;
+    }
+
+    function renderPercentGrid100Svg(vis, showValues) {
+      const colors = getThemeColors();
+      const svg = svgEl('svg', {
+        viewBox: '0 0 240 264',
+        class: 'svg-manip svg-grid100',
+        role: 'img',
+        'aria-label': `Cuadrícula de 100 cuadrados con ${vis.pct} coloreados`
+      });
+
+      const pad = 16, cell = 19, gap = 2;
+      let count = 0;
+      // Fill column by column so 10% = 1 neat full column of 10!
+      for (let col = 0; col < 10; col++) {
+        for (let row = 0; row < 10; row++) {
+          const filled = count < vis.pct;
+          count++;
+          svg.append(svgEl('rect', {
+            x: pad + col * (cell + gap),
+            y: pad + row * (cell + gap),
+            width: cell,
+            height: cell,
+            rx: 3,
+            fill: filled ? colors.accent : '#edf2f5',
+            stroke: filled ? colors.navy : '#cbd6dc',
+            'stroke-width': 1
+          }));
+        }
+      }
+
+      const cap = svgEl('text', {
+        x: 120, y: 248,
+        'text-anchor': 'middle', 'font-size': 13, 'font-weight': 900, fill: colors.accent
+      });
+      cap.textContent = showValues
+        ? `${vis.pct} de cada 100 → ${vis.pct} % de ${vis.total} = ${vis.ans}`
+        : `${vis.pct} cuadrados de 100 (${vis.pct} %)`;
+      svg.append(cap);
+
+      return svg;
+    }
+
+    function renderDecimalBarSvg(vis) {
+      const colors = getThemeColors();
+      const svg = svgEl('svg', {
+        viewBox: '0 0 440 104',
+        class: 'svg-manip',
+        role: 'img',
+        'aria-label': 'Barra de una unidad dividida en 10 décimas'
+      });
+
+      const padX = 20, padY = 22, totalW = 400, barH = 52;
+      const segW = totalW / 10;
+
+      for (let i = 0; i < 10; i++) {
+        const x = padX + i * segW;
+        let fill = '#f4f7f9';
+        let crossed = false;
+        if (vis.mode === 'read') {
+          if (i < vis.aTenths) fill = colors.accent;
+        } else if (vis.mode === 'add') {
+          if (i < vis.aTenths) fill = colors.accent;
+          else if (i < vis.aTenths + vis.bTenths) fill = colors.accent2;
+        } else if (vis.mode === 'sub') {
+          const keep = vis.aTenths - vis.bTenths;
+          if (i < keep) fill = colors.accent;
+          else if (i < vis.aTenths) {
+            fill = '#fde8d8';
+            crossed = true;
+          }
+        }
+        svg.append(svgEl('rect', {
+          x: x.toFixed(2), y: padY, width: segW.toFixed(2), height: barH,
+          fill, stroke: colors.navy, 'stroke-width': 2
+        }));
+        if (crossed) {
+          svg.append(svgEl('line', {
+            x1: (x + 7).toFixed(2), y1: padY + 7,
+            x2: (x + segW - 7).toFixed(2), y2: padY + barH - 7,
+            stroke: '#b83c1c', 'stroke-width': 2.8, 'stroke-linecap': 'round'
+          }));
+          svg.append(svgEl('line', {
+            x1: (x + segW - 7).toFixed(2), y1: padY + 7,
+            x2: (x + 7).toFixed(2), y2: padY + barH - 7,
+            stroke: '#b83c1c', 'stroke-width': 2.8, 'stroke-linecap': 'round'
+          }));
+        }
+      }
+
+      svg.append(svgEl('rect', {
+        x: padX, y: padY, width: totalW, height: barH, rx: 4,
+        fill: 'none', stroke: colors.navy, 'stroke-width': 3
+      }));
+
+      // Scale labels 0 · 0,5 · 1
+      [[padX, '0'], [padX + totalW / 2, '0,5'], [padX + totalW, '1']].forEach(([x, txt]) => {
+        const t = svgEl('text', {
+          x, y: 94, 'text-anchor': 'middle', 'font-size': 13, 'font-weight': 800, fill: '#4a635d'
+        });
+        t.textContent = txt;
+        svg.append(t);
+      });
+
+      return svg;
+    }
+
+    function renderDecimalAlignHint(alignHint) {
+      const { aC, bC, op, hasHundredths } = alignHint;
+      const splitDigits = cents => {
+        const whole = Math.floor(cents / 100);
+        const rem = cents % 100;
+        const d1 = Math.floor(rem / 10);
+        const d2 = rem % 10;
+        return { whole, d1, d2 };
+      };
+      const A = splitDigits(aC);
+      const B = splitDigits(bC);
+
+      const box = document.createElement('div');
+      box.className = 'dec-align-box';
+      const table = document.createElement('table');
+      table.className = 'dec-table';
+      table.innerHTML = `
+        <thead>
+          <tr>
+            <th></th>
+            <th>Unidades</th>
+            <th></th>
+            <th>Décimas</th>
+            ${hasHundredths ? '<th>Centésimas</th>' : ''}
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td></td>
+            <td>${A.whole}</td>
+            <td class="col-comma">,</td>
+            <td>${A.d1}</td>
+            ${hasHundredths ? `<td>${A.d2}</td>` : ''}
+          </tr>
+          <tr class="op-row">
+            <td>${escapeHtml(op)}</td>
+            <td>${B.whole}</td>
+            <td class="col-comma">,</td>
+            <td>${B.d1}</td>
+            ${hasHundredths ? `<td>${B.d2}</td>` : ''}
+          </tr>
+          <tr class="res-row">
+            <td>=</td>
+            <td>?</td>
+            <td class="col-comma">,</td>
+            <td>?</td>
+            ${hasHundredths ? '<td>?</td>' : ''}
+          </tr>
+        </tbody>
+      `;
+      box.append(table);
+      return box;
+    }
+
+    // ---- RENDERING ----
+    function renderModeGrids() {
+      ['welcomeModeGrid', 'practiceModeGrid'].forEach(gridId => {
+        const grid = $(gridId);
+        grid.replaceChildren();
+        PRACTICE_MODES.forEach(m => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mode-chip';
+          btn.dataset.mode = m.key;
+          btn.setAttribute('aria-pressed', String(m.key === modeKey));
+          btn.textContent = `${m.icon} ${m.label}`;
+          btn.addEventListener('click', () => {
+            modeKey = m.key;
+            renderModeGrids();
+            if (gridId === 'practiceModeGrid' && roundActive) {
+              startRound(false);
+            }
+          });
+          grid.append(btn);
+        });
+      });
+    }
+
+    function syncLevelUi() {
+      const cfg = LEVELS[levelKey];
+      document.body.dataset.level = levelKey;
+      const metaTheme = document.querySelector('meta[name="theme-color"]');
+      if (metaTheme) metaTheme.setAttribute('content', cfg.themeColor);
+
+      document.querySelectorAll('.level-btn').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.pick === levelKey));
+      });
+      document.querySelectorAll('.pick-card').forEach(card => {
+        card.setAttribute('aria-pressed', String(card.dataset.level === levelKey));
+      });
+      $('levelStatusPill').textContent = `Nivel: ${cfg.name}`;
+      renderModeGrids();
+    }
+
+    function selectLevel(nextLevel, restartIfPracticing) {
+      if (!LEVELS[nextLevel]) return;
+      levelKey = nextLevel;
+      syncLevelUi();
+      if (restartIfPracticing && roundActive) {
+        startRound(false);
+      }
+    }
+
+    function updateStatusBar() {
+      const totalTarget = reviewMode ? (completedCount + reviewQueue.length + (challengeDone ? 0 : 1)) : ROUND_SIZE;
+      const currentNum = Math.min(completedCount + (challengeDone ? 0 : 1), totalTarget);
+      $('progressPill').textContent = `Reto ${currentNum} / ${totalTarget}`;
+      $('scorePill').textContent = `✓ ${correctCount} · Racha ${streakOk}`;
+      $('reviewBadge').hidden = !reviewMode;
+      const pct = totalTarget > 0 ? Math.min(100, Math.round((completedCount / totalTarget) * 100)) : 0;
+      $('progressFill').style.width = `${pct}%`;
+    }
+
+    function renderPrompt(ch) {
+      const expr = $('challengeExpr');
+      const sub = $('challengeSub');
+      expr.replaceChildren();
+      sub.hidden = true;
+      sub.textContent = '';
+
+      const d = ch.promptData;
+      if (d.type === 'single_frac') {
+        expr.append(makeStackedFracEl(d.a, d.b));
+        if (d.subtitle) {
+          sub.textContent = d.subtitle;
+          sub.hidden = false;
+        }
+      } else if (d.type === 'text_only') {
+        const span = document.createElement('span');
+        span.style.fontSize = 'clamp(1.3rem, 3.6vw, 1.85rem)';
+        span.textContent = d.text;
+        expr.append(span);
+      } else if (d.type === 'compare_fracs') {
+        expr.append(makeStackedFracEl(d.a, d.b));
+        const slot = document.createElement('span');
+        slot.id = 'compareSlot';
+        slot.className = 'compare-slot';
+        slot.textContent = '?';
+        expr.append(slot);
+        expr.append(makeStackedFracEl(d.c, d.d));
+      } else if (d.type === 'operate_fracs') {
+        expr.append(makeStackedFracEl(d.a, d.b));
+        const op = document.createElement('span');
+        op.className = 'math-op';
+        op.textContent = d.op;
+        expr.append(op);
+        expr.append(makeStackedFracEl(d.c, d.b));
+        const eq = document.createElement('span');
+        eq.className = 'math-op';
+        eq.textContent = '=';
+        const q = document.createElement('span');
+        q.textContent = '?';
+        expr.append(eq, q);
+      } else if (d.type === 'quantity') {
+        expr.append(makeStackedFracEl(d.a, d.b));
+        const w = document.createElement('span');
+        w.className = 'math-word';
+        w.textContent = 'de';
+        const n = document.createElement('span');
+        n.textContent = d.item ? `${d.total} ${d.item}` : String(d.total);
+        expr.append(w, n);
+      } else if (d.type === 'percent') {
+        const p = document.createElement('span');
+        p.style.color = 'var(--accent)';
+        p.textContent = `${d.pct} %`;
+        const w = document.createElement('span');
+        w.className = 'math-word';
+        w.textContent = 'de';
+        const n = document.createElement('span');
+        n.textContent = d.item ? `${d.total} ${d.item}` : String(d.total);
+        expr.append(p, w, n);
+      } else if (d.type === 'decimal_op') {
+        const u = d.unit ? ` ${d.unit}` : '';
+        const aEl = document.createElement('span');
+        aEl.textContent = `${d.aStr}${u}`;
+        const opEl = document.createElement('span');
+        opEl.className = 'math-op';
+        opEl.textContent = d.op;
+        const bEl = document.createElement('span');
+        bEl.textContent = `${d.bStr}${u}`;
+        const eqEl = document.createElement('span');
+        eqEl.className = 'math-op';
+        eqEl.textContent = '=';
+        const qEl = document.createElement('span');
+        qEl.textContent = '?';
+        expr.append(aEl, opEl, bEl, eqEl, qEl);
+      }
+    }
+
+    function renderVisualStage() {
+      const stage = $('visualStage');
+      stage.replaceChildren();
+      stage.classList.remove('hint-unlocked');
+
+      const vis = currentChallenge && currentChallenge.visual;
+      if (!vis) {
+        stage.hidden = true;
+        return;
+      }
+
+      const shouldShow = vis.showInitially || visualUnlocked || challengeDone;
+      if (!shouldShow) {
+        stage.hidden = true;
+        return;
+      }
+
+      stage.hidden = false;
+      if (!vis.showInitially) {
+        stage.classList.add('hint-unlocked');
+      }
+
+      const showSolvedValues = challengeDone || solutionRevealed;
+      const caption = document.createElement('p');
+      caption.className = 'visual-caption';
+
+      if (vis.type === 'interactive_shape') {
+        caption.textContent = challengeDone
+          ? `Representación de ${vis.targetNum}/${vis.den}`
+          : 'Toca las partes de la figura para colorear o descolorear';
+        stage.append(caption, renderShapeSvg(vis, true));
+      } else if (vis.type === 'static_shape') {
+        caption.textContent = 'Observa cuántas partes están coloreadas y cuántas partes hay en total';
+        stage.append(caption, renderShapeSvg(vis, false));
+      } else if (vis.type === 'compare_bars') {
+        caption.textContent = vis.showInitially
+          ? 'Barras visuales del mismo tamaño para comparar'
+          : 'Apoyo visual desbloqueado: compara las longitudes coloreadas';
+        stage.append(caption, renderCompareBarsSvg(vis));
+      } else if (vis.type === 'operate_bar') {
+        caption.textContent = vis.op === '+'
+          ? 'Modelo de barra: juntamos las partes coloreadas'
+          : 'Modelo de barra: quitamos las partes tachadas';
+        stage.append(caption, renderOperateBarSvg(vis));
+      } else if (vis.type === 'groups_bar') {
+        caption.textContent = showSolvedValues
+          ? 'Reparto en partes iguales completado'
+          : 'Modelo de grupos iguales para repartir la cantidad';
+        stage.append(caption, renderGroupsBarSvg(vis, showSolvedValues));
+      } else if (vis.type === 'percent_bar') {
+        caption.textContent = showSolvedValues
+          ? 'Barra de porcentaje completada'
+          : 'Barra visual del porcentaje';
+        stage.append(caption, renderPercentBarSvg(vis, showSolvedValues));
+      } else if (vis.type === 'percent_grid100') {
+        caption.textContent = 'Cuadrícula de 100 partes (por cada 100)';
+        stage.append(caption, renderPercentGrid100Svg(vis, showSolvedValues));
+      } else if (vis.type === 'decimal_bars') {
+        caption.textContent = 'Unidad dividida en 10 décimas (cada trozo = 0,1)';
+        stage.append(caption, renderDecimalBarSvg(vis));
+      }
+    }
+
+    function toggleSegment(idx) {
+      if (challengeDone || !currentChallenge || currentChallenge.inputType !== 'shade') return;
+      if (selectedSegments.has(idx)) selectedSegments.delete(idx);
+      else selectedSegments.add(idx);
+      renderVisualStage();
+    }
+
+    function renderOptions() {
+      const wrap = $('optionsWrap');
+      wrap.replaceChildren();
+      if (!currentChallenge || currentChallenge.inputType !== 'options') {
+        wrap.hidden = true;
+        return;
+      }
+      wrap.hidden = false;
+      wrap.className = currentChallenge.options.length === 4 ? 'options-grid cols-4' : 'options-grid';
+
+      currentChallenge.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.dataset.val = opt.value;
+        if (opt.frac) {
+          btn.append(makeStackedFracEl(opt.frac[0], opt.frac[1], true));
+        } else {
+          btn.textContent = opt.label || opt.value;
+        }
+        if (opt.sub) {
+          const sub = document.createElement('span');
+          sub.className = 'opt-sub';
+          sub.textContent = opt.sub;
+          btn.append(sub);
+        }
+        btn.addEventListener('click', () => submitOptionAnswer(opt.value, btn));
+        wrap.append(btn);
+      });
+    }
+
+    function updateTypedDisplay() {
+      const disp = $('answerDisplay');
+      const unitBadge = $('answerUnitBadge');
+      if (typedValue.length > 0) {
+        disp.className = 'answer-text';
+        disp.textContent = typedValue;
+      } else {
+        disp.className = 'answer-placeholder';
+        disp.textContent = currentChallenge && currentChallenge.allowDecimal
+          ? 'Escribe el número (usa , si tiene decimales)…'
+          : 'Escribe tu respuesta…';
+      }
+      if (currentChallenge && currentChallenge.unit) {
+        unitBadge.textContent = currentChallenge.unit;
+        unitBadge.hidden = false;
+      } else {
+        unitBadge.hidden = true;
+      }
+    }
+
+    function syncInputControls() {
+      if (!currentChallenge) return;
+      const t = currentChallenge.inputType;
+      $('shadeWrap').hidden = t !== 'shade';
+      $('optionsWrap').hidden = t !== 'options';
+      $('compareWrap').hidden = t !== 'compare';
+      $('keypadWrap').hidden = t !== 'keypad';
+
+      if (t === 'shade') {
+        $('clearShadeBtn').disabled = challengeDone;
+        $('checkShadeBtn').disabled = challengeDone;
+      }
+      if (t === 'compare') {
+        document.querySelectorAll('#compareWrap .cmp-btn').forEach(b => {
+          b.disabled = challengeDone;
+          if (!challengeDone) b.classList.remove('correct', 'wrong');
+        });
+      }
+      if (t === 'keypad') {
+        $('commaKeyBtn').disabled = challengeDone || !currentChallenge.allowDecimal;
+        document.querySelectorAll('#keypadWrap .key-btn').forEach(b => {
+          if (b.id !== 'commaKeyBtn') b.disabled = challengeDone;
+        });
+        $('clearInputBtn').disabled = challengeDone;
+        updateTypedDisplay();
+      }
+    }
+
+    function recordModeOutcome(key, label, isCorrect) {
+      if (!modeStats[key]) {
+        modeStats[key] = { key, label, attempts: 0, correct: 0 };
+      }
+      modeStats[key].attempts++;
+      if (isCorrect) modeStats[key].correct++;
+    }
+
+    function queueMissed(ch) {
+      if (!missedItems.some(m => m.id === ch.id)) {
+        missedItems.push(ch);
+      }
+    }
+
+    function pickNextChallengeObject() {
+      if (reviewMode) {
+        return reviewQueue.shift() || null;
+      }
+      let targetMode = modeKey;
+      if (modeKey === 'mixto') {
+        if (!modeDeck.length) {
+          modeDeck = shuffle([...CONCRETE_MODES, ...CONCRETE_MODES]);
+        }
+        targetMode = modeDeck.shift();
+      }
+      let candidate = null;
+      for (let tries = 0; tries < 14; tries++) {
+        const ch = generateChallenge(levelKey, targetMode);
+        if (!recentIds.includes(ch.id)) {
+          candidate = ch;
+          break;
+        }
+        candidate = ch;
+      }
+      recentIds.push(candidate.id);
+      if (recentIds.length > 12) recentIds.shift();
+      return candidate;
+    }
+
+    function loadNextChallenge() {
+      stopSpeech();
+      if (!reviewMode && completedCount >= ROUND_SIZE) {
+        finishRound();
+        return;
+      }
+      if (reviewMode && reviewQueue.length === 0) {
+        finishRound();
+        return;
+      }
+
+      currentChallenge = pickNextChallengeObject();
+      if (!currentChallenge) {
+        finishRound();
+        return;
+      }
+
+      challengeDone = false;
+      challengeMissed = false;
+      hintUsed = false;
+      visualUnlocked = false;
+      solutionRevealed = false;
+      typedValue = '';
+      selectedSegments = new Set();
+
+      const mInfo = MODE_MAP[currentChallenge.modeKey];
+      $('modeBadge').textContent = mInfo ? `${mInfo.icon} ${mInfo.label}` : currentChallenge.modeLabel;
+      $('challengeInstruction').textContent = currentChallenge.instruction;
+      renderPrompt(currentChallenge);
+      renderVisualStage();
+
+      $('hintBox').hidden = true;
+      $('hintSteps').replaceChildren();
+      $('hintExtra').hidden = true;
+      $('hintExtra').replaceChildren();
+      $('hintBtn').disabled = false;
+      $('hintBtn').classList.toggle('pulse-tip', streakErr >= 2);
+      $('revealBtn').disabled = false;
+      $('nextBtn').hidden = true;
+      $('feedbackBox').hidden = true;
+
+      renderOptions();
+      syncInputControls();
+      updateStatusBar();
+
+      Aula.activate(currentChallenge.modeLabel);
+      Aula.begin(currentChallenge.modeLabel, currentChallenge.promptText, currentChallenge.levelName);
+    }
+
+    function finalizeSuccess(feedbackMsg) {
+      challengeDone = true;
+      completedCount++;
+      if (!challengeMissed) {
+        correctCount++;
+        streakOk++;
+        streakErr = 0;
+        if (streakOk > bestStreak) bestStreak = streakOk;
+        recordModeOutcome(currentChallenge.modeKey, currentChallenge.modeLabel, true);
+      } else {
+        streakOk = 0;
+      }
+
+      visualUnlocked = true;
+      renderVisualStage();
+      syncInputControls();
+
+      const fb = $('feedbackBox');
+      fb.className = 'feedback ok';
+      fb.textContent = `✓ ¡Correcto! ${feedbackMsg}`;
+      fb.hidden = false;
+
+      $('hintBtn').disabled = true;
+      $('revealBtn').disabled = true;
+      const isLast = (!reviewMode && completedCount >= ROUND_SIZE) || (reviewMode && reviewQueue.length === 0);
+      $('nextBtn').textContent = isLast ? 'Ver resumen →' : 'Siguiente reto →';
+      $('nextBtn').hidden = false;
+      updateStatusBar();
+      $('nextBtn').focus();
+    }
+
+    function handleIncorrect(feedbackMsg) {
+      if (!challengeMissed) {
+        challengeMissed = true;
+        streakOk = 0;
+        streakErr++;
+        recordModeOutcome(currentChallenge.modeKey, currentChallenge.modeLabel, false);
+        queueMissed(currentChallenge);
+      }
+      $('hintBtn').classList.toggle('pulse-tip', streakErr >= 2);
+      const fb = $('feedbackBox');
+      fb.className = 'feedback err';
+      fb.textContent = feedbackMsg;
+      fb.hidden = false;
+      updateStatusBar();
+    }
+
+    // ---- SUBMISSION HANDLERS ----
+    function submitShadeAnswer() {
+      if (challengeDone || !currentChallenge || currentChallenge.inputType !== 'shade') return;
+      const count = selectedSegments.size;
+      const den = currentChallenge.answerDen;
+      const ok = count === currentChallenge.answer;
+      Aula.attempt(currentChallenge.modeLabel, ok, `${count}/${den}`);
+
+      if (ok) {
+        finalizeSuccess(currentChallenge.solutionText);
+      } else {
+        handleIncorrect(
+          `✗ Has coloreado ${count} de ${den} partes. Ajusta la figura o pulsa «Una pista» para comprobarlo.`
+        );
+      }
+    }
+
+    function submitOptionAnswer(val, clickedBtn) {
+      if (challengeDone || !currentChallenge || currentChallenge.inputType !== 'options') return;
+      const ok = val === currentChallenge.answer;
+      Aula.attempt(currentChallenge.modeLabel, ok, val);
+
+      if (ok) {
+        document.querySelectorAll('#optionsWrap .opt-btn').forEach(b => {
+          b.disabled = true;
+          if (b.dataset.val === currentChallenge.answer) b.classList.add('correct');
+        });
+        finalizeSuccess(currentChallenge.solutionText);
+      } else {
+        if (clickedBtn) {
+          clickedBtn.classList.add('wrong');
+          clickedBtn.disabled = true;
+        }
+        handleIncorrect(`✗ ${val} no coincide. Inténtalo de nuevo o pulsa «Una pista».`);
+      }
+    }
+
+    function submitCompareAnswer(sym, clickedBtn) {
+      if (challengeDone || !currentChallenge || currentChallenge.inputType !== 'compare') return;
+      const ok = sym === currentChallenge.answer;
+      Aula.attempt(currentChallenge.modeLabel, ok, sym);
+
+      if (ok) {
+        const slot = $('compareSlot');
+        if (slot) {
+          slot.textContent = sym;
+          slot.classList.add('filled');
+        }
+        document.querySelectorAll('#compareWrap .cmp-btn').forEach(b => {
+          b.disabled = true;
+          if (b.dataset.cmp === currentChallenge.answer) b.classList.add('correct');
+        });
+        finalizeSuccess(currentChallenge.solutionText);
+      } else {
+        if (clickedBtn) {
+          clickedBtn.classList.add('wrong');
+          clickedBtn.disabled = true;
+        }
+        handleIncorrect(`✗ El signo «${sym}» no es correcto. Prueba otra vez o pulsa «Una pista» para ver las barras.`);
+      }
+    }
+
+    function submitKeypadAnswer() {
+      if (challengeDone || !currentChallenge || currentChallenge.inputType !== 'keypad') return;
+      if (!typedValue.trim()) return;
+      const parsedCents = parseDecimalInput(typedValue);
+      if (parsedCents === null) {
+        handleIncorrect('✗ Revisa el número escrito (usa una sola coma decimal, por ejemplo 3,5).');
+        return;
+      }
+      const ok = parsedCents === currentChallenge.answerCents;
+      const normalizedStr = formatDecimalEs(parsedCents, parsedCents % 10 !== 0 ? 2 : (parsedCents % 100 !== 0 ? 1 : 0));
+      Aula.attempt(currentChallenge.modeLabel, ok, normalizedStr);
+
+      if (ok) {
+        finalizeSuccess(currentChallenge.solutionText);
+      } else {
+        typedValue = '';
+        updateTypedDisplay();
+        handleIncorrect(`✗ ${normalizedStr} no es correcto. Inténtalo otra vez o pulsa «Una pista».`);
+      }
+    }
+
+    // ---- HINT & REVEAL ----
+    function showHint() {
+      if (!currentChallenge || challengeDone) return;
+      if (!hintUsed) {
+        hintUsed = true;
+        Aula.hint(currentChallenge.modeLabel);
+      }
+      visualUnlocked = true;
+      renderVisualStage();
+
+      const list = $('hintSteps');
+      list.replaceChildren();
+      currentChallenge.hintSteps.forEach(step => {
+        const li = document.createElement('li');
+        li.className = 'hint-step';
+        li.textContent = step;
+        list.append(li);
+      });
+
+      const extra = $('hintExtra');
+      extra.replaceChildren();
+      if (currentChallenge.alignHint) {
+        extra.append(renderDecimalAlignHint(currentChallenge.alignHint));
+        extra.hidden = false;
+      } else {
+        extra.hidden = true;
+      }
+
+      $('hintBox').hidden = false;
+      $('hintBtn').classList.remove('pulse-tip');
+    }
+
+    function revealSolution() {
+      if (!currentChallenge || challengeDone) return;
+      challengeDone = true;
+      solutionRevealed = true;
+      visualUnlocked = true;
+      completedCount++;
+
+      if (!challengeMissed) {
+        challengeMissed = true;
+        streakOk = 0;
+        streakErr++;
+        recordModeOutcome(currentChallenge.modeKey, currentChallenge.modeLabel, false);
+        queueMissed(currentChallenge);
+      }
+
+      Aula.reveal(currentChallenge.modeLabel);
+
+      if (currentChallenge.inputType === 'shade') {
+        selectedSegments = new Set();
+        for (let i = 0; i < currentChallenge.answer; i++) selectedSegments.add(i);
+      } else if (currentChallenge.inputType === 'options') {
+        document.querySelectorAll('#optionsWrap .opt-btn').forEach(b => {
+          b.disabled = true;
+          if (b.dataset.val === currentChallenge.answer) b.classList.add('correct');
+        });
+      } else if (currentChallenge.inputType === 'compare') {
+        const slot = $('compareSlot');
+        if (slot) {
+          slot.textContent = currentChallenge.answer;
+          slot.classList.add('filled');
+        }
+        document.querySelectorAll('#compareWrap .cmp-btn').forEach(b => {
+          b.disabled = true;
+          if (b.dataset.cmp === currentChallenge.answer) b.classList.add('correct');
+        });
+      }
+
+      renderVisualStage();
+      syncInputControls();
+
+      const fb = $('feedbackBox');
+      fb.className = 'feedback info';
+      fb.textContent = `Solución: ${currentChallenge.solutionText}`;
+      fb.hidden = false;
+
+      $('hintBtn').disabled = true;
+      $('revealBtn').disabled = true;
+      const isLast = (!reviewMode && completedCount >= ROUND_SIZE) || (reviewMode && reviewQueue.length === 0);
+      $('nextBtn').textContent = isLast ? 'Ver resumen →' : 'Siguiente reto →';
+      $('nextBtn').hidden = false;
+      updateStatusBar();
+      $('nextBtn').focus();
+    }
+
+    // ---- ROUND LIFECYCLE ----
+    function startRound(isReview = false) {
+      stopSpeech();
+      roundActive = true;
+      reviewMode = isReview;
+      completedCount = 0;
+      correctCount = 0;
+      streakOk = 0;
+      streakErr = 0;
+      bestStreak = 0;
+      modeStats = {};
+      recentIds = [];
+      modeDeck = shuffle([...CONCRETE_MODES, ...CONCRETE_MODES]);
+
+      if (isReview) {
+        reviewQueue = missedItems.slice();
+        missedItems = [];
+      } else {
+        reviewQueue = [];
+        missedItems = [];
+      }
+
+      showScreen('practiceScreen');
+      Aula.activate(MODE_MAP[modeKey] ? MODE_MAP[modeKey].label : 'Reto mixto');
+      loadNextChallenge();
+    }
+
+    function finishRound() {
+      stopSpeech();
+      roundActive = false;
+
+      const total = completedCount;
+      const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+      $('summaryTitle').textContent = reviewMode
+        ? '¡Repaso de fallos completado!'
+        : (pct >= 80 ? '¡Gran dominio visual y numérico!' : '¡Ronda completada!');
+      $('summarySub').textContent = `Nivel ${LEVELS[levelKey].name} · ${MODE_MAP[modeKey].label}`;
+      $('sumCorrect').textContent = `${correctCount} / ${total}`;
+      $('sumAccuracy').textContent = `${pct}%`;
+      $('sumStreak').textContent = String(bestStreak);
+
+      const statsArr = Object.values(modeStats).map(s => ({
+        ...s,
+        pct: s.attempts > 0 ? Math.round((s.correct / s.attempts) * 100) : 0
+      }));
+
+      if (statsArr.length) {
+        const best = [...statsArr].sort((a, b) => b.pct - a.pct || b.correct - a.correct)[0];
+        $('bestModeName').textContent = best.label;
+        $('bestModeSub').textContent = `${best.correct} de ${best.attempts} aciertos (${best.pct}%)`;
+
+        const weakCandidates = statsArr.filter(s => s.pct < 100).sort((a, b) => a.pct - b.pct || b.attempts - a.attempts);
+        if (weakCandidates.length) {
+          const weak = weakCandidates[0];
+          $('weakModeName').textContent = weak.label;
+          $('weakModeSub').textContent = `${weak.correct} de ${weak.attempts} aciertos (${weak.pct}%)`;
+        } else {
+          $('weakModeName').textContent = '¡Todos superados!';
+          $('weakModeSub').textContent = 'Has acertado todos los bloques de esta ronda.';
+        }
+      } else {
+        $('bestModeName').textContent = '—';
+        $('bestModeSub').textContent = 'Sin retos completados.';
+        $('weakModeName').textContent = '—';
+        $('weakModeSub').textContent = '';
+      }
+
+      const list = $('summaryModeList');
+      list.replaceChildren();
+      statsArr.sort((a, b) => b.pct - a.pct).forEach(s => {
+        const li = document.createElement('li');
+        li.className = 'strategy-item';
+        li.innerHTML = `<span>${escapeHtml(s.label)}</span><span>${s.correct}/${s.attempts} (${s.pct}%)</span>`;
+        list.append(li);
+      });
+
+      const revBtn = $('reviewMissedBtn');
+      if (missedItems.length > 0) {
+        revBtn.textContent = `Repasar fallos (${missedItems.length})`;
+        revBtn.hidden = false;
+      } else {
+        revBtn.hidden = true;
+      }
+
+      showScreen('summaryScreen');
+    }
+
+    // ---- KEYPAD INPUT HELPER ----
+    function appendKeyChar(ch) {
+      if (challengeDone || !currentChallenge || currentChallenge.inputType !== 'keypad') return;
+      if (ch === ',' || ch === '.') {
+        if (!currentChallenge.allowDecimal) return;
+        if (typedValue.includes(',')) return;
+        typedValue = typedValue.length === 0 ? '0,' : typedValue + ',';
+        updateTypedDisplay();
+        return;
+      }
+      if (!/^[0-9]$/.test(ch)) return;
+      // Enforce max 2 digits after comma and max 6 total characters
+      const parts = typedValue.split(',');
+      if (parts.length === 2 && parts[1].length >= 2) return;
+      if (typedValue.length >= 6) return;
+      if (typedValue === '0') typedValue = ch;
+      else typedValue += ch;
+      updateTypedDisplay();
+    }
+
+    // ---- EVENT WIRING ----
+    $('homeBrandBtn').addEventListener('click', () => {
+      stopSpeech();
+      roundActive = false;
+      showScreen('welcomeScreen');
+    });
+
+    document.querySelectorAll('.level-btn').forEach(btn => {
+      btn.addEventListener('click', () => selectLevel(btn.dataset.pick, true));
+    });
+    document.querySelectorAll('.pick-card').forEach(card => {
+      card.addEventListener('click', () => selectLevel(card.dataset.level, false));
+    });
+
+    $('startRoundBtn').addEventListener('click', () => startRound(false));
+    $('speakBtn').addEventListener('click', speakCurrentChallenge);
+    $('hintBtn').addEventListener('click', showHint);
+    $('revealBtn').addEventListener('click', revealSolution);
+    $('nextBtn').addEventListener('click', loadNextChallenge);
+
+    $('clearShadeBtn').addEventListener('click', () => {
+      if (challengeDone) return;
+      selectedSegments.clear();
+      renderVisualStage();
+    });
+    $('checkShadeBtn').addEventListener('click', submitShadeAnswer);
+
+    document.querySelectorAll('#compareWrap .cmp-btn').forEach(btn => {
+      btn.addEventListener('click', () => submitCompareAnswer(btn.dataset.cmp, btn));
+    });
+
+    $('clearInputBtn').addEventListener('click', () => {
+      if (challengeDone) return;
+      typedValue = '';
+      updateTypedDisplay();
+    });
+
+    document.querySelectorAll('#keypadWrap .key-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (challengeDone) return;
+        const k = btn.dataset.key;
+        if (k === 'del') {
+          typedValue = typedValue.slice(0, -1);
+          updateTypedDisplay();
+        } else if (k === 'ok') {
+          submitKeypadAnswer();
+        } else {
+          appendKeyChar(k);
+        }
+      });
+    });
+
+    $('reviewMissedBtn').addEventListener('click', () => startRound(true));
+    $('newRoundBtn').addEventListener('click', () => startRound(false));
+    $('backSetupBtn').addEventListener('click', () => showScreen('welcomeScreen'));
+
+    // Physical keyboard support (digits, comma/dot, Backspace, Enter, < = >)
+    document.addEventListener('keydown', e => {
+      if ($('practiceScreen').hidden) return;
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+      if (e.key === 'Enter') {
+        if (challengeDone) {
+          e.preventDefault();
+          loadNextChallenge();
+        } else if (currentChallenge && currentChallenge.inputType === 'keypad' && typedValue.length > 0) {
+          e.preventDefault();
+          submitKeypadAnswer();
+        } else if (currentChallenge && currentChallenge.inputType === 'shade' && e.target.getAttribute('role') !== 'button') {
+          e.preventDefault();
+          submitShadeAnswer();
+        }
+        return;
+      }
+
+      if (challengeDone || !currentChallenge) return;
+
+      if (currentChallenge.inputType === 'keypad') {
+        if (/^[0-9]$/.test(e.key) || e.key === ',' || e.key === '.') {
+          e.preventDefault();
+          appendKeyChar(e.key);
+        } else if (e.key === 'Backspace' || e.key === 'Delete') {
+          e.preventDefault();
+          typedValue = typedValue.slice(0, -1);
+          updateTypedDisplay();
+        }
+      } else if (currentChallenge.inputType === 'compare') {
+        if (e.key === '<' || e.key === '=' || e.key === '>') {
+          e.preventDefault();
+          const btn = document.querySelector(`#compareWrap .cmp-btn[data-cmp="${e.key}"]`);
+          if (btn && !btn.disabled) submitCompareAnswer(e.key, btn);
+        }
+      }
+    });
+
+    // Init
+    syncLevelUi();
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.getVoices(); } catch {}
+    }
+  })();
+  </script>
+</body>
+</html>

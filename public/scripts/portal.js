@@ -165,6 +165,70 @@
             </div>
             <span class="cover-caption">Trucos · Dobles · Series · Estimación</span>
           </div>`;
+      case 'ops-box':
+        return `
+          <div class="card-cover cover-ops-box" aria-hidden="true">
+            <div class="divbox-preview">
+              <span class="divbox-left">432</span>
+              <span class="divbox-right">
+                <span class="divbox-div">6</span>
+                <span class="divbox-quot">72</span>
+              </span>
+            </div>
+            <span class="cover-caption">Columna · Préstamo · Caja española</span>
+          </div>`;
+      case 'dictation':
+        return `
+          <div class="card-cover cover-dictation" aria-hidden="true">
+            <div class="dict-preview">
+              <span class="dict-badge">🔊</span>
+              <span class="dict-badge slow">🐢</span>
+              <span class="dict-line">La brujula → brújula</span>
+            </div>
+            <span class="cover-caption">Audio lento · Huecos DUA · Autocorrección</span>
+          </div>`;
+      case 'clock-measure':
+        return `
+          <div class="card-cover cover-clock" aria-hidden="true">
+            <div class="clock-preview">
+              <span class="mini-clock"><span class="hand-h"></span><span class="hand-m"></span></span>
+              <div class="mini-stairs">
+                <span class="stair s1">km</span>
+                <span class="stair s2">m</span>
+                <span class="stair s3">cm</span>
+              </div>
+            </div>
+            <span class="cover-caption">Reloj · Duración · Escalera ×10</span>
+          </div>`;
+      case 'fractions':
+        return `
+          <div class="card-cover cover-fractions" aria-hidden="true">
+            <div class="frac-preview">
+              <div class="frac-bar">
+                <span class="fseg on"></span>
+                <span class="fseg on"></span>
+                <span class="fseg on"></span>
+                <span class="fseg"></span>
+              </div>
+              <div class="frac-tags">
+                <span class="ftag">3/4</span>
+                <span class="ftag eq">0,75</span>
+                <span class="ftag pct">75 %</span>
+              </div>
+            </div>
+            <span class="cover-caption">Barras · Decimales · Porcentajes</span>
+          </div>`;
+      case 'geo-robot':
+        return `
+          <div class="card-cover cover-geo" aria-hidden="true">
+            <div class="geo-preview">
+              <span class="geo-cell bot">🤖</span>
+              <span class="geo-cell">→</span>
+              <span class="geo-cell">↑</span>
+              <span class="geo-cell star">⭐</span>
+            </div>
+            <span class="cover-caption">Robot · Simetría · Perímetros · Ángulos</span>
+          </div>`;
       default: {
         const initial = (app.title || 'A').trim().charAt(0).toUpperCase();
         return `
