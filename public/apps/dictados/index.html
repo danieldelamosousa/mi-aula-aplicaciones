@@ -2721,64 +2721,2053 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
     return copy;
   }
 
+  let _genSentenceSeq = 0;
+
+  function pickOne(arr, rng = Math.random) {
+    return arr[Math.floor(rng() * arr.length)];
+  }
+
+  function pickDistinct(arr, count, rng = Math.random) {
+    return shuffleArray(arr, rng).slice(0, count);
+  }
+
+  function pickWeighted(builders, rng = Math.random) {
+    let total = 0;
+    for (const b of builders) total += b.w;
+    let r = rng() * total;
+    for (const b of builders) {
+      r -= b.w;
+      if (r <= 0) return b.fn(rng);
+    }
+    return builders[builders.length - 1].fn(rng);
+  }
+
+  function conjY(nextWord) {
+    const clean = String(nextWord || '').trim().replace(/^[¿¡—"'«(]+/, '');
+    return /^(h?[ií])(?![aeouáéóú])/i.test(clean) ? 'e' : 'y';
+  }
+
+  function lowercaseFirstWord(str) {
+    const s = String(str || '');
+    if (!s) return s;
+    return s.charAt(0).toLowerCase() + s.slice(1);
+  }
+
+  function uniqueTargets(list, max = 3) {
+    const out = [];
+    const seen = new Set();
+    for (const item of list) {
+      if (!item) continue;
+      const key = item.toLowerCase();
+      if (!seen.has(key)) {
+        seen.add(key);
+        out.push(item);
+        if (out.length >= max) break;
+      }
+    }
+    return out;
+  }
+
+  function matchTokenCore(token) {
+    const m = String(token || '').match(/^([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]*)([A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]+)([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]*)$/);
+    return m ? m[2] : token;
+  }
+
+  function buildGeneratedItem(ruleId, chunks, rawTargets, focusWord) {
+    const cleanChunks = chunks.map(c => String(c || '').trim().replace(/\s+/g, ' ')).filter(Boolean);
+    const text = cleanChunks.join(' ');
+    const tokens = text.split(/\s+/);
+    const targets = [];
+    const usedTokIdx = new Set();
+
+    for (const raw of uniqueTargets(rawTargets, 3)) {
+      const hasPunct = /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]/.test(raw);
+      let matched = null;
+      for (let i = 0; i < tokens.length; i++) {
+        if (usedTokIdx.has(i)) continue;
+        const tok = tokens[i];
+        if (hasPunct) {
+          if (tok === raw) {
+            matched = tok;
+            usedTokIdx.add(i);
+            break;
+          }
+        } else {
+          const core = matchTokenCore(tok);
+          if (core.toLowerCase() === raw.toLowerCase()) {
+            matched = core;
+            usedTokIdx.add(i);
+            break;
+          }
+        }
+      }
+      if (matched) targets.push(matched);
+    }
+
+    if (!targets.length && tokens.length) {
+      targets.push(matchTokenCore(tokens[tokens.length - 1]) || tokens[tokens.length - 1]);
+    }
+
+    _genSentenceSeq++;
+    return {
+      id: `${ruleId}_gen_${_genSentenceSeq}`,
+      text,
+      chunks: cleanChunks,
+      targets,
+      focusWord: focusWord && targets.includes(focusWord) ? focusWord : targets[0]
+    };
+  }
+
+  const RULE_GENERATORS = {
+    // ================= FÁCIL (6 reglas) =================
+    facil_bv: [
+      {
+        w: 6,
+        fn: rng => {
+          const subj = pickOne(['Vera', 'Nora', 'Hugo', 'Lucas', 'Marta', 'Mi abuelo', 'Mi abuela', 'La maestra'], rng);
+          const act = pickOne([
+            { v: 'bebe agua fresca', c: 'en un vaso verde.', t: ['bebe', 'vaso', 'verde'] },
+            { v: 'bebe agua fría', c: 'en un vaso nuevo.', t: ['bebe', 'vaso', 'nuevo'] },
+            { v: 'bebe leche tibia', c: 'en un vaso blanco.', t: ['bebe', 'vaso', 'blanco'] },
+            { v: 'lleva uvas dulces', c: 'en una bolsa verde.', t: ['lleva', 'uvas', 'bolsa'] },
+            { v: 'lleva un bizcocho', c: 'en una bolsa nueva.', t: ['lleva', 'bizcocho', 'bolsa'] },
+            { v: 'trae un bocadillo', c: 'en su bolsa blanca.', t: ['bocadillo', 'bolsa', 'blanca'] },
+            { v: 'lava unas uvas', c: 'antes de volver.', t: ['lava', 'uvas', 'volver'] },
+            { v: 'guarda sus botas', c: 'en una bolsa nueva.', t: ['botas', 'bolsa', 'nueva'] }
+          ], rng);
+          return { chunks: [`${subj} ${act.v}`, act.c], targets: act.t };
+        }
+      },
+      {
+        w: 10,
+        fn: rng => {
+          const subj = pickOne(['Vera', 'Nora', 'Hugo', 'Lucas', 'Marta', 'El abuelo de Hugo', 'La abuela de Vera'], rng);
+          const act = pickOne([
+            { vo: 'busca un libro bonito', t: ['busca', 'libro', 'bonito'] },
+            { vo: 'busca un libro nuevo', t: ['busca', 'libro', 'nuevo'] },
+            { vo: 'abre un libro viejo', t: ['abre', 'libro', 'viejo'] },
+            { vo: 'devuelve un libro blanco', t: ['devuelve', 'libro', 'blanco'] },
+            { vo: 'lee una fábula breve', t: ['fábula', 'breve'] },
+            { vo: 'dibuja un barco verde', t: ['dibuja', 'barco', 'verde'] },
+            { vo: 'dibuja una nube blanca', t: ['dibuja', 'nube', 'blanca'] },
+            { vo: 'escribe una breve nota', t: ['escribe', 'breve'] }
+          ], rng);
+          const place = pickOne([
+            { p: 'en la biblioteca.', t: 'biblioteca' },
+            { p: 'en la biblioteca del colegio.', t: 'biblioteca' },
+            { p: 'junto a la ventana.', t: 'ventana' },
+            { p: 'en el patio de Alhama.', t: '' }
+          ], rng);
+          const targets = act.t.length < 3 && place.t ? [...act.t, place.t] : act.t;
+          return { chunks: [`${subj} ${act.vo}`, place.p], targets };
+        }
+      },
+      {
+        w: 5,
+        fn: rng => {
+          const scene = pickOne([
+            { s: 'El viento suave', v: 'mueve las velas del barco', t: ['viento', 'velas', 'barco'] },
+            { s: 'El viento frío', v: 'mueve las nubes blancas', t: ['viento', 'nubes', 'blancas'] },
+            { s: 'Una vaca blanca', v: 'vive cerca del bosque', t: ['vaca', 'vive', 'bosque'] },
+            { s: 'Un lobo bravo', v: 'vive cerca del bosque', t: ['lobo', 'vive', 'bosque'] },
+            { s: 'La nieve blanca', v: 'cubre el viejo bosque', t: ['nieve', 'cubre', 'bosque'] },
+            { s: 'Las abejas vuelan', v: 'sobre las flores verdes', t: ['abejas', 'vuelan', 'verdes'] },
+            { s: 'El barco nuevo', v: 'navega con velas blancas', t: ['barco', 'navega', 'velas'] },
+            { s: 'El búho observa', v: 'las nubes desde el bosque', t: ['observa', 'nubes', 'bosque'] }
+          ], rng);
+          const ctx = pickOne(['en verano.', 'en invierno.', 'por la mañana.', 'al caer la tarde.', 'en Aragón.', 'cerca del río Ebro.'], rng);
+          return { chunks: [scene.s, scene.v, ctx], targets: scene.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const pref = pickOne(['En el patio', 'En el parque', 'En el colegio', 'El viernes', 'Esta tarde'], rng);
+          const act = pickOne([
+            { a: 'Vera bota el balón nuevo.', t: ['bota', 'balón', 'nuevo'] },
+            { a: 'Hugo bota el balón verde.', t: ['bota', 'balón', 'verde'] },
+            { a: 'Nora lleva su bufanda blanca.', t: ['lleva', 'bufanda', 'blanca'] },
+            { a: 'Lucas sube en su bicicleta nueva.', t: ['sube', 'bicicleta', 'nueva'] },
+            { a: 'Marta observa una nube blanca.', t: ['observa', 'nube', 'blanca'] },
+            { a: 'mi abuelo ve un barco bonito.', t: ['abuelo', 'barco', 'bonito'] },
+            { a: 'los niños ven una bandera verde.', t: ['ven', 'bandera', 'verde'] },
+            { a: 'la abuela trae un bizcocho bueno.', t: ['abuela', 'bizcocho', 'bueno'] }
+          ], rng);
+          return { chunks: [pref, act.a], targets: act.t };
+        }
+      }
+    ],
+
+    facil_gj: [
+      {
+        w: 10,
+        fn: rng => {
+          const subj = pickOne(['Hugo', 'Vera', 'Nora', 'Lucas', 'Marta', 'Mi abuelo', 'Mi abuela'], rng);
+          const obj = pickOne([
+            { v: 'guarda su gorra', t: ['guarda', 'gorra'] },
+            { v: 'guarda la goma', t: ['guarda', 'goma'] },
+            { v: 'guarda sus gafas', t: ['guarda', 'gafas'] },
+            { v: 'guarda sus guantes', t: ['guarda', 'guantes'] },
+            { v: 'deja un juguete', t: ['deja', 'juguete'] },
+            { v: 'deja un espejo', t: ['deja', 'espejo'] },
+            { v: 'guarda el reloj', t: ['guarda', 'reloj'] }
+          ], rng);
+          const conts = [
+            { c: 'en el cajón.', t: 'cajón' },
+            { c: 'en la caja roja.', t: 'caja' },
+            { c: 'en una caja grande.', t: 'caja' },
+            { c: 'junto al espejo.', t: 'espejo' }
+          ].filter(x => !(obj.t.includes('espejo') && x.t === 'espejo'));
+          const cont = pickOne(conts, rng);
+          return { chunks: [`${subj} ${obj.v}`, cont.c], targets: [...obj.t, cont.t] };
+        }
+      },
+      {
+        w: 5,
+        fn: rng => {
+          const place = pickOne(['En el jardín', 'En el huerto', 'Cerca del lago', 'En el patio', 'En el campo'], rng);
+          const scene = pickOne([
+            { s: 'el gato juega con una caja roja.', t: ['gato', 'juega', 'caja'] },
+            { s: 'un pájaro grande canta sobre el agua.', t: ['pájaro', 'grande', 'agua'] },
+            { s: 'una tortuga camina junto al agua.', t: ['tortuga', 'agua'] },
+            { s: 'un conejo come hojas frescas.', t: ['conejo', 'hojas'] },
+            { s: 'un gusano sube por una hoja.', t: ['gusano', 'hoja'] },
+            { s: 'un gorrión bebe agua limpia.', t: ['gorrión', 'agua'] },
+            { s: 'el gato mira un pájaro rojo.', t: ['gato', 'pájaro', 'rojo'] },
+            { s: 'un conejo juega bajo el nogal.', t: ['conejo', 'juega', 'nogal'] }
+          ], rng);
+          const targets = scene.t.length < 3 && place.includes('jardín') ? ['jardín', ...scene.t] : scene.t;
+          return { chunks: [place, scene.s], targets };
+        }
+      },
+      {
+        w: 6,
+        fn: rng => {
+          const subj = pickOne(['Vera', 'Nora', 'Hugo', 'Lucas', 'Marta', 'La maestra', 'Mi abuelo'], rng);
+          const act = pickOne([
+            { p1: 'dibuja una hoja', p2: 'con goma y lápiz.', t: ['dibuja', 'hoja', 'goma'] },
+            { p1: 'dibuja un gato', p2: 'con un lápiz rojo.', t: ['dibuja', 'gato', 'rojo'] },
+            { p1: 'dibuja una tortuga', p2: 'junto al lago azul.', t: ['dibuja', 'tortuga', 'lago'] },
+            { p1: 'riega las plantas', p2: 'con agua fresca.', t: ['riega', 'agua'] },
+            { p1: 'riega el jardín', p2: 'con agua limpia.', t: ['riega', 'jardín', 'agua'] },
+            { p1: 'bebe un jugo', p2: 'de naranja dulce.', t: ['jugo', 'naranja'] },
+            { p1: 'lava sus manos', p2: 'con agua y jabón.', t: ['agua', 'jabón'] },
+            { p1: 'cuelga su abrigo', p2: 'junto a la gorra.', t: ['cuelga', 'abrigo', 'gorra'] }
+          ], rng);
+          return { chunks: [`${subj} ${act.p1}`, act.p2], targets: act.t };
+        }
+      }
+    ],
+
+    facil_rrr: [
+      {
+        w: 4,
+        fn: rng => {
+          const runner = pickOne([
+            { a: 'El perro corre', t: ['perro', 'corre'] },
+            { a: 'El zorro corre', t: ['zorro', 'corre'] },
+            { a: 'El caballo corre', t: ['corre'] },
+            { a: 'El ratón corre', t: ['ratón', 'corre'] }
+          ], rng);
+          const place = pickOne([
+            { p: 'por el patio de tierra.', t: 'tierra' },
+            { p: 'sobre el barro del camino.', t: 'barro' },
+            { p: 'cerca de la torre alta.', t: 'torre' },
+            { p: 'junto al arroyo claro.', t: 'arroyo' },
+            { p: 'por la senda de la sierra.', t: 'sierra' },
+            { p: 'por la arena del parque.', t: 'arena' }
+          ], rng);
+          return { chunks: [runner.a, place.p], targets: [...runner.t, place.t] };
+        }
+      },
+      {
+        w: 8,
+        fn: rng => {
+          const subj = pickOne(['Vera', 'Nora', 'Hugo', 'Lucas', 'Marta', 'Mi abuelo', 'La maestra'], rng);
+          const act = pickOne([
+            { p1: 'come una pera rica', p2: 'en el recreo.', t: ['pera', 'rica', 'recreo'] },
+            { p1: 'come una cereza roja', p2: 'en el patio.', t: ['cereza', 'roja'] },
+            { p1: 'mira una mariposa rosa', p2: 'en el huerto.', t: ['mira', 'mariposa', 'rosa'] },
+            { p1: 'cierra la jarra azul', p2: 'con mucho cuidado.', t: ['cierra', 'jarra'] },
+            { p1: 'toca la guitarra nueva', p2: 'en la escuela.', t: ['guitarra'] },
+            { p1: 'borra la pizarra verde', p2: 'al acabar la clase.', t: ['borra', 'pizarra'] },
+            { p1: 'pinta una torre roja', p2: 'en su cuaderno.', t: ['torre', 'roja'] },
+            { p1: 'dibuja un loro colorido', p2: 'sobre una rama.', t: ['loro', 'rama'] },
+            { p1: 'busca un tesoro de oro', p2: 'en un cuento.', t: ['tesoro', 'oro'] },
+            { p1: 'lleva su gorra roja', p2: 'a la carrera.', t: ['gorra', 'roja', 'carrera'] }
+          ], rng);
+          return { chunks: [`${subj} ${act.p1}`, act.p2], targets: act.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const veh = pickOne([
+            { s: 'El carro rojo', t: ['carro', 'rojo'] },
+            { s: 'El carro verde', t: ['carro'] },
+            { s: 'La carreta de madera', t: ['carreta', 'madera'] },
+            { s: 'La rueda grande', t: ['rueda'] },
+            { s: 'La rueda trasera', t: ['rueda', 'trasera'] }
+          ], rng);
+          const pred = pickOne([
+            { p: 'gira sobre el barro del camino.', t: ['gira', 'barro'] },
+            { p: 'sube despacio hasta la torre.', t: ['torre'] },
+            { p: 'baja por la tierra del huerto.', t: ['tierra'] },
+            { p: 'cruza el arroyo de agua clara.', t: ['arroyo'] },
+            { p: 'avanza por la arena dorada.', t: ['arena'] },
+            { p: 'llega hasta la sierra de piedra.', t: ['sierra'] }
+          ], rng);
+          return { chunks: [veh.s, pred.p], targets: [...veh.t, ...pred.t] };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const pref = pickOne(['En el huerto', 'En la cocina', 'En el patio', 'En el pueblo', 'En la sierra'], rng);
+          const cl = pickOne([
+            { c: 'hay una jarra de barro fresco.', t: ['jarra', 'barro'] },
+            { c: 'vimos un perro y un loro alegre.', t: ['perro', 'loro'] },
+            { c: 'crece una rosa roja junto al muro.', t: ['rosa', 'roja', 'muro'] },
+            { c: 'encontramos una herradura de hierro.', t: ['herradura', 'hierro'] },
+            { c: 'preparamos churros para el recreo.', t: ['churros', 'recreo'] },
+            { c: 'oímos el agua clara del arroyo.', t: ['clara', 'arroyo'] }
+          ], rng);
+          return { chunks: [pref, cl.c], targets: cl.t };
+        }
+      }
+    ],
+
+    facil_mayus: [
+      {
+        w: 7,
+        fn: rng => {
+          const person = pickOne(['Vera', 'Nora', 'Hugo', 'Lucas', 'Marta', 'Sofía', 'Mateo', 'Clara'], rng);
+          const ap = pickOne([
+            { p1: 'vive', p2: 'en Alhama.', endTok: 'Alhama.' },
+            { p1: 'visita a sus primos', p2: 'en Zaragoza.', endTok: 'Zaragoza.' },
+            { p1: 'viaja en tren', p2: 'hasta Huesca.', endTok: 'Huesca.' },
+            { p1: 'pasea por el centro', p2: 'de Teruel.', endTok: 'Teruel.' },
+            { p1: 'camina junto', p2: 'al río Jalón.', endTok: 'Jalón.' },
+            { p1: 'mira los puentes', p2: 'del río Ebro.', endTok: 'Ebro.' },
+            { p1: 'pinta un mapa', p2: 'de Aragón.', endTok: 'Aragón.' },
+            { p1: 'dibuja un mapa', p2: 'de España.', endTok: 'España.' },
+            { p1: 'va de excursión', p2: 'a Calatayud.', endTok: 'Calatayud.' },
+            { p1: 'fotografía las montañas', p2: 'del Moncayo.', endTok: 'Moncayo.' }
+          ], rng);
+          return { chunks: [`${person} ${ap.p1}`, ap.p2], targets: [person, ap.endTok] };
+        }
+      },
+      {
+        w: 9,
+        fn: rng => {
+          const [n1, n2] = pickDistinct(['Vera', 'Nora', 'Hugo', 'Lucas', 'Marta', 'Mateo', 'Clara'], 2, rng);
+          const ap = pickOne([
+            { p1: 'pasean', p2: 'junto al río Jalón.', endTok: 'Jalón.' },
+            { p1: 'juegan juntos', p2: 'en el patio.', endTok: 'patio.' },
+            { p1: 'leen un cuento', p2: 'en la biblioteca.', endTok: 'biblioteca.' },
+            { p1: 'riegan las plantas', p2: 'del huerto.', endTok: 'huerto.' },
+            { p1: 'viajan en autobús', p2: 'a Zaragoza.', endTok: 'Zaragoza.' },
+            { p1: 'visitan el castillo', p2: 'de Alhama.', endTok: 'Alhama.' }
+          ], rng);
+          return { chunks: [`${n1} ${conjY(n2)} ${n2} ${ap.p1}`, ap.p2], targets: [n1, n2, ap.endTok] };
+        }
+      },
+      {
+        w: 3,
+        fn: rng => {
+          const item = pickOne([
+            { s: 'Hoy', p1: 'vamos a la biblioteca', p2: 'de Aragón.', endTok: 'Aragón.' },
+            { s: 'Hoy', p1: 'salimos de excursión', p2: 'por Alhama.', endTok: 'Alhama.' },
+            { s: 'Mañana', p1: 'visitaremos un museo', p2: 'en Zaragoza.', endTok: 'Zaragoza.' },
+            { s: 'Mañana', p1: 'leeremos un cuento', p2: 'en el patio.', endTok: 'patio.' },
+            { s: 'Mi', p1: 'abuelo lee un libro', p2: 'en el parque.', endTok: 'parque.' },
+            { s: 'Mi', p1: 'abuela riega las flores', p2: 'del huerto.', endTok: 'huerto.' },
+            { s: 'Nuestro', p1: 'colegio está', p2: 'en Alhama.', endTok: 'Alhama.' },
+            { s: 'Esta', p1: 'tarde iremos en tren', p2: 'a Calatayud.', endTok: 'Calatayud.' }
+          ], rng);
+          return { chunks: [`${item.s} ${item.p1}`, item.p2], targets: [item.s, item.endTok] };
+        }
+      }
+    ],
+
+    facil_h: [
+      {
+        w: 5,
+        fn: rng => {
+          const place = pickOne([
+            { p: 'En el huerto', t: 'huerto' },
+            { p: 'En el jardín', t: '' },
+            { p: 'En el bosque', t: '' },
+            { p: 'Junto al camino', t: '' },
+            { p: 'En el patio', t: '' }
+          ], rng);
+          const cl = pickOne([
+            { c: 'hay una hoja muy grande.', t: ['hay', 'hoja'] },
+            { c: 'hay una hormiga trabajadora.', t: ['hay', 'hormiga'] },
+            { c: 'hay hierba verde y fresca.', t: ['hay', 'hierba'] },
+            { c: 'hay huellas en la tierra húmeda.', t: ['hay', 'huellas'] },
+            { c: 'hay un higo maduro.', t: ['hay', 'higo'] },
+            { c: 'hay una herramienta nueva.', t: ['hay', 'herramienta'] },
+            { c: 'hay hojas secas en el suelo.', t: ['hay', 'hojas'] },
+            { c: 'hay dos hormigas bajo una hoja.', t: ['hay', 'hormigas', 'hoja'] }
+          ], rng);
+          const targets = place.t ? [place.t, ...cl.t] : cl.t;
+          return { chunks: [place.p, cl.c], targets };
+        }
+      },
+      {
+        w: 9,
+        fn: rng => {
+          const subjObj = pickOne([
+            { s: 'Vera', t: '' },
+            { s: 'Nora', t: '' },
+            { s: 'Hugo', t: 'Hugo' },
+            { s: 'Lucas', t: '' },
+            { s: 'Marta', t: '' },
+            { s: 'Mi hermano', t: 'hermano' },
+            { s: 'Mi hermana', t: 'hermana' },
+            { s: 'Mi abuelo', t: '' }
+          ], rng);
+          const act = pickOne([
+            { p1: 'toma un helado frío', p2: 'en verano.', t: ['helado'] },
+            { p1: 'toma un helado de fresa', p2: 'en el parque.', t: ['helado'] },
+            { p1: 'cose el botón', p2: 'con hilo azul.', t: ['hilo'] },
+            { p1: 'cose el bolsillo', p2: 'con hilo blanco.', t: ['hilo'] },
+            { p1: 'mezcla harina y huevo', p2: 'para el bizcocho.', t: ['harina', 'huevo'] },
+            { p1: 'mete el pan', p2: 'en el horno caliente.', t: ['horno'] },
+            { p1: 'pone hielo frío', p2: 'en el vaso de agua.', t: ['hielo'] },
+            { p1: 'lee un cuento de hadas', p2: 'en la biblioteca.', t: ['hadas'] },
+            { p1: 'mira el humo blanco', p2: 'de la chimenea.', t: ['humo'] },
+            { p1: 'recoge hojas secas', p2: 'en el huerto.', t: ['hojas', 'huerto'] },
+            { p1: 'come higos dulces', p2: 'en la merienda.', t: ['higos'] }
+          ], rng);
+          const targets = subjObj.t ? [subjObj.t, ...act.t] : act.t;
+          return { chunks: [`${subjObj.s} ${act.p1}`, act.p2], targets };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const pref = pickOne([
+            { p: 'Hoy', t: 'Hoy' },
+            { p: 'Esta tarde', t: '' },
+            { p: 'Por la mañana', t: '' },
+            { p: 'En verano', t: '' }
+          ], rng);
+          const cl = pickOne([
+            { c1: 'una hormiga lleva una miga', c2: 'por la hierba verde.', t: ['hormiga', 'hierba'] },
+            { c1: 'una hormiga camina despacio', c2: 'sobre una hoja seca.', t: ['hormiga', 'hoja'] },
+            { c1: 'el perro guarda un hueso', c2: 'en el huerto.', t: ['hueso', 'huerto'] },
+            { c1: 'el perro esconde su hueso', c2: 'bajo la hierba.', t: ['hueso', 'hierba'] },
+            { c1: 'el gato sigue unas huellas', c2: 'junto al horno.', t: ['huellas', 'horno'] },
+            { c1: 'el búho mira el humo', c2: 'desde una rama alta.', t: ['búho', 'humo'] }
+          ], rng);
+          const targets = pref.t ? [pref.t, ...cl.t] : cl.t;
+          return { chunks: [`${pref.p} ${cl.c1}`, cl.c2], targets };
+        }
+      }
+    ],
+
+    facil_coma: [
+      {
+        w: 5,
+        fn: rng => {
+          const lead = pickOne(['Vera lleva', 'Hugo lleva', 'Nora lleva', 'Lucas lleva', 'Marta lleva'], rng);
+          const [a, b, c] = pickDistinct(['pan', 'pera', 'agua', 'queso', 'manzana', 'zumo', 'plátano'], 3, rng);
+          return { chunks: [`${lead} ${a},`, `${b} ${conjY(c)} ${c}.`], targets: [`${a},`, b] };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const [a, b, c] = pickDistinct(['col', 'apio', 'tomate', 'lechuga', 'cebolla', 'espinaca'], 3, rng);
+          const lead = pickOne(['En el huerto hay', 'En la cesta hay', 'En el puesto hay'], rng);
+          return { chunks: [`${lead} ${a},`, `${b} ${conjY(c)} ${c}.`], targets: [`${a},`, b] };
+        }
+      },
+      {
+        w: 5,
+        fn: rng => {
+          const lead = pickOne(['Hugo guarda', 'Vera guarda', 'Nora guarda', 'Lucas ordena', 'Marta guarda'], rng);
+          const [a, b, c] = pickDistinct(['lápiz', 'goma', 'regla', 'tijeras', 'pegamento', 'cuaderno'], 3, rng);
+          return { chunks: [`${lead} ${a},`, `${b} ${conjY(c)} ${c}.`], targets: [`${a},`, b] };
+        }
+      },
+      {
+        w: 5,
+        fn: rng => {
+          const cat = pickOne([
+            { leads: ['En la biblioteca veo', 'En clase miramos'], items: ['cuentos', 'mapas', 'fotos', 'revistas', 'carteles', 'libros'] },
+            { leads: ['Nora dibuja', 'Vera pinta', 'Marta dibuja'], items: ['soles', 'nubes', 'flores', 'casas', 'árboles', 'estrellas'] },
+            { leads: ['Mi abuelo compra', 'Mi abuela compra'], items: ['uvas', 'higos', 'nueces', 'peras', 'fresas', 'limones'] }
+          ], rng);
+          const lead = pickOne(cat.leads, rng);
+          const [a, b, c] = pickDistinct(cat.items, 3, rng);
+          return { chunks: [`${lead} ${a},`, `${b} ${conjY(c)} ${c}.`], targets: [`${a},`, b] };
+        }
+      }
+    ],
+
+    // ================= MEDIO (9 reglas) =================
+    agudas: [
+      {
+        w: 9,
+        fn: rng => {
+          const subj = pickOne(['Nora', 'Vera', 'Hugo', 'Lucas', 'Inés', 'Tomás', 'Andrés'], rng);
+          const act = pickOne([
+            { p1: 'cantó una canción alegre', p2: 'en el jardín.', t: ['cantó', 'canción', 'jardín'] },
+            { p1: 'dibujó un dragón azul', p2: 'con su compás.', t: ['dibujó', 'dragón', 'compás'] },
+            { p1: 'dibujó un león feroz', p2: 'en un cartón.', t: ['dibujó', 'león', 'cartón'] },
+            { p1: 'pintó un delfín brillante', p2: 'junto al timón.', t: ['pintó', 'delfín', 'timón'] },
+            { p1: 'tocó el violín despacio', p2: 'en el salón.', t: ['tocó', 'violín', 'salón'] },
+            { p1: 'guardó su patín nuevo', p2: 'en el cajón.', t: ['guardó', 'patín', 'cajón'] },
+            { p1: 'compró un melón dulce', p2: 'y un limón.', t: ['compró', 'melón', 'limón'] },
+            { p1: 'escuchó una canción bonita', p2: 'en el balcón.', t: ['escuchó', 'canción', 'balcón'] },
+            { p1: 'encontró un botón dorado', p2: 'bajo el sillón.', t: ['encontró', 'botón', 'sillón'] },
+            { p1: 'jugó al parchís en casa', p2: 'después del café.', t: ['jugó', 'parchís', 'café'] },
+            { p1: 'probó un menú casero', p2: 'con jamón y melón.', t: ['probó', 'menú', 'jamón'] },
+            { p1: 'lanzó el balón muy alto', p2: 'en el frontón.', t: ['lanzó', 'balón', 'frontón'] }
+          ], rng);
+          return { chunks: [`${subj} ${act.p1}`, act.p2], targets: act.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const isBus = rng() < 0.5;
+          if (isBus) {
+            const c1 = pickOne([
+              { s: 'El autobús llegó', p: 'a la estación', t: ['autobús', 'estación'] },
+              { s: 'El autobús paró', p: 'frente al café', t: ['autobús', 'café'] },
+              { s: 'El autobús salió', p: 'de Aragón', t: ['autobús', 'Aragón'] }
+            ], rng);
+            const c2 = pickOne([
+              { p: 'con Tomás e Inés.', t: 'Tomás' },
+              { p: 'después de la excursión.', t: 'excursión' },
+              { p: 'con un balón nuevo.', t: 'balón' },
+              { p: 'junto al río Jalón.', t: 'Jalón' },
+              { p: 'con Andrés y su violín.', t: 'violín' }
+            ], rng);
+            return { chunks: [c1.s, c1.p, c2.p], targets: [...c1.t, c2.t] };
+          }
+          const c1 = pickOne([
+            { s: 'El camión llegó', p: 'a la estación', t: ['camión', 'estación'] },
+            { s: 'El camión cruzó', p: 'el callejón', t: ['camión', 'callejón'] },
+            { s: 'El camión paró', p: 'junto al portón', t: ['camión', 'portón'] }
+          ], rng);
+          const c2 = pickOne([
+            { p: 'con un gran melón.', t: 'melón' },
+            { p: 'con cestas de limón.', t: 'limón' },
+            { p: 'con sacos de carbón.', t: 'carbón' },
+            { p: 'con jamón de Aragón.', t: 'jamón' },
+            { p: 'con un gran cajón.', t: 'cajón' }
+          ], rng);
+          return { chunks: [c1.s, c1.p, c2.p], targets: [...c1.t, c2.t] };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const isBird = rng() < 0.55;
+          if (isBird) {
+            const bird = pickOne([
+              { p1: 'El colibrí voló', t: ['colibrí', 'voló'] },
+              { p1: 'El gorrión voló', t: ['gorrión', 'voló'] },
+              { p1: 'El tucán voló', t: ['tucán', 'voló'] }
+            ], rng);
+            const dest = pickOne([
+              { p2: 'cerca del limón.', t: 'limón' },
+              { p2: 'sobre el jardín.', t: 'jardín' },
+              { p2: 'hasta el balcón.', t: 'balcón' },
+              { p2: 'por el rincón del huerto.', t: 'rincón' },
+              { p2: 'sobre el ciprés.', t: 'ciprés' },
+              { p2: 'cerca del bambú.', t: 'bambú' }
+            ], rng);
+            return { chunks: [bird.p1, dest.p2], targets: [...bird.t, dest.t] };
+          }
+          const mam = pickOne([
+            { p1: 'El ratón corrió', t: ['ratón', 'corrió'] },
+            { p1: 'El jabalí pasó', t: ['jabalí', 'pasó'] },
+            { p1: 'El león descansó', t: ['león', 'descansó'] }
+          ], rng);
+          const dest = pickOne([
+            { p2: 'por el callejón.', t: 'callejón' },
+            { p2: 'cerca del bambú.', t: 'bambú' },
+            { p2: 'junto al portón.', t: 'portón' },
+            { p2: 'en un rincón del jardín.', t: 'jardín' },
+            { p2: 'después del chaparrón.', t: 'chaparrón' }
+          ], rng);
+          return { chunks: [mam.p1, dest.p2], targets: [...mam.t, dest.t] };
+        }
+      },
+      {
+        w: 3,
+        fn: rng => {
+          const subj = pickOne([
+            { s: 'El bebé', t: 'bebé' },
+            { s: 'Mamá', t: 'Mamá' },
+            { s: 'Papá', t: 'Papá' },
+            { s: 'Tomás', t: 'Tomás' },
+            { s: 'Inés', t: 'Inés' }
+          ], rng);
+          const act = pickOne([
+            { p1: 'descansó en el sofá', p2: 'después del parchís.', t: ['sofá', 'parchís'] },
+            { p1: 'descansó en el sillón', p2: 'después de la canción.', t: ['sillón', 'canción'] },
+            { p1: 'miró la televisión', p2: 'desde el sofá.', t: ['televisión', 'sofá'] },
+            { p1: 'sonrió con ilusión', p2: 'en el salón.', t: ['sonrió', 'ilusión'] }
+          ], rng);
+          return { chunks: [`${subj.s} ${act.p1}`, act.p2], targets: [subj.t, ...act.t] };
+        }
+      }
+    ],
+
+    aba: [
+      {
+        w: 9,
+        fn: rng => {
+          const subj = pickOne(['Vera', 'Nora', 'Hugo', 'Lucas', 'Marta', 'Mi abuelo', 'Mi abuela', 'La maestra'], rng);
+          const pair = pickOne([
+            { c1: 'cantaba bajito', c2: 'mientras regaba las flores del huerto.', t: ['cantaba', 'regaba'] },
+            { c1: 'escuchaba música', c2: 'cuando ordenaba su mesa.', t: ['escuchaba', 'ordenaba'] },
+            { c1: 'caminaba despacio', c2: 'y miraba las nubes blancas.', t: ['caminaba', 'miraba'] },
+            { c1: 'dibujaba un mapa', c2: 'mientras hablaba con su amigo.', t: ['dibujaba', 'hablaba'] },
+            { c1: 'pintaba un paisaje', c2: 'y silbaba una canción.', t: ['pintaba', 'silbaba'] },
+            { c1: 'buscaba un libro', c2: 'cuando sonaba el timbre.', t: ['buscaba', 'sonaba'] },
+            { c1: 'preparaba la mochila', c2: 'mientras desayunaba con calma.', t: ['preparaba', 'desayunaba'] },
+            { c1: 'estudiaba las tablas', c2: 'y anotaba cada resultado.', t: ['estudiaba', 'anotaba'] },
+            { c1: 'paseaba por Alhama', c2: 'y saludaba a los vecinos.', t: ['paseaba', 'saludaba'] },
+            { c1: 'recortaba cartulinas', c2: 'mientras pegaba las fotos.', t: ['recortaba', 'pegaba'] }
+          ], rng);
+          return { chunks: [`${subj} ${pair.c1}`, pair.c2], targets: pair.t };
+        }
+      },
+      {
+        w: 6,
+        fn: rng => {
+          const subj = pickOne(['Los niños', 'Las niñas', 'Nora y Hugo', 'Vera y Lucas', 'Mis amigos', 'Los alumnos'], rng);
+          const pair = pickOne([
+            { c1: 'jugaban y saltaban', c2: 'alegres en el patio.', t: ['jugaban', 'saltaban'] },
+            { c1: 'caminaban despacio', c2: 'y observaban los pájaros.', t: ['caminaban', 'observaban'] },
+            { c1: 'dibujaban animales', c2: 'y pintaban las montañas.', t: ['dibujaban', 'pintaban'] },
+            { c1: 'cantaban en el coro', c2: 'mientras bailaban al compás.', t: ['cantaban', 'bailaban'] },
+            { c1: 'regaban el huerto', c2: 'y plantaban semillas nuevas.', t: ['regaban', 'plantaban'] },
+            { c1: 'buscaban cuentos', c2: 'y miraban los mapas.', t: ['buscaban', 'miraban'] },
+            { c1: 'hablaban de la excursión', c2: 'cuando llegaban al colegio.', t: ['hablaban', 'llegaban'] },
+            { c1: 'nadaban despacio', c2: 'y jugaban con la pelota.', t: ['nadaban', 'jugaban'] }
+          ], rng);
+          return { chunks: [`${subj} ${pair.c1}`, pair.c2], targets: pair.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const pref = pickOne(['Antes', 'Cada tarde', 'Cada viernes', 'El curso pasado', 'En primavera'], rng);
+          const pair = pickOne([
+            { c1: 'dibujábamos mapas', c2: 'y pintábamos ríos de Aragón.', t: ['dibujábamos', 'pintábamos'] },
+            { c1: 'cantábamos canciones', c2: 'y tocábamos las palmas.', t: ['cantábamos', 'tocábamos'] },
+            { c1: 'regábamos las plantas', c2: 'y cuidábamos el huerto.', t: ['regábamos', 'cuidábamos'] },
+            { c1: 'jugábamos al escondite', c2: 'y saltábamos a la comba.', t: ['jugábamos', 'saltábamos'] },
+            { c1: 'escuchábamos cuentos', c2: 'y comentábamos las historias.', t: ['escuchábamos', 'comentábamos'] },
+            { c1: 'paseábamos por el pueblo', c2: 'y sacábamos fotografías.', t: ['paseábamos', 'sacábamos'] }
+          ], rng);
+          return { chunks: [`${pref} ${pair.c1}`, pair.c2], targets: pair.t };
+        }
+      },
+      {
+        w: 3,
+        fn: rng => {
+          const pref = pickOne(['Ayer', 'Antes', 'Siempre', 'Cada tarde', 'El sábado'], rng);
+          const pair = pickOne([
+            { c1: 'tú buscabas un cuento', c2: 'y soñabas con viajar.', t: ['buscabas', 'soñabas'] },
+            { c1: 'tú dibujabas estrellas', c2: 'y recortabas papel azul.', t: ['dibujabas', 'recortabas'] },
+            { c1: 'tú escuchabas la radio', c2: 'mientras ordenabas los libros.', t: ['escuchabas', 'ordenabas'] },
+            { c1: 'tú regabas las macetas', c2: 'y limpiabas las hojas.', t: ['regabas', 'limpiabas'] },
+            { c1: 'tú mirabas por la ventana', c2: 'y esperabas a tu abuelo.', t: ['mirabas', 'esperabas'] }
+          ], rng);
+          return { chunks: [`${pref} ${pair.c1}`, pair.c2], targets: pair.t };
+        }
+      }
+    ],
+
+    gj: [
+      {
+        w: 6,
+        fn: rng => {
+          const subj = pickOne([
+            { s: 'Los gemelos', t: 'gemelos' },
+            { s: 'Vera y Hugo', t: '' },
+            { s: 'Nora y Lucas', t: '' },
+            { s: 'Marta y Mateo', t: '' },
+            { s: 'Mis amigos', t: '' }
+          ], rng);
+          const act = pickOne([
+            { p1: 'vieron un truco de magia', p2: 'en el colegio.', t: ['magia', 'colegio'] },
+            { p1: 'hicieron un ejercicio de geografía', p2: 'en el colegio.', t: ['ejercicio', 'geografía', 'colegio'] },
+            { p1: 'jugaron al ajedrez', p2: 'en la biblioteca del colegio.', t: ['ajedrez', 'colegio'] },
+            { p1: 'corrieron en el gimnasio', p2: 'con mucha energía.', t: ['gimnasio', 'energía'] },
+            { p1: 'leyeron una página', p2: 'sobre un genio gigante.', t: ['página', 'genio', 'gigante'] },
+            { p1: 'anotaron el ejemplo', p2: 'en su agenda nueva.', t: ['ejemplo', 'agenda'] },
+            { p1: 'guardaron las tijeras', p2: 'junto a la agenda.', t: ['tijeras', 'agenda'] },
+            { p1: 'dibujaron una jirafa', p2: 'y un girasol gigante.', t: ['jirafa', 'girasol', 'gigante'] }
+          ], rng);
+          const targets = subj.t && act.t.length < 3 ? [subj.t, ...act.t] : act.t;
+          return { chunks: [`${subj.s} ${act.p1}`, act.p2], targets };
+        }
+      },
+      {
+        w: 7,
+        fn: rng => {
+          const subj = pickOne([
+            { s: 'El viajero', t: 'viajero' },
+            { s: 'El jinete', t: 'jinete' },
+            { s: 'El jefe del taller', t: 'jefe' },
+            { s: 'El mensajero', t: 'mensajero' },
+            { s: 'El relojero', t: 'relojero' },
+            { s: 'Mi abuelo', t: '' }
+          ], rng);
+          const act = pickOne([
+            { p1: 'guardó unas tijeras', p2: 'y un reloj en la caja.', t: ['tijeras', 'reloj'] },
+            { p1: 'compró berenjenas y perejil', p2: 'en el mercado.', t: ['berenjenas', 'perejil'] },
+            { p1: 'dejó el equipaje', p2: 'dentro del garaje.', t: ['equipaje', 'garaje'] },
+            { p1: 'miró su imagen', p2: 'en el espejo del garaje.', t: ['imagen', 'espejo', 'garaje'] },
+            { p1: 'llevó un jersey rojo', p2: 'al refugio de montaña.', t: ['jersey', 'refugio'] },
+            { p1: 'regó los geranios', p2: 'y un girasol gigante.', t: ['geranios', 'girasol', 'gigante'] },
+            { p1: 'encontró un mensaje', p2: 'en la primera página.', t: ['mensaje', 'página'] },
+            { p1: 'mostró un gesto amable', p2: 'a toda la gente.', t: ['gesto', 'gente'] }
+          ], rng);
+          const targets = subj.t && act.t.length < 3 ? [subj.t, ...act.t] : act.t;
+          return { chunks: [`${subj.s} ${act.p1}`, act.p2], targets };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const subj = pickOne([
+            { s: 'La jirafa', t: 'jirafa' },
+            { s: 'El genio amable', t: 'genio' },
+            { s: 'Un gigante simpático', t: 'gigante' },
+            { s: 'La maestra de geografía', t: 'geografía' },
+            { s: 'El relojero', t: 'relojero' }
+          ], rng);
+          const acts = [
+            { p1: 'miró un girasol gigante', p2: 'en el jardín.', t: ['girasol', 'gigante'] },
+            { p1: 'comió gelatina de fresa', p2: 'con un gesto alegre.', t: ['gelatina', 'gesto'] },
+            { p1: 'dibujó un ángel dorado', p2: 'en una página limpia.', t: ['ángel', 'página'] },
+            { p1: 'recortó una imagen', p2: 'con sus tijeras nuevas.', t: ['imagen', 'tijeras'] },
+            { p1: 'escribió un ejemplo', p2: 'en la agenda del colegio.', t: ['ejemplo', 'agenda'] },
+            { p1: 'observó el paisaje', p2: 'desde el refugio.', t: ['paisaje', 'refugio'] }
+          ].filter(a => !(subj.t === 'gigante' && a.t.includes('gigante')));
+          const act = pickOne(acts, rng);
+          return { chunks: [`${subj.s} ${act.p1}`, act.p2], targets: [subj.t, ...act.t] };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const place = pickOne([
+            { p: 'En el colegio', t: 'colegio' },
+            { p: 'En el gimnasio', t: 'gimnasio' },
+            { p: 'En el garaje', t: 'garaje' },
+            { p: 'En el refugio', t: 'refugio' },
+            { p: 'En el jardín', t: 'jardín' }
+          ], rng);
+          const cl = pickOne([
+            { c: 'vimos una imagen muy original.', t: ['imagen', 'original'] },
+            { c: 'había mucha gente con energía.', t: ['gente', 'energía'] },
+            { c: 'encontramos un jersey y unas tijeras.', t: ['jersey', 'tijeras'] },
+            { c: 'guardamos el reloj y la agenda.', t: ['reloj', 'agenda'] },
+            { c: 'aprendimos un truco de magia genial.', t: ['magia', 'genial'] },
+            { c: 'oímos un cuento sobre un genio.', t: ['genio'] }
+          ], rng);
+          return { chunks: [place.p, cl.c], targets: [place.t, ...cl.t] };
+        }
+      }
+    ],
+
+    lly: [
+      {
+        w: 6,
+        fn: rng => {
+          const pref = pickOne([
+            { p: 'Bajo la lluvia', t: 'lluvia' },
+            { p: 'En el mes de mayo', t: 'mayo' },
+            { p: 'Cerca de la playa', t: 'playa' },
+            { p: 'Junto al arroyo', t: 'arroyo' },
+            { p: 'En medio del valle', t: 'valle' },
+            { p: 'Al final de la calle', t: 'calle' }
+          ], rng);
+          const cl = pickOne([
+            { c: 'perdí la llave de mi mochila.', t: ['llave'] },
+            { c: 'encontré un sello y una joya de juguete.', t: ['sello', 'joya'] },
+            { c: 'vimos un rayo y una estrella brillante.', t: ['rayo', 'estrella'] },
+            { c: 'mi amigo dejó su jersey sobre una silla.', t: ['jersey', 'silla'] },
+            { c: 'paseaban un caballo y una yegua.', t: ['caballo', 'yegua'] },
+            { c: 'el payaso saludó con una estrella dorada.', t: ['payaso', 'estrella'] },
+            { c: 'pedimos ayuda para buscar la llave.', t: ['ayuda', 'llave'] },
+            { c: 'llevamos una botella y una toalla azul.', t: ['botella', 'toalla'] }
+          ], rng);
+          return { chunks: [pref.p, cl.c], targets: [pref.t, ...cl.t] };
+        }
+      },
+      {
+        w: 7,
+        fn: rng => {
+          const subj = pickOne(['Vera', 'Nora', 'Hugo', 'Lucas', 'Marta', 'Mi abuelo', 'Mi abuela'], rng);
+          const act = pickOne([
+            { p1: 'toma yogur en el desayuno', p2: 'con una galleta dulce.', t: ['yogur', 'desayuno', 'galleta'] },
+            { p1: 'prepara pollo con cebolla', p2: 'en una olla grande.', t: ['pollo', 'cebolla', 'olla'] },
+            { p1: 'llena una botella de agua', p2: 'para llevar a la playa.', t: ['llena', 'botella', 'playa'] },
+            { p1: 'deja su jersey amarillo', p2: 'sobre la silla de madera.', t: ['jersey', 'silla'] },
+            { p1: 'guarda la llave nueva', p2: 'en su bolsillo azul.', t: ['llave', 'bolsillo'] },
+            { p1: 'dibuja un rayo dorado', p2: 'y una estrella brillante.', t: ['rayo', 'estrella'] },
+            { p1: 'dibuja un payaso alegre', p2: 'y un camello marrón.', t: ['payaso', 'camello'] },
+            { p1: 'mira una ballena enorme', p2: 'cerca del muelle.', t: ['ballena', 'muelle'] }
+          ], rng);
+          return { chunks: [`${subj} ${act.p1}`, act.p2], targets: act.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const subj = pickOne([
+            { s: 'El rey del cuento', t: 'rey' },
+            { s: 'El payaso del circo', t: 'payaso' },
+            { s: 'El capitán del yate', t: 'yate' },
+            { s: 'El dueño del caballo', t: 'caballo' },
+            { s: 'La dueña de la yegua', t: 'yegua' }
+          ], rng);
+          const act = pickOne([
+            { p1: 'dejó su jersey azul', p2: 'sobre la silla.', t: ['jersey', 'silla'] },
+            { p1: 'encontró una llave antigua', p2: 'en el muelle.', t: ['llave', 'muelle'] },
+            { p1: 'pidió ayuda al llegar', p2: 'al ensayo del teatro.', t: ['ayuda', 'ensayo'] },
+            { p1: 'comió galletas y yogur', p2: 'en el desayuno.', t: ['galletas', 'yogur'] },
+            { p1: 'miró las estrellas', p2: 'desde la playa.', t: ['estrellas', 'playa'] },
+            { p1: 'cruzó el valle', p2: 'bajo una lluvia suave.', t: ['valle', 'lluvia'] }
+          ], rng);
+          return { chunks: [`${subj.s} ${act.p1}`, act.p2], targets: [subj.t, ...act.t] };
+        }
+      },
+      {
+        w: 3,
+        fn: rng => {
+          const anim = pickOne([
+            { s: 'La yegua y el caballo', t: ['yegua', 'caballo'] },
+            { s: 'La gallina y el pollito', t: ['gallina', 'pollito'] },
+            { s: 'El caballo y el buey', t: ['caballo', 'buey'] },
+            { s: 'Dos camellos tranquilos', t: ['camellos'] }
+          ], rng);
+          const pred = pickOne([
+            { p: 'bebieron agua fresca del arroyo.', t: ['arroyo'] },
+            { p: 'descansaron en medio del valle.', t: ['valle'] },
+            { p: 'caminaron despacio bajo la lluvia.', t: ['lluvia'] },
+            { p: 'dejaron sus huellas junto a la valla.', t: ['huellas', 'valla'] },
+            { p: 'corrieron alegres por la orilla.', t: ['orilla'] }
+          ], rng);
+          return { chunks: [anim.s, pred.p], targets: [...anim.t, ...pred.t] };
+        }
+      }
+    ],
+
+    illo: [
+      {
+        w: 9,
+        fn: rng => {
+          const subj = pickOne(['Vera', 'Nora', 'Hugo', 'Lucas', 'Marta', 'Mi abuelo', 'Mi abuela'], rng);
+          const act = pickOne([
+            { p1: 'sacó su bocadillo', p2: 'del bolsillo amarillo.', t: ['bocadillo', 'bolsillo', 'amarillo'] },
+            { p1: 'apretó el tornillo', p2: 'con un martillo pequeño.', t: ['tornillo', 'martillo'] },
+            { p1: 'cenó tortilla de patata', p2: 'y pan con mantequilla.', t: ['tortilla', 'mantequilla'] },
+            { p1: 'dejó el cepillo y las zapatillas', p2: 'al final del pasillo.', t: ['cepillo', 'zapatillas', 'pasillo'] },
+            { p1: 'guardó un anillo dorado', p2: 'en la mesilla de madera.', t: ['anillo', 'mesilla'] },
+            { p1: 'comió un helado de barquillo', p2: 'bajo la sombrilla.', t: ['barquillo', 'sombrilla'] },
+            { p1: 'cortó el bocadillo', p2: 'con un cuchillo de mesa.', t: ['bocadillo', 'cuchillo'] },
+            { p1: 'tocó la campanilla', p2: 'desde la orilla del parque.', t: ['campanilla', 'orilla'] },
+            { p1: 'puso un ladrillo rojo', p2: 'junto a la rejilla.', t: ['ladrillo', 'rejilla'] },
+            { p1: 'se peinó el flequillo', p2: 'con su cepillo nuevo.', t: ['flequillo', 'cepillo'] },
+            { p1: 'curó su rodilla', p2: 'con una tirita amarilla.', t: ['rodilla', 'amarilla'] }
+          ], rng);
+          return { chunks: [`${subj} ${act.p1}`, act.p2], targets: act.t };
+        }
+      },
+      {
+        w: 5,
+        fn: rng => {
+          const place = pickOne([
+            { p: 'Junto al castillo', t: 'castillo' },
+            { p: 'Cerca de la orilla', t: 'orilla' },
+            { p: 'En la colina', t: '' },
+            { p: 'Junto a la muralla', t: '' },
+            { p: 'En el bosque', t: '' }
+          ], rng);
+          const cl = pickOne([
+            { c: 'una ardilla escondió una semilla.', t: ['ardilla', 'semilla'] },
+            { c: 'vimos una ardilla con un flequillo curioso.', t: ['ardilla', 'flequillo'] },
+            { c: 'la pandilla merendó un bocadillo.', t: ['pandilla', 'bocadillo'] },
+            { c: 'encontramos una campanilla amarilla.', t: ['campanilla', 'amarilla'] },
+            { c: 'recogimos semillas y piedras amarillas.', t: ['semillas', 'amarillas'] },
+            { c: 'construimos una torre de ladrillos.', t: ['ladrillos'] },
+            { c: 'descansamos bajo una sombrilla azul.', t: ['sombrilla'] }
+          ], rng);
+          const targets = place.t ? [place.t, ...cl.t] : cl.t;
+          return { chunks: [place.p, cl.c], targets };
+        }
+      },
+      {
+        w: 3,
+        fn: rng => {
+          const place = pickOne([
+            { p: 'Sobre la mesilla', t: 'mesilla' },
+            { p: 'Al final del pasillo', t: 'pasillo' },
+            { p: 'Junto a la silla', t: 'silla' },
+            { p: 'Debajo de la silla', t: 'silla' }
+          ], rng);
+          const cl = pickOne([
+            { c: 'dejé el cepillo y las zapatillas.', t: ['cepillo', 'zapatillas'] },
+            { c: 'había un anillo y una campanilla.', t: ['anillo', 'campanilla'] },
+            { c: 'encontré un tornillo y un martillo.', t: ['tornillo', 'martillo'] },
+            { c: 'estaba el bocadillo en una bolsa amarilla.', t: ['bocadillo', 'amarilla'] },
+            { c: 'guardamos las semillas en un frasco amarillo.', t: ['semillas', 'amarillo'] },
+            { c: 'apareció un ovillo de lana amarilla.', t: ['ovillo', 'amarilla'] }
+          ], rng);
+          return { chunks: [place.p, cl.c], targets: [place.t, ...cl.t] };
+        }
+      },
+      {
+        w: 3,
+        fn: rng => {
+          const pref = pickOne(['En la merienda', 'El domingo', 'En la excursión', 'En el recreo', 'Tras el paseo'], rng);
+          const cl = pickOne([
+            { c: 'compartimos tortilla y bocadillos.', t: ['tortilla', 'bocadillos'] },
+            { c: 'probamos una rosquilla y un barquillo.', t: ['rosquilla', 'barquillo'] },
+            { c: 'untamos pan con mantequilla y mermelada.', t: ['mantequilla'] },
+            { c: 'la pandilla comió rosquillas caseras.', t: ['pandilla', 'rosquillas'] },
+            { c: 'llevamos bocadillos en papel amarillo.', t: ['bocadillos', 'amarillo'] }
+          ], rng);
+          return { chunks: [pref, cl.c], targets: cl.t };
+        }
+      }
+    ],
+
+    r_nls: [
+      {
+        w: 9,
+        fn: rng => {
+          const subj = pickOne([
+            { s: 'Enrique', t: 'Enrique' },
+            { s: 'Israel', t: 'Israel' },
+            { s: 'Conrado', t: 'Conrado' },
+            { s: 'Vera', t: '' },
+            { s: 'Nora', t: '' },
+            { s: 'Hugo', t: '' },
+            { s: 'La maestra', t: '' },
+            { s: 'El vecino honrado', t: 'honrado' }
+          ], rng);
+          const act = pickOne([
+            { p1: 'saludó con una gran sonrisa', p2: 'al llegar al colegio.', t: ['sonrisa'] },
+            { p1: 'deshizo el enredo de la cuerda', p2: 'con mucha paciencia.', t: ['enredo'] },
+            { p1: 'desroscó el tapón de la botella', p2: 'y miró los alrededores.', t: ['desroscó', 'alrededores'] },
+            { p1: 'caminó alrededor del huerto', p2: 'con una alegre sonrisa.', t: ['alrededor', 'sonrisa'] },
+            { p1: 'regó la enredadera verde', p2: 'del enrejado del jardín.', t: ['enredadera', 'enrejado'] },
+            { p1: 'se sonrojó un poco', p2: 'y nos hizo sonreír.', t: ['sonrojó', 'sonreír'] },
+            { p1: 'dibujó los alrededores de Alhama', p2: 'y sonrió con orgullo.', t: ['alrededores', 'sonrió'] },
+            { p1: 'plantó flores alrededor del patio', p2: 'y sonreía feliz.', t: ['alrededor', 'sonreía'] },
+            { p1: 'enriqueció el cuento de clase', p2: 'con un dibujo bonito.', t: ['enriqueció'] }
+          ], rng);
+          const targets = subj.t ? [subj.t, ...act.t] : act.t;
+          return { chunks: [`${subj.s} ${act.p1}`, act.p2], targets };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const place = pickOne(['En el jardín', 'En el patio', 'Cerca del huerto', 'En la terraza', 'En el parque'], rng);
+          const cl = pickOne([
+            { c: 'la enredadera cubrió todo el enrejado.', t: ['enredadera', 'enrejado'] },
+            { c: 'el gato se enroscó y nos hizo sonreír.', t: ['enroscó', 'sonreír'] },
+            { c: 'un perro corrió alrededor de los árboles.', t: ['alrededor'] },
+            { c: 'la cometa se enredó en el enrejado.', t: ['enredó', 'enrejado'] },
+            { c: 'los pájaros volaron por los alrededores.', t: ['alrededores'] },
+            { c: 'el caracol se enroscó bajo una hoja.', t: ['enroscó'] }
+          ], rng);
+          return { chunks: [place, cl.c], targets: cl.t };
+        }
+      },
+      {
+        w: 5,
+        fn: rng => {
+          const pref = pickOne(['Ayer', 'El sábado', 'Esta mañana', 'En primavera', 'El viernes'], rng);
+          const cl = pickOne([
+            { p1: 'plantamos rosales', p2: 'alrededor del huerto escolar.', t: ['alrededor'] },
+            { p1: 'paseamos despacio', p2: 'por los alrededores de Alhama.', t: ['alrededores'] },
+            { p1: 'colocamos bancos nuevos', p2: 'alrededor del patio.', t: ['alrededor'] },
+            { p1: 'miramos con una sonrisa', p2: 'la enredadera del muro.', t: ['sonrisa', 'enredadera'] },
+            { p1: 'aplaudimos siempre', p2: 'la honradez de las personas.', t: ['honradez'] },
+            { p1: 'Conrado y Enrique', p2: 'deshicieron el enredo del hilo.', t: ['Conrado', 'Enrique', 'enredo'] },
+            { p1: 'Israel y Enrique', p2: 'pasearon por los alrededores.', t: ['Israel', 'Enrique', 'alrededores'] }
+          ], rng);
+          return { chunks: [`${pref} ${cl.p1}`, cl.p2], targets: cl.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const subj = pickOne([
+            { s: 'El panadero honrado', t: 'honrado' },
+            { s: 'La vecina honrada', t: 'honrada' },
+            { s: 'El tío Enrique', t: 'Enrique' },
+            { s: 'Mi amigo Israel', t: 'Israel' },
+            { s: 'Mi primo Conrado', t: 'Conrado' }
+          ], rng);
+          const pred = pickOne([
+            { p: 'nos saludó con una gran sonrisa.', t: ['sonrisa'] },
+            { p: 'desroscó la tapa del tarro de miel.', t: ['desroscó'] },
+            { p: 'miró alrededor antes de cruzar.', t: ['alrededor'] },
+            { p: 'nos hizo sonreír con un chiste.', t: ['sonreír'] },
+            { p: 'arregló el enrejado de la entrada.', t: ['enrejado'] },
+            { p: 'ordenó el enredo de cuerdas.', t: ['enredo'] }
+          ], rng);
+          return { chunks: [subj.s, pred.p], targets: [subj.t, ...pred.t] };
+        }
+      }
+    ],
+
+    dz: [
+      {
+        w: 9,
+        fn: rng => {
+          const subj = pickOne(['Vera', 'Nora', 'Hugo', 'Lucas', 'Marta', 'Mi abuelo', 'La maestra'], rng);
+          const act = pickOne([
+            { p1: 'dibujó un avestruz feliz', p2: 'con su lápiz azul.', t: ['avestruz', 'feliz', 'lápiz'] },
+            { p1: 'dibujó una perdiz veloz', p2: 'con un lápiz verde.', t: ['perdiz', 'veloz', 'lápiz'] },
+            { p1: 'pintó un pez brillante', p2: 'en la pared de la clase.', t: ['pez', 'pared'] },
+            { p1: 'colgó un tapiz antiguo', p2: 'en la pared del salón.', t: ['tapiz', 'pared'] },
+            { p1: 'llevó un disfraz muy original', p2: 'y un antifaz dorado.', t: ['disfraz', 'antifaz'] },
+            { p1: 'comió arroz con maíz', p2: 'y una nuez de postre.', t: ['arroz', 'maíz', 'nuez'] },
+            { p1: 'habló en voz alta', p2: 'para decir la verdad.', t: ['voz', 'verdad'] },
+            { p1: 'bebió la mitad del agua', p2: 'porque tenía mucha sed.', t: ['mitad', 'sed'] },
+            { p1: 'encontró una lombriz pequeña', p2: 'bajo el césped húmedo.', t: ['lombriz', 'césped'] },
+            { p1: 'visitó la ciudad de Calatayud', p2: 'con gran salud y alegría.', t: ['ciudad', 'Calatayud', 'salud'] },
+            { p1: 'cuidó la raíz del árbol', p2: 'junto a la pared del huerto.', t: ['raíz', 'pared'] }
+          ], rng);
+          return { chunks: [`${subj} ${act.p1}`, act.p2], targets: act.t };
+        }
+      },
+      {
+        w: 3,
+        fn: rng => {
+          const light = pickOne(['La luz de la mañana', 'La luz de la tarde', 'La luz del sol', 'La luz de la luna'], rng);
+          const pred = pickOne([
+            { p: 'iluminó la pared de la ciudad.', t: ['pared', 'ciudad'] },
+            { p: 'brilló sobre el césped del patio.', t: ['césped'] },
+            { p: 'tocó la cruz de la torre.', t: ['cruz'] },
+            { p: 'entró por la ventana de la pared.', t: ['pared'] },
+            { p: 'iluminó el tapiz del salón.', t: ['tapiz'] }
+          ], rng);
+          return { chunks: [light, pred.p], targets: ['luz', ...pred.t] };
+        }
+      },
+      {
+        w: 5,
+        fn: rng => {
+          const pref = pickOne(['Ayer', 'El sábado', 'Por la mañana', 'Esta tarde', 'El domingo'], rng);
+          const cl = pickOne([
+            { c: 'el pescador sacó un pez brillante con su red.', t: ['pez', 'red'] },
+            { c: 'vimos una perdiz muy veloz sobre el césped.', t: ['perdiz', 'veloz', 'césped'] },
+            { c: 'tuve mucha sed y bebí la mitad del agua.', t: ['sed', 'mitad'] },
+            { c: 'un niño capaz resolvió el reto con rapidez.', t: ['capaz', 'rapidez'] },
+            { c: 'el aprendiz pintó la pared con barniz claro.', t: ['aprendiz', 'pared', 'barniz'] },
+            { c: 'comimos arroz con verduras y una nuez.', t: ['arroz', 'nuez'] },
+            { c: 'la actriz saludó feliz con su disfraz.', t: ['actriz', 'feliz', 'disfraz'] }
+          ], rng);
+          return { chunks: [pref, cl.c], targets: cl.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const subj = pickOne(['Nora y Vera', 'Hugo y Lucas', 'Mis amigos', 'Los alumnos', 'Los niños de clase'], rng);
+          const pred = pickOne([
+            { p1: 'defienden la verdad', p2: 'y cuidan su amistad en paz.', t: ['verdad', 'amistad', 'paz'] },
+            { p1: 'viajan a Madrid', p2: 'con mucha ilusión y salud.', t: ['Madrid', 'salud'] },
+            { p1: 'pasean por Calatayud', p2: 'y miran la luz del atardecer.', t: ['Calatayud', 'luz'] },
+            { p1: 'entrenan en el césped', p2: 'y corren con gran rapidez.', t: ['césped', 'rapidez'] },
+            { p1: 'preparan un disfraz', p2: 'con un antifaz de cartón.', t: ['disfraz', 'antifaz'] }
+          ], rng);
+          return { chunks: [`${subj} ${pred.p1}`, pred.p2], targets: pred.t };
+        }
+      }
+    ],
+
+    coma: [
+      {
+        w: 5,
+        fn: rng => {
+          const lead = pickOne(['En la mochila llevo', 'En mi mochila guardo', 'Sobre la mesa tengo', 'Hugo lleva en la mochila', 'Vera guarda en su mochila'], rng);
+          const [a, b, c, d] = pickDistinct(['cuaderno', 'estuche', 'carpeta', 'agenda', 'regla', 'goma', 'diccionario', 'compás'], 4, rng);
+          return { chunks: [`${lead} ${a},`, `${b},`, `${c} ${conjY(d)} ${d}.`], targets: [`${a},`, `${b},`, c] };
+        }
+      },
+      {
+        w: 5,
+        fn: rng => {
+          const lead = pickOne(['En el huerto plantamos', 'En el huerto recogimos', 'Mi abuelo cultiva', 'En el mercado compramos'], rng);
+          const [a, b, c, d] = pickDistinct(['tomates', 'pepinos', 'lechugas', 'fresas', 'pimientos', 'cebollas', 'zanahorias', 'patatas'], 4, rng);
+          return { chunks: [`${lead} ${a},`, `${b},`, `${c} ${conjY(d)} ${d}.`], targets: [`${a},`, `${b},`, c] };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const lead = pickOne(['A la excursión vinieron', 'Al teatro fueron', 'En el equipo juegan', 'A la biblioteca entraron'], rng);
+          const [a, b, c, d] = pickDistinct(['Vera', 'Hugo', 'Nora', 'Lucas', 'Marta', 'Mateo', 'Clara', 'Sofía'], 4, rng);
+          return { chunks: [`${lead} ${a},`, `${b},`, `${c} ${conjY(d)} ${d}.`], targets: [`${a},`, `${b},`, c] };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const lead = pickOne(['En el bosque vimos', 'Durante el paseo vimos', 'En el campo observamos', 'En la sierra encontramos'], rng);
+          const [a, b, c, d] = pickDistinct(['pinos', 'encinas', 'ardillas', 'buitres', 'ciervos', 'robles', 'setas', 'mariposas'], 4, rng);
+          return { chunks: [`${lead} ${a},`, `${b},`, `${c} ${conjY(d)} ${d}.`], targets: [`${a},`, `${b},`, c] };
+        }
+      },
+      {
+        w: 3,
+        fn: rng => {
+          const lead = pickOne(['Me gustan', 'Pintamos con', 'En el mural usamos'], rng);
+          const [a, b, c, d] = pickDistinct(['el rojo', 'el verde', 'el azul', 'el amarillo', 'el naranja', 'el morado'], 4, rng);
+          return {
+            chunks: [`${lead} ${a},`, `${b},`, `${c} ${conjY(d)} ${d}.`],
+            targets: [`${a.split(' ')[1]},`, `${b.split(' ')[1]},`, c.split(' ')[1]]
+          };
+        }
+      },
+      {
+        w: 3,
+        fn: rng => {
+          const lead = pickOne(['En el mapa señalamos', 'En clase estudiamos', 'En el viaje visitamos'], rng);
+          const [a, b, c, d] = pickDistinct(['Zaragoza', 'Huesca', 'Teruel', 'Alhama', 'Calatayud', 'Jaca'], 4, rng);
+          return { chunks: [`${lead} ${a},`, `${b},`, `${c} ${conjY(d)} ${d}.`], targets: [`${a},`, `${b},`, c] };
+        }
+      }
+    ],
+
+    dospuntos: [
+      {
+        w: 6,
+        fn: rng => {
+          const sal = pickOne([
+            { s: 'Querida abuela:', t: 'abuela:' },
+            { s: 'Querido abuelo:', t: 'abuelo:' },
+            { s: 'Querida prima:', t: 'prima:' },
+            { s: 'Querido amigo:', t: 'amigo:' },
+            { s: 'Hola, Hugo:', t: 'Hugo:' },
+            { s: 'Hola, Vera:', t: 'Vera:' },
+            { s: 'Hola, Nora:', t: 'Nora:' },
+            { s: 'Hola, Lucas:', t: 'Lucas:' },
+            { s: 'Estimada maestra:', t: 'maestra:' }
+          ], rng);
+          const msg = pickOne([
+            'mañana iremos de excursión al río Jalón.',
+            'te dejo el libro de cuentos en tu pupitre.',
+            'el sábado visitaremos el museo de Zaragoza.',
+            'hemos plantado tomates nuevos en el huerto.',
+            'gracias por ayudarme con los ejercicios.',
+            'nos vemos esta tarde en la biblioteca.',
+            'te mando una foto desde Alhama de Aragón.',
+            'he preparado un dibujo especial para ti.'
+          ], rng);
+          return { chunks: [sal.s, msg], targets: [sal.t] };
+        }
+      },
+      {
+        w: 9,
+        fn: rng => {
+          const cat = pickOne([
+            { intro: 'En la mesa hay tres frutas:', tIntro: 'frutas:', items: ['peras', 'manzanas', 'plátanos', 'fresas', 'naranjas', 'uvas'] },
+            { intro: 'Necesitamos estos materiales:', tIntro: 'materiales:', items: ['cartulina', 'tijeras', 'pegamento', 'regla', 'rotuladores', 'lápices'] },
+            { intro: 'En mi estuche tengo tres cosas:', tIntro: 'cosas:', items: ['lápiz', 'goma', 'sacapuntas', 'regla', 'bolígrafo', 'rotulador'] },
+            { intro: 'En el huerto crecen tres verduras:', tIntro: 'verduras:', items: ['tomates', 'lechugas', 'pepinos', 'cebollas', 'pimientos', 'espinacas'] },
+            { intro: 'Aragón tiene tres provincias:', tIntro: 'provincias:', items: ['Huesca', 'Zaragoza', 'Teruel'] },
+            { intro: 'En la excursión llevamos todo esto:', tIntro: 'esto:', items: ['agua', 'gorra', 'bocadillo', 'cuaderno', 'brújula', 'chaqueta'] },
+            { intro: 'Los colores de mi dibujo son:', tIntro: 'son:', items: ['rojo', 'azul', 'verde', 'amarillo', 'naranja', 'morado'] }
+          ], rng);
+          const [a, b, c] = pickDistinct(cat.items, 3, rng);
+          return { chunks: [cat.intro, `${a}, ${b} ${conjY(c)} ${c}.`], targets: [cat.tIntro, `${a},`] };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const sp = pickOne([
+            {
+              s: 'La maestra dijo:', t: 'dijo:', quotes: [
+                'abrid el cuaderno de Lengua.',
+                'leed el texto con mucha calma.',
+                'revisad las tildes antes de entregar.',
+                'hoy trabajaremos en el huerto.',
+                'salimos al patio en cinco minutos.'
+              ]
+            },
+            {
+              s: 'El maestro explicó:', t: 'explicó:', quotes: [
+                'la coma separa las listas.',
+                'el río Ebro pasa por Zaragoza.',
+                'cada grupo hará un mural.',
+                'escuchad el audio con atención.',
+                'todas las esdrújulas llevan tilde.'
+              ]
+            },
+            {
+              s: 'El cartel avisaba:', t: 'avisaba:', quotes: [
+                'silencio en la biblioteca.',
+                'no pisar el césped del parque.',
+                'cerrad la puerta al salir.',
+                'mantened limpio el patio.',
+                'prohibido correr por el pasillo.'
+              ]
+            },
+            {
+              s: 'Mi abuelo respondió:', t: 'respondió:', quotes: [
+                'mañana saldremos muy temprano.',
+                'las fresas del huerto ya están maduras.',
+                'llevad abrigo para la excursión.',
+                'vamos a pasear junto al río.'
+              ]
+            }
+          ], rng);
+          return { chunks: [sp.s, pickOne(sp.quotes, rng)], targets: [sp.t] };
+        }
+      }
+    ],
+
+    // ================= DIFÍCIL (10 reglas) =================
+    llanas: [
+      {
+        w: 9,
+        fn: rng => {
+          const subj = pickOne([
+            { s: 'Óscar', t: 'Óscar' },
+            { s: 'César', t: 'César' },
+            { s: 'Héctor', t: 'Héctor' },
+            { s: 'Víctor', t: 'Víctor' },
+            { s: 'Félix', t: 'Félix' },
+            { s: 'Vera', t: '' },
+            { s: 'Nora', t: '' }
+          ], rng);
+          const act = pickOne([
+            { p1: 'encontró un trébol verde', p2: 'sobre el césped bajo el árbol.', t: ['trébol', 'césped', 'árbol'] },
+            { p1: 'guardó un fósil antiguo', p2: 'junto a su álbum de fotos.', t: ['fósil', 'álbum'] },
+            { p1: 'dibujó un cómic muy divertido', p2: 'con su lápiz fácil de afilar.', t: ['cómic', 'lápiz', 'fácil'] },
+            { p1: 'colgó un póster de fútbol', p2: 'en la pared de su cuarto.', t: ['póster', 'fútbol'] },
+            { p1: 'probó un dátil dulce', p2: 'sin nada de azúcar.', t: ['dátil', 'azúcar'] },
+            { p1: 'llevó un suéter azul', p2: 'al partido de fútbol.', t: ['suéter', 'fútbol'] },
+            { p1: 'resolvió un reto difícil', p2: 'con un truco muy útil.', t: ['difícil', 'útil'] },
+            { p1: 'tocó el mármol frío', p2: 'de un ángel muy frágil.', t: ['mármol', 'ángel', 'frágil'] },
+            { p1: 'leyó un cómic de aventuras', p2: 'sobre el césped del parque.', t: ['cómic', 'césped'] },
+            { p1: 'cuidó un animal dócil', p2: 'que saltaba muy ágil.', t: ['dócil', 'ágil'] },
+            { p1: 'estudió el cráter del volcán', p2: 'en un mapa muy útil.', t: ['cráter', 'útil'] }
+          ], rng);
+          const targets = subj.t && act.t.length < 3 ? [subj.t, ...act.t] : act.t;
+          return { chunks: [`${subj.s} ${act.p1}`, act.p2], targets };
+        }
+      },
+      {
+        w: 6,
+        fn: rng => {
+          const pref = pickOne(['Ayer', 'El sábado', 'El domingo', 'Esta mañana', 'La semana pasada'], rng);
+          const cl = pickOne([
+            { c1: 'el tren cruzó un túnel muy largo', c2: 'antes del partido de fútbol.', t: ['túnel', 'fútbol'] },
+            { c1: 'vimos un fósil difícil de encontrar', c2: 'en el museo de historia.', t: ['fósil', 'difícil'] },
+            { c1: 'un huésped hábil', c2: 'reparó el mástil del barco.', t: ['huésped', 'hábil', 'mástil'] },
+            { c1: 'el líder del equipo', c2: 'mostró un carácter muy amable.', t: ['líder', 'carácter'] },
+            { c1: 'miramos el cráter de la Luna', c2: 'con un telescopio muy útil.', t: ['cráter', 'útil'] },
+            { c1: 'las abejas buscaron néctar', c2: 'bajo un árbol del parque.', t: ['néctar', 'árbol'] },
+            { c1: 'pegamos cromos de fútbol', c2: 'en nuestro álbum nuevo.', t: ['fútbol', 'álbum'] },
+            { c1: 'el ángel de mármol', c2: 'nos pareció muy frágil.', t: ['ángel', 'mármol', 'frágil'] }
+          ], rng);
+          return { chunks: [`${pref} ${cl.c1}`, cl.c2], targets: cl.t };
+        }
+      },
+      {
+        w: 3,
+        fn: rng => {
+          const item = pickOne([
+            { c1: 'Este lápiz nuevo', c2: 'resulta muy útil y fácil de usar.', t: ['lápiz', 'útil', 'fácil'] },
+            { c1: 'Aquella figura de mármol', c2: 'parece frágil pero es muy antigua.', t: ['mármol', 'frágil'] },
+            { c1: 'Nuestro álbum de cromos', c2: 'guarda un póster de fútbol.', t: ['álbum', 'póster', 'fútbol'] },
+            { c1: 'El azúcar del dátil y el néctar', c2: 'atraen a las abejas del jardín.', t: ['azúcar', 'dátil', 'néctar'] },
+            { c1: 'Un perro ágil y dócil', c2: 'corre sobre el césped del parque.', t: ['ágil', 'dócil', 'césped'] },
+            { c1: 'Aquel ejercicio difícil', c2: 'pareció fácil con un buen lápiz.', t: ['difícil', 'fácil', 'lápiz'] },
+            { c1: 'Una planta débil', c2: 'creció bajo la sombra del árbol.', t: ['débil', 'árbol'] },
+            { c1: 'Un artesano hábil', c2: 'talló un cáliz de mármol.', t: ['hábil', 'cáliz', 'mármol'] }
+          ], rng);
+          return { chunks: [item.c1, item.c2], targets: item.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const pref = pickOne(['En clase', 'En la biblioteca', 'En el colegio', 'En casa'], rng);
+          const cl = pickOne([
+            { c: 'Óscar dibujó un cómic con su lápiz.', t: ['Óscar', 'cómic', 'lápiz'] },
+            { c: 'César leyó un texto fácil sobre el mármol.', t: ['César', 'fácil', 'mármol'] },
+            { c: 'Héctor enseñó su álbum y un póster.', t: ['Héctor', 'álbum', 'póster'] },
+            { c: 'Víctor resolvió un problema difícil con calma.', t: ['Víctor', 'difícil'] },
+            { c: 'Félix explicó qué es un fósil y un cráter.', t: ['Félix', 'fósil', 'cráter'] },
+            { c: 'buscamos un trébol en el césped tras salir.', t: ['trébol', 'césped'] }
+          ], rng);
+          return { chunks: [pref, cl.c], targets: cl.t };
+        }
+      }
+    ],
+
+    esdrujulas: [
+      {
+        w: 6,
+        fn: rng => {
+          const day = pickOne([
+            { p: 'El miércoles', t: 'miércoles' },
+            { p: 'El sábado', t: 'sábado' },
+            { p: 'El último miércoles', t: 'miércoles' },
+            { p: 'El último sábado', t: 'sábado' }
+          ], rng);
+          const cl = pickOne([
+            { c: 'escuchamos música y vimos un pájaro azul.', t: ['música', 'pájaro'] },
+            { c: 'el médico nos regaló un plátano dulce.', t: ['médico', 'plátano'] },
+            { c: 'vimos una película fantástica con el público.', t: ['película', 'fantástica'] },
+            { c: 'visitamos una fábrica y vimos una máquina enorme.', t: ['fábrica', 'máquina'] },
+            { c: 'fotografiamos un murciélago con nuestra cámara.', t: ['murciélago', 'cámara'] },
+            { c: 'caminamos tres kilómetros con mapa y brújula.', t: ['kilómetros', 'brújula'] },
+            { c: 'vimos pasar un helicóptero sobre los árboles.', t: ['helicóptero', 'árboles'] },
+            { c: 'sonó un relámpago cerca de la lámpara del patio.', t: ['relámpago', 'lámpara'] },
+            { c: 'dibujamos un triángulo y un círculo en la página.', t: ['triángulo', 'círculo'] },
+            { c: 'el público aplaudió el espectáculo mágico.', t: ['público', 'espectáculo'] }
+          ], rng);
+          return { chunks: [day.p, cl.c], targets: [day.t, ...cl.t] };
+        }
+      },
+      {
+        w: 9,
+        fn: rng => {
+          const subj = pickOne(['Álvaro', 'Mónica', 'Verónica', 'Bárbara', 'El médico', 'La médica', 'Nora'], rng);
+          const act = pickOne([
+            { p1: 'apuntó el número de teléfono', p2: 'con su bolígrafo verde.', t: ['número', 'teléfono', 'bolígrafo'] },
+            { p1: 'llevó la brújula y la cámara', p2: 'para visitar una pirámide.', t: ['brújula', 'cámara', 'pirámide'] },
+            { p1: 'midió cada triángulo', p2: 'en clase de matemáticas.', t: ['triángulo', 'matemáticas'] },
+            { p1: 'habló por el micrófono', p2: 'en el último espectáculo.', t: ['micrófono', 'último', 'espectáculo'] },
+            { p1: 'miró el termómetro', p2: 'junto a la lámpara.', t: ['termómetro', 'lámpara'] },
+            { p1: 'comió un plátano maduro', p2: 'y tiró la cáscara.', t: ['plátano', 'cáscara'] },
+            { p1: 'leyó la última página', p2: 'de un libro mágico.', t: ['última', 'página', 'mágico'] },
+            { p1: 'escuchó música clásica', p2: 'en un sillón cómodo.', t: ['música', 'clásica', 'cómodo'] },
+            { p1: 'cruzó el semáforo', p2: 'cuando paró el tráfico.', t: ['semáforo', 'tráfico'] },
+            { p1: 'pesó un melón en la báscula', p2: 'con un gesto simpático.', t: ['báscula', 'simpático'] }
+          ], rng);
+          return { chunks: [`${subj} ${act.p1}`, act.p2], targets: act.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const place = pickOne([
+            { p: 'En el bosque húmedo', t: 'húmedo' },
+            { p: 'Junto al océano', t: 'océano' },
+            { p: 'Cerca de los árboles', t: 'árboles' },
+            { p: 'Bajo la lámpara', t: 'lámpara' },
+            { p: 'En el jardín mágico', t: 'mágico' }
+          ], rng);
+          const cl = pickOne([
+            { c: 'un murciélago rápido voló en silencio.', t: ['murciélago', 'rápido'] },
+            { c: 'un pájaro tímido cantó su música.', t: ['pájaro', 'tímido'] },
+            { c: 'cayó un pétalo sobre la página.', t: ['pétalo', 'página'] },
+            { c: 'observamos un relámpago fantástico.', t: ['relámpago', 'fantástico'] },
+            { c: 'sacamos una foto rápida con la cámara.', t: ['rápida', 'cámara'] }
+          ], rng);
+          return { chunks: [place.p, cl.c], targets: [place.t, ...cl.t] };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const group = pickOne([
+            {
+              p1: 'En clase de matemáticas', t1: 'matemáticas', clauses: [
+                { c: 'medimos un triángulo en centímetros.', t: ['triángulo', 'centímetros'] },
+                { c: 'dibujamos un círculo en la última página.', t: ['círculo', 'última'] },
+                { c: 'escribimos cada número con bolígrafo.', t: ['número', 'bolígrafo'] },
+                { c: 'calculamos los kilómetros del camino.', t: ['kilómetros'] }
+              ]
+            },
+            {
+              p1: 'En clase de música', t1: 'música', clauses: [
+                { c: 'probamos el micrófono para el espectáculo.', t: ['micrófono', 'espectáculo'] },
+                { c: 'cantamos una canción rápida y simpática.', t: ['rápida', 'simpática'] },
+                { c: 'aplaudimos al público al acabar.', t: ['público'] },
+                { c: 'oímos una música mágica y clásica.', t: ['mágica', 'clásica'] }
+              ]
+            },
+            {
+              p1: 'En la última excursión', t1: 'última', clauses: [
+                { c: 'usamos la brújula y la cámara.', t: ['brújula', 'cámara'] },
+                { c: 'vimos árboles altísimos y pájaros.', t: ['árboles', 'pájaros'] },
+                { c: 'comimos un plátano en un lugar cómodo.', t: ['plátano', 'cómodo'] },
+                { c: 'disfrutamos un espectáculo fantástico.', t: ['espectáculo', 'fantástico'] }
+              ]
+            }
+          ], rng);
+          const pref = pickOne(['', 'Ayer ', 'El miércoles '], rng);
+          const lead = pref ? `${pref}${lowercaseFirstWord(group.p1)}` : group.p1;
+          const cl = pickOne(group.clauses, rng);
+          return { chunks: [lead, cl.c], targets: [group.t1, ...cl.t] };
+        }
+      }
+    ],
+
+    hiatos: [
+      {
+        w: 9,
+        fn: rng => {
+          const subj = pickOne([
+            { s: 'Lucía', t: 'Lucía' },
+            { s: 'Darío', t: 'Darío' },
+            { s: 'Sofía', t: 'Sofía' },
+            { s: 'María', t: 'María' },
+            { s: 'Raúl', t: 'Raúl' },
+            { s: 'Mi tío', t: 'tío' },
+            { s: 'Mi tía', t: 'tía' }
+          ], rng);
+          const act = pickOne([
+            { p1: 'sonreía con alegría', p2: 'al entrar en la panadería.', t: ['sonreía', 'alegría', 'panadería'] },
+            { p1: 'leía poesía con calma', p2: 'dentro del tranvía.', t: ['leía', 'poesía', 'tranvía'] },
+            { p1: 'compró sandía fresca', p2: 'en la frutería del barrio.', t: ['sandía', 'frutería'] },
+            { p1: 'visitó la librería', p2: 'y eligió un libro de poesía.', t: ['librería', 'poesía'] },
+            { p1: 'escuchaba una melodía', p2: 'en la galería de arte.', t: ['melodía', 'galería'] },
+            { p1: 'sacó una fotografía', p2: 'junto al río al mediodía.', t: ['fotografía', 'río', 'mediodía'] },
+            { p1: 'abrió un viejo baúl', p2: 'lleno de mapas del país.', t: ['baúl', 'país'] },
+            { p1: 'tocaba el laúd con buen oído', p2: 'en la cafetería.', t: ['laúd', 'oído', 'cafetería'] },
+            { p1: 'salía de la pastelería', p2: 'un día de mucho frío.', t: ['salía', 'pastelería', 'frío'] },
+            { p1: 'subía por la bahía', p2: 'con gran energía y alegría.', t: ['subía', 'bahía', 'energía'] }
+          ], rng);
+          const targets = act.t.length < 3 ? [subj.t, ...act.t] : act.t;
+          return { chunks: [`${subj.s} ${act.p1}`, act.p2], targets };
+        }
+      },
+      {
+        w: 5,
+        fn: rng => {
+          const pref = pickOne([
+            { p: 'Aquel día', t: 'día' },
+            { p: 'Cada día', t: 'día' },
+            { p: 'Al mediodía', t: 'mediodía' },
+            { p: 'Un día de frío', t: 'frío' }
+          ], rng);
+          const clauses = [
+            { c: 'hacía frío junto al río y comimos sandía.', t: ['frío', 'río', 'sandía'] },
+            { c: 'el rocío brillaba sobre el maíz del campo.', t: ['rocío', 'maíz'] },
+            { c: 'oímos un búho cerca de la bahía.', t: ['oímos', 'búho', 'bahía'] },
+            { c: 'la grúa levantó una raíz tras la caída del árbol.', t: ['grúa', 'raíz', 'caída'] },
+            { c: 'el tranvía cruzaba vacío cerca del río.', t: ['tranvía', 'vacío', 'río'] },
+            { c: 'caía la lluvia sobre la galería de cristal.', t: ['caía', 'galería'] },
+            { c: 'crecía el maíz con alegría en el huerto.', t: ['crecía', 'maíz', 'alegría'] },
+            { c: 'la melodía llegaba con claridad a nuestro oído.', t: ['melodía', 'oído'] }
+          ].filter(cl => !(pref.t === 'frío' && cl.t.includes('frío')));
+          const cl = pickOne(clauses, rng);
+          const targets = cl.t.length < 3 ? [pref.t, ...cl.t] : cl.t;
+          return { chunks: [pref.p, cl.c], targets };
+        }
+      },
+      {
+        w: 6,
+        fn: rng => {
+          const subj = pickOne(['Lucía', 'Sofía', 'María', 'Darío', 'Raúl', 'Mi tío', 'Mi tía'], rng);
+          const pred = pickOne([
+            { p1: 'tenía mucha fantasía', p2: 'cuando escribía poesía.', t: ['tenía', 'fantasía', 'poesía'] },
+            { p1: 'sabía geografía', p2: 'y conocía todo el país.', t: ['sabía', 'geografía', 'país'] },
+            { p1: 'venía con alegría', p2: 'en compañía de su familia.', t: ['venía', 'alegría', 'compañía'] },
+            { p1: 'corría junto al río', p2: 'a pesar del frío.', t: ['corría', 'río', 'frío'] },
+            { p1: 'reía con energía', p2: 'al oír aquella melodía.', t: ['reía', 'energía', 'melodía'] },
+            { p1: 'guardaba su fotografía', p2: 'en un baúl vacío.', t: ['fotografía', 'baúl', 'vacío'] }
+          ], rng);
+          return { chunks: [`${subj} ${pred.p1}`, pred.p2], targets: pred.t };
+        }
+      },
+      {
+        w: 3,
+        fn: rng => {
+          const pref = pickOne(['En verano', 'Por la mañana', 'Ayer por la tarde', 'En el pueblo'], rng);
+          const cl = pickOne([
+            { c: 'la grúa retiró una raíz tras la caída del muro.', t: ['grúa', 'raíz', 'caída'] },
+            { c: 'compramos sandía en la frutería y pan en la panadería.', t: ['sandía', 'frutería', 'panadería'] },
+            { c: 'Raúl y Sofía comieron maíz asado junto al río.', t: ['Raúl', 'Sofía', 'maíz'] },
+            { c: 'Darío y Lucía subieron al tranvía con alegría.', t: ['Darío', 'Lucía', 'tranvía'] },
+            { c: 'mi tío enseñó su colección de fotografías del país.', t: ['tío', 'fotografías', 'país'] }
+          ], rng);
+          return { chunks: [pref, cl.c], targets: cl.t };
+        }
+      }
+    ],
+
+    bir: [
+      {
+        w: 8,
+        fn: rng => {
+          const subj = pickOne(['Vera', 'Nora', 'Hugo', 'Lucas', 'Marta', 'Mi abuelo', 'La maestra'], rng);
+          const act = pickOne([
+            { p1: 'quiere escribir una carta', p2: 'y recibir respuesta pronto.', t: ['escribir', 'recibir'] },
+            { p1: 'va a subir al mirador', p2: 'para describir el paisaje.', t: ['subir', 'describir'] },
+            { p1: 'quiere inscribir su cuento', p2: 'y recibir un diploma.', t: ['inscribir', 'recibir'] },
+            { p1: 'va a describir el cuadro', p2: 'que van a exhibir hoy.', t: ['describir', 'exhibir'] },
+            { p1: 'quiere subir a la torre', p2: 'para percibir la brisa.', t: ['subir', 'percibir'] },
+            { p1: 'va a escribir un poema', p2: 'para describir el río Jalón.', t: ['escribir', 'describir'] },
+            { p1: 'quiere percibir cada detalle', p2: 'antes de escribir el relato.', t: ['percibir', 'escribir'] },
+            { p1: 'va a recibir a sus primos', p2: 'y subir al castillo.', t: ['recibir', 'subir'] }
+          ], rng);
+          return { chunks: [`${subj} ${act.p1}`, act.p2], targets: act.t };
+        }
+      },
+      {
+        w: 6,
+        fn: rng => {
+          const subj = pickOne(['Vera', 'Nora', 'Hugo', 'Lucas', 'Marta', 'Mi hermano', 'Mi abuela'], rng);
+          const act = pickOne([
+            { p1: 'escribió un relato largo', p2: 'y subió el dibujo al mural.', t: ['escribió', 'subió'] },
+            { p1: 'recibió una postal bonita', p2: 'y escribió una respuesta.', t: ['recibió', 'escribió'] },
+            { p1: 'subió hasta el último piso', p2: 'y describió las vistas.', t: ['subió', 'describió'] },
+            { p1: 'se inscribió en el taller', p2: 'y recibió un cuaderno nuevo.', t: ['inscribió', 'recibió'] },
+            { p1: 'describió la excursión', p2: 'y percibió el olor del bosque.', t: ['describió', 'percibió'] },
+            { p1: 'exhibió su maqueta', p2: 'y recibió muchos aplausos.', t: ['exhibió', 'recibió'] }
+          ], rng);
+          return { chunks: [`${subj} ${act.p1}`, act.p2], targets: act.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const pref = pickOne(['Hoy', 'Mañana', 'Esta tarde', 'El viernes', 'Esta semana'], rng);
+          const cl = pickOne([
+            { c: 'el museo va a exhibir cuadros y prohibir el flash.', t: ['exhibir', 'prohibir'] },
+            { c: 'vamos a subir al mirador para describir el valle.', t: ['subir', 'describir'] },
+            { c: 'queremos escribir una carta y recibir noticias.', t: ['escribir', 'recibir'] },
+            { c: 'podemos inscribir al equipo y percibir el apoyo.', t: ['inscribir', 'percibir'] },
+            { c: 'el guía va a describir la ruta y prohibir salirse del camino.', t: ['describir', 'prohibir'] },
+            { c: 'los alumnos van a escribir cuentos y exhibir sus murales.', t: ['escribir', 'exhibir'] }
+          ], rng);
+          return { chunks: [pref, cl.c], targets: cl.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          if (rng() < 0.65) {
+            const subj = pickOne(['Vera', 'Nora', 'Hugo', 'Lucas', 'Mi abuelo', 'Mi abuela'], rng);
+            const act = pickOne([
+              { p1: 'ayudó a hervir el agua', p2: 'y a servir la merienda.', t: ['hervir', 'servir'] },
+              { p1: 'quiere vivir en Aragón', p2: 'y escribir muchos libros.', t: ['vivir', 'escribir'] },
+              { p1: 'sabe servir la comida', p2: 'tras hervir las verduras.', t: ['servir', 'hervir'] },
+              { p1: 'disfruta al vivir en Alhama', p2: 'y subir al mirador.', t: ['vivir', 'subir'] }
+            ], rng);
+            return { chunks: [`${subj} ${act.p1}`, act.p2], targets: act.t };
+          }
+          const exc = pickOne([
+            { c1: 'En la cocina de casa', c2: 'pusimos a hervir el agua antes de servir la sopa.', t: ['hervir', 'servir'] },
+            { c1: 'En la cocina de casa', c2: 'dejamos hervir el caldo para servir un plato caliente.', t: ['hervir', 'servir'] },
+            { c1: 'En el pueblo de Alhama', c2: 'nos encanta vivir cerca del río y servir de ayuda.', t: ['vivir', 'servir'] },
+            { c1: 'No olvides las tres excepciones:', c2: 'hervir, servir y vivir se escriben con uve.', t: ['hervir,', 'servir', 'vivir'] },
+            { c1: 'Recuerda siempre las excepciones:', c2: 'hervir, servir y vivir llevan uve.', t: ['hervir,', 'servir', 'vivir'] }
+          ], rng);
+          return { chunks: [exc.c1, exc.c2], targets: exc.t };
+        }
+      }
+    ],
+
+    gergir: [
+      {
+        w: 5,
+        fn: rng => {
+          const pref = pickOne(['Hoy', 'Mañana', 'Siempre', 'Con calma', 'En grupo'], rng);
+          const cl = pickOne([
+            { p1: 'debemos recoger la basura', p2: 'para proteger el bosque.', t: ['recoger', 'proteger'] },
+            { p1: 'vamos a elegir un cuento', p2: 'y escoger los dibujos.', t: ['elegir', 'escoger'] },
+            { p1: 'hay que corregir la ficha', p2: 'antes de recoger la mesa.', t: ['corregir', 'recoger'] },
+            { p1: 'podemos acoger a los nuevos', p2: 'y proteger la amistad.', t: ['acoger', 'proteger'] },
+            { p1: 'debemos exigir respeto', p2: 'y dirigir bien el juego.', t: ['exigir', 'dirigir'] },
+            { p1: 'vamos a escoger las semillas', p2: 'para proteger el huerto.', t: ['escoger', 'proteger'] },
+            { p1: 'hay que coger los lápices', p2: 'y corregir las faltas.', t: ['coger', 'corregir'] }
+          ], rng);
+          return { chunks: [`${pref} ${cl.p1}`, cl.p2], targets: cl.t };
+        }
+      },
+      {
+        w: 8,
+        fn: rng => {
+          const subj = pickOne(['Vera', 'Nora', 'Hugo', 'Lucas', 'Marta', 'El entrenador', 'La maestra'], rng);
+          const act = pickOne([
+            { p1: 'va a elegir el equipo', p2: 'y dirigir el partido.', t: ['elegir', 'dirigir'] },
+            { p1: 'quiere recoger los libros', p2: 'y corregir el ejercicio.', t: ['recoger', 'corregir'] },
+            { p1: 'sabe escoger las palabras', p2: 'para dirigir la obra.', t: ['escoger', 'dirigir'] },
+            { p1: 'va a coger su abrigo', p2: 'para proteger su salud.', t: ['coger', 'proteger'] },
+            { p1: 'quiere sumergir el pincel', p2: 'antes de escoger el color.', t: ['sumergir', 'escoger'] },
+            { p1: 'sabe corregir sus errores', p2: 'sin fingir que todo está bien.', t: ['corregir', 'fingir'] },
+            { p1: 'va a recoger las hojas', p2: 'para proteger las plantas.', t: ['recoger', 'proteger'] },
+            { p1: 'puede elegir una canción', p2: 'y dirigir el coro.', t: ['elegir', 'dirigir'] }
+          ], rng);
+          return { chunks: [`${subj} ${act.p1}`, act.p2], targets: act.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const pref = pickOne(['Ayer', 'En la excursión', 'Durante el paseo', 'Por la tarde', 'El domingo'], rng);
+          const cl = pickOne([
+            { c: 'oímos rugir al león en el cuento y vimos surgir el sol.', t: ['rugir', 'surgir'] },
+            { c: 'escuchamos mugir a la vaca antes de recoger las mochilas.', t: ['mugir', 'recoger'] },
+            { c: 'vimos surgir un arcoíris tras proteger la tienda.', t: ['surgir', 'proteger'] },
+            { c: 'el pato quiso sumergir el pico para coger una hoja.', t: ['sumergir', 'coger'] },
+            { c: 'notamos surgir la brisa y fuimos a coger las chaquetas.', t: ['surgir', 'coger'] }
+          ], rng);
+          return { chunks: [pref, cl.c], targets: cl.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const subj = pickOne(['La abuela', 'Mi tía', 'Nora', 'Marta', 'Vera'], rng);
+          const act = pickOne([
+            { p1: 'suele tejer una bufanda', p2: 'mientras oye crujir la leña.', t: ['tejer', 'crujir'] },
+            { p1: 'aprende a tejer lana', p2: 'sin dejar que se pueda encoger.', t: ['tejer', 'encoger'] },
+            { p1: 'escucha crujir las hojas secas', p2: 'al recoger castañas.', t: ['crujir', 'recoger'] },
+            { p1: 'prefiere tejer en invierno', p2: 'y escuchar crujir el fuego.', t: ['tejer', 'crujir'] },
+            { p1: 'sabe tejer un jersey', p2: 'y proteger las manos del frío.', t: ['tejer', 'proteger'] }
+          ], rng);
+          return { chunks: [`${subj} ${act.p1}`, act.p2], targets: act.t };
+        }
+      }
+    ],
+
+    aje: [
+      {
+        w: 9,
+        fn: rng => {
+          const subj = pickOne(['Vera', 'Nora', 'Hugo', 'Lucas', 'Marta', 'Mi abuelo', 'La maestra'], rng);
+          const act = pickOne([
+            { p1: 'preparó el equipaje', p2: 'para el viaje y ver el paisaje.', t: ['equipaje', 'viaje', 'paisaje'] },
+            { p1: 'envió un mensaje', p2: 'sobre el personaje del cuento.', t: ['mensaje', 'personaje'] },
+            { p1: 'hizo un traje original', p2: 'en el taller de reciclaje.', t: ['traje', 'reciclaje'] },
+            { p1: 'guardó las botas de patinaje', p2: 'dentro del garaje.', t: ['patinaje', 'garaje'] },
+            { p1: 'admiró el plumaje brillante', p2: 'y el paisaje del valle.', t: ['plumaje', 'paisaje'] },
+            { p1: 'comió un plato de potaje', p2: 'tras un largo viaje.', t: ['potaje', 'viaje'] },
+            { p1: 'usó un buen lenguaje', p2: 'para redactar el mensaje.', t: ['lenguaje', 'mensaje'] },
+            { p1: 'preparó un gran homenaje', p2: 'con coraje y alegría.', t: ['homenaje', 'coraje'] },
+            { p1: 'revisó el embalaje', p2: 'antes de dejarlo en el garaje.', t: ['embalaje', 'garaje'] },
+            { p1: 'vio el rodaje de una escena', p2: 'con traje y maquillaje.', t: ['rodaje', 'traje', 'maquillaje'] },
+            { p1: 'aprendió el camuflaje', p2: 'y el plumaje de las aves.', t: ['camuflaje', 'plumaje'] }
+          ], rng);
+          return { chunks: [`${subj} ${act.p1}`, act.p2], targets: act.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const pref = pickOne(['En la excursión', 'Durante el viaje', 'En el colegio', 'El sábado', 'Ayer por la tarde'], rng);
+          const cl = pickOne([
+            { c: 'admiramos el paisaje y sacamos fotos del plumaje.', t: ['paisaje', 'plumaje'] },
+            { c: 'hablamos del aprendizaje del lenguaje con ilusión.', t: ['aprendizaje', 'lenguaje'] },
+            { c: 'el personaje actuó con coraje y recibió un homenaje.', t: ['personaje', 'coraje', 'homenaje'] },
+            { c: 'recogimos embalaje de cartón para el taller de reciclaje.', t: ['embalaje', 'reciclaje'] },
+            { c: 'nos pusimos el traje nuevo antes del rodaje.', t: ['traje', 'rodaje'] },
+            { c: 'leímos un mensaje sobre el patinaje artístico.', t: ['mensaje', 'patinaje'] }
+          ], rng);
+          return { chunks: [pref, cl.c], targets: cl.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const pref = pickOne(['Ayer', 'El domingo', 'En verano', 'En las vacaciones'], rng);
+          const cl = pickOne([
+            { c1: 'el aterrizaje del avión fue suave', c2: 'junto a la costa y el oleaje.', t: ['aterrizaje', 'oleaje'] },
+            { c1: 'al pasar por el peaje', c2: 'revisamos el equipaje en el coche.', t: ['peaje', 'equipaje'] },
+            { c1: 'compramos el pasaje del tren', c2: 'y buscamos hospedaje en Huesca.', t: ['pasaje', 'hospedaje'] },
+            { c1: 'desde la playa vimos el oleaje', c2: 'y pintamos un hermoso paisaje.', t: ['oleaje', 'paisaje'] },
+            { c1: 'el médico puso un vendaje', c2: 'tras la caída en el patinaje.', t: ['vendaje', 'patinaje'] },
+            { c1: 'limpiamos el engranaje de la bici', c2: 'en un rincón del garaje.', t: ['engranaje', 'garaje'] }
+          ], rng);
+          return { chunks: [`${pref} ${cl.c1}`, cl.c2], targets: cl.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const subj = pickOne(['Vera y Hugo', 'Nora y Lucas', 'Los alumnos', 'Mis primos', 'Los niños'], rng);
+          const pred = pickOne([
+            { p1: 'disfrutaron del viaje', p2: 'y dibujaron el paisaje.', t: ['viaje', 'paisaje'] },
+            { p1: 'practicaron patinaje', p2: 'y guardaron todo en el garaje.', t: ['patinaje', 'garaje'] },
+            { p1: 'diseñaron un traje', p2: 'con material de reciclaje.', t: ['traje', 'reciclaje'] },
+            { p1: 'escribieron un mensaje', p2: 'para rendir un homenaje.', t: ['mensaje', 'homenaje'] },
+            { p1: 'mostraron mucho coraje', p2: 'en su aprendizaje del lenguaje.', t: ['coraje', 'aprendizaje', 'lenguaje'] }
+          ], rng);
+          return { chunks: [`${subj} ${pred.p1}`, pred.p2], targets: pred.t };
+        }
+      }
+    ],
+
+    h_vocal: [
+      {
+        w: 9,
+        fn: rng => {
+          const subj = pickOne(['Vera', 'Nora', 'Hugo', 'Lucas', 'Marta', 'Mi abuelo', 'Mi abuela'], rng);
+          const act = pickOne([
+            { p1: 'apoyó la cabeza en la almohada', p2: 'para pensar cómo ahorrar.', t: ['almohada', 'ahorrar'] },
+            { p1: 'dio una zanahoria fresca', p2: 'y miró al búho del cuento.', t: ['zanahoria', 'búho'] },
+            { p1: 'dibujó un cohete veloz', p2: 'y un vehículo eléctrico.', t: ['cohete', 'vehículo'] },
+            { p1: 'olió la albahaca verde', p2: 'y comió unos cacahuetes.', t: ['albahaca', 'cacahuetes'] },
+            { p1: 'subió a la buhardilla', p2: 'y limpió el vaho del cristal.', t: ['buhardilla', 'vaho'] },
+            { p1: 'recibió la enhorabuena', p2: 'por ahorrar agua en casa.', t: ['enhorabuena', 'ahorrar'] },
+            { p1: 'plantó zanahorias y albahaca', p2: 'en el huerto escolar.', t: ['zanahorias', 'albahaca'] },
+            { p1: 'paseó por la dehesa', p2: 'y olió la flor de azahar.', t: ['dehesa', 'azahar'] },
+            { p1: 'colocó un almohadón azul', p2: 'ahí en la buhardilla.', t: ['almohadón', 'ahí', 'buhardilla'] },
+            { p1: 'leyó el cartel de prohibido', p2: 'ahí junto a la bahía.', t: ['prohibido', 'ahí', 'bahía'] }
+          ], rng);
+          return { chunks: [`${subj} ${act.p1}`, act.p2], targets: act.t };
+        }
+      },
+      {
+        w: 5,
+        fn: rng => {
+          const pref = pickOne(['Ayer', 'El sábado', 'El domingo', 'Esta mañana', 'Al anochecer'], rng);
+          const cl = pickOne([
+            { c: 'el búho observó al conejo comer una zanahoria.', t: ['búho', 'zanahoria'] },
+            { c: 'vimos despegar un cohete y pasar un vehículo azul.', t: ['cohete', 'vehículo'] },
+            { c: 'desde la bahía el viento consiguió ahuyentar las nubes.', t: ['bahía', 'ahuyentar'] },
+            { c: 'en la buhardilla olió a albahaca y comimos cacahuetes.', t: ['buhardilla', 'albahaca', 'cacahuetes'] },
+            { c: 'vimos dos búhos volando sobre la dehesa.', t: ['búhos', 'dehesa'] },
+            { c: 'el espantapájaros ayudó a ahuyentar los pájaros de las zanahorias.', t: ['ahuyentar', 'zanahorias'] },
+            { c: 'limpiamos el vaho del vehículo antes de salir.', t: ['vaho', 'vehículo'] }
+          ], rng);
+          return { chunks: [pref, cl.c], targets: cl.t };
+        }
+      },
+      {
+        w: 3,
+        fn: rng => {
+          const pref = pickOne(['Ahora', 'Ahora mismo'], rng);
+          const cl = pickOne([
+            { c: 'puedes dejar la mochila ahí y darnos la enhorabuena.', t: ['ahí', 'enhorabuena'] },
+            { c: 'vamos a ahorrar monedas ahí en la hucha.', t: ['ahorrar', 'ahí'] },
+            { c: 'está prohibido aparcar cualquier vehículo ahí.', t: ['prohibido', 'vehículo', 'ahí'] },
+            { c: 'se nota el aroma de azahar y albahaca ahí fuera.', t: ['azahar', 'albahaca'] },
+            { c: 'puedes poner la almohada ahí en la buhardilla.', t: ['almohada', 'buhardilla'] },
+            { c: 'vemos los cohetes de juguete ahí sobre la mesa.', t: ['cohetes', 'ahí'] },
+            { c: 'hay cacahuetes y zanahorias ahí en la cesta.', t: ['cacahuetes', 'zanahorias'] },
+            { c: 'el ahorro de agua merece la enhorabuena.', t: ['ahorro', 'enhorabuena'] }
+          ], rng);
+          return { chunks: [pref, cl.c], targets: ['Ahora', ...cl.t] };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const subj = pickOne(['Nora y Vera', 'Hugo y Lucas', 'Mis amigos', 'Los alumnos', 'Mis primos'], rng);
+          const pred = pickOne([
+            { p1: 'ahorran agua y energía', p2: 'y reciben la enhorabuena.', t: ['ahorran', 'enhorabuena'] },
+            { p1: 'observan un búho tranquilo', p2: 'en medio de la dehesa.', t: ['búho', 'dehesa'] },
+            { p1: 'construyen un cohete de cartón', p2: 'en la buhardilla.', t: ['cohete', 'buhardilla'] },
+            { p1: 'comparten cacahuetes y zanahorias', p2: 'junto a la bahía.', t: ['cacahuetes', 'zanahorias', 'bahía'] },
+            { p1: 'leen el cartel de prohibido', p2: 'antes de mover el vehículo.', t: ['prohibido', 'vehículo'] }
+          ], rng);
+          return { chunks: [`${subj} ${pred.p1}`, pred.p2], targets: pred.t };
+        }
+      }
+    ],
+
+    haber_hacer: [
+      {
+        w: 5,
+        fn: rng => {
+          const c1 = pickOne([
+            { s: 'Hoy hace buen tiempo', t: 'hace' },
+            { s: 'Hoy hace mucho sol', t: 'hace' },
+            { s: 'Hoy hace un viento suave', t: 'hace' },
+            { s: 'Hoy hace algo de frío', t: 'hace' },
+            { s: 'Esta tarde hace calor', t: 'hace' }
+          ], rng);
+          const c2 = pickOne([
+            { s: 'y hay flores nuevas en el huerto.', t: ['hay'] },
+            { s: 'y hay mucha gente en el patio.', t: ['hay'] },
+            { s: 'y hay tiempo para hacer un dibujo.', t: ['hay', 'hacer'] },
+            { s: 'y hay cuentos nuevos en la biblioteca.', t: ['hay'] },
+            { s: 'y hay niños jugando en el parque.', t: ['hay'] },
+            { s: 'y hay que hacer la mochila con calma.', t: ['hay', 'hacer'] }
+          ], rng);
+          return { chunks: [c1.s, c2.s], targets: [c1.t, ...c2.t] };
+        }
+      },
+      {
+        w: 5,
+        fn: rng => {
+          const c1 = pickOne([
+            { s: 'Hemos hecho un mural precioso', t: ['Hemos', 'hecho'] },
+            { s: 'Hemos hecho una maqueta genial', t: ['Hemos', 'hecho'] },
+            { s: 'Hemos hecho un cuento divertido', t: ['Hemos', 'hecho'] },
+            { s: 'Vera ha hecho un dibujo bonito', t: ['ha', 'hecho'] },
+            { s: 'Hugo ha hecho un cartel claro', t: ['ha', 'hecho'] },
+            { s: 'Nora y Lucas han hecho un mapa', t: ['han', 'hecho'] }
+          ], rng);
+          const c2 = pickOne([
+            { s: 'porque había muchas ideas.', t: 'había' },
+            { s: 'porque había tiempo de sobra.', t: 'había' },
+            { s: 'porque hacía falta en clase.', t: 'hacía' },
+            { s: 'con todo el material que había.', t: 'había' },
+            { s: 'mientras hacía buen tiempo fuera.', t: 'hacía' }
+          ], rng);
+          return { chunks: [c1.s, c2.s], targets: [...c1.t, c2.t] };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const pref = pickOne(['Ayer', 'El viernes', 'El sábado', 'La semana pasada'], rng);
+          const cl = pickOne([
+            { c1: 'hicimos un experimento', c2: 'y hubo una sorpresa genial.', t: ['hicimos', 'hubo'] },
+            { c1: 'hicimos una excursión', c2: 'y hubo juegos en el bosque.', t: ['hicimos', 'hubo'] },
+            { c1: 'hicimos un taller de lectura', c2: 'y hubo muchos aplausos.', t: ['hicimos', 'hubo'] },
+            { c1: 'Hugo hizo una pregunta', c2: 'y hubo un debate interesante.', t: ['hizo', 'hubo'] },
+            { c1: 'Vera hizo un cartel', c2: 'y hubo risas en clase.', t: ['hizo', 'hubo'] },
+            { c1: 'Nora hizo un bizcocho', c2: 'y hubo merienda para todos.', t: ['hizo', 'hubo'] }
+          ], rng);
+          return { chunks: [`${pref} ${cl.c1}`, cl.c2], targets: cl.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const pref = pickOne(['Mañana', 'El lunes', 'El próximo viernes', 'Esta semana'], rng);
+          const cl = pickOne([
+            { c1: 'habrá teatro', c2: 'y haremos un ensayo antes de salir.', t: ['habrá', 'haremos'] },
+            { c1: 'habrá deporte', c2: 'y haremos carreras en el patio.', t: ['habrá', 'haremos'] },
+            { c1: 'habrá sol', c2: 'y haremos una visita al huerto.', t: ['habrá', 'haremos'] },
+            { c1: 'habrá música', c2: 'y haré un dibujo con calma.', t: ['habrá', 'haré'] },
+            { c1: 'habrá fiesta', c2: 'y haremos carteles de colores.', t: ['habrá', 'haremos'] },
+            { c1: 'habrá repaso', c2: 'y haré las tareas antes de cenar.', t: ['habrá', 'haré'] }
+          ], rng);
+          return { chunks: [`${pref} ${cl.c1}`, cl.c2], targets: cl.t };
+        }
+      },
+      {
+        w: 5,
+        fn: rng => {
+          const subj = pickOne(['Nora y Hugo', 'Vera y Lucas', 'Los alumnos', 'Mis primos', 'Marta y Mateo'], rng);
+          const pred = pickOne([
+            { p1: 'han terminado', p2: 'lo que hacía falta en clase.', t: ['han', 'hacía'] },
+            { p1: 'han decidido hacer', p2: 'un cuaderno de recetas.', t: ['han', 'hacer'] },
+            { p1: 'han hecho las tareas', p2: 'antes de salir al patio.', t: ['han', 'hecho'] },
+            { p1: 'han visto que había', p2: 'flores nuevas en el jardín.', t: ['han', 'había'] },
+            { p1: 'hacen un gran trabajo', p2: 'cuando hay que colaborar.', t: ['hacen', 'hay'] },
+            { p1: 'harán una maqueta', p2: 'como han hecho otros años.', t: ['harán', 'han', 'hecho'] }
+          ], rng);
+          return { chunks: [`${subj} ${pred.p1}`, pred.p2], targets: pred.t };
+        }
+      }
+    ],
+
+    avo_ivo: [
+      {
+        w: 10,
+        fn: rng => {
+          const person = pickOne([
+            { s: 'Vera', g: 'f' },
+            { s: 'Nora', g: 'f' },
+            { s: 'Marta', g: 'f' },
+            { s: 'Sofía', g: 'f' },
+            { s: 'Clara', g: 'f' },
+            { s: 'La maestra', g: 'f' },
+            { s: 'Hugo', g: 'm' },
+            { s: 'Lucas', g: 'm' },
+            { s: 'Mateo', g: 'm' },
+            { s: 'El abuelo', g: 'm' },
+            { s: 'El maestro', g: 'm' },
+            { s: 'Mi hermano', g: 'm' }
+          ], rng);
+          const g = person.g;
+          const pred = pickOne([
+            { p1: g === 'f' ? 'es muy creativa' : 'es muy creativo', p2: 'y siempre tiene un gesto positivo.', t: [g === 'f' ? 'creativa' : 'creativo', 'positivo'] },
+            { p1: g === 'f' ? 'es muy activa' : 'es muy activo', p2: 'y estrenó una mochila nueva.', t: [g === 'f' ? 'activa' : 'activo', 'nueva'] },
+            { p1: g === 'f' ? 'se quedó pensativa' : 'se quedó pensativo', p2: 'con su cuaderno nuevo.', t: [g === 'f' ? 'pensativa' : 'pensativo', 'nuevo'] },
+            { p1: g === 'f' ? 'es muy comprensiva' : 'es muy comprensivo', p2: 'y da un consejo positivo.', t: [g === 'f' ? 'comprensiva' : 'comprensivo', 'positivo'] },
+            { p1: g === 'f' ? 'es muy expresiva' : 'es muy expresivo', p2: 'al leer un texto emotivo.', t: [g === 'f' ? 'expresiva' : 'expresivo', 'emotivo'] },
+            { p1: g === 'f' ? 'es muy imaginativa' : 'es muy imaginativo', p2: 'en cada taller creativo.', t: [g === 'f' ? 'imaginativa' : 'imaginativo', 'creativo'] },
+            { p1: g === 'f' ? 'llegó en octava posición' : 'llegó en octavo lugar', p2: 'en la prueba deportiva.', t: [g === 'f' ? 'octava' : 'octavo', 'deportiva'] },
+            { p1: g === 'f' ? 'preparó una receta nutritiva' : 'preparó un plato nutritivo', p2: 'para el día festivo.', t: [g === 'f' ? 'nutritiva' : 'nutritivo', 'festivo'] }
+          ], rng);
+          return { chunks: [`${person.s} ${pred.p1}`, pred.p2], targets: pred.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const pref = pickOne(['En clase', 'En el colegio', 'En la biblioteca', 'En la excursión', 'Ayer'], rng);
+          const cl = pickOne([
+            { c1: 'el equipo deportivo estrenó', c2: 'un uniforme nuevo y llamativo.', t: ['deportivo', 'nuevo', 'llamativo'] },
+            { c1: 'ese juego educativo resultó', c2: 'muy creativo y colaborativo.', t: ['educativo', 'creativo', 'colaborativo'] },
+            { c1: 'leímos un cartel informativo', c2: 'sobre un árbol muy longevo.', t: ['informativo', 'longevo'] },
+            { c1: 'probamos un desayuno nutritivo', c2: 'en un día festivo.', t: ['nutritivo', 'festivo'] },
+            { c1: 'vimos un mural llamativo', c2: 'con un mensaje positivo.', t: ['llamativo', 'positivo'] },
+            { c1: 'elegimos un cuento emotivo', c2: 'de un escritor imaginativo.', t: ['emotivo', 'imaginativo'] }
+          ], rng);
+          return { chunks: [`${pref} ${cl.c1}`, cl.c2], targets: cl.t };
+        }
+      },
+      {
+        w: 4,
+        fn: rng => {
+          const pref = pickOne(['Hoy', 'Esta semana', 'En clase', 'En el patio', 'En el pueblo'], rng);
+          const cl = pickOne([
+            { c1: 'tenemos una actividad deportiva', c2: 'muy activa y creativa.', t: ['deportiva', 'activa', 'creativa'] },
+            { c1: 'preparamos una ficha educativa', c2: 'nueva y atractiva.', t: ['educativa', 'nueva', 'atractiva'] },
+            { c1: 'celebramos una jornada festiva', c2: 'con una obra emotiva.', t: ['festiva', 'emotiva'] },
+            { c1: 'encontramos una planta curativa', c2: 'y muy longeva.', t: ['curativa', 'longeva'] },
+            { c1: 'escuchamos una charla informativa', c2: 'muy positiva.', t: ['informativa', 'positiva'] },
+            { c1: 'dibujamos una portada llamativa', c2: 'y muy expresiva.', t: ['llamativa', 'expresiva'] }
+          ], rng);
+          return { chunks: [`${pref} ${cl.c1}`, cl.c2], targets: cl.t };
+        }
+      }
+    ],
+
+    raya: [
+      {
+        w: 6,
+        fn: rng => {
+          const q = pickOne([
+            { q: '—¿Vienes al patio?', t1: '—¿Vienes' },
+            { q: '—¿Dónde dejaste la brújula?', t1: '—¿Dónde' },
+            { q: '—¿Vamos hoy a la biblioteca?', t1: '—¿Vamos' },
+            { q: '—¿Has regado ya el huerto?', t1: '—¿Has' },
+            { q: '—¿Quién trajo el mapa de Aragón?', t1: '—¿Quién' },
+            { q: '—¿Puedo leer el siguiente capítulo?', t1: '—¿Puedo' },
+            { q: '—¿Cuándo salimos de excursión?', t1: '—¿Cuándo' },
+            { q: '—¿Me prestas tu lápiz verde?', t1: '—¿Me' }
+          ], rng);
+          const verb = pickOne(['—preguntó', '—quiso saber', '—consultó'], rng);
+          const spk = pickOne(['Vera', 'Hugo', 'Nora', 'Lucas', 'Marta', 'la maestra', 'el abuelo'], rng);
+          return { chunks: [q.q, `${verb} ${spk}.`], targets: [q.t1, verb.split(' ')[0]] };
+        }
+      },
+      {
+        w: 5,
+        fn: rng => {
+          const ex = pickOne([
+            { e: '—¡Qué buen día hace!', t1: '—¡Qué' },
+            { e: '—¡Mira ese arcoíris!', t1: '—¡Mira' },
+            { e: '—¡Qué grande es el río Ebro!', t1: '—¡Qué' },
+            { e: '—¡Lo hemos conseguido!', t1: '—¡Lo' },
+            { e: '—¡Qué ricas están las fresas!', t1: '—¡Qué' },
+            { e: '—¡Cuánto hemos aprendido hoy!', t1: '—¡Cuánto' },
+            { e: '—¡Ya llegó el autobús!', t1: '—¡Ya' }
+          ], rng);
+          const verb = pickOne(['—exclamó', '—gritó', '—celebró'], rng);
+          const spk = pickOne(['Hugo', 'Vera', 'Nora', 'Lucas', 'Marta', 'el abuelo', 'la abuela'], rng);
+          return { chunks: [ex.e, `${verb} ${spk}.`], targets: [ex.t1, verb] };
+        }
+      },
+      {
+        w: 5,
+        fn: rng => {
+          const st = pickOne([
+            { s: '—Traigo fresas del huerto', t1: '—Traigo' },
+            { s: '—Mañana iremos a Zaragoza', t1: '—Mañana' },
+            { s: '—Ya tengo lista la mochila', t1: '—Ya' },
+            { s: '—He encontrado un trébol en el patio', t1: '—He' },
+            { s: '—Hoy leeremos un cuento nuevo', t1: '—Hoy' },
+            { s: '—El tren pasa junto al río Jalón', t1: '—El' }
+          ], rng);
+          const verb = pickOne(['—anunció', '—explicó', '—comentó', '—respondió'], rng);
+          const spk = pickOne(['el abuelo', 'la maestra', 'Vera', 'Hugo', 'Nora', 'Lucas'], rng);
+          return { chunks: [st.s, `${verb} ${spk}.`], targets: [st.t1, verb] };
+        }
+      },
+      {
+        w: 5,
+        fn: rng => {
+          const pair = pickOne([
+            { p1: '—Abre el libro', t1: '—Abre', p2: 'y busca el mapa.' },
+            { p1: '—Coge tu cuaderno', t1: '—Coge', p2: 'y escribe la fecha.' },
+            { p1: '—Ponte el abrigo', t1: '—Ponte', p2: 'porque hace frío fuera.' },
+            { p1: '—Escucha con calma', t1: '—Escucha', p2: 'y revisa las tildes.' },
+            { p1: '—Guarda la brújula', t1: '—Guarda', p2: 'antes de salir al patio.' },
+            { p1: '—Riega las flores', t1: '—Riega', p2: 'antes de volver a clase.' }
+          ], rng);
+          const verb = pickOne(['—dijo', '—indicó', '—pidió', '—recordó'], rng);
+          const spk = pickOne(['Nora', 'Vera', 'Hugo', 'Lucas', 'Marta'], rng);
+          return { chunks: [pair.p1, `${verb} ${spk}—`, pair.p2], targets: [pair.t1, verb, `${spk}—`] };
+        }
+      }
+    ]
+  };
+
+  function generateRuleSentence(rule, rng = Math.random) {
+    const ruleObj = typeof rule === 'string'
+      ? RULE_SETS.find(r => r.id === rule)
+      : rule;
+    if (!ruleObj) {
+      throw new Error(`Unknown dictation rule: ${String(rule)}`);
+    }
+    const builders = RULE_GENERATORS[ruleObj.id];
+    if (Array.isArray(builders) && builders.length) {
+      const built = pickWeighted(builders, rng);
+      return buildGeneratedItem(ruleObj.id, built.chunks, built.targets, built.focusWord);
+    }
+    const fallback = pickOne(ruleObj.sentences, rng);
+    return buildGeneratedItem(ruleObj.id, fallback.chunks, fallback.targets, fallback.targets[0]);
+  }
+
   function generateSession(levelKey, ruleId = 'mix', count = 6, rng = Math.random) {
     const levelRules = getRulesForLevel(levelKey);
     if (!levelRules.length) return [];
 
-    let pool = [];
-    if (ruleId === 'mix' || !ruleId) {
-      const shuffledRules = shuffleArray(levelRules, rng);
-      const picked = [];
-      let roundIdx = 0;
-      while (picked.length < count && roundIdx < 8) {
-        for (const rule of shuffledRules) {
-          if (picked.length >= count) break;
-          const sents = shuffleArray(rule.sentences, rng);
-          const candidate = sents.find(s => !picked.some(p => p.id === s.id));
-          if (candidate) {
-            picked.push({
-              ...candidate,
-              ruleId: rule.id,
-              ruleTitle: rule.title,
-              ruleBadge: rule.badge,
-              shortRule: rule.shortRule,
-              punctuationRule: !!rule.punctuationRule,
-              level: rule.level
-            });
-          }
+    const usedTexts = new Set();
+    const wrapItem = (rule, raw) => ({
+      ...raw,
+      ruleId: rule.id,
+      ruleTitle: rule.title,
+      ruleBadge: rule.badge,
+      shortRule: rule.shortRule,
+      punctuationRule: !!rule.punctuationRule,
+      level: rule.level
+    });
+
+    const drawFreshForRule = rule => {
+      for (let tries = 0; tries < 40; tries++) {
+        const cand = generateRuleSentence(rule, rng);
+        if (cand && !usedTexts.has(cand.text)) {
+          usedTexts.add(cand.text);
+          return wrapItem(rule, cand);
         }
-        roundIdx++;
       }
-      pool = picked;
+      const staticFallback = shuffleArray(rule.sentences, rng).find(s => !usedTexts.has(s.text));
+      if (staticFallback) {
+        usedTexts.add(staticFallback.text);
+        return wrapItem(rule, { ...staticFallback, focusWord: staticFallback.targets[0] || '' });
+      }
+      return wrapItem(rule, generateRuleSentence(rule, rng));
+    };
+
+    const pool = [];
+    if (ruleId === 'mix' || !ruleId) {
+      let shuffledRules = shuffleArray(levelRules, rng);
+      let idx = 0;
+      while (pool.length < count) {
+        const rule = shuffledRules[idx % shuffledRules.length];
+        pool.push(drawFreshForRule(rule));
+        idx++;
+        if (idx % shuffledRules.length === 0) {
+          shuffledRules = shuffleArray(levelRules, rng);
+        }
+      }
     } else {
       const rule = levelRules.find(r => r.id === ruleId) || levelRules[0];
-      const base = shuffleArray(rule.sentences, rng).map(s => ({
-        ...s,
-        ruleId: rule.id,
-        ruleTitle: rule.title,
-        ruleBadge: rule.badge,
-        shortRule: rule.shortRule,
-        punctuationRule: !!rule.punctuationRule,
-        level: rule.level
-      }));
-      pool = base.slice(0, Math.min(count, base.length));
-      // If user asks for more sentences than the rule has, top up cleanly with other rules from the same level
-      if (pool.length < count) {
-        const extras = [];
-        for (const other of shuffleArray(levelRules.filter(r => r.id !== rule.id), rng)) {
-          for (const s of other.sentences) {
-            extras.push({
-              ...s,
-              ruleId: other.id,
-              ruleTitle: other.title,
-              ruleBadge: other.badge,
-              shortRule: other.shortRule,
-              punctuationRule: !!other.punctuationRule,
-              level: other.level
-            });
-          }
-        }
-        pool = pool.concat(shuffleArray(extras, rng).slice(0, count - pool.length));
+      for (let i = 0; i < count; i++) {
+        pool.push(drawFreshForRule(rule));
       }
     }
 

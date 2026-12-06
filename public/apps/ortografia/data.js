@@ -104,7 +104,31 @@ const LETTERS=[
 {word:'lápiz',pre:'lápi',suf:'',ans:'z',opts:['d','z'],group:'dz',sentence:'Escribo el título con un ____ azul.',rule:'Se escribe -z al final porque su plural termina en -ces («lápices»).'},
 {word:'nariz',pre:'nari',suf:'',ans:'z',opts:['d','z'],group:'dz',sentence:'El frío del invierno me puso roja la ____.',rule:'Se escribe -z al final porque su plural termina en -ces («narices»).'},
 {word:'luz',pre:'lu',suf:'',ans:'z',opts:['d','z'],group:'dz',sentence:'Abrimos la persiana para que entre la ____.',rule:'Se escribe -z al final porque su plural termina en -ces («luces»).'},
-{word:'paz',pre:'pa',suf:'',ans:'z',opts:['d','z'],group:'dz',sentence:'Celebramos el día de la ____ en el patio.',rule:'Se escribe -z al final porque su plural termina en -ces («paces»).'}
+{word:'paz',pre:'pa',suf:'',ans:'z',opts:['d','z'],group:'dz',sentence:'Celebramos el día de la ____ en el patio.',rule:'Se escribe -z al final porque su plural termina en -ces («paces»).'},
+{word:'responsabilidad',pre:'responsa',suf:'ilidad',ans:'b',opts:['b','v'],group:'bv',sentence:'Cuidar las plantas es una gran ____.',rule:'Las palabras terminadas en -bilidad se escriben con b.'},
+{word:'paseaba',pre:'pasea',suf:'a',ans:'b',opts:['b','v'],group:'bv',sentence:'El abuelo ____ tranquilo por la plaza.',rule:'Las formas del pretérito imperfecto en -aba se escriben con b.'},
+{word:'conversar',pre:'con',suf:'ersar',ans:'v',opts:['b','v'],group:'bv',sentence:'Nos gusta ____ sobre los cuentos leídos.',rule:'Después de n siempre se escribe v.'},
+{word:'octavo',pre:'octa',suf:'o',ans:'v',opts:['b','v'],group:'bv',sentence:'Terminó la carrera en ____ lugar.',rule:'Los adjetivos terminados en -avo/-ava se escriben con v.'},
+{word:'burlarse',pre:'',suf:'urlarse',ans:'b',opts:['b','v'],group:'bv',sentence:'En clase nunca debemos ____ de nadie.',rule:'Las palabras que empiezan por bur- se escriben con b.'},
+{word:'creativo',pre:'creati',suf:'o',ans:'v',opts:['b','v'],group:'bv',sentence:'Han diseñado un mural muy ____.',rule:'Los adjetivos terminados en -ivo/-iva se escriben con v.'},
+{word:'geometría',pre:'',suf:'eometría',ans:'g',opts:['g','j'],group:'gj',sentence:'Hoy medimos polígonos en clase de ____.',rule:'Las palabras que empiezan por geo- se escriben con g.'},
+{word:'recoger',pre:'reco',suf:'er',ans:'g',opts:['g','j'],group:'gj',sentence:'Al terminar vamos a ____ los lápices.',rule:'Los verbos terminados en -ger se escriben con g (salvo tejer y crujir).'},
+{word:'corregir',pre:'corre',suf:'ir',ans:'g',opts:['g','j'],group:'gj',sentence:'Conviene ____ las faltas antes de entregar.',rule:'Los verbos terminados en -gir se escriben con g (salvo crujir).'},
+{word:'mensajería',pre:'mensa',suf:'ería',ans:'j',opts:['g','j'],group:'gj',sentence:'El paquete llegó por ____ esta mañana.',rule:'Las palabras terminadas en -jería se escriben con j.'},
+{word:'garaje',pre:'gara',suf:'e',ans:'j',opts:['g','j'],group:'gj',sentence:'Guardamos las bicicletas dentro del ____.',rule:'Las palabras terminadas en -aje se escriben con j.'},
+{word:'coraje',pre:'cora',suf:'e',ans:'j',opts:['g','j'],group:'gj',sentence:'La protagonista mostró mucho ____ en la historia.',rule:'Las palabras terminadas en -aje se escriben con j.'},
+{word:'almohada',pre:'almo',suf:'ada',ans:'h',opts:['h','∅'],group:'h',sentence:'Apoyó la cabeza en la ____ blanda.',rule:'«Almohada» lleva h intercalada entre vocales.'},
+{word:'ahorrar',pre:'a',suf:'orrar',ans:'h',opts:['h','∅'],group:'h',sentence:'Intenta ____ unas monedas en su hucha.',rule:'«Ahorrar» lleva h intercalada entre vocales.'},
+{word:'húmedo',pre:'',suf:'úmedo',ans:'h',opts:['h','∅'],group:'h',sentence:'El suelo del patio estaba ____ tras la lluvia.',rule:'Las palabras que empiezan por hum- seguido de vocal se escriben con h.'},
+{word:'orilla',pre:'',suf:'orilla',ans:'∅',opts:['h','∅'],group:'h',sentence:'Caminamos junto a la ____ del río Ebro.',rule:'«Orilla» no lleva h inicial.'},
+{word:'enriquecer',pre:'en',suf:'iquecer',ans:'r',opts:['r','rr'],group:'rr',sentence:'Leer ayuda a ____ nuestro vocabulario.',rule:'Después de n se escribe una sola r aunque suene fuerte.'},
+{word:'guitarra',pre:'guita',suf:'a',ans:'rr',opts:['r','rr'],group:'rr',sentence:'En música escuchamos el sonido de la ____.',rule:'Se escribe rr para el sonido fuerte entre dos vocales.'},
+{word:'anillo',pre:'ani',suf:'o',ans:'ll',opts:['ll','y'],group:'lly',sentence:'Encontró un pequeño ____ dorado en el cajón.',rule:'Las palabras terminadas en -illo/-illa se escriben con ll.'},
+{word:'trayecto',pre:'tra',suf:'ecto',ans:'y',opts:['ll','y'],group:'lly',sentence:'El ____ en autobús duró cuarenta minutos.',rule:'La sílaba -yec- siempre se escribe con y.'},
+{word:'salud',pre:'salu',suf:'',ans:'d',opts:['d','z'],group:'dz',sentence:'Comer fruta y caminar cuida nuestra ____.',rule:'«Salud» se escribe con -d final (saludable).'},
+{word:'verdad',pre:'verda',suf:'',ans:'d',opts:['d','z'],group:'dz',sentence:'Siempre es mejor contar la ____.',rule:'Se escribe -d al final porque su plural es «verdades».'},
+{word:'disfraz',pre:'disfra',suf:'',ans:'z',opts:['d','z'],group:'dz',sentence:'Preparó un ____ de astronauta para carnaval.',rule:'Se escribe -z al final porque su plural termina en -ces («disfraces»).'},
+{word:'avestruz',pre:'avestru',suf:'',ans:'z',opts:['d','z'],group:'dz',sentence:'El ____ es un ave que corre muy rápido.',rule:'Se escribe -z al final porque su plural termina en -ces («avestruces»).'}
 ];
 const SIGNS=[
 {id:'s1',group:'interrog',prompt:'¿Qué signos necesita esta oración?',before:'',middle:'A qué hora sale el autobús para Zaragoza',after:'',ans:'¿ ... ?',opts:['¿ ... ?','¡ ... !','.'],full:'¿A qué hora sale el autobús para Zaragoza?',rule:'Usamos signos de interrogación (¿ ?) al principio y al final de una pregunta.'},
@@ -124,5 +148,104 @@ const SIGNS=[
 {id:'s15',group:'raya',prompt:'¿Qué signo introduce la respuesta en el diálogo?',before:'',middle:'___',after:'Claro que sí, llevo la pelota —respondió Hugo.',ans:'—',opts:['—',',','.'],full:'—Claro que sí, llevo la pelota —respondió Hugo.',rule:'La raya (—) marca el inicio de lo que dice cada personaje en un diálogo.'},
 {id:'s16',group:'raya',prompt:'¿Qué signo separa la aclaración del narrador?',before:'—Mira qué nube tan grande ',middle:'___',after:'señaló Vera.',ans:'—',opts:['—',':','?'],full:'—Mira qué nube tan grande —señaló Vera.',rule:'Se escribe una raya (—) delante de la aclaración del narrador («—señaló Vera»).'}
 ];
+
+// Generadores procedurales para multiplicar las variantes realistas en Mayúsculas y Signos
+function _pick(arr){return arr[Math.floor(Math.random()*arr.length)];}
+function _pickMany(arr,n){const c=[...arr];for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];}return c.slice(0,n);}
+
+const _NAMES=['Vera','Hugo','Nora','Lucía','Mateo','Sofía','Leo','Martina','Clara','Daniel'];
+const _PLACES=['Zaragoza','Huesca','Teruel','Alhama','Calatayud','Madrid','Barcelona','Monzón'];
+const _DAYS=['lunes','martes','miércoles','jueves','viernes','sábado','domingo'];
+const _MONTHS=['enero','febrero','marzo','abril','mayo','junio','octubre','noviembre'];
+const _PETS=['Toby','Nube','Copito','Chispa','Luna','Bimba'];
+
+function generateCapsDynamic(count=12){
+  const out=[], seen=new Set();
+  const templates=[
+    ()=>{const a=_pick(_NAMES),c=_pick(_PLACES),d=_pick(_DAYS);return {level:'sentence',title:'De viaje',text:`El ${d} ${a} viajará a ${c}. Allí visitará el museo.`};},
+    ()=>{const a=_pick(_NAMES),p=_pick(_PETS),d=_pick(_DAYS);return {level:'sentence',title:'Mi mascota',text:`El perro de ${a} se llama ${p}. Cada ${d} pasean por el parque.`};},
+    ()=>{const [a,b]=_pickMany(_NAMES,2),m=_pick(_MONTHS),c=_pick(_PLACES);return {level:'sentence',title:'Excursión escolar',text:`En ${m} ${a} y ${b} irán a ${c}. Llevarán un mapa de Aragón.`};},
+    ()=>{const [a,b]=_pickMany(_NAMES,2),d=_pick(_DAYS);return {level:'sentence',title:'En la biblioteca',text:`El ${d} ${a} eligió un libro en la biblioteca. Su amiga ${b} leyó un cuento.`};},
+    ()=>{const a=_pick(_NAMES),c=_pick(_PLACES),m=_pick(_MONTHS);return {level:'text',title:'Noticias desde Aragón',text:`En ${m} ${a} visitó ${c} con su familia. Pasearon por la plaza y entraron en una librería.\n\nAl volver al colegio enseñó sus fotos. Su maestra Rosa preparó un mural con ellas.`};}
+  ];
+  let guard=0;
+  while(out.length<count && guard<80){
+    guard++;
+    const item=_pick(templates)();
+    if(!seen.has(item.text)){seen.add(item.text);out.push(item);}
+  }
+  return out;
+}
+
+function generateSignsDynamic(group='all', count=18){
+  const listPools=[
+    {intro:'En la mochila llevo',items:['cuaderno','estuche','regla','goma','lápiz','carpeta','agua','agenda']},
+    {intro:'Compramos varias frutas',items:['manzana','plátano','pera','naranja','fresa','melón','uva','sandía']},
+    {intro:'En el bosque vimos',items:['ardillas','ciervos','zorros','búhos','águilas','conejos','erizos','abejas']},
+    {intro:'Pintamos el mural con',items:['rojo','azul','verde','amarillo','naranja','morado','blanco','negro']},
+    {intro:'En el patio jugamos a',items:['baloncesto','fútbol','comba','escondite','relevos','pañuelo','bolos']}
+  ];
+  const greetings=['Querido abuelo','Querida abuela','Querida Nora','Querido Hugo','Estimada maestra','Hola Vera'];
+  const qLines=[
+    ()=>`A qué hora sale el autobús hacia ${_pick(_PLACES)}`,
+    ()=>`Dónde ha dejado ${_pick(_NAMES)} su cuaderno de dibujo`,
+    ()=>`Cuántos libros hemos leído en ${_pick(_MONTHS)}`,
+    ()=>`Quieres venir con ${_pick(_NAMES)} a la biblioteca`,
+    ()=>`Qué cuentos nuevos han llegado al colegio`
+  ];
+  const exLines=[
+    ()=>`Qué dibujo tan bonito ha pintado ${_pick(_NAMES)}`,
+    ()=>`Menuda sorpresa nos esperaba en ${_pick(_PLACES)}`,
+    ()=>`Qué rápido habéis resuelto el reto de hoy`,
+    ()=>`Cuánto ha crecido el huerto en ${_pick(_MONTHS)}`,
+    ()=>`Enhorabuena, qué gran trabajo en equipo`
+  ];
+  const stLines=[
+    ()=>`El próximo ${_pick(_DAYS)} iremos de paseo por el parque`,
+    ()=>`${_pick(_NAMES)} ha preparado una lectura sobre el río Ebro`,
+    ()=>`En ${_pick(_MONTHS)} celebraremos la semana del libro`,
+    ()=>`La bicicleta de ${_pick(_NAMES)} tiene ruedas nuevas`
+  ];
+  const dlgLines=[
+    {say:'¿Me prestas la regla un momento?',verb:'preguntó'},
+    {say:'Claro, tómala cuando quieras',verb:'respondió'},
+    {say:'¡Mira qué arcoíris sobre el patio!',verb:'exclamó'},
+    {say:'Hoy toca taller de cuentos en la biblioteca',verb:'anunció'},
+    {say:'Guarda bien el mapa en la mochila',verb:'recordó'}
+  ];
+
+  const builders={
+    interrog:[
+      ()=>{const mid=_pick(qLines)();return {id:'sg-q',group:'interrog',prompt:'¿Qué signos necesita esta oración?',before:'',middle:mid,after:'',ans:'¿ ... ?',opts:['¿ ... ?','¡ ... !','.'],full:`¿${mid}?`,rule:'Usamos signos de interrogación (¿ ?) al principio y al final de una pregunta.'};},
+      ()=>{const mid=_pick(exLines)();return {id:'sg-e',group:'interrog',prompt:'¿Qué signos necesita esta oración?',before:'',middle:mid,after:'',ans:'¡ ... !',opts:['¿ ... ?','¡ ... !','.'],full:`¡${mid}!`,rule:'Usamos signos de exclamación (¡ !) al principio y al final para expresar sorpresa o alegría.'};},
+      ()=>{const mid=_pick(stLines)();return {id:'sg-p',group:'interrog',prompt:'¿Qué signo cierra esta oración?',before:'',middle:mid,after:'',ans:'.',opts:['¿ ... ?','¡ ... !','.'],full:`${mid}.`,rule:'Esta oración solo informa de un hecho: termina con un punto.'};}
+    ],
+    coma:[
+      ()=>{const p=_pick(listPools);const [a,b,c,d]=_pickMany(p.items,4);const pos=Math.random()<0.5?1:2;
+        if(pos===1) return {id:'sg-c1',group:'coma',prompt:'Elige el signo que falta en la enumeración.',before:`${p.intro} ${a}`,middle:'___',after:` ${b}, ${c} y ${d}.`,ans:',',opts:[',',':','.'],full:`${p.intro} ${a}, ${b}, ${c} y ${d}.`,rule:'La coma (,) separa los elementos de una enumeración, salvo antes de la conjunción «y».'};
+        return {id:'sg-c2',group:'coma',prompt:'Elige el signo que falta en la lista.',before:`${p.intro} ${a}, ${b}`,middle:'___',after:` ${c} y ${d}.`,ans:',',opts:[',',':','!'],full:`${p.intro} ${a}, ${b}, ${c} y ${d}.`,rule:'La coma (,) separa los elementos de una enumeración.'};
+      },
+      ()=>{const p=_pick(listPools);const [a,b,c]=_pickMany(p.items,3);return {id:'sg-dp1',group:'coma',prompt:'Elige el signo que falta antes de anunciar la lista.',before:p.intro,middle:'___',after:` ${a}, ${b} y ${c}.`,ans:':',opts:[',',':','¿'],full:`${p.intro}: ${a}, ${b} y ${c}.`,rule:'Se escriben dos puntos (:) antes de anunciar una enumeración.'};},
+      ()=>{const g=_pick(greetings),pl=_pick(_PLACES);return {id:'sg-dp2',group:'coma',prompt:'Elige el signo que falta tras el saludo de la carta.',before:g,middle:'___',after:` te escribo desde ${pl}.`,ans:':',opts:[',',':','?'],full:`${g}: te escribo desde ${pl}.`,rule:'Después del saludo de una carta o correo se escriben dos puntos (:).'};}
+    ],
+    raya:[
+      ()=>{const d=_pick(dlgLines),n=_pick(_NAMES);return {id:'sg-r1',group:'raya',prompt:'¿Qué signo inicia la intervención de un personaje?',before:'',middle:'___',after:`${d.say} —${d.verb} ${n}.`,ans:'—',opts:['—',':',','],full:`—${d.say} —${d.verb} ${n}.`,rule:'En los diálogos, cada intervención de un personaje empieza con una raya (—).'};},
+      ()=>{const d=_pick(dlgLines),n=_pick(_NAMES);return {id:'sg-r2',group:'raya',prompt:'¿Qué signo separa la aclaración del narrador?',before:`—${d.say} `,middle:'___',after:`${d.verb} ${n}.`,ans:'—',opts:['—',':','?'],full:`—${d.say} —${d.verb} ${n}.`,rule:'Se escribe una raya (—) delante de la aclaración del narrador.'};},
+      ()=>{const d=_pick(dlgLines),n=_pick(_NAMES);return {id:'sg-r3',group:'raya',prompt:'¿Qué signo anuncia las palabras exactas del personaje?',before:`${n} dijo en voz alta`,middle:'___',after:` «${d.say}».`,ans:':',opts:['—',':',','],full:`${n} dijo en voz alta: «${d.say}».`,rule:'Se escriben dos puntos (:) antes de reproducir las palabras textuales de alguien.'};}
+    ]
+  };
+
+  const groups=group==='all'?['interrog','coma','raya']:[group];
+  const out=[], seen=new Set();
+  let guard=0;
+  while(out.length<count && guard<120){
+    guard++;
+    const g=groups[out.length%groups.length];
+    const item=_pick(builders[g])();
+    if(!seen.has(item.full)){seen.add(item.full);out.push(item);}
+  }
+  return out;
+}
+
 
 

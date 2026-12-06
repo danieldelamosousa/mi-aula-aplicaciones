@@ -2435,16 +2435,299 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
 
     /* ---------- 5. COMPLEJA, COMPARAR Y ESTIMAR ---------- */
-    const EASY_UNIT_BANK = [
-      { q: '¿Qué unidad usarías para medir el largo de un lápiz?', ans: 'cm', opts: ['cm', 'm', 'km'], hint: 'Un lápiz cabe en tu estuche: es mucho más pequeño que 1 metro.', sol: 'Un lápiz mide unos 15 cm (centímetros).' },
-      { q: '¿Qué unidad usarías para medir la altura de una puerta?', ans: 'm', opts: ['cm', 'm', 'km'], hint: 'Una puerta mide más o menos como una persona adulta alta.', sol: 'La altura de una puerta se mide en metros (unos 2 m).' },
-      { q: '¿Qué unidad usarías para medir la distancia entre dos ciudades?', ans: 'km', opts: ['cm', 'm', 'km'], hint: 'Las carreteras miden distancias muy largas.', sol: 'Las distancias largas se miden en kilómetros (km).' },
-      { q: '¿Qué unidad usarías para medir el peso de una sandía?', ans: 'kg', opts: ['g', 'kg', 'ml'], hint: 'Una sandía pesa bastante; es una medida de masa grande.', sol: 'Una sandía pesa varios kilogramos (kg).' },
-      { q: '¿Qué unidad usarías para medir el peso de una fresa?', ans: 'g', opts: ['g', 'kg', 'l'], hint: 'Una fresa pesa muy poquito; pesa mucho menos de 1 kilo.', sol: 'El peso de una fresa se mide en gramos (g).' },
-      { q: '¿Qué unidad usarías para medir el agua de una botella grande?', ans: 'l', opts: ['ml', 'l', 'kg'], hint: 'El agua mide capacidad y una botella grande llena varios vasos.', sol: 'Una botella grande se mide en litros (l).' },
-      { q: '¿Qué unidad usarías para medir el jarabe de una cucharadita?', ans: 'ml', opts: ['ml', 'l', 'm'], hint: 'En una cucharadita cabe una cantidad muy pequeña de líquido.', sol: 'Una cucharadita de jarabe se mide en mililitros (ml).' },
-      { q: '¿Qué unidad usarías para medir el peso de una mochila llena de libros?', ans: 'kg', opts: ['g', 'kg', 'cm'], hint: 'Una mochila llena pesa varios kilos.', sol: 'El peso de una mochila llena se mide en kilogramos (kg).' },
-      { q: '¿Qué unidad usarías para medir el ancho de un cuaderno?', ans: 'cm', opts: ['cm', 'm', 'km'], hint: 'Un cuaderno se mide fácilmente con la regla del estuche.', sol: 'El ancho de un cuaderno se mide en centímetros (cm).' }
+    const UNIT_FULL_LABELS = {
+      mm: '(milímetros)',
+      cm: '(centímetros)',
+      m: '(metros)',
+      km: '(kilómetros)',
+      g: '(gramos)',
+      kg: '(kilogramos)',
+      ml: '(mililitros)',
+      l: '(litros)'
+    };
+
+    function pickStepped(min, max, step) {
+      const steps = Math.floor((max - min) / step);
+      return min + randInt(0, Math.max(0, steps)) * step;
+    }
+
+    const REALISTIC_OBJECTS = [
+      // Longitud
+      {
+        fam: 'longitud', name: 'un lápiz', attr: 'el largo de un lápiz', verb: 'mide',
+        unit: 'cm', min: 14, max: 19, step: 1, baseFactor: 10,
+        unitOpts: ['cm', 'm', 'km'],
+        hint: 'Un lápiz cabe en tu estuche: mide unos 15–19 centímetros.',
+        big: { unit: 'm', min: 14, max: 19, step: 1, why: 'un lápiz mide unos centímetros, nunca tantos metros como un edificio' },
+        small: { unit: 'mm', min: 2, max: 5, step: 1, why: 'unos pocos milímetros es más pequeño que una hormiga' }
+      },
+      {
+        fam: 'longitud', name: 'una goma de borrar', attr: 'el largo de una goma de borrar', verb: 'mide',
+        unit: 'cm', min: 3, max: 6, step: 1, baseFactor: 10,
+        unitOpts: ['cm', 'm', 'km'],
+        hint: 'Una goma de borrar cabe entre dos dedos: mide pocos centímetros.',
+        big: { unit: 'm', min: 3, max: 6, step: 1, why: 'varios metros es el largo de un coche entero, no de una goma' },
+        small: { unit: 'mm', min: 2, max: 4, step: 1, why: 'unos pocos milímetros sería tan diminuto como un grano de arroz' }
+      },
+      {
+        fam: 'longitud', name: 'un cuaderno', attr: 'el largo de un cuaderno', verb: 'mide',
+        unit: 'cm', min: 21, max: 30, step: 1, baseFactor: 10,
+        unitOpts: ['cm', 'm', 'km'],
+        hint: 'Un cuaderno escolar se mide con una regla de 30 centímetros.',
+        big: { unit: 'm', min: 20, max: 30, step: 2, why: 'más de 20 metros es casi tan largo como una piscina' },
+        small: { unit: 'mm', min: 4, max: 9, step: 1, why: 'menos de 1 centímetro sería diminuto para un cuaderno' }
+      },
+      {
+        fam: 'longitud', name: 'un plátano', attr: 'el largo de un plátano', verb: 'mide',
+        unit: 'cm', min: 15, max: 22, step: 1, baseFactor: 10,
+        unitOpts: ['cm', 'm', 'km'],
+        hint: 'Un plátano mide más o menos como un lápiz largo (en centímetros).',
+        big: { unit: 'm', min: 12, max: 20, step: 2, why: 'un plátano no mide tantos metros como un autobús' },
+        small: { unit: 'mm', min: 3, max: 6, step: 1, why: 'unos pocos milímetros es el tamaño de una hormiga' }
+      },
+      {
+        fam: 'longitud', name: 'una mesa de clase', attr: 'el largo de una mesa de clase', verb: 'mide',
+        unit: 'cm', min: 65, max: 120, step: 5, baseFactor: 10,
+        unitOpts: ['cm', 'km', 'mm'],
+        hint: 'Una mesa escolar mide alrededor de 1 metro (entre 65 y 120 cm).',
+        big: { unit: 'km', min: 2, max: 6, step: 1, why: 'varios kilómetros es la distancia entre dos pueblos' },
+        small: { unit: 'mm', min: 6, max: 12, step: 2, why: 'unos pocos milímetros es más pequeño que una uña' }
+      },
+      {
+        fam: 'longitud', name: 'una puerta de clase', attr: 'la altura de una puerta de clase', verb: 'mide',
+        unit: 'm', min: 2, max: 2, step: 1, baseFactor: 1000,
+        unitOpts: ['cm', 'm', 'km'],
+        hint: 'Una puerta es un poco más alta que una persona adulta: unos 2 metros.',
+        big: { unit: 'm', min: 25, max: 45, step: 5, why: 'más de 25 metros sería tan alto como un edificio de 8 pisos' },
+        small: { unit: 'cm', min: 15, max: 25, step: 5, why: 'unos 20 centímetros es el tamaño de un lápiz, no de una puerta' }
+      },
+      {
+        fam: 'longitud', name: 'una pizarra de clase', attr: 'el ancho de una pizarra de clase', verb: 'mide',
+        unit: 'm', min: 2, max: 4, step: 1, baseFactor: 1000,
+        unitOpts: ['cm', 'm', 'km'],
+        hint: 'Una pizarra grande ocupa varios metros de pared.',
+        big: { unit: 'km', min: 2, max: 4, step: 1, why: 'los kilómetros miden carreteras, no paredes de clase' },
+        small: { unit: 'cm', min: 3, max: 6, step: 1, why: 'unos pocos centímetros es el tamaño de una goma de borrar' }
+      },
+      {
+        fam: 'longitud', name: 'un coche', attr: 'el largo de un coche', verb: 'mide',
+        unit: 'm', min: 4, max: 5, step: 1, baseFactor: 1000,
+        unitOpts: ['cm', 'm', 'km'],
+        hint: 'Un coche normal mide unos 4 o 5 metros de largo.',
+        big: { unit: 'km', min: 4, max: 6, step: 1, why: 'varios kilómetros sería un coche gigante como una carretera' },
+        small: { unit: 'cm', min: 4, max: 8, step: 1, why: 'unos pocos centímetros sería un cochecito de juguete' }
+      },
+      {
+        fam: 'longitud', name: 'un autobús', attr: 'el largo de un autobús', verb: 'mide',
+        unit: 'm', min: 10, max: 14, step: 1, baseFactor: 1000,
+        unitOpts: ['cm', 'm', 'km'],
+        hint: 'Un autobús mide como dos o tres coches seguidos (unos 10–14 metros).',
+        big: { unit: 'km', min: 10, max: 14, step: 1, why: '10 kilómetros es una distancia enorme de carretera' },
+        small: { unit: 'cm', min: 10, max: 16, step: 2, why: 'unos 12 centímetros cabe en tu estuche' }
+      },
+      {
+        fam: 'longitud', name: 'un patio de colegio', attr: 'el largo de un patio de colegio', verb: 'mide',
+        unit: 'm', min: 25, max: 60, step: 5, baseFactor: 1000,
+        unitOpts: ['cm', 'm', 'km'],
+        hint: 'Un patio de colegio se mide en decenas de metros.',
+        big: { unit: 'km', min: 25, max: 50, step: 5, why: 'decenas de kilómetros es un viaje en coche por carretera' },
+        small: { unit: 'cm', min: 25, max: 50, step: 5, why: 'unos 30 centímetros mide solo una regla escolar' }
+      },
+      {
+        fam: 'longitud', name: 'una piscina', attr: 'el largo de una piscina deportiva', verb: 'mide',
+        unit: 'm', min: 20, max: 50, step: 5, baseFactor: 1000,
+        unitOpts: ['cm', 'm', 'km'],
+        hint: 'Las piscinas suelen medir 25 o 50 metros de largo.',
+        big: { unit: 'km', min: 20, max: 50, step: 5, why: 'varios kilómetros es demasiado grande para una piscina' },
+        small: { unit: 'cm', min: 20, max: 50, step: 5, why: 'unos centímetros no dan ni para meter un pie' }
+      },
+      {
+        fam: 'longitud', name: 'una hormiga', attr: 'el largo de una hormiga', verb: 'mide',
+        unit: 'mm', min: 3, max: 8, step: 1, baseFactor: 1,
+        unitOpts: ['mm', 'm', 'km'],
+        hint: 'Una hormiga es diminuta: mide menos de 1 centímetro (milímetros).',
+        big: { unit: 'm', min: 3, max: 8, step: 1, why: 'una hormiga es diminuta; mide milímetros, no metros' },
+        small: null
+      },
+      {
+        fam: 'longitud', name: 'la distancia entre dos ciudades', attr: 'la distancia entre dos ciudades', verb: 'es de',
+        unit: 'km', min: 15, max: 90, step: 5, baseFactor: 1000000,
+        unitOpts: ['cm', 'm', 'km'],
+        hint: 'Las distancias por carretera entre ciudades se miden en kilómetros.',
+        big: null,
+        small: { unit: 'cm', min: 15, max: 80, step: 5, why: 'unos pocos centímetros es menos de un paso' }
+      },
+      // Masa
+      {
+        fam: 'masa', name: 'una fresa', attr: 'el peso de una fresa', verb: 'pesa',
+        unit: 'g', min: 12, max: 25, step: 1, baseFactor: 1,
+        unitOpts: ['g', 'kg', 'l'],
+        hint: 'Una fresa pesa muy poquito, mucho menos de 1 kilo: se mide en gramos.',
+        big: { unit: 'kg', min: 12, max: 25, step: 1, why: 'más de 10 kilos pesa una maleta llena, no una fresa' },
+        small: null
+      },
+      {
+        fam: 'masa', name: 'una goma de borrar', attr: 'el peso de una goma de borrar', verb: 'pesa',
+        unit: 'g', min: 15, max: 35, step: 5, baseFactor: 1,
+        unitOpts: ['g', 'kg', 'ml'],
+        hint: 'Una goma de borrar es muy ligera: pesa pocos gramos.',
+        big: { unit: 'kg', min: 15, max: 35, step: 5, why: 'más de 15 kilos pesa un perro mediano, no una goma' },
+        small: null
+      },
+      {
+        fam: 'masa', name: 'una manzana', attr: 'el peso de una manzana', verb: 'pesa',
+        unit: 'g', min: 140, max: 220, step: 10, baseFactor: 1,
+        unitOpts: ['g', 'kg', 'cm'],
+        hint: 'Unas 5 o 6 manzanas pesan 1 kilo, así que una sola pesa unos gramos.',
+        big: { unit: 'kg', min: 15, max: 25, step: 5, why: 'una manzana pesa gramos, nunca decenas de kilos' },
+        small: { unit: 'g', min: 1, max: 3, step: 1, why: '1 o 2 gramos es lo que pesa un clip, no una manzana' }
+      },
+      {
+        fam: 'masa', name: 'un plátano', attr: 'el peso de un plátano', verb: 'pesa',
+        unit: 'g', min: 110, max: 170, step: 10, baseFactor: 1,
+        unitOpts: ['g', 'kg', 'l'],
+        hint: 'Un plátano pesa bastante menos de 1 kilo (entre 110 y 170 gramos).',
+        big: { unit: 'kg', min: 10, max: 20, step: 2, why: 'un plátano pesa gramos, no más de 10 kilogramos' },
+        small: { unit: 'g', min: 1, max: 3, step: 1, why: 'unos 2 gramos es demasiado poco para una fruta entera' }
+      },
+      {
+        fam: 'masa', name: 'un diccionario grande', attr: 'el peso de un diccionario grande', verb: 'pesa',
+        unit: 'g', min: 800, max: 1400, step: 100, baseFactor: 1,
+        unitOpts: ['g', 'km', 'ml'],
+        hint: 'Un diccionario grueso pesa alrededor de 1 kilo (unos 800–1.400 gramos).',
+        big: { unit: 'kg', min: 50, max: 90, step: 10, why: 'más de 50 kilos pesa una persona adulta, no un libro' },
+        small: { unit: 'g', min: 3, max: 8, step: 1, why: 'unos pocos gramos es lo que pesa una sola hoja de papel' }
+      },
+      {
+        fam: 'masa', name: 'una mochila llena de libros', attr: 'el peso de una mochila llena de libros', verb: 'pesa',
+        unit: 'kg', min: 3, max: 6, step: 1, baseFactor: 1000,
+        unitOpts: ['g', 'kg', 'cm'],
+        hint: 'Una mochila con varios libros pesa unos cuantos kilogramos.',
+        big: { unit: 'kg', min: 120, max: 240, step: 20, why: 'más de 120 kilos nadie podría levantarla a la espalda' },
+        small: { unit: 'g', min: 4, max: 10, step: 2, why: 'unos pocos gramos pesa un lápiz, no una mochila llena' }
+      },
+      {
+        fam: 'masa', name: 'una sandía', attr: 'el peso de una sandía', verb: 'pesa',
+        unit: 'kg', min: 3, max: 7, step: 1, baseFactor: 1000,
+        unitOpts: ['g', 'kg', 'ml'],
+        hint: 'Una sandía entera pesa varios kilogramos.',
+        big: { unit: 'kg', min: 80, max: 140, step: 10, why: 'una sandía no pesa tanto como una moto' },
+        small: { unit: 'g', min: 4, max: 9, step: 1, why: 'menos de 10 gramos pesa una sola cereza, no una sandía' }
+      },
+      {
+        fam: 'masa', name: 'un perro mediano', attr: 'el peso de un perro mediano', verb: 'pesa',
+        unit: 'kg', min: 8, max: 24, step: 2, baseFactor: 1000,
+        unitOpts: ['g', 'kg', 'l'],
+        hint: 'Un perro mediano se pesa en la báscula en kilogramos.',
+        big: { unit: 'kg', min: 400, max: 750, step: 50, why: 'más de 400 kilos pesa un caballo o una vaca, no un perro' },
+        small: { unit: 'g', min: 10, max: 24, step: 2, why: 'unos pocos gramos pesa un ratón pequeño, no un perro' }
+      },
+      {
+        fam: 'masa', name: 'un coche', attr: 'el peso de un coche', verb: 'pesa',
+        unit: 'kg', min: 1100, max: 1600, step: 50, baseFactor: 1000,
+        unitOpts: ['g', 'kg', 'l'],
+        hint: 'Un coche pesa más de mil kilogramos.',
+        big: null,
+        small: { unit: 'g', min: 120, max: 300, step: 20, why: 'unos cientos de gramos es lo que pesa una manzana o un bocadillo' }
+      },
+      {
+        fam: 'masa', name: 'un paquete de arroz', attr: 'el peso de un paquete de arroz', verb: 'pesa',
+        unit: 'kg', min: 1, max: 2, step: 1, baseFactor: 1000,
+        unitOpts: ['g', 'kg', 'm'],
+        hint: 'Los paquetes de arroz del supermercado suelen pesar 1 o 2 kilogramos.',
+        big: { unit: 'kg', min: 45, max: 80, step: 5, why: 'un paquete normal de cocina no pesa tanto como un saco gigante de obra' },
+        small: { unit: 'g', min: 2, max: 6, step: 1, why: 'unos pocos gramos son solo una cucharadita de arroz' }
+      },
+      // Capacidad
+      {
+        fam: 'capacidad', name: 'una cucharadita de jarabe', attr: 'el jarabe de una cucharadita', verb: 'contiene',
+        unit: 'ml', min: 4, max: 8, step: 1, baseFactor: 1,
+        unitOpts: ['ml', 'l', 'm'],
+        hint: 'En una cucharadita cabe muy poco líquido: se mide en mililitros.',
+        big: { unit: 'l', min: 4, max: 8, step: 1, why: 'varios litros llenan una garrafa entera, no una cucharadita' },
+        small: null
+      },
+      {
+        fam: 'capacidad', name: 'un vaso de agua', attr: 'el agua que cabe en un vaso', verb: 'tiene',
+        unit: 'ml', min: 180, max: 250, step: 10, baseFactor: 1,
+        unitOpts: ['ml', 'l', 'kg'],
+        hint: 'Con 1 litro llenas unos 4 o 5 vasos, así que un vaso tiene unos 200 mililitros.',
+        big: { unit: 'l', min: 15, max: 30, step: 5, why: 'más de 15 litros es como un cubo gigante, no un vaso' },
+        small: { unit: 'ml', min: 2, max: 5, step: 1, why: 'unos pocos mililitros son solo unas gotas de cucharita' }
+      },
+      {
+        fam: 'capacidad', name: 'un botellín de agua', attr: 'el agua de un botellín pequeño', verb: 'tiene',
+        unit: 'ml', min: 250, max: 750, step: 50, baseFactor: 1,
+        unitOpts: ['ml', 'l', 'g'],
+        hint: 'Los botellines pequeños tienen menos de 1 litro (entre 250 y 750 ml).',
+        big: { unit: 'l', min: 30, max: 70, step: 10, why: 'decenas de litros no caben en un botellín de mochila' },
+        small: { unit: 'ml', min: 2, max: 6, step: 1, why: 'unos pocos mililitros apenas mojan una cucharilla' }
+      },
+      {
+        fam: 'capacidad', name: 'una botella de agua grande', attr: 'el agua de una botella grande', verb: 'tiene',
+        unit: 'l', min: 1, max: 2, step: 1, baseFactor: 1000,
+        unitOpts: ['ml', 'l', 'kg'],
+        hint: 'Las botellas grandes de supermercado se miden en litros (1 o 2 litros).',
+        big: { unit: 'l', min: 120, max: 240, step: 20, why: 'más de 100 litros llena una bañera entera, no una botella' },
+        small: { unit: 'ml', min: 2, max: 6, step: 1, why: 'unos pocos mililitros es solo una cucharadita' }
+      },
+      {
+        fam: 'capacidad', name: 'una garrafa de agua', attr: 'la capacidad de una garrafa familiar', verb: 'tiene',
+        unit: 'l', min: 5, max: 8, step: 1, baseFactor: 1000,
+        unitOpts: ['ml', 'l', 'kg'],
+        hint: 'Una garrafa familiar guarda varios litros de agua.',
+        big: { unit: 'l', min: 500, max: 900, step: 100, why: 'cientos de litros sería un depósito enorme, no una garrafa' },
+        small: { unit: 'ml', min: 5, max: 12, step: 1, why: 'unos pocos mililitros es solo una cucharada' }
+      },
+      {
+        fam: 'capacidad', name: 'un cubo de fregar', attr: 'el agua que cabe en un cubo de fregar', verb: 'tiene',
+        unit: 'l', min: 8, max: 14, step: 1, baseFactor: 1000,
+        unitOpts: ['ml', 'l', 'm'],
+        hint: 'En un cubo de fregar caben alrededor de 10 litros de agua.',
+        big: { unit: 'l', min: 800, max: 1400, step: 100, why: 'más de 800 litros es una piscina pequeña, no un cubo' },
+        small: { unit: 'ml', min: 8, max: 15, step: 1, why: 'unos 10 mililitros es solo una cucharada de agua' }
+      },
+      {
+        fam: 'capacidad', name: 'una piscina municipal', attr: 'el agua de una piscina', verb: 'tiene',
+        unit: 'l', min: 20000, max: 50000, step: 5000, baseFactor: 1000,
+        unitOpts: ['ml', 'l', 'cm'],
+        hint: 'En una piscina caben miles de litros de agua.',
+        big: null,
+        small: { unit: 'ml', min: 150, max: 350, step: 50, why: 'unos 200 mililitros es solo un vaso de agua' }
+      }
+    ];
+
+    const REALISTIC_TIME_EVENTS = [
+      {
+        label: 'El recreo del colegio', verb: 'dura',
+        ok: { val: [25, 30, 35], unit: 'minutos' },
+        big: { val: [20, 25, 30], unit: 'horas', why: 'un recreo dura media hora, no un día entero' },
+        small: { val: [2, 3, 4], unit: 'segundos', why: 'unos segundos no dan ni para salir al patio' }
+      },
+      {
+        label: 'Una película infantil', verb: 'dura',
+        ok: { val: [85, 90, 100, 110], unit: 'minutos' },
+        big: { val: [30, 40, 50], unit: 'horas', why: 'una película dura entre 1 y 2 horas, no varios días' },
+        small: { val: [2, 4, 5], unit: 'segundos', why: 'en 4 segundos ni empieza la película' }
+      },
+      {
+        label: 'Cepillarse los dientes', verb: 'dura',
+        ok: { val: [2, 3], unit: 'minutos' },
+        big: { val: [2, 3, 4], unit: 'horas', why: 'cepillarse los dientes lleva 2 o 3 minutos, no horas' },
+        small: null
+      },
+      {
+        label: 'Parpadear una sola vez', verb: 'dura',
+        ok: null,
+        big: { val: [2, 3, 4, 5], unit: 'horas', why: 'un parpadeo dura menos de un segundo' },
+        small: null
+      },
+      {
+        label: 'Una clase de Matemáticas', verb: 'dura',
+        ok: { val: [45, 50, 60], unit: 'minutos' },
+        big: { val: [12, 18, 24], unit: 'horas', why: 'una clase dura menos de 1 hora, no medio día' },
+        small: { val: [5, 8, 10], unit: 'segundos', why: 'en unos segundos no da tiempo a abrir el cuaderno' }
+      }
     ];
 
     const MEDIO_MAGNITUDE_BANK = [
@@ -2455,64 +2738,262 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       { q: 'La estatura de un jugador de baloncesto es una medida de...', ans: 'Longitud', hint: 'Se mide con una cinta métrica en metros y centímetros.', sol: 'La altura o estatura es una medida de Longitud.' },
       { q: 'Lo que cabe en una bañera llena de agua es una medida de...', ans: 'Capacidad', hint: 'Piensa si se mide en metros, kilos, litros o minutos.', sol: 'El agua que cabe en una bañera es una medida de Capacidad.' },
       { q: 'Lo que pesa un cachorro en la báscula del veterinario es una medida de...', ans: 'Masa', hint: 'La báscula mide gramos y kilogramos.', sol: 'El peso en la báscula corresponde a la Masa.' },
-      { q: 'Los segundos que tardas en correr 100 metros son una medida de...', ans: 'Tiempo', hint: 'Los segundos y minutos los marca un reloj.', sol: 'Los segundos corresponden a la magnitud Tiempo.' }
+      { q: 'Los segundos que tardas en correr 100 metros son una medida de...', ans: 'Tiempo', hint: 'Los segundos y minutos los marca un reloj.', sol: 'Los segundos corresponden a la magnitud Tiempo.' },
+      { q: 'El ancho de una piscina olímpica es una medida de...', ans: 'Longitud', hint: 'Se mide en metros con una cinta métrica.', sol: 'El ancho y el largo corresponden a la Longitud.' },
+      { q: 'La cantidad de zumo que cabe en un brick es una medida de...', ans: 'Capacidad', hint: 'Los líquidos de un envase se miden en litros o mililitros.', sol: 'La cantidad de líquido de un envase corresponde a la Capacidad.' },
+      { q: 'El peso de un diccionario y dos cuadernos es una medida de...', ans: 'Masa', hint: 'Se pesa en una báscula o balanza.', sol: 'El peso en gramos o kilos corresponde a la Masa.' },
+      { q: 'Los minutos que tarda un autobús en llegar al pueblo son una medida de...', ans: 'Tiempo', hint: 'Se mide con el reloj.', sol: 'Los minutos y horas miden Tiempo.' }
     ];
 
-    const REASONABLENESS_BANK = [
-      { stmt: '«Un lápiz nuevo mide 15 metros.»', ans: 'grande', hint: 'Piensa que una clase entera mide unos 7 u 8 metros de largo.', sol: 'No, es demasiado grande: un lápiz mide unos 15 centímetros, no metros.' },
-      { stmt: '«Una botella de agua grande tiene 2 litros.»', ans: 'si', hint: 'Recuerda las botellas familiares que ves en el supermercado.', sol: 'Sí, tiene sentido: una botella grande suele ser de 1,5 o 2 litros.' },
-      { stmt: '«Un coche pesa 120 gramos.»', ans: 'pequena', hint: '120 gramos es más o menos lo que pesa una manzana pequeña.', sol: 'No, es demasiado pequeña: un coche pesa más de 1.000 kilogramos.' },
-      { stmt: '«El recreo del colegio dura 30 minutos.»', ans: 'si', hint: '30 minutos es media hora.', sol: 'Sí, tiene sentido: media hora es una duración habitual de recreo.' },
-      { stmt: '«Una hormiga mide 4 kilómetros.»', ans: 'grande', hint: '4 kilómetros es un paseo muy largo a pie.', sol: 'No, es demasiado grande: una hormiga mide unos 4 milímetros.' },
-      { stmt: '«Un paquete de arroz pesa 1 kilogramo.»', ans: 'si', hint: '1 kilogramo son 1.000 gramos, un peso habitual de cocina.', sol: 'Sí, tiene sentido: el arroz se vende normalmente en paquetes de 1 kg.' },
-      { stmt: '«Una cuchara sopera tiene 5 litros de capacidad.»', ans: 'grande', hint: '5 litros es una garrafa entera de agua.', sol: 'No, es demasiado grande: en una cuchara caben unos 15 mililitros.' },
-      { stmt: '«La puerta de clase mide 2 metros de alto.»', ans: 'si', hint: 'Un adulto suele medir entre 1 m 60 cm y 1 m 90 cm.', sol: 'Sí, tiene sentido: una puerta mide aproximadamente 2 metros.' },
-      { stmt: '«Una goma de borrar pesa 25 kilogramos.»', ans: 'grande', hint: '25 kilogramos pesa más o menos como un niño pequeño.', sol: 'No, es demasiado grande: una goma pesa unos 25 gramos.' },
-      { stmt: '«Una piscina municipal tiene 200 mililitros de agua.»', ans: 'pequena', hint: '200 mililitros es solo un vaso de agua.', sol: 'No, es demasiado pequeña: en una piscina caben miles de litros.' },
-      { stmt: '«Una moneda de 1 euro mide unos 2 centímetros de ancho.»', ans: 'si', hint: 'Imagina dos rayitas de 1 cm en tu regla escolar.', sol: 'Sí, tiene sentido: una moneda mide algo más de 2 cm.' },
-      { stmt: '«Tardé 3 horas en parpadear una sola vez.»', ans: 'grande', hint: 'Parpadear dura menos de un segundo.', sol: 'No, es demasiado grande: un parpadeo dura menos de 1 segundo.' }
-    ];
+    function genUnitChoiceFromObject(levelKey) {
+      const cfg = LEVELS[levelKey];
+      const obj = pick(REALISTIC_OBJECTS);
+      const val = pickStepped(obj.min, obj.max, obj.step);
+      const useWithValue = Math.random() < 0.72;
+      const capName = obj.name.charAt(0).toUpperCase() + obj.name.slice(1);
+      const q = useWithValue
+        ? `${capName} ${obj.verb} ${val === 1 ? '1' : 'unos ' + formatNum(val)} ___. ¿Qué unidad falta?`
+        : `¿Qué unidad usarías para medir ${obj.attr}?`;
+
+      let opts;
+      if (levelKey === 'facil') {
+        opts = shuffle(obj.unitOpts).map(u => ({
+          value: u,
+          label: u,
+          sub: UNIT_FULL_LABELS[u] || ''
+        }));
+      } else {
+        const allU = ['mm', 'cm', 'm', 'km', 'g', 'kg', 'ml', 'l'];
+        const cands = allU.filter(u => u !== obj.unit).map(u => ({ value: u, label: u, sub: UNIT_FULL_LABELS[u] || '' }));
+        opts = uniqueOptionObjects({ value: obj.unit, label: obj.unit, sub: UNIT_FULL_LABELS[obj.unit] || '' }, cands, cfg.optionsCount);
+      }
+
+      return {
+        id: makeId('cmp-u'),
+        levelKey, levelName: cfg.name,
+        modeKey: 'compleja',
+        categoryKey: 'elegir-unidad',
+        categoryLabel: 'Elegir la unidad',
+        inputType: 'options',
+        instruction: 'Elige la unidad más adecuada:',
+        promptText: q,
+        displayExpr: q,
+        isStory: true,
+        options: opts,
+        answer: obj.unit,
+        hintSteps: [obj.hint],
+        solutionText: `${capName} ${obj.verb} alrededor de ${formatNum(val)} ${obj.unit} ${UNIT_FULL_LABELS[obj.unit] || ''}.`
+      };
+    }
+
+    function genReasonablenessChallenge(levelKey) {
+      const cfg = LEVELS[levelKey];
+      const opts = [
+        { value: 'si', label: 'Sí, tiene sentido' },
+        { value: 'grande', label: 'No, es demasiado grande' },
+        { value: 'pequena', label: 'No, es demasiado pequeña' }
+      ];
+
+      if (Math.random() < 0.16) {
+        const ev = pick(REALISTIC_TIME_EVENTS);
+        const modes = [];
+        if (ev.ok) modes.push('si');
+        if (ev.big) modes.push('grande');
+        if (ev.small) modes.push('pequena');
+        const kind = pick(modes);
+        const spec = kind === 'si' ? ev.ok : kind === 'grande' ? ev.big : ev.small;
+        const val = pick(spec.val);
+        const stmt = `«${ev.label} ${ev.verb} ${val} ${spec.unit}.»`;
+        const hint = kind === 'si'
+          ? 'Piensa en cuánto dura normalmente esa actividad en tu día a día.'
+          : `Imagina cuánto tiempo son ${val} ${spec.unit} en el reloj.`;
+        const sol = kind === 'si'
+          ? `Sí, tiene sentido: ${ev.label.toLowerCase()} suele durar unos ${val} ${spec.unit}.`
+          : `No, es demasiado ${kind === 'grande' ? 'grande' : 'pequeña'}: ${spec.why}.`;
+        return {
+          id: makeId('cmp-rt'),
+          levelKey, levelName: cfg.name,
+          modeKey: 'compleja',
+          categoryKey: 'estimar',
+          categoryLabel: '¿Tiene sentido esa medida?',
+          inputType: 'options',
+          instruction: 'Lee la frase y decide si esa medida es realista:',
+          promptText: `${stmt} ¿Tiene sentido esta medida?`,
+          displayExpr: `${stmt} ¿Tiene sentido esta medida?`,
+          isStory: true,
+          options: opts,
+          answer: kind,
+          hintSteps: [hint],
+          solutionText: sol
+        };
+      }
+
+      const obj = pick(REALISTIC_OBJECTS);
+      const modes = ['si'];
+      if (obj.big) modes.push('grande');
+      if (obj.small) modes.push('pequena');
+      const kind = pick(modes);
+      const capName = obj.name.charAt(0).toUpperCase() + obj.name.slice(1);
+      let val, unit, sol;
+      if (kind === 'si') {
+        val = pickStepped(obj.min, obj.max, obj.step);
+        unit = obj.unit;
+        sol = `Sí, tiene sentido: ${obj.name} ${obj.verb} aproximadamente ${formatNum(val)} ${unit}.`;
+      } else if (kind === 'grande') {
+        val = pickStepped(obj.big.min, obj.big.max, obj.big.step);
+        unit = obj.big.unit;
+        sol = `No, es demasiado grande: ${obj.big.why}.`;
+      } else {
+        val = pickStepped(obj.small.min, obj.small.max, obj.small.step);
+        unit = obj.small.unit;
+        sol = `No, es demasiado pequeña: ${obj.small.why}.`;
+      }
+
+      const stmt = `«${capName} ${obj.verb} ${formatNum(val)} ${unit}.»`;
+      return {
+        id: makeId('cmp-r'),
+        levelKey, levelName: cfg.name,
+        modeKey: 'compleja',
+        categoryKey: 'estimar',
+        categoryLabel: '¿Tiene sentido esa medida?',
+        inputType: 'options',
+        instruction: 'Lee la frase y decide si esa medida es realista:',
+        promptText: `${stmt} ¿Tiene sentido esta medida?`,
+        displayExpr: `${stmt} ¿Tiene sentido esta medida?`,
+        isStory: true,
+        options: opts,
+        answer: kind,
+        hintSteps: [obj.hint],
+        solutionText: sol
+      };
+    }
+
+    function genRealisticObjectsCompare(levelKey) {
+      const cfg = LEVELS[levelKey];
+      const fam = pick(['longitud', 'masa', 'capacidad']);
+      const pool = REALISTIC_OBJECTS.filter(o => o.fam === fam);
+      let pair = null;
+      for (let tries = 0; tries < 25; tries++) {
+        const a = pick(pool);
+        const b = pick(pool);
+        if (a.name === b.name) continue;
+        const va = pickStepped(a.min, a.max, a.step);
+        const vb = pickStepped(b.min, b.max, b.step);
+        const ba = va * a.baseFactor;
+        const bb = vb * b.baseFactor;
+        if (ba !== bb) {
+          pair = { a, b, va, vb, ba, bb };
+          break;
+        }
+      }
+      if (!pair) return genUnitChoiceFromObject(levelKey);
+
+      const askLarger = Math.random() < 0.6;
+      const question = fam === 'longitud'
+        ? (askLarger ? '¿Cuál de estas dos medidas es MÁS LARGA?' : '¿Cuál de estas dos medidas es MÁS CORTA?')
+        : fam === 'masa'
+          ? (askLarger ? '¿Cuál de estos dos objetos PESA MÁS?' : '¿Cuál de estos dos objetos PESA MENOS?')
+          : (askLarger ? '¿En cuál de estos dos recipientes CABE MÁS líquido?' : '¿En cuál de estos dos recipientes CABE MENOS líquido?');
+
+      const lblA = `${pair.a.name.charAt(0).toUpperCase() + pair.a.name.slice(1)} (${formatNum(pair.va)} ${pair.a.unit})`;
+      const lblB = `${pair.b.name.charAt(0).toUpperCase() + pair.b.name.slice(1)} (${formatNum(pair.vb)} ${pair.b.unit})`;
+      const winner = askLarger ? (pair.ba > pair.bb ? 'A' : 'B') : (pair.ba < pair.bb ? 'A' : 'B');
+      const winLbl = winner === 'A' ? lblA : lblB;
+      const opts = shuffle([
+        { value: 'A', label: lblA },
+        { value: 'B', label: lblB },
+        { value: 'eq', label: 'Miden exactamente lo mismo' }
+      ]);
+
+      return {
+        id: makeId('cmp-ro'),
+        levelKey, levelName: cfg.name,
+        modeKey: 'compleja',
+        categoryKey: 'comparar',
+        categoryLabel: 'Comparar medidas reales',
+        inputType: 'options',
+        instruction: 'Compara las dos medidas (fíjate bien en las unidades):',
+        promptText: `${question} ${lblA} o ${lblB}.`,
+        displayExpr: `${question} ${lblA} vs. ${lblB}`,
+        isStory: true,
+        options: opts,
+        answer: winner,
+        hintSteps: [
+          'Fíjate primero en las unidades (por ejemplo, 1 m = 100 cm, 1 kg = 1.000 g, 1 l = 1.000 ml).',
+          'Piensa también en el tamaño o peso real de cada objeto.'
+        ],
+        solutionText: `La respuesta correcta es: ${winLbl}.`
+      };
+    }
 
     function genCompleja(levelKey) {
       const cfg = LEVELS[levelKey];
 
       if (levelKey === 'facil') {
-        if (Math.random() < 0.65) {
-          const item = pick(EASY_UNIT_BANK);
-          const unitFull = { cm: 'cm (centímetros)', m: 'm (metros)', km: 'km (kilómetros)', g: 'g (gramos)', kg: 'kg (kilogramos)', l: 'l (litros)', ml: 'ml (mililitros)' };
-          const opts = shuffle(item.opts).map(u => ({ value: u, label: u, sub: unitFull[u] ? unitFull[u].replace(/^\S+\s*/, '') : '' }));
+        const sub = pick(['unit-object', 'reasonableness', 'compare-numeric', 'compare-realistic', 'complex-friendly']);
+
+        if (sub === 'unit-object') return genUnitChoiceFromObject('facil');
+        if (sub === 'reasonableness') return genReasonablenessChallenge('facil');
+        if (sub === 'compare-realistic') return genRealisticObjectsCompare('facil');
+
+        if (sub === 'complex-friendly') {
+          const specs = [
+            { big: 'm', small: 'cm', mult: 100, a: randInt(1, 5), b: pick([10, 20, 25, 30, 40, 50, 60, 75, 80]) },
+            { big: 'kg', small: 'g', mult: 1000, a: randInt(1, 4), b: pick([200, 250, 500, 750]) },
+            { big: 'l', small: 'ml', mult: 1000, a: randInt(1, 4), b: pick([200, 250, 500, 750]) }
+          ];
+          const s = pick(specs);
+          const ans = s.a * s.mult + s.b;
+          const cands = [
+            s.a * s.mult + Math.max(10, s.b - (s.mult === 100 ? 10 : 100)),
+            s.a * s.mult + s.b + (s.mult === 100 ? 20 : 200),
+            (s.a + 1) * s.mult + s.b,
+            s.a * (s.mult === 100 ? 10 : 100) + s.b
+          ];
           return {
-            id: makeId('cmp-fu'),
+            id: makeId('cmp-fcs'),
             levelKey, levelName: cfg.name,
             modeKey: 'compleja',
-            categoryKey: 'elegir-unidad',
-            categoryLabel: 'Elegir la unidad',
+            categoryKey: 'forma-compleja',
+            categoryLabel: 'Unir medidas (forma compleja)',
             inputType: 'options',
-            instruction: 'Elige la unidad más adecuada:',
-            promptText: item.q,
-            displayExpr: item.q,
-            isStory: true,
-            options: opts,
-            answer: item.ans,
-            hintSteps: [item.hint],
-            solutionText: item.sol
+            instruction: 'Pasa la medida a una sola unidad y elige la correcta:',
+            promptText: `${s.a} ${s.big} ${s.b} ${s.small} = ___ ${s.small}`,
+            displayExpr: `${s.a} ${s.big} ${s.b} ${s.small} = ___ ${s.small}`,
+            options: makeNumericOptions(ans, s.small, 3, cands),
+            answer: String(ans),
+            hintSteps: [
+              `Recuerda: 1 ${s.big} = ${formatNum(s.mult)} ${s.small}.`,
+              `Pasa ${s.a} ${s.big} a ${s.small} (${formatNum(s.a * s.mult)}) y suma ${s.b} ${s.small}.`
+            ],
+            solutionText: `${s.a} ${s.big} (${formatNum(s.a * s.mult)} ${s.small}) + ${s.b} ${s.small} = ${formatNum(ans)} ${s.small}.`
           };
         }
 
-        // Simple intuitive comparison
-        const pairs = [
-          { l: '1 m', r: '90 cm', lv: 100, rv: 90, u: 'cm', fact: '1 m = 100 cm' },
-          { l: '1 m', r: '100 cm', lv: 100, rv: 100, u: 'cm', fact: '1 m = 100 cm' },
-          { l: '2 m', r: '150 cm', lv: 200, rv: 150, u: 'cm', fact: '1 m = 100 cm' },
-          { l: '1 kg', r: '1.000 g', lv: 1000, rv: 1000, u: 'g', fact: '1 kg = 1.000 g' },
-          { l: '2 kg', r: '1.500 g', lv: 2000, rv: 1500, u: 'g', fact: '1 kg = 1.000 g' },
-          { l: '500 g', r: '1 kg', lv: 500, rv: 1000, u: 'g', fact: '1 kg = 1.000 g' },
-          { l: '1 l', r: '500 ml', lv: 1000, rv: 500, u: 'ml', fact: '1 l = 1.000 ml' },
-          { l: '800 ml', r: '1 l', lv: 800, rv: 1000, u: 'ml', fact: '1 l = 1.000 ml' },
-          { l: '2 l', r: '2.000 ml', lv: 2000, rv: 2000, u: 'ml', fact: '1 l = 1.000 ml' }
+        // Randomized friendly comparison in Fácil (e.g., 2 m vs 150 cm, 3 kg vs 2.500 g, 1 m 20 cm vs 150 cm)
+        const familySpecs = [
+          { big: 'm', small: 'cm', mult: 100, aRange: [1, 5], deltas: [20, 30, 50, 80, 100] },
+          { big: 'kg', small: 'g', mult: 1000, aRange: [1, 4], deltas: [200, 250, 500, 750] },
+          { big: 'l', small: 'ml', mult: 1000, aRange: [1, 4], deltas: [200, 250, 500, 750] },
+          { big: 'km', small: 'm', mult: 1000, aRange: [1, 4], deltas: [200, 500, 700] }
         ];
-        const p = pick(pairs);
-        const sym = p.lv < p.rv ? '<' : p.lv > p.rv ? '>' : '=';
+        const f = pick(familySpecs);
+        const a = randInt(f.aRange[0], f.aRange[1]);
+        const rel = pick(['<', '=', '>']);
+        const useMixedLeft = f.big === 'm' && Math.random() < 0.35;
+        const extra = useMixedLeft ? pick([20, 30, 50]) : 0;
+        let lv = a * f.mult + extra;
+        let left = extra ? `${a} ${f.big} ${extra} ${f.small}` : `${a} ${f.big}`;
+        const delta = pick(f.deltas);
+        let rv = rel === '=' ? lv : rel === '<' ? lv + delta : Math.max(f.mult / 2, lv - delta);
+        if (rel === '>' && rv >= lv) rv = lv - (f.mult === 100 ? 10 : 100);
+        let right = `${formatNum(rv)} ${f.small}`;
+        if (Math.random() < 0.4) {
+          [left, right] = [right, left];
+          [lv, rv] = [rv, lv];
+        }
+        const sym = lv < rv ? '<' : lv > rv ? '>' : '=';
+        const fact = `1 ${f.big} = ${formatNum(f.mult)} ${f.small}`;
         return {
           id: makeId('cmp-fc'),
           levelKey, levelName: cfg.name,
@@ -2521,19 +3002,19 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           categoryLabel: 'Comparar medidas',
           inputType: 'compare',
           instruction: 'Elige el signo correcto (<, = o >):',
-          promptText: `Compara ${p.l} y ${p.r}`,
-          compareData: { left: p.l, right: p.r },
+          promptText: `Compara ${left} y ${right}`,
+          compareData: { left, right },
           answer: sym,
           hintSteps: [
-            `Recuerda la equivalencia: ${p.fact}.`,
-            `Pasa las dos medidas a ${p.u} antes de compararlas.`
+            `Recuerda la equivalencia: ${fact}.`,
+            `Pasa las dos medidas a ${f.small} antes de compararlas.`
           ],
-          solutionText: `${p.l} (${formatNum(p.lv)} ${p.u}) ${sym} ${p.r} (${formatNum(p.rv)} ${p.u}).`
+          solutionText: `${left} (${formatNum(lv)} ${f.small}) ${sym} ${right} (${formatNum(rv)} ${f.small}).`
         };
       }
 
       if (levelKey === 'medio') {
-        const sub = pick(['magnitude', 'magnitude', 'complex-simple', 'unit-choice']);
+        const sub = pick(['magnitude', 'unit-choice', 'reasonableness', 'complex-simple', 'compare-medio']);
         if (sub === 'magnitude') {
           const item = pick(MEDIO_MAGNITUDE_BANK);
           const opts = shuffle(['Longitud', 'Masa', 'Capacidad', 'Tiempo']).map(m => ({ value: m, label: m }));
@@ -2554,34 +3035,54 @@ button:focus-visible, input:focus-visible, select:focus-visible {
             solutionText: item.sol
           };
         }
-        if (sub === 'unit-choice') {
-          const item = pick(EASY_UNIT_BANK);
-          const allU = ['mm', 'cm', 'm', 'km', 'g', 'kg', 'ml', 'l'];
-          const cands = allU.filter(u => u !== item.ans).map(u => ({ value: u, label: u }));
+        if (sub === 'unit-choice') return genUnitChoiceFromObject('medio');
+        if (sub === 'reasonableness') return genReasonablenessChallenge('medio');
+
+        if (sub === 'compare-medio') {
+          const familySpecs = [
+            { big: 'm', small: 'cm', mult: 100, a: randInt(1, 6), b: pick([10, 20, 25, 30, 45, 50, 75]), delta: [20, 30, 50, 75] },
+            { big: 'kg', small: 'g', mult: 1000, a: randInt(1, 5), b: pick([200, 250, 400, 500, 750]), delta: [150, 250, 500] },
+            { big: 'l', small: 'ml', mult: 1000, a: randInt(1, 5), b: pick([200, 250, 500, 750]), delta: [150, 250, 400] },
+            { big: 'km', small: 'm', mult: 1000, a: randInt(1, 5), b: pick([200, 300, 500, 800]), delta: [100, 200, 300] }
+          ];
+          const s = pick(familySpecs);
+          const rel = pick(['<', '=', '>']);
+          let lv = s.a * s.mult + s.b;
+          let left = `${s.a} ${s.big} ${s.b} ${s.small}`;
+          const d = pick(s.delta);
+          let rv = rel === '=' ? lv : rel === '<' ? lv + d : Math.max(s.mult, lv - d);
+          if (rel === '>' && rv >= lv) rv = lv - 50;
+          let right = `${formatNum(rv)} ${s.small}`;
+          if (Math.random() < 0.35) {
+            [left, right] = [right, left];
+            [lv, rv] = [rv, lv];
+          }
+          const ansSym = lv < rv ? '<' : lv > rv ? '>' : '=';
           return {
-            id: makeId('cmp-mu'),
+            id: makeId('cmp-mc'),
             levelKey, levelName: cfg.name,
             modeKey: 'compleja',
-            categoryKey: 'elegir-unidad',
-            categoryLabel: 'Elegir la unidad',
-            inputType: 'options',
-            instruction: 'Elige la unidad más adecuada:',
-            promptText: item.q,
-            displayExpr: item.q,
-            isStory: true,
-            options: uniqueOptionObjects({ value: item.ans, label: item.ans }, cands, 4),
-            answer: item.ans,
-            hintSteps: [item.hint],
-            solutionText: item.sol
+            categoryKey: 'comparar',
+            categoryLabel: 'Comparar medidas',
+            inputType: 'compare',
+            instruction: 'Compara las dos medidas y elige <, = o >:',
+            promptText: `Compara ${left} y ${right}`,
+            compareData: { left, right },
+            answer: ansSym,
+            hintSteps: [
+              `Pasa las dos cantidades a ${s.small} antes de comparar.`,
+              `Recuerda: 1 ${s.big} = ${formatNum(s.mult)} ${s.small}.`
+            ],
+            solutionText: `${left} (${formatNum(lv)} ${s.small}) ${ansSym} ${right} (${formatNum(rv)} ${s.small}).`
           };
         }
 
-        // complex -> simple intro
+        // complex -> simple intro (Medio)
         const specs = [
-          { big: 'm', small: 'cm', mult: 100, a: randInt(1, 5), b: pick([20, 25, 30, 50, 75]) },
-          { big: 'kg', small: 'g', mult: 1000, a: randInt(1, 4), b: pick([250, 500, 750]) },
-          { big: 'l', small: 'ml', mult: 1000, a: randInt(1, 4), b: pick([250, 500, 750]) },
-          { big: 'km', small: 'm', mult: 1000, a: randInt(1, 4), b: pick([200, 300, 500, 800]) }
+          { big: 'm', small: 'cm', mult: 100, a: randInt(1, 7), b: pick([10, 15, 20, 25, 30, 40, 50, 65, 75, 80]) },
+          { big: 'kg', small: 'g', mult: 1000, a: randInt(1, 6), b: pick([150, 200, 250, 400, 500, 650, 750, 800]) },
+          { big: 'l', small: 'ml', mult: 1000, a: randInt(1, 6), b: pick([150, 200, 250, 350, 500, 750, 850]) },
+          { big: 'km', small: 'm', mult: 1000, a: randInt(1, 6), b: pick([100, 200, 300, 450, 500, 650, 800]) }
         ];
         const s = pick(specs);
         const ans = s.a * s.mult + s.b;
@@ -2605,15 +3106,15 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         };
       }
 
-      // dificil (4.º): complex->simple, simple->complex (dual-keypad), compare mixed units, reasonableness!
+      // dificil (4.º): complex->simple, simple->complex (dual-keypad), compare mixed units, procedural reasonableness!
       const sub = pick(['to-simple', 'to-complex', 'compare', 'reasonableness']);
 
       if (sub === 'to-simple') {
         const specs = [
-          { big: 'm', small: 'cm', mult: 100, a: randInt(2, 9), b: pick([5, 8, 15, 35, 42, 60, 85]) },
-          { big: 'km', small: 'm', mult: 1000, a: randInt(1, 7), b: pick([50, 80, 125, 250, 400, 650, 820]) },
-          { big: 'kg', small: 'g', mult: 1000, a: randInt(1, 8), b: pick([50, 75, 150, 250, 340, 500, 750]) },
-          { big: 'l', small: 'ml', mult: 1000, a: randInt(1, 8), b: pick([50, 120, 250, 350, 500, 750, 800]) }
+          { big: 'm', small: 'cm', mult: 100, a: randInt(2, 9), b: pick([4, 5, 8, 9, 15, 28, 35, 42, 60, 74, 85]) },
+          { big: 'km', small: 'm', mult: 1000, a: randInt(1, 8), b: pick([30, 50, 80, 125, 250, 340, 400, 650, 820, 905]) },
+          { big: 'kg', small: 'g', mult: 1000, a: randInt(1, 9), b: pick([40, 50, 75, 150, 250, 340, 500, 620, 750, 890]) },
+          { big: 'l', small: 'ml', mult: 1000, a: randInt(1, 9), b: pick([35, 50, 120, 250, 350, 500, 640, 750, 800, 950]) }
         ];
         const s = pick(specs);
         const ans = s.a * s.mult + s.b;
@@ -2639,10 +3140,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
       if (sub === 'to-complex') {
         const specs = [
-          { big: 'kg', small: 'g', mult: 1000, a: randInt(1, 7), b: pick([50, 150, 250, 450, 620, 850]) },
-          { big: 'km', small: 'm', mult: 1000, a: randInt(1, 8), b: pick([80, 200, 305, 450, 720, 900]) },
-          { big: 'l', small: 'ml', mult: 1000, a: randInt(1, 6), b: pick([50, 125, 250, 400, 750, 950]) },
-          { big: 'm', small: 'cm', mult: 100, a: randInt(2, 9), b: pick([8, 15, 35, 45, 68, 90]) }
+          { big: 'kg', small: 'g', mult: 1000, a: randInt(1, 8), b: pick([40, 50, 150, 250, 380, 450, 620, 850]) },
+          { big: 'km', small: 'm', mult: 1000, a: randInt(1, 9), b: pick([60, 80, 200, 305, 450, 540, 720, 900]) },
+          { big: 'l', small: 'ml', mult: 1000, a: randInt(1, 8), b: pick([50, 125, 250, 400, 580, 750, 950]) },
+          { big: 'm', small: 'cm', mult: 100, a: randInt(2, 9), b: pick([6, 8, 15, 24, 35, 45, 68, 90]) }
         ];
         const s = pick(specs);
         const total = s.a * s.mult + s.b;
@@ -2674,8 +3175,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         let left, right, lv, rv, unit, fact;
 
         if (kind === 'h-min') {
-          const h = pick([1, 2]);
-          const m = pick([10, 15, 20, 30, 45]);
+          const h = pick([1, 2, 3]);
+          const m = pick([10, 15, 20, 25, 30, 40, 45]);
           lv = h * 60 + m;
           left = `${h} h ${m} min`;
           rv = rel === '=' ? lv : (rel === '<' ? lv + pick([15, 20, 30]) : lv - pick([15, 20, 25]));
@@ -2684,19 +3185,18 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           fact = '1 h = 60 min';
         } else {
           const map = {
-            'km-m': { big: 'km', small: 'm', mult: 1000, delta: [100, 200, 300] },
-            'm-cm': { big: 'm', small: 'cm', mult: 100, delta: [20, 45, 50] },
-            'kg-g': { big: 'kg', small: 'g', mult: 1000, delta: [100, 250, 360] },
-            'l-ml': { big: 'l', small: 'ml', mult: 1000, delta: [150, 250, 400] }
+            'km-m': { big: 'km', small: 'm', mult: 1000, delta: [100, 200, 300, 450] },
+            'm-cm': { big: 'm', small: 'cm', mult: 100, delta: [15, 20, 45, 50] },
+            'kg-g': { big: 'kg', small: 'g', mult: 1000, delta: [100, 250, 360, 450] },
+            'l-ml': { big: 'l', small: 'ml', mult: 1000, delta: [150, 250, 400, 550] }
           };
           const m = map[kind];
-          const a = randInt(1, 5);
-          const b = m.mult === 1000 ? pick([50, 200, 350, 400, 600]) : pick([5, 25, 40, 50, 75]);
+          const a = randInt(1, 6);
+          const b = m.mult === 1000 ? pick([50, 120, 200, 350, 400, 600, 750]) : pick([5, 15, 25, 40, 50, 75, 85]);
           lv = a * m.mult + b;
           left = `${a} ${m.big} ${b} ${m.small}`;
           const d = pick(m.delta);
           rv = rel === '=' ? lv : (rel === '<' ? lv + d : Math.max(m.mult, lv - d));
-          // Make sure relationship still matches exact rel
           if (rel === '>' && rv >= lv) rv = lv - 10;
           right = `${formatNum(rv)} ${m.small}`;
           unit = m.small;
@@ -2729,29 +3229,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         };
       }
 
-      // reasonableness ("¿Tiene sentido esa medida?")
-      const item = pick(REASONABLENESS_BANK);
-      const opts = [
-        { value: 'si', label: 'Sí, tiene sentido' },
-        { value: 'grande', label: 'No, es demasiado grande' },
-        { value: 'pequena', label: 'No, es demasiado pequeña' }
-      ];
-      return {
-        id: makeId('cmp-dr'),
-        levelKey, levelName: cfg.name,
-        modeKey: 'compleja',
-        categoryKey: 'estimar',
-        categoryLabel: '¿Tiene sentido esa medida?',
-        inputType: 'options',
-        instruction: 'Lee la frase y decide si esa medida es realista:',
-        promptText: `${item.stmt} ¿Tiene sentido esta medida?`,
-        displayExpr: `${item.stmt} ¿Tiene sentido esta medida?`,
-        isStory: true,
-        options: opts,
-        answer: item.ans,
-        hintSteps: [item.hint],
-        solutionText: item.sol
-      };
+      // procedural reasonableness ("¿Tiene sentido esa medida?")
+      return genReasonablenessChallenge('dificil');
     }
 
     function generateChallenge(levelKey, modeKey) {

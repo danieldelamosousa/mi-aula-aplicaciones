@@ -317,8 +317,8 @@ async function runTests() {
     assert.strictEqual(count, 540);
   }));
 
-  suites.push(test('Taller de dictados con audio bank & grading engine (25 rules, 150 sentences)', () => {
-    const gen = loadGenerator('dictados', '({ LEVELS, RULE_SETS, getRulesForLevel, buildSpokenText, gradeDictation, generateSession });');
+  suites.push(test('Taller de dictados con audio procedural generator & grading engine (25 rules, 150 static + 750 procedural)', () => {
+    const gen = loadGenerator('dictados', '({ LEVELS, RULE_SETS, getRulesForLevel, generateRuleSentence, buildSpokenText, gradeDictation, generateSession });');
     assert.deepStrictEqual(Object.values(gen.LEVELS).map(l => l.name), ['Fácil', 'Medio', 'Difícil']);
     const allRules = [
       ...gen.getRulesForLevel('facil'),
@@ -337,6 +337,14 @@ async function runTests() {
         const g = gen.gradeDictation(item.text, item.text, rule);
         assert.strictEqual(g.status, 'perfect', `Self-grade failed on "${item.text}"`);
       }
+      const seen = new Set();
+      for (let k = 0; k < 30; k++) {
+        const dyn = gen.generateRuleSentence(rule);
+        assert.strictEqual(dyn.chunks.join(' '), dyn.text, `Procedural chunks mismatch in ${rule.id}`);
+        assert.strictEqual(gen.gradeDictation(dyn.text, dyn.text, rule).status, 'perfect', `Procedural self-grade failed in ${rule.id}`);
+        seen.add(dyn.text);
+      }
+      assert.ok(seen.size >= 15, `Expected high procedural variety in dictados/${rule.id}, got ${seen.size}`);
     }
     assert.strictEqual(totalSentences, 150);
   }));
@@ -398,16 +406,23 @@ async function runTests() {
     assert.strictEqual(count, 600);
   }));
 
-  suites.push(test('Upgraded ortografia (ll/y, -d/-z, SIGNS) and clases-palabras (tense, modality) datasets', () => {
+  suites.push(test('Upgraded ortografia & clases-palabras procedural generators (6 tabs × 3 levels)', () => {
     const orthoData = fs.readFileSync(path.join(ROOT, 'public/apps/ortografia/data.js'), 'utf8');
-    const orthoCtx = vm.runInNewContext(orthoData + '\n({ LETTERS, SIGNS });');
+    const orthoCtx = vm.runInNewContext(orthoData + '\n({ LETTERS, SIGNS, generateCapsDynamic, generateSignsDynamic });');
+    assert.ok(orthoCtx.LETTERS.length >= 70, 'Expected at least 70 LETTERS items in ortografia');
     assert.ok(orthoCtx.LETTERS.some(x => x.group === 'lly'), 'Missing ll/y items in ortografia');
     assert.ok(orthoCtx.LETTERS.some(x => x.group === 'dz'), 'Missing -d/-z items in ortografia');
     assert.ok(orthoCtx.SIGNS.length >= 16, 'Expected at least 16 SIGNS items in ortografia');
+    assert.strictEqual(orthoCtx.generateCapsDynamic(12).length, 12);
+    assert.strictEqual(orthoCtx.generateSignsDynamic('all', 18).length, 18);
 
-    const clasesHtml = fs.readFileSync(path.join(ROOT, 'public/apps/clases-palabras/index.html'), 'utf8');
-    assert.ok(clasesHtml.includes('data-tab="tense"') && clasesHtml.includes('data-tab="modality"'),
-      'Missing tense/modality tabs in clases-palabras');
+    const clasesGen = loadGenerator('clases-palabras', '({ generateTabDeck });');
+    for (const tab of ['detect', 'classify', 'agree', 'sentence', 'tense', 'modality']) {
+      for (const lvl of ['inicial', '3', '4']) {
+        const deck = clasesGen.generateTabDeck(tab, lvl, 18);
+        assert.strictEqual(deck.length, 18, `Bad deck length for clases-palabras/${tab}/${lvl}`);
+      }
+    }
   }));
 
   // 5. Unit tests for core.mjs analytics, pagination & student report

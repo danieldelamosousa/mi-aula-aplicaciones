@@ -1314,7 +1314,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       const stepsTarget = randInt(stepRange[0], stepRange[1]);
 
       let best = null;
-      for (let attempt = 0; attempt < 60; attempt++) {
+      for (let attempt = 0; attempt < 80; attempt++) {
         const start = { col: randInt(0, gridSize - 1), row: randInt(0, gridSize - 1) };
         let col = start.col;
         let row = start.row;
@@ -1350,7 +1350,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         const simCheck = simulateRobotPath(gridSize, start, arrows, []);
         if (!simCheck.valid) continue;
         const midCell = simCheck.path[midIdx];
-        if (coordKey(midCell) === coordKey(target)) continue;
+        if (!midCell || coordKey(midCell) === coordKey(target) || coordKey(midCell) === coordKey(start)) continue;
 
         // Place obstacles strictly outside visited path
         const freeCells = [];
@@ -1397,6 +1397,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       const arrowSpoken = best.arrows.map(a => DIR_DELTAS[a].sym).join(' ');
       const midLabel = coordToLabel(best.midCell);
       const startLabel = coordToLabel(best.start);
+      const tracePrompts = [
+        `El robot empieza en ${startLabel} y sigue ${arrowSpoken} (${best.arrows.length} pasos). ¿En qué casilla termina?`,
+        `Desde ${startLabel}, el robot avanza según ${arrowSpoken}. ¿A qué casilla llega?`,
+        `Salida en ${startLabel}: sigue estas ${best.arrows.length} flechas (${arrowSpoken}). ¿Dónde acaba el robot?`
+      ];
 
       return {
         id: nextId('rob-tr'),
@@ -1405,7 +1410,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         mode: 'robot',
         submode: 'robot-trace',
         categoryLabel: 'Robot · ¿Dónde acaba?',
-        prompt: `El robot empieza en ${startLabel} y sigue estas ${best.arrows.length} flechas. ¿En qué casilla termina?`,
+        prompt: pick(tracePrompts),
         gridSize,
         start: best.start,
         target: best.target,
@@ -2020,15 +2025,141 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
     // ---- 4. LINES, ANGLES, POLYGONS & 3D SOLIDS ----
     const SOLIDS_DATA = {
-      cubo: { name: 'Cubo', faces: 6, vertices: 8, edges: 12, rolls: false, bases: 'cuadradas' },
-      esfera: { name: 'Esfera', faces: 0, vertices: 0, edges: 0, rolls: true, bases: 'ninguna' },
-      cilindro: { name: 'Cilindro', faces: 3, vertices: 0, edges: 2, rolls: true, bases: '2 círculos' },
-      cono: { name: 'Cono', faces: 2, vertices: 1, edges: 1, rolls: true, bases: '1 círculo' },
-      prisma_tri: { name: 'Prisma triangular', faces: 5, vertices: 6, edges: 9, rolls: false, bases: '2 triángulos' },
-      prisma_cuad: { name: 'Prisma cuadrangular', faces: 6, vertices: 8, edges: 12, rolls: false, bases: '2 rectángulos' },
-      piramide_cuad: { name: 'Pirámide cuadrangular', faces: 5, vertices: 5, edges: 8, rolls: false, bases: '1 cuadrado' },
-      piramide_tri: { name: 'Pirámide triangular', faces: 4, vertices: 4, edges: 6, rolls: false, bases: '1 triángulo' }
+      cubo: { name: 'Cubo', art: 'el', dem: 'este', del: 'del', faces: 6, vertices: 8, edges: 12, rolls: false, bases: 'cuadradas', baseDesc: 'Caras cuadradas iguales' },
+      esfera: { name: 'Esfera', art: 'la', dem: 'esta', del: 'de la', faces: 0, vertices: 0, edges: 0, rolls: true, bases: 'ninguna', baseDesc: 'Superficie curva sin caras planas' },
+      cilindro: { name: 'Cilindro', art: 'el', dem: 'este', del: 'del', faces: 3, vertices: 0, edges: 2, rolls: true, bases: '2 círculos', baseDesc: '2 bases circulares' },
+      cono: { name: 'Cono', art: 'el', dem: 'este', del: 'del', faces: 2, vertices: 1, edges: 1, rolls: true, bases: '1 círculo', baseDesc: '1 base circular y 1 punta' },
+      prisma_tri: { name: 'Prisma triangular', art: 'el', dem: 'este', del: 'del', faces: 5, vertices: 6, edges: 9, rolls: false, bases: '2 triángulos', baseDesc: '2 bases triangulares' },
+      prisma_cuad: { name: 'Prisma cuadrangular', art: 'el', dem: 'este', del: 'del', faces: 6, vertices: 8, edges: 12, rolls: false, bases: '2 rectángulos', baseDesc: '2 bases rectangulares' },
+      piramide_cuad: { name: 'Pirámide cuadrangular', art: 'la', dem: 'esta', del: 'de la', faces: 5, vertices: 5, edges: 8, rolls: false, bases: '1 cuadrado', baseDesc: '1 base cuadrada' },
+      piramide_tri: { name: 'Pirámide triangular', art: 'la', dem: 'esta', del: 'de la', faces: 4, vertices: 4, edges: 6, rolls: false, bases: '1 triángulo', baseDesc: '1 base triangular' }
     };
+
+    const LINE_ANGLES = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165];
+    const LINE_PALETTES = [
+      ['#1d5799', '#176641'],
+      ['#183d6a', '#c85a17'],
+      ['#5b34a8', '#176641'],
+      ['#8c4810', '#1d5799'],
+      ['#0f6b75', '#b84225']
+    ];
+    const SHAPE_PALETTES = [
+      { fill: '#dbeefe', stroke: '#1d5799' },
+      { fill: '#dff5e9', stroke: '#176641' },
+      { fill: '#ffefd6', stroke: '#8c4810' },
+      { fill: '#ede4ff', stroke: '#5b34a8' },
+      { fill: '#e0f4f5', stroke: '#0f6b75' }
+    ];
+    const ANGLE_ACUTE_DEGS = [25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75];
+    const ANGLE_OBTUSE_DEGS = [105, 110, 115, 120, 125, 130, 135, 140, 145, 150, 155, 160];
+    const ANGLE_RECTO_ROTS = [0, 45, 90, 135, 180, 270];
+    const ANGLE_LLANO_ROTS = [0, 30, 45, 90, 135];
+    const ANGLE_GENERAL_ROTS = [0, 15, 30, 45, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330];
+    const POLY_ROTS = [0, 15, 30, 45, 60, 75, 90, 105, 120, 135, 150, 165];
+
+    const REAL_WORLD_LINES = [
+      { ctx: 'los raíles rectos de una vía de tren', type: 'paralelas', hint: 'Los dos raíles siempre mantienen la misma distancia y nunca se cruzan.' },
+      { ctx: 'los bordes opuestos de un cuaderno rectangular', type: 'paralelas', hint: 'Los bordes de arriba y abajo (o izquierda y derecha) no se tocan nunca.' },
+      { ctx: 'los peldaños horizontales de una escalera de mano', type: 'paralelas', hint: 'Todos los peldaños siguen la misma dirección sin cortarse.' },
+      { ctx: 'las líneas de los renglones de una hoja rayada', type: 'paralelas', hint: 'Los renglones van siempre a la misma separación.' },
+      { ctx: 'dos calles que se cruzan formando una esquina perfecta de 90°', type: 'perpendiculares', hint: 'Al cruzarse forman cuatro esquinas rectas iguales.' },
+      { ctx: 'dos bordes que se unen en la esquina de una pizarra', type: 'perpendiculares', hint: 'La esquina de una pizarra forma un ángulo recto (90°).' },
+      { ctx: 'el tronco recto de una farola y el suelo horizontal', type: 'perpendiculares', hint: 'La farola sube recta formando ángulo recto con el suelo.' },
+      { ctx: 'las hojas abiertas de unas tijeras formando una X inclinada', type: 'secantes', hint: 'Se cortan en un punto (el tornillo), pero sus ángulos no son rectos.' },
+      { ctx: 'dos caminos rectos que se cruzan en diagonal sin formar esquina recta', type: 'secantes', hint: 'Se cortan en un punto sin formar ángulos de 90°.' }
+    ];
+
+    const REAL_WORLD_2D = [
+      { obj: 'una señal de ceda el paso', key: 'triangulo', name: 'Triángulo', hint: 'Esta señal tiene 3 lados rectos y 3 esquinas.' },
+      { obj: 'una porción triangular de pizza', key: 'triangulo', name: 'Triángulo', hint: 'Fíjate en sus 3 bordes rectos que se unen en 3 vértices.' },
+      { obj: 'un instrumento musical de percusión de 3 varillas', key: 'triangulo', name: 'Triángulo', hint: 'Tiene exactamente 3 lados rectos.' },
+      { obj: 'una baldosa cuadrada del suelo', key: 'cuadrado', name: 'Cuadrado', hint: 'Tiene 4 lados rectos exactamente iguales.' },
+      { obj: 'un tablero de ajedrez', key: 'cuadrado', name: 'Cuadrado', hint: 'Sus 4 lados miden lo mismo y tiene 4 esquinas rectas.' },
+      { obj: 'un pañuelo de tela con los 4 lados iguales', key: 'cuadrado', name: 'Cuadrado', hint: 'Es una figura de 4 lados iguales.' },
+      { obj: 'la hoja de un cuaderno', key: 'rectangulo', name: 'Rectángulo', hint: 'Tiene 4 lados: dos más largos y dos más cortos.' },
+      { obj: 'la puerta del aula', key: 'rectangulo', name: 'Rectángulo', hint: 'Es alargada con 4 esquinas rectas: dos lados largos y dos cortos.' },
+      { obj: 'un campo de fútbol visto desde arriba', key: 'rectangulo', name: 'Rectángulo', hint: 'Tiene 4 lados rectos iguales dos a dos.' },
+      { obj: 'una moneda de 1 euro', key: 'circulo', name: 'Círculo', hint: 'Es totalmente redonda, sin lados rectos ni esquinas.' },
+      { obj: 'la rueda de una bicicleta', key: 'circulo', name: 'Círculo', hint: 'Su borde es una línea curva cerrada.' },
+      { obj: 'un plato redondo', key: 'circulo', name: 'Círculo', hint: 'No tiene esquinas ni lados rectos.' }
+    ];
+
+    const REAL_WORLD_3D_EASY = [
+      { obj: 'un dado de parchís', key: 'cubo', hint: 'Tiene 6 caras cuadradas iguales.' },
+      { obj: 'un cubo de Rubik', key: 'cubo', hint: 'Todas sus caras son cuadrados del mismo tamaño.' },
+      { obj: 'una caja cuadrada de regalo', key: 'cubo', hint: 'Sus 6 caras planas son cuadradas.' },
+      { obj: 'un balón de fútbol', key: 'esfera', hint: 'Es completamente redondo y rueda en cualquier dirección.' },
+      { obj: 'una canica de cristal', key: 'esfera', hint: 'No tiene ninguna cara plana; es redonda por todas partes.' },
+      { obj: 'una naranja redonda', key: 'esfera', hint: 'Tiene forma de pelota.' },
+      { obj: 'una lata de refresco', key: 'cilindro', hint: 'Tiene dos bases circulares y un cuerpo curvo que rueda.' },
+      { obj: 'un rollo de papel de cocina', key: 'cilindro', hint: 'Tiene forma tubular con dos extremos redondos.' },
+      { obj: 'una pila eléctrica redonda', key: 'cilindro', hint: 'Tiene dos tapas circulares paralelas y lado curvo.' },
+      { obj: 'un cucurucho de helado', key: 'cono', hint: 'Tiene una base redonda y acaba en una punta.' },
+      { obj: 'un gorro puntiagudo de cumpleaños', key: 'cono', hint: 'Empieza en un círculo y termina en un vértice arriba.' },
+      { obj: 'un cono de tráfico naranja', key: 'cono', hint: 'Tiene base circular y una punta en lo alto.' }
+    ];
+
+    const REAL_WORLD_3D_MEDIO = [
+      { obj: 'una caja de zapatos', key: 'prisma_cuad', hint: 'Tiene 2 bases rectangulares y todas sus caras son rectángulos.' },
+      { obj: 'un brick de leche', key: 'prisma_cuad', hint: 'Tiene 6 caras rectangulares planas.' },
+      { obj: 'una tienda de campaña canadiense', key: 'prisma_tri', hint: 'Tiene 2 caras triangulares opuestas unidas por rectángulos.' },
+      { obj: 'una caja alargada de chocolate con extremos triangulares', key: 'prisma_tri', hint: 'Sus dos bases paralelas son triángulos.' },
+      { obj: 'una pirámide de Egipto', key: 'piramide_cuad', hint: 'Tiene una base cuadrada y 4 triángulos que se juntan en una cúspide.' },
+      { obj: 'un dado tradicional de 6 caras', key: 'cubo', hint: 'Todas sus 6 caras son cuadrados iguales.' },
+      { obj: 'un tambor', key: 'cilindro', hint: 'Tiene 2 bases circulares paralelas y superficie lateral curva.' },
+      { obj: 'un cucurucho de helado', key: 'cono', hint: 'Tiene 1 base circular y termina en una sola punta.' },
+      { obj: 'un globo terráqueo', key: 'esfera', hint: 'Es un cuerpo redondo sin caras planas ni vértices.' }
+    ];
+
+    const REAL_WORLD_ANGLES = [
+      { ctx: 'la esquina de un cuaderno', key: 'recto', deg: 90, hint: 'Las esquinas de un libro o cuaderno forman exactamente 90°.' },
+      { ctx: 'las agujas de un reloj cuando marca las 3 en punto', key: 'recto', deg: 90, hint: 'Del 12 al 3 hay un cuarto de vuelta: 90°.' },
+      { ctx: 'las agujas de un reloj cuando marca las 2 en punto', key: 'agudo', deg: 60, hint: 'Es más cerrado que las 3 en punto (menor de 90°).' },
+      { ctx: 'un abanico apenas entreabierto', key: 'agudo', deg: 40, hint: 'Su abertura es pequeña, menor que un ángulo recto.' },
+      { ctx: 'las agujas de un reloj cuando marca las 5 en punto', key: 'obtuso', deg: 150, hint: 'Es más abierto que las 3 en punto (90°), pero menos que las 6 (180°).' },
+      { ctx: 'una silla tumbona reclinada hacia atrás', key: 'obtuso', deg: 130, hint: 'Está más abierta que una esquina recta de 90°.' },
+      { ctx: 'las agujas de un reloj cuando marca las 6 en punto', key: 'llano', deg: 180, hint: 'Forman una línea recta completa: media vuelta (180°).' },
+      { ctx: 'un libro completamente abierto plano sobre la mesa', key: 'llano', deg: 180, hint: 'Sus dos tapas forman una línea recta de 180°.' }
+    ];
+
+    function makeLinesVisual(lineType) {
+      return {
+        kind: 'lines',
+        lineType,
+        tilt: pick(LINE_ANGLES),
+        colors: pick(LINE_PALETTES),
+        dx: pick([-16, -8, 0, 8, 16]),
+        dy: pick([-8, 0, 8]),
+        sep: pick([36, 46, 56]),
+        crossDeg: pick([35, 45, 55, 125, 135, 145]),
+        quad: pick([0, 1, 2, 3])
+      };
+    }
+
+    function makeAngleVisual(angleType, showDeg, fixedDeg) {
+      let deg, baseRot;
+      if (angleType === 'agudo') {
+        deg = fixedDeg || pick(ANGLE_ACUTE_DEGS);
+        baseRot = pick(ANGLE_GENERAL_ROTS);
+      } else if (angleType === 'recto') {
+        deg = 90;
+        baseRot = pick(ANGLE_RECTO_ROTS);
+      } else if (angleType === 'obtuso') {
+        deg = fixedDeg || pick(ANGLE_OBTUSE_DEGS);
+        baseRot = pick(ANGLE_GENERAL_ROTS);
+      } else {
+        deg = 180;
+        baseRot = pick(ANGLE_LLANO_ROTS);
+      }
+      return {
+        kind: 'angle',
+        angleType,
+        deg,
+        baseRot,
+        showDeg: !!showDeg,
+        color: pick(['#183d6a', '#14402c', '#5c310d', '#4f2d8c'])
+      };
+    }
 
     function pickOptions(correct, pool, count) {
       const distractors = shuffle(pool.filter(x => x !== correct)).slice(0, count - 1);
@@ -2041,10 +2172,60 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
       if (levelKey === 'facil') {
         const topic = pick(['lines', 'shapes2d', 'solids3d']);
+
         if (topic === 'lines') {
-          const isPar = Math.random() < 0.5;
-          const answer = isPar ? 'Rectas paralelas' : 'Rectas secantes';
-          const options = shuffle(['Rectas paralelas', 'Rectas secantes', 'Línea curva']);
+          const useRealWorld = Math.random() < 0.35;
+          if (useRealWorld) {
+            const rw = pick(REAL_WORLD_LINES);
+            const names = {
+              paralelas: 'Rectas paralelas',
+              perpendiculares: 'Rectas perpendiculares',
+              secantes: 'Rectas secantes'
+            };
+            const answer = names[rw.type];
+            const options = shuffle(['Rectas paralelas', 'Rectas secantes', 'Rectas perpendiculares']);
+            return {
+              id: nextId('fig'),
+              level: levelKey,
+              levelName: cfg.name,
+              mode: 'figuras',
+              submode: 'figuras-rectas',
+              categoryLabel: 'Rectas en la vida diaria',
+              prompt: `Piensa en ${rw.ctx}. ¿Qué tipo de rectas forman?`,
+              topic: 'lines',
+              visual: makeLinesVisual(rw.type),
+              options,
+              answer,
+              hintText: rw.hint,
+              solutionText: `En ${rw.ctx} vemos ${answer.toLowerCase()}.`
+            };
+          }
+
+          const lineType = pick(['paralelas', 'secantes', 'perpendiculares']);
+          const names = {
+            paralelas: 'Rectas paralelas',
+            perpendiculares: 'Rectas perpendiculares',
+            secantes: 'Rectas secantes'
+          };
+          const answer = names[lineType];
+          const options = lineType === 'perpendiculares'
+            ? shuffle(['Rectas paralelas', 'Rectas perpendiculares', 'Rectas secantes'])
+            : shuffle(['Rectas paralelas', 'Rectas secantes', pick(['Rectas perpendiculares', 'Línea curva'])]);
+          const linePrompts = [
+            'Observa estas dos líneas rectas. ¿Cómo son entre sí?',
+            'Fíjate en cómo están colocadas estas dos rectas. ¿Qué tipo de rectas son?',
+            'Aunque estén inclinadas, observa si se cortan o no. ¿Qué par de rectas aparece?'
+          ];
+          const hints = {
+            paralelas: 'Fíjate en si las dos rectas mantienen siempre la misma separación sin cruzarse nunca.',
+            secantes: 'Se cruzan en un punto formando ángulos que no son esquinas rectas.',
+            perpendiculares: 'Se cortan en un punto formando una esquina perfecta de 90° (marcada con un cuadradito).'
+          };
+          const sols = {
+            paralelas: 'Son rectas paralelas porque nunca se cortan aunque las alarguemos.',
+            secantes: 'Son rectas secantes porque se cortan en un punto.',
+            perpendiculares: 'Son rectas perpendiculares porque se cortan formando cuatro ángulos rectos.'
+          };
           return {
             id: nextId('fig'),
             level: levelKey,
@@ -2052,26 +2233,86 @@ button:focus-visible, input:focus-visible, select:focus-visible {
             mode: 'figuras',
             submode: 'figuras-rectas',
             categoryLabel: 'Rectas',
-            prompt: 'Observa estas dos líneas rectas. ¿Cómo son entre sí?',
+            prompt: pick(linePrompts),
             topic: 'lines',
-            visual: { kind: 'lines', lineType: isPar ? 'paralelas' : 'secantes', tilt: pick([-18, 0, 18]) },
+            visual: makeLinesVisual(lineType),
             options,
             answer,
-            hintText: 'Fíjate en si las dos rectas se cruzan en algún punto o si mantienen siempre la misma separación.',
-            solutionText: isPar
-              ? 'Son rectas paralelas porque nunca se cortan aunque las alarguemos.'
-              : 'Son rectas secantes porque se cortan en un punto.'
+            hintText: hints[lineType],
+            solutionText: sols[lineType]
           };
         }
+
         if (topic === 'shapes2d') {
+          const variant = pick(['identify', 'count', 'realworld']);
+          if (variant === 'realworld') {
+            const rw = pick(REAL_WORLD_2D);
+            const allNames = ['Triángulo', 'Cuadrado', 'Rectángulo', 'Círculo'];
+            const pal = pick(SHAPE_PALETTES);
+            const rot = rw.key === 'cuadrado' ? pick([-12, 0, 12]) : rw.key === 'circulo' ? 0 : pick(POLY_ROTS);
+            return {
+              id: nextId('fig'),
+              level: levelKey,
+              levelName: cfg.name,
+              mode: 'figuras',
+              submode: 'figuras-2d',
+              categoryLabel: 'Figuras planas · Objetos',
+              prompt: `¿A qué figura plana se parece ${rw.obj}?`,
+              topic: 'polygons',
+              visual: { kind: 'shape2d', shapeKey: rw.key, rot, fill: pal.fill, stroke: pal.stroke },
+              options: pickOptions(rw.name, allNames, optCount),
+              answer: rw.name,
+              hintText: rw.hint,
+              solutionText: `Tiene forma de ${rw.name.toLowerCase()}.`
+            };
+          }
+
+          if (variant === 'count') {
+            const countable = [
+              { key: 'triangulo', name: 'triángulo', n: 3 },
+              { key: 'cuadrado', name: 'cuadrado', n: 4 },
+              { key: 'rectangulo', name: 'rectángulo', n: 4 },
+              { key: 'pentagono', name: 'pentágono', n: 5 },
+              { key: 'hexagono', name: 'hexágono', n: 6 }
+            ];
+            const chosen = pick(countable);
+            const part = pick(['lados rectos', 'vértices (esquinas)']);
+            const ansStr = `${chosen.n} ${part}`;
+            const pool = [3, 4, 5, 6].map(x => `${x} ${part}`);
+            const pal = pick(SHAPE_PALETTES);
+            const rot = chosen.key === 'cuadrado' ? pick([-15, 0, 15]) : pick(POLY_ROTS);
+            return {
+              id: nextId('fig'),
+              level: levelKey,
+              levelName: cfg.name,
+              mode: 'figuras',
+              submode: 'figuras-2d',
+              categoryLabel: 'Figuras planas · Contar',
+              prompt: `Observa este ${chosen.name}. ¿Cuántos ${part} tiene?`,
+              topic: 'polygons',
+              visual: { kind: 'shape2d', shapeKey: chosen.key, rot, fill: pal.fill, stroke: pal.stroke },
+              options: pickOptions(ansStr, pool, optCount),
+              answer: ansStr,
+              hintText: 'Señala con el dedo cada lado o esquina empezando arriba y sin repetir ninguno.',
+              solutionText: `Un ${chosen.name} tiene ${chosen.n} ${part}.`
+            };
+          }
+
           const shapes = [
             { key: 'triangulo', name: 'Triángulo', hint: 'Cuenta sus lados y esquinas: tiene 3 lados rectos.' },
             { key: 'cuadrado', name: 'Cuadrado', hint: 'Tiene 4 lados rectos y todos miden exactamente lo mismo.' },
             { key: 'rectangulo', name: 'Rectángulo', hint: 'Tiene 4 lados rectos: dos largos y dos más cortos.' },
-            { key: 'circulo', name: 'Círculo', hint: 'Su borde es una línea curva cerrada, sin esquinas.' }
+            { key: 'circulo', name: 'Círculo', hint: 'Su borde es una línea curva cerrada, sin esquinas.' },
+            { key: 'pentagono', name: 'Pentágono', hint: 'Cuenta sus lados con calma: tiene 5 lados rectos.' }
           ];
           const chosen = pick(shapes);
-          const options = pickOptions(chosen.name, shapes.map(s => s.name), optCount);
+          const pal = pick(SHAPE_PALETTES);
+          const rot = chosen.key === 'cuadrado' ? pick([-12, 0, 12]) : chosen.key === 'circulo' ? 0 : pick(POLY_ROTS);
+          const idPrompts = [
+            '¿Qué figura plana aparece dibujada?',
+            'Observa sus lados y su forma. ¿Cómo se llama esta figura plana?',
+            'Fíjate bien en esta figura aunque esté girada. ¿Cuál es?'
+          ];
           return {
             id: nextId('fig'),
             level: levelKey,
@@ -2079,25 +2320,78 @@ button:focus-visible, input:focus-visible, select:focus-visible {
             mode: 'figuras',
             submode: 'figuras-2d',
             categoryLabel: 'Figuras planas',
-            prompt: '¿Qué figura plana aparece dibujada?',
+            prompt: pick(idPrompts),
             topic: 'polygons',
-            visual: { kind: 'shape2d', shapeKey: chosen.key },
-            options,
+            visual: { kind: 'shape2d', shapeKey: chosen.key, rot, fill: pal.fill, stroke: pal.stroke },
+            options: pickOptions(chosen.name, shapes.map(s => s.name), optCount),
             answer: chosen.name,
             hintText: chosen.hint,
             solutionText: `Esta figura es un ${chosen.name.toLowerCase()}.`
           };
         }
-        // Basic 3D solids
-        const basic3d = ['cubo', 'esfera', 'cilindro'];
+
+        // Basic 3D solids in Fácil: identify, rolling vs flat, real-world objects
+        const basic3d = ['cubo', 'esfera', 'cilindro', 'cono'];
+        const sVariant = pick(['identify', 'rolls', 'realworld']);
+        if (sVariant === 'realworld') {
+          const rw = pick(REAL_WORLD_3D_EASY);
+          const solid = SOLIDS_DATA[rw.key];
+          return {
+            id: nextId('fig'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'figuras',
+            submode: 'figuras-3d',
+            categoryLabel: 'Cuerpos geométricos · Objetos',
+            prompt: `¿Qué cuerpo geométrico tiene la forma de ${rw.obj}?`,
+            topic: 'solids3d',
+            visual: { kind: 'solid3d', solidKey: rw.key },
+            options: pickOptions(solid.name, basic3d.map(k => SOLIDS_DATA[k].name), optCount),
+            answer: solid.name,
+            hintText: rw.hint,
+            solutionText: `${rw.obj.charAt(0).toUpperCase() + rw.obj.slice(1)} tiene forma de ${solid.name.toLowerCase()}.`
+          };
+        }
+        if (sVariant === 'rolls') {
+          const chosenKey = pick(basic3d);
+          const solid = SOLIDS_DATA[chosenKey];
+          const answer = solid.rolls ? 'Sí, puede rodar' : 'No rueda (caras planas)';
+          const options = shuffle(['Sí, puede rodar', 'No rueda (caras planas)', 'Es una figura plana']);
+          const capArt = solid.art === 'la' ? 'La' : 'El';
+          const rollPrompts = [
+            `Mira ${solid.dem} ${solid.name.toLowerCase()}. ¿Puede rodar si lo empujamos?`,
+            `Observa las superficies de ${solid.dem} ${solid.name.toLowerCase()}. ¿Rueda o tiene todas las caras planas?`
+          ];
+          return {
+            id: nextId('fig'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'figuras',
+            submode: 'figuras-3d-prop',
+            categoryLabel: 'Cuerpos geométricos',
+            prompt: pick(rollPrompts),
+            topic: 'solids3d',
+            visual: { kind: 'solid3d', solidKey: chosenKey },
+            options,
+            answer,
+            hintText: 'Los cuerpos que tienen alguna parte curva pueden rodar; los que solo tienen caras planas, no.',
+            solutionText: solid.rolls
+              ? `${capArt} ${solid.name.toLowerCase()} tiene superficie curva, así que sí puede rodar.`
+              : `${capArt} ${solid.name.toLowerCase()} tiene todas sus caras planas, por eso no rueda.`
+          };
+        }
         const chosenKey = pick(basic3d);
         const solid = SOLIDS_DATA[chosenKey];
-        const options = shuffle(basic3d.map(k => SOLIDS_DATA[k].name));
-        const hints = {
+        const hints3d = {
           cubo: 'Tiene forma de dado: todas sus caras son cuadrados planos.',
           esfera: 'Tiene forma de pelota y rueda hacia cualquier lado.',
-          cilindro: 'Tiene forma de lata: dos bases redondas y cuerpo curvo.'
+          cilindro: 'Tiene forma de lata: dos bases redondas y cuerpo curvo.',
+          cono: 'Tiene forma de gorro de fiesta: una base redonda y una punta arriba.'
         };
+        const id3dPrompts = [
+          '¿Cómo se llama este cuerpo geométrico?',
+          'Observa su volumen y sus caras. ¿Qué cuerpo geométrico es?'
+        ];
         return {
           id: nextId('fig'),
           level: levelKey,
@@ -2105,20 +2399,21 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           mode: 'figuras',
           submode: 'figuras-3d',
           categoryLabel: 'Cuerpos geométricos',
-          prompt: '¿Cómo se llama este cuerpo geométrico?',
+          prompt: pick(id3dPrompts),
           topic: 'solids3d',
           visual: { kind: 'solid3d', solidKey: chosenKey },
-          options,
+          options: pickOptions(solid.name, basic3d.map(k => SOLIDS_DATA[k].name), optCount),
           answer: solid.name,
-          hintText: hints[chosenKey],
+          hintText: hints3d[chosenKey],
           solutionText: `El cuerpo geométrico dibujado es: ${solid.name}.`
         };
       }
 
       if (levelKey === 'medio') {
-        const topic = pick(['lines', 'polygons', 'solids3d-name', 'solids3d-prop']);
+        const topic = pick(['lines', 'angles', 'polygons', 'solids3d-name', 'solids3d-prop']);
+
         if (topic === 'lines') {
-          const lineType = pick(['paralelas', 'perpendiculares', 'secantes']);
+          const useRealWorld = Math.random() < 0.3;
           const names = {
             paralelas: 'Rectas paralelas',
             perpendiculares: 'Rectas perpendiculares',
@@ -2130,11 +2425,35 @@ button:focus-visible, input:focus-visible, select:focus-visible {
             'Rectas secantes (no perpendiculares)',
             'Líneas curvas'
           ]);
+          if (useRealWorld) {
+            const rw = pick(REAL_WORLD_LINES);
+            return {
+              id: nextId('fig'),
+              level: levelKey,
+              levelName: cfg.name,
+              mode: 'figuras',
+              submode: 'figuras-rectas',
+              categoryLabel: 'Rectas',
+              prompt: `¿Qué tipo de rectas representan ${rw.ctx}?`,
+              topic: 'lines',
+              visual: makeLinesVisual(rw.type),
+              options,
+              answer: names[rw.type],
+              hintText: rw.hint,
+              solutionText: `Representan ${names[rw.type].toLowerCase()}.`
+            };
+          }
+          const lineType = pick(['paralelas', 'perpendiculares', 'secantes']);
           const hints = {
-            paralelas: 'Nunca llegan a cruzarse: siempre guardan la misma distancia.',
-            perpendiculares: 'Se cortan formando cuatro esquinas iguales en ángulo recto (como una cruz).',
+            paralelas: 'Nunca llegan a cruzarse: siempre guardan la misma distancia, estén horizontales, verticales o inclinadas.',
+            perpendiculares: 'Se cortan formando cuatro esquinas iguales en ángulo recto (90°).',
             secantes: 'Se cortan en un punto, pero sus esquinas no forman ángulo recto.'
           };
+          const prompts = [
+            '¿Qué tipo de rectas se muestran en el dibujo?',
+            'Observa estas dos rectas en su orientación actual. ¿Cómo son entre sí?',
+            'Fíjate en si se cortan y en cómo son sus ángulos. ¿Qué rectas son?'
+          ];
           return {
             id: nextId('fig'),
             level: levelKey,
@@ -2142,15 +2461,67 @@ button:focus-visible, input:focus-visible, select:focus-visible {
             mode: 'figuras',
             submode: 'figuras-rectas',
             categoryLabel: 'Rectas',
-            prompt: '¿Qué tipo de rectas se muestran en el dibujo?',
+            prompt: pick(prompts),
             topic: 'lines',
-            visual: { kind: 'lines', lineType, tilt: lineType === 'perpendiculares' ? pick([0, 22]) : pick([-20, 0, 20]) },
+            visual: makeLinesVisual(lineType),
             options,
             answer: names[lineType],
             hintText: hints[lineType],
             solutionText: `Son ${names[lineType].toLowerCase()}.`
           };
         }
+
+        if (topic === 'angles') {
+          const types = [
+            { key: 'agudo', name: 'Ángulo agudo', hint: 'Es más cerrado que un ángulo recto (mide menos de 90°).' },
+            { key: 'recto', name: 'Ángulo recto', hint: 'Mide exactamente 90°: tiene la marca cuadrada en la esquina.' },
+            { key: 'obtuso', name: 'Ángulo obtuso', hint: 'Es más abierto que un ángulo recto, pero no llega a formar una línea recta.' },
+            { key: 'llano', name: 'Ángulo llano', hint: 'Sus dos lados forman una línea recta completa (180°).' }
+          ];
+          const useRealWorld = Math.random() < 0.3;
+          if (useRealWorld) {
+            const rw = pick(REAL_WORLD_ANGLES);
+            const found = types.find(t => t.key === rw.key);
+            return {
+              id: nextId('fig'),
+              level: levelKey,
+              levelName: cfg.name,
+              mode: 'figuras',
+              submode: 'figuras-angulos',
+              categoryLabel: 'Ángulos · Introducción',
+              prompt: `Piensa en ${rw.ctx}. ¿Qué tipo de ángulo forma?`,
+              topic: 'angles',
+              visual: makeAngleVisual(rw.key, false, rw.deg),
+              options: shuffle(types.map(t => t.name)),
+              answer: found.name,
+              hintText: rw.hint,
+              solutionText: `Forma un ${found.name.toLowerCase()}.`
+            };
+          }
+          const chosen = pick(types);
+          const vis = makeAngleVisual(chosen.key, false);
+          const anglePrompts = [
+            'Observa la abertura coloreada de este ángulo. ¿Qué tipo de ángulo es?',
+            'Compara este ángulo con una esquina recta (90°). ¿Cómo se llama?',
+            'Aunque esté girado, fíjate en su abertura. ¿Qué tipo de ángulo aparece?'
+          ];
+          return {
+            id: nextId('fig'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'figuras',
+            submode: 'figuras-angulos',
+            categoryLabel: 'Ángulos · Introducción',
+            prompt: pick(anglePrompts),
+            topic: 'angles',
+            visual: vis,
+            options: shuffle(types.map(t => t.name)),
+            answer: chosen.name,
+            hintText: chosen.hint,
+            solutionText: `Es un ${chosen.name.toLowerCase()} (${vis.deg}°).`
+          };
+        }
+
         if (topic === 'polygons') {
           const polys = [
             { n: 3, name: 'Triángulo' },
@@ -2161,9 +2532,16 @@ button:focus-visible, input:focus-visible, select:focus-visible {
             { n: 8, name: 'Octógono' }
           ];
           const chosen = pick(polys);
-          const askName = Math.random() < 0.7;
-          if (askName) {
-            const options = pickOptions(chosen.name, polys.map(p => p.name), optCount);
+          const pal = pick(SHAPE_PALETTES);
+          const startAngleDeg = -90 + pick(POLY_ROTS);
+          const variant = pick(['name-visual', 'name-visual', 'count', 'clue']);
+
+          if (variant === 'name-visual') {
+            const polyPrompts = [
+              'Cuenta sus lados. ¿Cómo se llama este polígono?',
+              'Fíjate en los lados de esta figura girada. ¿Qué polígono es?',
+              'Observa los vértices marcados en el dibujo. ¿Cómo se llama este polígono?'
+            ];
             return {
               id: nextId('fig'),
               level: levelKey,
@@ -2171,15 +2549,38 @@ button:focus-visible, input:focus-visible, select:focus-visible {
               mode: 'figuras',
               submode: 'figuras-poligonos',
               categoryLabel: 'Polígonos',
-              prompt: 'Cuenta sus lados. ¿Cómo se llama este polígono?',
+              prompt: pick(polyPrompts),
               topic: 'polygons',
-              visual: { kind: 'regpoly', sides: chosen.n },
-              options,
+              visual: { kind: 'regpoly', sides: chosen.n, startAngleDeg, fill: pal.fill, stroke: pal.stroke },
+              options: pickOptions(chosen.name, polys.map(p => p.name), optCount),
               answer: chosen.name,
               hintText: 'Empieza en un vértice y cuenta los lados uno a uno alrededor de la figura (3: triángulo, 4: cuadrilátero, 5: pentágono, 6: hexágono, 7: heptágono, 8: octógono).',
               solutionText: `Un polígono de ${chosen.n} lados se llama ${chosen.name.toLowerCase()}.`
             };
           }
+
+          if (variant === 'clue') {
+            const clueKind = pick(['lados', 'vértices', 'lados y vértices']);
+            const cluePrompt = clueKind === 'lados y vértices'
+              ? `¿Cómo se llama un polígono que tiene ${chosen.n} lados y ${chosen.n} vértices?`
+              : `¿Qué polígono tiene exactamente ${chosen.n} ${clueKind}?`;
+            return {
+              id: nextId('fig'),
+              level: levelKey,
+              levelName: cfg.name,
+              mode: 'figuras',
+              submode: 'figuras-poligonos',
+              categoryLabel: 'Polígonos · Nombre',
+              prompt: cluePrompt,
+              topic: 'polygons',
+              visual: { kind: 'regpoly', sides: chosen.n, startAngleDeg, fill: pal.fill, stroke: pal.stroke },
+              options: pickOptions(chosen.name, polys.map(p => p.name), optCount),
+              answer: chosen.name,
+              hintText: `Cuenta los ${chosen.n} lados en la figura para comprobar su nombre.`,
+              solutionText: `El polígono de ${chosen.n} lados es el ${chosen.name.toLowerCase()}.`
+            };
+          }
+
           const askPart = pick(['lados', 'vértices']);
           const ansStr = chosen.n + ' ' + askPart;
           const pool = [3, 4, 5, 6, 7, 8].map(x => x + ' ' + askPart);
@@ -2192,26 +2593,50 @@ button:focus-visible, input:focus-visible, select:focus-visible {
             categoryLabel: 'Polígonos',
             prompt: `¿Cuántos ${askPart} tiene este ${chosen.name.toLowerCase()}?`,
             topic: 'polygons',
-            visual: { kind: 'regpoly', sides: chosen.n },
+            visual: { kind: 'regpoly', sides: chosen.n, startAngleDeg, fill: pal.fill, stroke: pal.stroke },
             options: pickOptions(ansStr, pool, optCount),
             answer: ansStr,
             hintText: 'Recuerda que en cualquier polígono el número de lados y el número de vértices siempre coinciden.',
             solutionText: `El ${chosen.name.toLowerCase()} tiene ${chosen.n} ${askPart}.`
           };
         }
+
         if (topic === 'solids3d-name') {
-          const keys = ['cubo', 'prisma_tri', 'piramide_cuad', 'cono', 'cilindro', 'esfera'];
+          const keys = ['cubo', 'prisma_tri', 'prisma_cuad', 'piramide_cuad', 'cono', 'cilindro', 'esfera'];
+          if (Math.random() < 0.45) {
+            const rw = pick(REAL_WORLD_3D_MEDIO);
+            const solid = SOLIDS_DATA[rw.key];
+            return {
+              id: nextId('fig'),
+              level: levelKey,
+              levelName: cfg.name,
+              mode: 'figuras',
+              submode: 'figuras-3d',
+              categoryLabel: 'Cuerpos 3D · Objetos',
+              prompt: `¿A qué cuerpo geométrico se parece ${rw.obj}?`,
+              topic: 'solids3d',
+              visual: { kind: 'solid3d', solidKey: rw.key },
+              options: pickOptions(solid.name, keys.map(k => SOLIDS_DATA[k].name), optCount),
+              answer: solid.name,
+              hintText: rw.hint,
+              solutionText: `Tiene forma de ${solid.name.toLowerCase()}.`
+            };
+          }
           const chosenKey = pick(keys);
           const solid = SOLIDS_DATA[chosenKey];
-          const options = pickOptions(solid.name, keys.map(k => SOLIDS_DATA[k].name), optCount);
           const hints = {
             cubo: 'Tiene 6 caras cuadradas iguales, como un dado.',
             prisma_tri: 'Tiene dos bases iguales con forma de triángulo y caras laterales rectangulares.',
-            piramide_cuad: 'Tiene una base abajo y todas sus caras laterales se juntan en una punta arriba.',
+            prisma_cuad: 'Tiene dos bases rectangulares iguales y 4 caras laterales rectangulares.',
+            piramide_cuad: 'Tiene una base cuadrada abajo y todas sus caras laterales se juntan en una punta arriba.',
             cono: 'Tiene una sola base circular y termina en un vértice o punta.',
             cilindro: 'Tiene dos bases circulares paralelas y una superficie curva.',
             esfera: 'Es completamente redonda, sin caras planas ni esquinas.'
           };
+          const prompts = [
+            '¿Qué cuerpo geométrico es este?',
+            'Observa sus bases y sus caras. ¿Cómo se llama este cuerpo 3D?'
+          ];
           return {
             id: nextId('fig'),
             level: levelKey,
@@ -2219,19 +2644,49 @@ button:focus-visible, input:focus-visible, select:focus-visible {
             mode: 'figuras',
             submode: 'figuras-3d',
             categoryLabel: 'Cuerpos 3D',
-            prompt: '¿Qué cuerpo geométrico es este?',
+            prompt: pick(prompts),
             topic: 'solids3d',
             visual: { kind: 'solid3d', solidKey: chosenKey },
-            options,
+            options: pickOptions(solid.name, keys.map(k => SOLIDS_DATA[k].name), optCount),
             answer: solid.name,
             hintText: hints[chosenKey],
             solutionText: `Este cuerpo geométrico es: ${solid.name}.`
           };
         }
-        // 3D property: rolls / polyhedron vs curved body
-        const keys = ['cubo', 'prisma_tri', 'piramide_cuad', 'cono', 'cilindro', 'esfera'];
+
+        // 3D property: rolls vs flat faces OR base shape
+        const keys = ['cubo', 'prisma_tri', 'prisma_cuad', 'piramide_cuad', 'cono', 'cilindro', 'esfera'];
         const chosenKey = pick(keys);
         const solid = SOLIDS_DATA[chosenKey];
+        const capArt = solid.art === 'la' ? 'La' : 'El';
+        if (Math.random() < 0.45 && chosenKey !== 'cubo') {
+          const basePool = ['2 círculos', '1 círculo', '2 triángulos', '2 rectángulos', '1 cuadrado', 'ninguna'];
+          const baseLabels = {
+            '2 círculos': '2 bases circulares',
+            '1 círculo': '1 base circular',
+            '2 triángulos': '2 bases triangulares',
+            '2 rectángulos': '2 bases rectangulares',
+            '1 cuadrado': '1 base cuadrada',
+            'ninguna': 'No tiene bases planas'
+          };
+          const ans = baseLabels[solid.bases];
+          return {
+            id: nextId('fig'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'figuras',
+            submode: 'figuras-3d-prop',
+            categoryLabel: 'Cuerpos 3D · Bases',
+            prompt: `Observa ${solid.dem} ${solid.name.toLowerCase()}. ¿Cómo son sus bases?`,
+            topic: 'solids3d',
+            visual: { kind: 'solid3d', solidKey: chosenKey },
+            options: pickOptions(ans, basePool.map(b => baseLabels[b]), optCount),
+            answer: ans,
+            hintText: 'Fíjate en las caras de apoyo (arriba y/o abajo) del cuerpo geométrico.',
+            solutionText: `${capArt} ${solid.name.toLowerCase()} tiene: ${ans.toLowerCase()}.`
+          };
+        }
+
         const answer = solid.rolls ? 'Sí, rueda (cuerpo redondo)' : 'No rueda (todas sus caras son planas)';
         const options = shuffle([
           'Sí, rueda (cuerpo redondo)',
@@ -2239,6 +2694,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           'Es una figura plana sin volumen',
           'No tiene ni caras ni superficies'
         ]);
+        const propPrompts = [
+          `Observa este cuerpo (${solid.name.toLowerCase()}). ¿Puede rodar si lo empujamos sobre una mesa?`,
+          `Fíjate en las superficies ${solid.del} ${solid.name.toLowerCase()}. ¿Es un cuerpo redondo o un poliedro de caras planas?`
+        ];
         return {
           id: nextId('fig'),
           level: levelKey,
@@ -2246,29 +2705,83 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           mode: 'figuras',
           submode: 'figuras-3d-prop',
           categoryLabel: 'Cuerpos 3D · Propiedades',
-          prompt: `Observa este cuerpo (${solid.name.toLowerCase()}). ¿Puede rodar si lo empujamos sobre una mesa?`,
+          prompt: pick(propPrompts),
           topic: 'solids3d',
           visual: { kind: 'solid3d', solidKey: chosenKey },
           options,
           answer,
           hintText: 'Fíjate si tiene alguna superficie curva (como un cilindro, cono o esfera) o si todas sus caras son polígonos planos.',
           solutionText: solid.rolls
-            ? `El ${solid.name.toLowerCase()} tiene superficie curva: es un cuerpo redondo y sí puede rodar.`
-            : `El ${solid.name.toLowerCase()} es un poliedro con todas sus caras planas: no rueda.`
+            ? `${capArt} ${solid.name.toLowerCase()} tiene superficie curva: es un cuerpo redondo y sí puede rodar.`
+            : `${capArt} ${solid.name.toLowerCase()} es un poliedro con todas sus caras planas: no rueda.`
         };
       }
 
-      // DIFÍCIL: Angles, Triangle/Quad classification, 3D faces/vertices/edges
-      const topic = pick(['angles', 'triangles', 'quads', 'solids3d-count']);
+      // DIFÍCIL (4.º): Lines, Angles, Triangles, Quads, 3D faces/vertices/edges
+      const topic = pick(['lines', 'angles', 'angles', 'triangles', 'quads', 'solids3d-count']);
+
+      if (topic === 'lines') {
+        const lineType = pick(['paralelas', 'perpendiculares', 'secantes']);
+        const names = {
+          paralelas: 'Rectas paralelas',
+          perpendiculares: 'Rectas perpendiculares',
+          secantes: 'Rectas secantes (no perpendiculares)'
+        };
+        const options = shuffle([
+          'Rectas paralelas',
+          'Rectas perpendiculares',
+          'Rectas secantes (no perpendiculares)',
+          'Semirrectas opuestas'
+        ]);
+        const vis = makeLinesVisual(lineType);
+        const prompts = [
+          'Observa la posición relativa de estas dos rectas (gíralas mentalmente si lo necesitas). ¿Cómo son?',
+          'Fíjate bien en estas dos rectas inclinadas. ¿Qué tipo de rectas forman?',
+          'Analiza si se cortan y si forman ángulo recto. ¿Qué par de rectas se muestra?'
+        ];
+        const hints = {
+          paralelas: 'Mantienen siempre la misma distancia y no se cortan en ningún punto.',
+          perpendiculares: 'Al cortarse dividen el plano en 4 ángulos rectos de 90°.',
+          secantes: 'Se cortan en un punto formando dos ángulos agudos y dos obtusos.'
+        };
+        return {
+          id: nextId('fig'),
+          level: levelKey,
+          levelName: cfg.name,
+          mode: 'figuras',
+          submode: 'figuras-rectas',
+          categoryLabel: 'Rectas en el plano',
+          prompt: pick(prompts),
+          topic: 'lines',
+          visual: vis,
+          options,
+          answer: names[lineType],
+          hintText: hints[lineType],
+          solutionText: `Son ${names[lineType].toLowerCase()}.`
+        };
+      }
+
       if (topic === 'angles') {
         const types = [
-          { key: 'agudo', name: 'Ángulo agudo', deg: randInt(30, 65), hint: 'Compáralo con una esquina de 90°: su abertura es más cerrada (menor de 90°).' },
-          { key: 'recto', name: 'Ángulo recto', deg: 90, hint: 'Fíjate en la marca cuadrada de la esquina: mide exactamente 90°.' },
-          { key: 'obtuso', name: 'Ángulo obtuso', deg: randInt(115, 150), hint: 'Compáralo con una esquina de 90°: es más abierto que un recto, pero no llega a ser una línea recta.' },
-          { key: 'llano', name: 'Ángulo llano', deg: 180, hint: 'Sus dos lados forman una línea recta completa (mide 180°, igual que dos rectos).' }
+          { key: 'agudo', name: 'Ángulo agudo', hint: 'Mide menos de 90°: su abertura es más cerrada que una esquina recta.' },
+          { key: 'recto', name: 'Ángulo recto', hint: 'Mide exactamente 90° (observa la marca cuadrada de la esquina).' },
+          { key: 'obtuso', name: 'Ángulo obtuso', hint: 'Mide más de 90° y menos de 180°: más abierto que un recto sin llegar a línea recta.' },
+          { key: 'llano', name: 'Ángulo llano', hint: 'Sus dos lados forman una línea recta completa: mide 180°.' }
         ];
         const chosen = pick(types);
+        const showDeg = Math.random() < 0.55;
+        const vis = makeAngleVisual(chosen.key, showDeg);
         const options = shuffle(types.map(t => t.name));
+        const prompt = showDeg
+          ? pick([
+              `Este ángulo mide ${vis.deg}°. ¿Qué tipo de ángulo es?`,
+              `Observa el ángulo de ${vis.deg}° dibujado. ¿Cómo se clasifica?`
+            ])
+          : pick([
+              'Observa la abertura marcada en color. ¿Qué tipo de ángulo es?',
+              'Fíjate en el ángulo aunque esté en distinta orientación. ¿Cómo se clasifica?',
+              'Compara su abertura con 90° y 180°. ¿Qué ángulo se muestra?'
+            ]);
         return {
           id: nextId('fig'),
           level: levelKey,
@@ -2276,38 +2789,53 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           mode: 'figuras',
           submode: 'figuras-angulos',
           categoryLabel: 'Ángulos',
-          prompt: 'Observa la abertura marcada en color. ¿Qué tipo de ángulo es?',
+          prompt,
           topic: 'angles',
-          visual: { kind: 'angle', angleType: chosen.key, deg: chosen.deg, baseRot: chosen.key === 'llano' ? pick([0, -12, 12]) : pick([0, -15, 15]) },
+          visual: vis,
           options,
           answer: chosen.name,
           hintText: chosen.hint,
-          solutionText: `Es un ${chosen.name.toLowerCase()} (${chosen.key === 'recto' ? '90°' : chosen.key === 'llano' ? '180°' : chosen.key === 'agudo' ? 'menos de 90°' : 'más de 90° y menos de 180°'}).`
+          solutionText: chosen.key === 'recto'
+            ? 'Es un ángulo recto (mide exactamente 90°).'
+            : chosen.key === 'llano'
+              ? 'Es un ángulo llano (mide exactamente 180°).'
+              : `Es un ${chosen.name.toLowerCase()} (mide ${vis.deg}°: ${chosen.key === 'agudo' ? 'menor de 90°' : 'entre 90° y 180°'}).`
         };
       }
 
       if (topic === 'triangles') {
-        const types = [
-          {
-            key: 'equilatero',
-            name: 'Equilátero',
-            sides: [6, 6, 6],
-            hint: 'Compara las medidas de sus tres lados: fíjate en cuántos miden exactamente lo mismo.'
-          },
-          {
-            key: 'isosceles',
-            name: 'Isósceles',
-            sides: [7, 7, 4],
-            hint: 'Observa las medidas: dos lados son iguales y el tercero es distinto.'
-          },
-          {
-            key: 'escaleno',
-            name: 'Escaleno',
-            sides: [5, 7, 9],
-            hint: 'Compara los tres números: ¿hay alguno repetido o son los tres diferentes?'
-          }
+        const triType = pick(['equilatero', 'isosceles', 'escaleno']);
+        const unit = pick(['cm', 'm']);
+        let sides, name, hint, sol;
+        if (triType === 'equilatero') {
+          const s = randInt(3, 12);
+          sides = [s, s, s];
+          name = 'Equilátero';
+          hint = 'Compara las tres medidas: fíjate en cuántos lados miden exactamente lo mismo.';
+          sol = `Tiene los 3 lados iguales (${s} ${unit}), así que es un triángulo equilátero.`;
+        } else if (triType === 'isosceles') {
+          const eq = randInt(5, 12);
+          let base = randInt(3, Math.min(10, eq * 2 - 2));
+          if (base === eq) base = eq > 4 ? eq - 2 : eq + 2;
+          sides = [eq, eq, base];
+          name = 'Isósceles';
+          hint = 'Observa las medidas: dos lados son iguales y el tercero es distinto.';
+          sol = `Tiene 2 lados iguales (${eq} ${unit}) y 1 distinto (${base} ${unit}): es isósceles.`;
+        } else {
+          const a = randInt(4, 8);
+          const b = a + randInt(2, 4);
+          const c = b + randInt(1, Math.min(3, a - 1));
+          sides = [a, b, c];
+          name = 'Escaleno';
+          hint = 'Compara los tres números: ¿hay alguno repetido o son los tres diferentes?';
+          sol = `Sus 3 lados miden distinto (${a}, ${b} y ${c} ${unit}): es un triángulo escaleno.`;
+        }
+        const pal = pick(SHAPE_PALETTES);
+        const rot = pick([0, 18, -18, 35, -35, 180]);
+        const triPrompts = [
+          `Un triángulo tiene lados de ${sides[0]} ${unit}, ${sides[1]} ${unit} y ${sides[2]} ${unit}. Según sus lados, ¿qué tipo es?`,
+          `Observa las medidas (${sides[0]} ${unit}, ${sides[1]} ${unit} y ${sides[2]} ${unit}). ¿Cómo se clasifica este triángulo?`
         ];
-        const chosen = pick(types);
         const options = shuffle(['Equilátero', 'Isósceles', 'Escaleno', 'Paralelogramo']);
         return {
           id: nextId('fig'),
@@ -2316,29 +2844,56 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           mode: 'figuras',
           submode: 'figuras-triangulos',
           categoryLabel: 'Clasificación de triángulos',
-          prompt: 'Según la longitud de sus lados, ¿qué tipo de triángulo es?',
+          prompt: pick(triPrompts),
           topic: 'triangles',
-          visual: { kind: 'triangle-class', triType: chosen.key, sides: chosen.sides },
+          visual: { kind: 'triangle-class', triType, sides, unit, rot, fill: pal.fill, stroke: pal.stroke },
           options,
-          answer: chosen.name,
-          hintText: chosen.hint,
-          solutionText: chosen.key === 'equilatero'
-            ? 'Tiene los 3 lados iguales (6 cm), así que es un triángulo equilátero.'
-            : chosen.key === 'isosceles'
-              ? 'Tiene 2 lados iguales (7 cm) y 1 distinto (4 cm): es isósceles.'
-              : 'Sus 3 lados miden distinto (5, 7 y 9 cm): es un triángulo escaleno.'
+          answer: name,
+          hintText: hint,
+          solutionText: sol
         };
       }
 
       if (topic === 'quads') {
         const quads = [
-          { key: 'rombo', name: 'Rombo', hint: 'Es un paralelogramo con los 4 lados iguales, pero sus ángulos no son rectos.' },
-          { key: 'romboide', name: 'Romboide', hint: 'Es un paralelogramo: tiene los lados paralelos dos a dos, pero sin ángulos rectos ni los 4 lados iguales.' },
-          { key: 'trapecio', name: 'Trapecio', hint: 'No es paralelogramo: tiene solo DOS lados paralelos (las bases).' },
-          { key: 'rectangulo', name: 'Rectángulo', hint: 'Es un paralelogramo con 4 ángulos rectos y lados iguales dos a dos.' }
+          { key: 'rombo', name: 'Rombo', parallelPairs: '2 pares de lados paralelos', isPara: true, hint: 'Es un paralelogramo con los 4 lados iguales, pero sus ángulos no son rectos.' },
+          { key: 'romboide', name: 'Romboide', parallelPairs: '2 pares de lados paralelos', isPara: true, hint: 'Es un paralelogramo: tiene los lados paralelos dos a dos, sin ángulos rectos ni los 4 lados iguales.' },
+          { key: 'trapecio', name: 'Trapecio', parallelPairs: 'Solo 1 par de lados paralelos', isPara: false, hint: 'No es paralelogramo: tiene solo DOS lados paralelos (las bases).' },
+          { key: 'rectangulo', name: 'Rectángulo', parallelPairs: '2 pares de lados paralelos', isPara: true, hint: 'Es un paralelogramo con 4 ángulos rectos y lados iguales dos a dos.' },
+          { key: 'cuadrado', name: 'Cuadrado', parallelPairs: '2 pares de lados paralelos', isPara: true, hint: 'Es un paralelogramo con los 4 lados iguales y los 4 ángulos rectos.' }
         ];
         const chosen = pick(quads);
-        const options = shuffle(quads.map(q => q.name));
+        const pal = pick(SHAPE_PALETTES);
+        const rot = chosen.key === 'cuadrado' ? pick([-12, 0, 12]) : pick([-20, 0, 20, 90, 180]);
+        const askProp = Math.random() < 0.3;
+        if (askProp) {
+          const ans = chosen.isPara ? 'Sí, es un paralelogramo' : 'No, es un no paralelogramo (trapecio)';
+          const options = shuffle([
+            'Sí, es un paralelogramo',
+            'No, es un no paralelogramo (trapecio)',
+            'No es un cuadrilátero',
+            'Tiene 5 lados'
+          ]);
+          return {
+            id: nextId('fig'),
+            level: levelKey,
+            levelName: cfg.name,
+            mode: 'figuras',
+            submode: 'figuras-cuadrilateros',
+            categoryLabel: 'Cuadriláteros · Paralelogramos',
+            prompt: `Observa este ${chosen.name.toLowerCase()}. ¿Es un paralelogramo (lados paralelos dos a dos)?`,
+            topic: 'quadrilaterals',
+            visual: { kind: 'quad', quadType: chosen.key, rot, fill: pal.fill, stroke: pal.stroke },
+            options,
+            answer: ans,
+            hintText: chosen.hint,
+            solutionText: `El ${chosen.name.toLowerCase()} tiene ${chosen.parallelPairs.toLowerCase()}: ${ans.toLowerCase()}.`
+          };
+        }
+        const quadPrompts = [
+          'Fíjate en sus lados paralelos y sus ángulos. ¿Qué cuadrilátero es?',
+          'Observa este cuadrilátero aunque esté girado. ¿Cómo se llama?'
+        ];
         return {
           id: nextId('fig'),
           level: levelKey,
@@ -2346,20 +2901,40 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           mode: 'figuras',
           submode: 'figuras-cuadrilateros',
           categoryLabel: 'Cuadriláteros',
-          prompt: 'Fíjate en sus lados paralelos y sus ángulos. ¿Qué cuadrilátero es?',
+          prompt: pick(quadPrompts),
           topic: 'quadrilaterals',
-          visual: { kind: 'quad', quadType: chosen.key },
-          options,
+          visual: { kind: 'quad', quadType: chosen.key, rot, fill: pal.fill, stroke: pal.stroke },
+          options: pickOptions(chosen.name, quads.map(q => q.name), optCount),
           answer: chosen.name,
           hintText: chosen.hint,
           solutionText: `Esta figura es un ${chosen.name.toLowerCase()}.`
         };
       }
 
-      // 3D properties: faces / vertices / edges
+      // 3D properties: faces / vertices / edges OR identify by elements
       const polyKeys = ['cubo', 'prisma_tri', 'prisma_cuad', 'piramide_cuad', 'piramide_tri'];
       const chosenKey = pick(polyKeys);
       const solid = SOLIDS_DATA[chosenKey];
+
+      if (Math.random() < 0.25) {
+        const cluePrompt = `Este poliedro tiene ${solid.faces} caras, ${solid.vertices} vértices, ${solid.edges} aristas y ${solid.baseDesc.toLowerCase()}. ¿Cuál es?`;
+        return {
+          id: nextId('fig'),
+          level: levelKey,
+          levelName: cfg.name,
+          mode: 'figuras',
+          submode: 'figuras-3d-elementos',
+          categoryLabel: 'Poliedros · Identificación',
+          prompt: cluePrompt,
+          topic: 'solids3d',
+          visual: { kind: 'solid3d', solidKey: chosenKey },
+          options: pickOptions(solid.name, polyKeys.map(k => SOLIDS_DATA[k].name), optCount),
+          answer: solid.name,
+          hintText: `Fíjate en sus bases (${solid.bases}) y comprueba el número de caras y vértices en el dibujo.`,
+          solutionText: `El cuerpo descrito es: ${solid.name}.`
+        };
+      }
+
       const prop = pick([
         { field: 'faces', label: 'caras', hint: 'Cuenta las caras de arriba/abajo (bases) y suma las caras laterales que las rodean.' },
         { field: 'vertices', label: 'vértices', hint: 'Cuenta todas las esquinas o puntos donde se unen las aristas (fíjate también en las líneas discontinuas de atrás).' },
@@ -2371,6 +2946,17 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       const distractorStrs = shuffle(candNums).slice(0, optCount - 1).map(n => n + ' ' + prop.label);
       const options = shuffle([ansStr].concat(distractorStrs));
 
+      const capArt = solid.art === 'la' ? 'La' : 'El';
+      const countPrompts = prop.field === 'vertices'
+        ? [
+            `¿Cuántos vértices (esquinas) tiene este cuerpo (${solid.name.toLowerCase()})?`,
+            `Cuenta las esquinas ${solid.del} ${solid.name.toLowerCase()}. ¿Cuántos vértices tiene en total?`
+          ]
+        : [
+            `¿Cuántas ${prop.label} tiene este cuerpo (${solid.name.toLowerCase()})?`,
+            `Observa ${solid.art} ${solid.name.toLowerCase()} (incluidas las líneas discontinuas). ¿Cuántas ${prop.label} tiene?`
+          ];
+
       return {
         id: nextId('fig'),
         level: levelKey,
@@ -2378,15 +2964,13 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         mode: 'figuras',
         submode: 'figuras-3d-elementos',
         categoryLabel: 'Poliedros · Caras, vértices y aristas',
-        prompt: prop.field === 'vertices'
-          ? `¿Cuántos vértices (esquinas) tiene este cuerpo (${solid.name.toLowerCase()})?`
-          : `¿Cuántas ${prop.label} tiene este cuerpo (${solid.name.toLowerCase()})?`,
+        prompt: pick(countPrompts),
         topic: 'solids3d',
         visual: { kind: 'solid3d', solidKey: chosenKey },
         options,
         answer: ansStr,
         hintText: prop.hint,
-        solutionText: `El ${solid.name.toLowerCase()} tiene ${solid.faces} caras, ${solid.vertices} vértices y ${solid.edges} aristas.`
+        solutionText: `${capArt} ${solid.name.toLowerCase()} tiene ${solid.faces} caras, ${solid.vertices} vértices y ${solid.edges} aristas.`
       };
     }
 
@@ -2845,120 +3429,173 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       if (v.kind === 'solid3d') return renderSolidSvg(v.solidKey);
 
       if (v.kind === 'lines') {
+        const cx = 180 + (v.dx || 0);
+        const cy = 110 + (v.dy || 0);
+        const c1 = (v.colors && v.colors[0]) || '#1d5799';
+        const c2 = (v.colors && v.colors[1]) || '#176641';
+        const tilt = v.tilt || 0;
         let inner = '';
         if (v.lineType === 'paralelas') {
-          inner = `<g transform="rotate(${v.tilt || 0} 180 105)">
-            <line x1="56" y1="74" x2="304" y2="74" stroke="#1d5799" stroke-width="5" stroke-linecap="round"/>
-            <line x1="56" y1="136" x2="304" y2="136" stroke="#176641" stroke-width="5" stroke-linecap="round"/>
+          const halfSep = (v.sep || 46) / 2;
+          inner = `<g transform="rotate(${tilt} ${cx} ${cy})">
+            <line x1="${cx - 78}" y1="${cy - halfSep}" x2="${cx + 78}" y2="${cy - halfSep}" stroke="${c1}" stroke-width="5" stroke-linecap="round"/>
+            <line x1="${cx - 78}" y1="${cy + halfSep}" x2="${cx + 78}" y2="${cy + halfSep}" stroke="${c2}" stroke-width="5" stroke-linecap="round"/>
           </g>`;
         } else if (v.lineType === 'perpendiculares') {
-          inner = `<g transform="rotate(${v.tilt || 0} 180 105)">
-            <rect x="180" y="83" width="22" height="22" fill="#ffe4b5" stroke="#d97706" stroke-width="2.5"/>
-            <line x1="65" y1="105" x2="295" y2="105" stroke="#1d5799" stroke-width="5" stroke-linecap="round"/>
-            <line x1="180" y1="26" x2="180" y2="184" stroke="#176641" stroke-width="5" stroke-linecap="round"/>
-            <circle cx="180" cy="105" r="5" fill="#143b34"/>
+          const q = v.quad || 0;
+          const sqX = q === 0 || q === 3 ? cx : cx - 18;
+          const sqY = q === 0 || q === 1 ? cy - 18 : cy;
+          inner = `<g transform="rotate(${tilt} ${cx} ${cy})">
+            <rect x="${sqX}" y="${sqY}" width="18" height="18" fill="#ffe4b5" stroke="#d97706" stroke-width="2.4"/>
+            <line x1="${cx - 82}" y1="${cy}" x2="${cx + 82}" y2="${cy}" stroke="${c1}" stroke-width="5" stroke-linecap="round"/>
+            <line x1="${cx}" y1="${cy - 82}" x2="${cx}" y2="${cy + 82}" stroke="${c2}" stroke-width="5" stroke-linecap="round"/>
+            <circle cx="${cx}" cy="${cy}" r="5" fill="#143b34"/>
           </g>`;
         } else {
-          inner = `<g transform="rotate(${v.tilt || 0} 180 105)">
-            <line x1="62" y1="124" x2="298" y2="86" stroke="#1d5799" stroke-width="5" stroke-linecap="round"/>
-            <line x1="102" y1="34" x2="258" y2="176" stroke="#c85a17" stroke-width="5" stroke-linecap="round"/>
-            <circle cx="180" cy="105" r="5" fill="#143b34"/>
+          const cross = v.crossDeg || 45;
+          inner = `<g transform="rotate(${tilt} ${cx} ${cy})">
+            <line x1="${cx - 82}" y1="${cy}" x2="${cx + 82}" y2="${cy}" stroke="${c1}" stroke-width="5" stroke-linecap="round"/>
+            <g transform="rotate(${cross} ${cx} ${cy})">
+              <line x1="${cx - 82}" y1="${cy}" x2="${cx + 82}" y2="${cy}" stroke="${c2}" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <circle cx="${cx}" cy="${cy}" r="5" fill="#143b34"/>
           </g>`;
         }
-        return `<svg class="geo-svg" viewBox="0 0 360 210" role="img" aria-label="Ilustración de dos rectas">${inner}</svg>`;
+        return `<svg class="geo-svg" viewBox="0 0 360 220" role="img" aria-label="Ilustración de dos rectas">${inner}</svg>`;
       }
 
       if (v.kind === 'angle') {
-        const cx = v.angleType === 'llano' ? 180 : 125;
-        const cy = 148;
-        const rayLen = v.angleType === 'llano' ? 115 : 125;
+        const cx = 180;
+        const cy = 110;
+        const rayLen = 84;
         const rad = (-v.deg * Math.PI) / 180;
         const x2 = cx + rayLen * Math.cos(rad);
         const y2 = cy + rayLen * Math.sin(rad);
-        const arcR = 44;
+        const arcR = 38;
         const ax2 = cx + arcR * Math.cos(rad);
         const ay2 = cy + arcR * Math.sin(rad);
         const largeArc = v.deg > 180 ? 1 : 0;
+        const rayColor = v.color || '#183d6a';
 
         let marker = '';
         if (v.angleType === 'recto') {
-          marker = `<rect x="${cx}" y="${cy - 26}" width="26" height="26" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>`;
+          marker = `<rect x="${cx}" y="${cy - 22}" width="22" height="22" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>`;
         } else {
           marker = `<path d="M ${cx} ${cy} L ${cx + arcR} ${cy} A ${arcR} ${arcR} 0 ${largeArc} 0 ${ax2.toFixed(1)} ${ay2.toFixed(1)} Z" fill="#fde68a" stroke="#d97706" stroke-width="2.4"/>`;
         }
 
+        const badge = v.showDeg
+          ? `<g>
+              <rect x="272" y="10" width="76" height="30" rx="15" fill="#183d6a"/>
+              <text x="310" y="30" text-anchor="middle" font-size="14.5" font-weight="900" fill="#ffffff">${v.deg}°</text>
+            </g>`
+          : '';
+
         const inner = `<g transform="rotate(${v.baseRot || 0} ${cx} ${cy})">
           ${marker}
-          <line x1="${cx}" y1="${cy}" x2="${cx + rayLen}" y2="${cy}" stroke="#183d6a" stroke-width="5" stroke-linecap="round"/>
-          <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#183d6a" stroke-width="5" stroke-linecap="round"/>
+          <line x1="${cx}" y1="${cy}" x2="${cx + rayLen}" y2="${cy}" stroke="${rayColor}" stroke-width="5" stroke-linecap="round"/>
+          <line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="${rayColor}" stroke-width="5" stroke-linecap="round"/>
           <circle cx="${cx}" cy="${cy}" r="6" fill="#d9383a"/>
-        </g>`;
-        return `<svg class="geo-svg" viewBox="0 0 360 210" role="img" aria-label="Ilustración de un ángulo">${inner}</svg>`;
+        </g>${badge}`;
+        return `<svg class="geo-svg" viewBox="0 0 360 220" role="img" aria-label="Ilustración de un ángulo">${inner}</svg>`;
       }
 
       if (v.kind === 'shape2d') {
+        const fill = v.fill || '#dbeefe';
+        const stroke = v.stroke || '#1d5799';
+        const rot = v.rot || 0;
         let shape = '';
         if (v.shapeKey === 'triangulo') {
-          shape = `<polygon points="180,34 268,176 92,176" fill="#dbeefe" stroke="#1d5799" stroke-width="4" stroke-linejoin="round"/>`;
+          const pts = buildRegularPolyPoints(3, 180, 110, 74, -90 + rot);
+          shape = `<polygon points="${pts.map(p => `${p.x},${p.y}`).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>`;
         } else if (v.shapeKey === 'cuadrado') {
-          shape = `<rect x="115" y="40" width="130" height="130" fill="#dff5e9" stroke="#176641" stroke-width="4"/>`;
+          shape = `<g transform="rotate(${rot} 180 110)"><rect x="122" y="52" width="116" height="116" fill="${fill}" stroke="${stroke}" stroke-width="4"/></g>`;
         } else if (v.shapeKey === 'rectangulo') {
-          shape = `<rect x="75" y="56" width="210" height="100" fill="#ffefd6" stroke="#8c4810" stroke-width="4"/>`;
+          shape = `<g transform="rotate(${rot} 180 110)"><rect x="100" y="68" width="160" height="84" fill="${fill}" stroke="${stroke}" stroke-width="4"/></g>`;
+        } else if (v.shapeKey === 'pentagono') {
+          const pts = buildRegularPolyPoints(5, 180, 110, 74, -90 + rot);
+          shape = `<polygon points="${pts.map(p => `${p.x},${p.y}`).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>`;
+        } else if (v.shapeKey === 'hexagono') {
+          const pts = buildRegularPolyPoints(6, 180, 110, 74, -90 + rot);
+          shape = `<polygon points="${pts.map(p => `${p.x},${p.y}`).join(' ')}" fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>`;
         } else {
-          shape = `<circle cx="180" cy="105" r="68" fill="#ede4ff" stroke="#5b34a8" stroke-width="4"/>`;
+          shape = `<circle cx="180" cy="110" r="68" fill="${fill}" stroke="${stroke}" stroke-width="4"/>`;
         }
-        return `<svg class="geo-svg" viewBox="0 0 360 210" role="img" aria-label="Figura plana">${shape}</svg>`;
+        return `<svg class="geo-svg" viewBox="0 0 360 220" role="img" aria-label="Figura plana">${shape}</svg>`;
       }
 
       if (v.kind === 'regpoly') {
-        const pts = buildRegularPolyPoints(v.sides, 180, 108, 74, -90);
+        const fill = v.fill || '#e2f5eb';
+        const stroke = v.stroke || '#176641';
+        const startAng = typeof v.startAngleDeg === 'number' ? v.startAngleDeg : -90;
+        const pts = buildRegularPolyPoints(v.sides, 180, 110, 74, startAng);
         const ptsStr = pts.map(p => `${p.x},${p.y}`).join(' ');
-        const dots = pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="5" fill="#14402c"/>`).join('');
-        return `<svg class="geo-svg" viewBox="0 0 360 215" role="img" aria-label="Polígono de ${v.sides} lados">
-          <polygon points="${ptsStr}" fill="#e2f5eb" stroke="#176641" stroke-width="4" stroke-linejoin="round"/>
+        const dots = pts.map(p => `<circle cx="${p.x}" cy="${p.y}" r="5" fill="${stroke}"/>`).join('');
+        return `<svg class="geo-svg" viewBox="0 0 360 220" role="img" aria-label="Polígono de ${v.sides} lados">
+          <polygon points="${ptsStr}" fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>
           ${dots}
         </svg>`;
       }
 
       if (v.kind === 'triangle-class') {
-        let pts, lbls;
+        const unit = v.unit || 'cm';
+        const fill = v.fill || '#e4f0fd';
+        const stroke = v.stroke || '#1d5799';
+        let basePts;
         if (v.triType === 'equilatero') {
-          pts = [{ x: 180, y: 38 }, { x: 256, y: 170 }, { x: 104, y: 170 }];
-          lbls = computeEdgeLabels(pts, v.sides.map(s => ({ text: s + ' cm' })), 180, 126);
+          basePts = [{ x: 180, y: 46 }, { x: 244, y: 158 }, { x: 116, y: 158 }];
         } else if (v.triType === 'isosceles') {
-          pts = [{ x: 180, y: 32 }, { x: 234, y: 174 }, { x: 126, y: 174 }];
-          lbls = computeEdgeLabels(pts, v.sides.map(s => ({ text: s + ' cm' })), 180, 126);
+          basePts = [{ x: 180, y: 42 }, { x: 228, y: 164 }, { x: 132, y: 164 }];
         } else {
-          pts = [{ x: 124, y: 44 }, { x: 282, y: 172 }, { x: 86, y: 172 }];
-          lbls = computeEdgeLabels(pts, v.sides.map(s => ({ text: s + ' cm' })), 164, 130);
+          basePts = [{ x: 132, y: 50 }, { x: 258, y: 160 }, { x: 102, y: 160 }];
         }
+        const rotRad = ((v.rot || 0) * Math.PI) / 180;
+        const rcx = 180, rcy = 112;
+        const pts = basePts.map(p => ({
+          x: Math.round((rcx + (p.x - rcx) * Math.cos(rotRad) - (p.y - rcy) * Math.sin(rotRad)) * 10) / 10,
+          y: Math.round((rcy + (p.x - rcx) * Math.sin(rotRad) + (p.y - rcy) * Math.cos(rotRad)) * 10) / 10
+        }));
+        const lbls = computeEdgeLabels(pts, v.sides.map(s => ({ text: `${s} ${unit}` })), rcx, rcy);
         const ptsStr = pts.map(p => `${p.x},${p.y}`).join(' ');
-        const lblSvg = lbls.map(l => `
-          <rect x="${l.x - 26}" y="${l.y - 12}" width="52" height="24" rx="7" fill="#fff" stroke="#8fb7a4" stroke-width="1.8"/>
-          <text x="${l.x}" y="${l.y + 5}" text-anchor="middle" font-size="13" font-weight="800" fill="#143b34">${l.text}</text>
-        `).join('');
-        return `<svg class="geo-svg" viewBox="0 0 360 220" role="img" aria-label="Triángulo con medidas en centímetros">
-          <polygon points="${ptsStr}" fill="#e4f0fd" stroke="#1d5799" stroke-width="4" stroke-linejoin="round"/>
+        const lblSvg = lbls.map(l => {
+          const lx = Math.max(32, Math.min(328, l.x));
+          const ly = Math.max(18, Math.min(202, l.y));
+          return `
+          <rect x="${lx - 26}" y="${ly - 12}" width="52" height="24" rx="7" fill="#fff" stroke="#8fb7a4" stroke-width="1.8"/>
+          <text x="${lx}" y="${ly + 5}" text-anchor="middle" font-size="13" font-weight="800" fill="#143b34">${l.text}</text>
+        `;
+        }).join('');
+        return `<svg class="geo-svg" viewBox="0 0 360 220" role="img" aria-label="Triángulo con medidas en ${unit}">
+          <polygon points="${ptsStr}" fill="${fill}" stroke="${stroke}" stroke-width="4" stroke-linejoin="round"/>
           ${lblSvg}
         </svg>`;
       }
 
       // Quadrilaterals
+      const qFill = v.fill || '#e4f5ee';
+      const qStroke = v.stroke || '#176641';
+      const qRot = v.rot || 0;
       let qShape = '';
       if (v.quadType === 'rombo') {
-        qShape = `<polygon points="180,30 258,105 180,180 102,105" fill="#ffefd6" stroke="#8c4810" stroke-width="4" stroke-linejoin="round"/>`;
+        qShape = `<polygon points="180,38 242,110 180,182 118,110" fill="${qFill}" stroke="${qStroke}" stroke-width="4" stroke-linejoin="round"/>`;
       } else if (v.quadType === 'romboide') {
-        qShape = `<polygon points="118,52 282,52 242,158 78,158" fill="#e2f5eb" stroke="#176641" stroke-width="4" stroke-linejoin="round"/>`;
+        qShape = `<polygon points="128,62 260,62 232,158 100,158" fill="${qFill}" stroke="${qStroke}" stroke-width="4" stroke-linejoin="round"/>`;
       } else if (v.quadType === 'trapecio') {
-        qShape = `<polygon points="124,52 236,52 284,160 76,160" fill="#e6eeff" stroke="#1d5799" stroke-width="4" stroke-linejoin="round"/>`;
+        qShape = `<polygon points="134,62 226,62 264,158 96,158" fill="${qFill}" stroke="${qStroke}" stroke-width="4" stroke-linejoin="round"/>`;
+      } else if (v.quadType === 'cuadrado') {
+        qShape = `
+          <rect x="122" y="52" width="116" height="116" fill="${qFill}" stroke="${qStroke}" stroke-width="4"/>
+          <rect x="122" y="52" width="16" height="16" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+          <rect x="222" y="152" width="16" height="16" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+        `;
       } else {
         qShape = `
-          <rect x="78" y="54" width="204" height="104" fill="#e4f5ee" stroke="#176641" stroke-width="4"/>
-          <rect x="78" y="54" width="18" height="18" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
-          <rect x="264" y="140" width="18" height="18" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+          <rect x="100" y="68" width="160" height="84" fill="${qFill}" stroke="${qStroke}" stroke-width="4"/>
+          <rect x="100" y="68" width="16" height="16" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
+          <rect x="244" y="136" width="16" height="16" fill="#fde68a" stroke="#d97706" stroke-width="2"/>
         `;
       }
-      return `<svg class="geo-svg" viewBox="0 0 360 210" role="img" aria-label="Cuadrilátero">${qShape}</svg>`;
+      return `<svg class="geo-svg" viewBox="0 0 360 220" role="img" aria-label="Cuadrilátero"><g transform="rotate(${qRot} 180 110)">${qShape}</g></svg>`;
     }
 
     // =========================================================================
@@ -3734,7 +4371,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       if (!currentChallenge) return;
       let text = currentChallenge.prompt;
       if (currentChallenge.submode === 'robot-trace') {
-        text += ' Flechas: ' + currentChallenge.arrows.map(a => DIR_DELTAS[a].name).join(', ') + '.';
+        const spokenDirs = currentChallenge.arrows.map(a => DIR_DELTAS[a].name).join(', ');
+        text = `El robot sale de ${coordToLabel(currentChallenge.start)} y sigue estas ${currentChallenge.arrows.length} flechas: ${spokenDirs}. ¿En qué casilla termina?`;
       }
       speakText(text);
     });
