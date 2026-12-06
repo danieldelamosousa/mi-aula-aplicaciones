@@ -21,16 +21,21 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   - Control de visibilidad de aplicaciones y alta de recursos externos.
   - Exportación a CSV (compatible con Excel/LibreOffice) e impresión limpia.
 - `public/registro.js` — Puente `window.Aula` compatible con todas las aplicaciones integradas, con barra superior de estado, cronómetro activo, contador de aciertos, pantalla completa y cola offline.
-- `public/apps/` — Las 12 aplicaciones interactivas integradas, limpias de scripts externos:
+- `public/apps/` — Las 17 aplicaciones interactivas integradas, limpias de scripts externos:
   1. `mercadito` — El mercadito
   2. `palabras` — Taller de palabras
-  3. `ortografia` — Taller de ortografía
+  3. `ortografia` — Taller de ortografía (tildes, mayúsculas, puntos, letras dudosas y signos)
   4. `taller-lengua-u3` — Taller de Lengua U3
   5. `calculadora` — Calculadora bloqueada
   6. `numero-protagonista` — El número protagonista
   7. `taller-multiplicacion` — Taller de multiplicación U3
   8. `penaltis-tablas` — Penaltis de las tablas
-  9. `taller-problemas` — Taller de problemas paso a paso
-  10. `clases-palabras` — Clases de palabras y oraciones
+  9. `taller-problemas` — Taller de problemas paso a paso (con filtro «Datos que sobran»)
+  10. `clases-palabras` — Clases de palabras y oraciones (con tiempos verbales y modalidad)
   11. `expresion-oral` — Taller de Expresión Oral
   12. `calculo-mental` — Cálculo mental exprés
+  13. `operaciones-caja` — Operaciones y división en caja
+  14. `dictados` — Taller de dictados con audio
+  15. `reloj-medidas` — Taller de reloj y medidas
+  16. `fracciones-decimales` — Fracciones, decimales y porcentajes
+  17. `geometria-robot` — Geometría y el robot de las flechas

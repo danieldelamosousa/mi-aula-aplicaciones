@@ -1,0 +1,3855 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#183d6a">
+<title>Taller de reloj y medidas · Matemáticas</title>
+<style>
+:root {
+  font-family: Arial, "Liberation Sans", system-ui, -apple-system, sans-serif;
+  color: #162e29;
+  background: #f2f7fe;
+  --ink: #162e29;
+  --muted: #4a635d;
+  --line: #d4e0dc;
+  --navy: #183d6a;
+  --accent: #1d5799;
+  --soft: #e6f0fc;
+  --glow: #9bc4f0;
+  --wash: #f2f7fe;
+  --white: #ffffff;
+  --good-bg: #e2f6ea;
+  --good: #14532d;
+  --warn-bg: #fff2e4;
+  --warn: #8a3a0e;
+  --hint-bg: #ebf3fc;
+  --hint: #1b4275;
+  --hour-hand: #16365c;
+  --min-hand: #d1492f;
+}
+body[data-level="facil"] {
+  --navy: #183d6a;
+  --accent: #1d5799;
+  --soft: #e6f0fc;
+  --glow: #9bc4f0;
+  --wash: #f2f7fe;
+}
+body[data-level="medio"] {
+  --navy: #14402c;
+  --accent: #176641;
+  --soft: #e4f6ec;
+  --glow: #9edbb9;
+  --wash: #f1fbf5;
+}
+body[data-level="dificil"] {
+  --navy: #5c310d;
+  --accent: #8c4810;
+  --soft: #fff0d9;
+  --glow: #f0bf77;
+  --wash: #fffaf0;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 280px;
+  background: var(--wash);
+  color: var(--ink);
+  line-height: 1.5;
+}
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }
+button:focus-visible, input:focus-visible, select:focus-visible {
+  outline: 3px solid #1d64c2;
+  outline-offset: 2px;
+}
+[hidden] { display: none !important; }
+
+/* Header */
+.top {
+  background: var(--navy);
+  color: #fff;
+}
+.top-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.08rem;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  padding: 4px 6px;
+  border-radius: 10px;
+}
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #ffd166;
+  color: #16332d;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 1.25rem;
+}
+.level-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.level-btn {
+  border: 1.5px solid rgba(255,255,255,.35);
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  border-radius: 12px;
+  padding: 10px 16px;
+  min-height: 48px;
+  font-weight: 800;
+  font-size: .95rem;
+  transition: transform .12s ease, background .15s ease;
+}
+.level-btn:hover { background: rgba(255,255,255,.22); }
+.level-btn[data-pick="facil"][aria-pressed="true"] {
+  background: #cfe5ff;
+  border-color: #cfe5ff;
+  color: #133968;
+}
+.level-btn[data-pick="medio"][aria-pressed="true"] {
+  background: #c9f2d8;
+  border-color: #c9f2d8;
+  color: #12472b;
+}
+.level-btn[data-pick="dificil"][aria-pressed="true"] {
+  background: #ffe0ae;
+  border-color: #ffe0ae;
+  color: #5c310d;
+}
+
+.wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 20px 18px 48px;
+}
+
+/* Cards & Welcome */
+.card-shell {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: clamp(20px, 3.8vw, 34px);
+  box-shadow: 0 10px 28px rgba(20,59,52,.07);
+}
+.welcome-head h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.7rem, 4vw, 2.35rem);
+  letter-spacing: -.02em;
+  line-height: 1.15;
+}
+.welcome-lead {
+  margin: 0 0 22px;
+  color: var(--muted);
+  font-size: 1.03rem;
+  max-width: 68ch;
+}
+.section-label {
+  font-size: .84rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+
+/* Level picker cards */
+.level-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 24px;
+}
+.pick-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+  padding: 18px;
+  border-radius: 16px;
+  border: 2.5px solid #a9cdf2;
+  background: #eef5ff;
+  color: #164173;
+  min-height: 148px;
+  transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+}
+.pick-card[data-level="medio"] {
+  border-color: #9ad8b3;
+  background: #edf9f1;
+  color: #145032;
+}
+.pick-card[data-level="dificil"] {
+  border-color: #ecc07d;
+  background: #fff6e6;
+  color: #70370a;
+}
+.pick-card:hover { transform: translateY(-2px); box-shadow: 0 8px 18px rgba(20,59,52,.11); }
+.pick-card[aria-pressed="true"] {
+  box-shadow: 0 0 0 4px rgba(29,87,153,.22);
+  border-color: #1d5799;
+}
+.pick-card[data-level="medio"][aria-pressed="true"] {
+  box-shadow: 0 0 0 4px rgba(23,102,65,.22);
+  border-color: #176641;
+}
+.pick-card[data-level="dificil"][aria-pressed="true"] {
+  box-shadow: 0 0 0 4px rgba(140,72,16,.22);
+  border-color: #8c4810;
+}
+.pick-badge {
+  display: inline-flex;
+  align-items: center;
+  width: max-content;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.88);
+  font-size: .78rem;
+  font-weight: 800;
+}
+.pick-card strong { font-size: 1.3rem; line-height: 1.15; }
+.pick-card span { font-size: .92rem; line-height: 1.42; }
+
+/* Mode selector grid */
+.mode-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+.mode-chip {
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 10px 14px;
+  min-height: 48px;
+  font-weight: 700;
+  font-size: .93rem;
+  transition: background .14s ease, border-color .14s ease, color .14s ease;
+}
+.mode-chip:hover {
+  border-color: var(--accent);
+  background: var(--wash);
+}
+.mode-chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* Setup footer */
+.setup-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+.setup-note {
+  color: var(--muted);
+  font-size: .94rem;
+  font-weight: 700;
+}
+
+/* Tactile Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: 13px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: .96rem;
+  transition: transform .1s ease, background .14s ease, border-color .14s ease;
+}
+.btn:hover:not(:disabled) {
+  background: var(--wash);
+  border-color: var(--accent);
+}
+.btn:active:not(:disabled) { transform: scale(.98); }
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) {
+  background: var(--navy);
+  border-color: var(--navy);
+}
+.btn-lg {
+  min-height: 54px;
+  padding: 12px 26px;
+  font-size: 1.05rem;
+}
+.btn-hint {
+  background: var(--hint-bg);
+  border-color: #9ec0e8;
+  color: var(--hint);
+}
+.btn-hint.pulse-tip {
+  box-shadow: 0 0 0 4px rgba(29,87,153,.24);
+  border-color: #1d5799;
+}
+.btn-sm {
+  min-height: 40px;
+  padding: 6px 12px;
+  font-size: .88rem;
+  border-radius: 10px;
+}
+
+/* Practice toolbar */
+.practice-modes {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+}
+.practice-modes .mode-grid { margin-bottom: 0; }
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.status-left, .status-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.stat-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 13px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  font-weight: 800;
+  font-size: .94rem;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.stat-pill.accent {
+  background: var(--soft);
+  border-color: var(--glow);
+  color: var(--accent);
+}
+.stat-pill.review-pill {
+  background: #fff4dd;
+  border-color: #e8be6c;
+  color: #7c4709;
+}
+
+/* Progress track */
+.progress-track {
+  width: 100%;
+  height: 10px;
+  background: #dde7e3;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width .25s ease;
+}
+
+/* Challenge Card */
+.challenge-card {
+  background: var(--wash);
+  border: 2px solid var(--glow);
+  border-radius: 20px;
+  padding: clamp(18px, 3vw, 28px);
+  margin-bottom: 18px;
+  text-align: center;
+}
+.challenge-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.category-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #fff;
+  border: 1px solid var(--glow);
+  color: var(--accent);
+  font-size: .84rem;
+  font-weight: 800;
+}
+.period-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #fff6dc;
+  border: 1.5px solid #e6c26b;
+  color: #6b4308;
+  font-size: .9rem;
+  font-weight: 800;
+}
+.period-badge.morning {
+  background: #e6f4ff;
+  border-color: #8cc2ed;
+  color: #164473;
+}
+.challenge-instruction {
+  margin: 0 0 10px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  color: var(--ink);
+}
+.challenge-expr {
+  margin: 6px auto 10px;
+  font-size: clamp(1.55rem, 4.4vw, 2.45rem);
+  font-weight: 900;
+  letter-spacing: -.015em;
+  line-height: 1.25;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  max-width: 30ch;
+  word-break: break-word;
+}
+.challenge-expr.story {
+  font-size: clamp(1.18rem, 2.7vw, 1.48rem);
+  font-weight: 800;
+  max-width: 50ch;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 16px;
+  padding: 16px 20px;
+  text-align: left;
+  line-height: 1.55;
+}
+
+/* Analog Clock Stage */
+.clock-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  margin: 12px auto 6px;
+}
+.clock-svg-wrap {
+  position: relative;
+  width: min(270px, 76vw);
+  height: min(270px, 76vw);
+  display: grid;
+  place-items: center;
+}
+.clock-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  user-select: none;
+  touch-action: manipulation;
+}
+.clock-svg.interactive {
+  cursor: pointer;
+}
+.clock-legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: .88rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.legend-swatch {
+  width: 18px;
+  height: 6px;
+  border-radius: 99px;
+  display: inline-block;
+}
+.legend-swatch.hour { background: var(--hour-hand); }
+.legend-swatch.min { background: var(--min-hand); }
+.clock-tools-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Interactive Clock Controls (poner-hora) */
+.clock-controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  margin: 8px auto 14px;
+  max-width: 600px;
+}
+.clock-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+}
+.clock-step-btn {
+  min-height: 48px;
+  min-width: 78px;
+  padding: 8px 14px;
+  border-radius: 13px;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: .98rem;
+  font-variant-numeric: tabular-nums;
+}
+.clock-step-btn.hour-btn {
+  border-color: #9eb7d4;
+  background: #eef4fb;
+  color: #16365c;
+}
+.clock-step-btn.min-btn {
+  border-color: #eab3a6;
+  background: #fff3ef;
+  color: #9e301a;
+}
+.clock-step-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 10px rgba(20,59,52,.09);
+}
+.clock-tap-note {
+  font-size: .86rem;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+/* Interactive DUA Metric Staircase */
+.staircase-panel {
+  margin: 14px auto 8px;
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 18px;
+  padding: 14px 14px 12px;
+  max-width: 740px;
+  text-align: left;
+}
+.staircase-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.staircase-title {
+  font-size: .9rem;
+  font-weight: 800;
+  color: var(--accent);
+}
+.staircase-badges {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: .8rem;
+  font-weight: 800;
+}
+.stair-badge-down {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #fff0e6;
+  border: 1px solid #ebb288;
+  color: #9a3f0e;
+}
+.stair-badge-up {
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: #e6f2fc;
+  border: 1px solid #9dc3e8;
+  color: #16497a;
+}
+.staircase-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.stair-step-g {
+  cursor: pointer;
+}
+.stair-step-g:hover rect {
+  filter: brightness(.96);
+}
+.staircase-caption {
+  margin-top: 6px;
+  font-size: .88rem;
+  font-weight: 700;
+  color: var(--muted);
+  min-height: 1.4em;
+}
+
+/* Compare Display */
+.compare-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin: 14px auto 6px;
+}
+.compare-box {
+  background: #fff;
+  border: 2px solid var(--glow);
+  border-radius: 16px;
+  padding: 14px 22px;
+  font-size: clamp(1.35rem, 3.8vw, 2rem);
+  font-weight: 900;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  min-width: 150px;
+}
+.compare-slot {
+  width: 58px;
+  height: 58px;
+  border-radius: 14px;
+  border: 2.5px dashed var(--accent);
+  background: var(--soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-size: 1.7rem;
+  font-weight: 900;
+}
+
+/* Options Grid */
+.options-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 auto 16px;
+  max-width: 780px;
+}
+.options-grid.cols-4 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 720px;
+}
+.options-grid.cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  max-width: 620px;
+}
+.opt-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 70px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.25rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  transition: transform .1s ease, border-color .14s ease, background .14s ease;
+}
+.opt-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--wash);
+  transform: translateY(-1px);
+}
+.opt-btn .opt-sub {
+  font-size: .9rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.opt-btn.correct {
+  background: var(--good-bg);
+  border-color: #2f8f53;
+  color: var(--good);
+}
+.opt-btn.wrong {
+  background: #fdecec;
+  border-color: #d66565;
+  color: #8f1f1f;
+}
+
+/* Compare symbol buttons */
+.compare-btns {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  max-width: 540px;
+  margin: 0 auto 16px;
+}
+.compare-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-height: 82px;
+  padding: 12px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 900;
+}
+.compare-btn .sym {
+  font-size: 2rem;
+  line-height: 1.05;
+}
+.compare-btn .lbl {
+  font-size: .85rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.compare-btn:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--wash);
+}
+.compare-btn.correct {
+  background: var(--good-bg);
+  border-color: #2f8f53;
+  color: var(--good);
+}
+.compare-btn.wrong {
+  background: #fdecec;
+  border-color: #d66565;
+  color: #8f1f1f;
+}
+
+/* Numeric Keypad & Dual-Keypad */
+.keypad-area {
+  max-width: 440px;
+  margin: 0 auto 16px;
+}
+.answer-boxes {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.answer-slot {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.answer-box {
+  min-width: 120px;
+  min-height: 58px;
+  padding: 8px 16px;
+  border-radius: 14px;
+  border: 2.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.75rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.answer-box.active {
+  border-color: var(--accent);
+  background: var(--soft);
+  box-shadow: 0 0 0 3px rgba(29,87,153,.18);
+}
+.answer-box.placeholder {
+  color: #93a6a1;
+}
+.answer-unit {
+  font-size: 1.25rem;
+  font-weight: 900;
+  color: var(--accent);
+}
+.keypad-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+.key-btn {
+  min-height: 56px;
+  border-radius: 14px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.38rem;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+.key-btn:hover:not(:disabled) {
+  background: var(--wash);
+  border-color: var(--accent);
+}
+.key-btn:active:not(:disabled) { transform: scale(.97); }
+.key-btn.key-del {
+  background: #f5f7f6;
+  font-size: 1.2rem;
+}
+.key-btn.key-ok {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  font-size: 1.05rem;
+}
+.key-btn.key-ok:hover:not(:disabled) {
+  background: var(--navy);
+  border-color: var(--navy);
+}
+
+/* Visual Hint Box */
+.hint-box {
+  margin-top: 16px;
+  text-align: left;
+  background: #fff;
+  border: 2px solid #9ec0e8;
+  border-radius: 16px;
+  padding: 16px 18px;
+}
+.hint-title {
+  margin: 0 0 10px;
+  font-size: .95rem;
+  font-weight: 800;
+  color: var(--hint);
+}
+.hint-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.hint-step {
+  background: var(--hint-bg);
+  color: var(--hint);
+  border: 1px solid #bcd4f0;
+  border-radius: 11px;
+  padding: 9px 13px;
+  font-weight: 700;
+  font-size: .96rem;
+}
+.timeline-wrap {
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #f6f9fd;
+  border: 1px dashed #9ec0e8;
+}
+.timeline-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+/* Feedback Banner */
+.feedback {
+  margin: 0 auto 14px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  font-weight: 800;
+  font-size: 1rem;
+  line-height: 1.45;
+  text-align: left;
+}
+.feedback.ok {
+  background: var(--good-bg);
+  border: 1.5px solid #8ad1a4;
+  color: var(--good);
+}
+.feedback.err {
+  background: var(--warn-bg);
+  border: 1.5px solid #e7b585;
+  color: var(--warn);
+}
+.feedback.info {
+  background: var(--hint-bg);
+  border: 1.5px solid #9ec0e8;
+  color: var(--hint);
+}
+
+/* Action Row */
+.action-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding-top: 14px;
+  border-top: 1px solid var(--line);
+}
+.action-left, .action-right {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Summary Screen */
+.summary-header {
+  text-align: center;
+  margin-bottom: 22px;
+}
+.summary-star {
+  width: 62px;
+  height: 62px;
+  margin: 0 auto 12px;
+  border-radius: 18px;
+  background: var(--soft);
+  color: var(--accent);
+  display: grid;
+  place-items: center;
+  font-size: 2rem;
+}
+.summary-header h2 {
+  margin: 0 0 6px;
+  font-size: clamp(1.5rem, 3.6vw, 2.1rem);
+}
+.summary-header p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 1rem;
+}
+.summary-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.kpi-box {
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--wash);
+  border: 1.5px solid var(--glow);
+  text-align: center;
+}
+.kpi-label {
+  font-size: .8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  color: var(--muted);
+}
+.kpi-val {
+  font-size: 1.9rem;
+  font-weight: 900;
+  color: var(--ink);
+  margin-top: 4px;
+  font-variant-numeric: tabular-nums;
+}
+.insights-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.insight-card {
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+}
+.insight-card.best {
+  background: var(--good-bg);
+  border-color: #9bdab3;
+  color: var(--good);
+}
+.insight-card.focus {
+  background: var(--warn-bg);
+  border-color: #e9b98b;
+  color: var(--warn);
+}
+.insight-label {
+  font-size: .8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  opacity: .88;
+}
+.insight-name {
+  font-size: 1.15rem;
+  font-weight: 900;
+  margin-top: 4px;
+}
+.insight-sub {
+  font-size: .9rem;
+  margin-top: 2px;
+}
+.strategy-list {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.strategy-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 12px;
+  background: #f8faf9;
+  border: 1px solid var(--line);
+  font-weight: 700;
+  font-size: .94rem;
+}
+.summary-actions {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+@media (max-width: 760px) {
+  .level-cards,
+  .summary-kpis,
+  .insights-grid {
+    grid-template-columns: 1fr;
+  }
+  .options-grid {
+    grid-template-columns: 1fr;
+  }
+  .options-grid.cols-4,
+  .options-grid.cols-2 {
+    grid-template-columns: 1fr;
+  }
+  .top-inner { padding: 10px 14px; }
+  .wrap { padding: 14px 12px 36px; }
+}
+</style>
+</head>
+<body data-level="facil">
+  <header class="top">
+    <div class="top-inner">
+      <button id="homeBrandBtn" class="brand" type="button" title="Volver al inicio del taller">
+        <span class="brand-icon" aria-hidden="true">🕒</span>
+        <span>Taller de reloj y medidas</span>
+      </button>
+      <div class="level-pills" role="group" aria-label="Elegir nivel">
+        <button class="level-btn" type="button" data-pick="facil" aria-pressed="true">Fácil</button>
+        <button class="level-btn" type="button" data-pick="medio" aria-pressed="false">Medio</button>
+        <button class="level-btn" type="button" data-pick="dificil" aria-pressed="false">Difícil</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- WELCOME / SETUP -->
+    <section id="welcomeScreen" class="card-shell">
+      <div class="welcome-head">
+        <h1 data-aula-read="1">Taller de reloj y medidas</h1>
+        <p class="welcome-lead" data-aula-read="2">
+          Lee y coloca las agujas del reloj, calcula horarios con líneas de tiempo y domina la escalera de medidas con pistas visuales paso a paso.
+        </p>
+      </div>
+
+      <p class="section-label">1. Elige tu nivel</p>
+      <div class="level-cards" role="group" aria-label="Niveles de práctica">
+        <button class="pick-card" type="button" data-level="facil" aria-pressed="true">
+          <span class="pick-badge">Horas clave · ×10 / ×100</span>
+          <strong>Fácil</strong>
+          <span>En punto, y cuarto, y media, menos cuarto; pasos directos con metros, gramos y litros, y elección de unidad.</span>
+        </button>
+        <button class="pick-card" type="button" data-level="medio" aria-pressed="false">
+          <span class="pick-badge">De 5 en 5 min · Escalera</span>
+          <strong>Medio</strong>
+          <span>Reloj cada 5 minutos, horas/minutos/segundos, conversiones en la escalera métrica y magnitudes.</span>
+        </button>
+        <button class="pick-card" type="button" data-level="dificil" aria-pressed="false">
+          <span class="pick-badge">Minuto exacto · Forma compleja</span>
+          <strong>Difícil</strong>
+          <span>Minuto exacto, duraciones y horarios, forma compleja e incompleja, comparar medidas y estimar.</span>
+        </button>
+      </div>
+
+      <p class="section-label">2. Elige qué practicar</p>
+      <div id="welcomeModeGrid" class="mode-grid" role="group" aria-label="Modos de práctica"></div>
+
+      <div class="setup-footer">
+        <span class="setup-note">Ronda tranquila de 10 retos · Sin cronómetro · Con pistas visuales</span>
+        <button id="startRoundBtn" class="btn btn-primary btn-lg" type="button">Empezar ronda →</button>
+      </div>
+    </section>
+
+    <!-- PRACTICE WORKSPACE -->
+    <section id="practiceScreen" hidden>
+      <div class="practice-modes">
+        <div id="practiceModeGrid" class="mode-grid" role="group" aria-label="Cambiar modo de práctica"></div>
+      </div>
+
+      <div class="status-bar">
+        <div class="status-left">
+          <span id="levelIndicator" class="stat-pill">Nivel: Fácil</span>
+          <span id="reviewBadge" class="stat-pill review-pill" hidden>Repaso de fallos</span>
+        </div>
+        <div class="status-right">
+          <span id="progressPill" class="stat-pill accent">Reto 1 / 10</span>
+          <span id="scorePill" class="stat-pill">✓ 0 · Racha 0</span>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div class="card-shell">
+        <div class="challenge-card">
+          <div class="challenge-top">
+            <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+              <span id="categoryTag" class="category-tag">Leer el reloj</span>
+              <span id="periodBadge" class="period-badge" hidden>☀️ Por la tarde</span>
+            </div>
+            <button id="speakBtn" class="btn btn-sm" type="button" title="Escuchar el reto en voz alta">🔊 Escuchar</button>
+          </div>
+
+          <p id="challengeInstruction" class="challenge-instruction" data-aula-read="3">¿Qué hora marca el reloj?</p>
+          <div id="challengeExpr" class="challenge-expr" data-aula-read="4" hidden></div>
+
+          <!-- Analog Clock Container -->
+          <div id="clockStage" class="clock-stage" hidden>
+            <div class="clock-svg-wrap">
+              <svg id="clockSvg" class="clock-svg" viewBox="0 0 260 260" role="img" aria-label="Reloj analógico"></svg>
+            </div>
+            <div class="clock-legend">
+              <span class="legend-item"><span class="legend-swatch hour"></span> Aguja corta: horas</span>
+              <span class="legend-item"><span class="legend-swatch min"></span> Aguja larga: minutos</span>
+            </div>
+            <div class="clock-tools-row">
+              <button id="toggleMinMarksBtn" class="btn btn-sm" type="button" aria-pressed="true">Ocultar marcas de 5 min</button>
+            </div>
+          </div>
+
+          <!-- Compare Display -->
+          <div id="compareStage" class="compare-stage" hidden>
+            <div id="compareLeft" class="compare-box">1 km 200 m</div>
+            <div id="compareSlot" class="compare-slot" aria-label="Signo a elegir">?</div>
+            <div id="compareRight" class="compare-box">1.500 m</div>
+          </div>
+
+          <!-- Interactive DUA Staircase -->
+          <div id="staircasePanel" class="staircase-panel" hidden>
+            <div class="staircase-head">
+              <span id="staircaseTitle" class="staircase-title">Escalera de longitud</span>
+              <div class="staircase-badges">
+                <span class="stair-badge-down">Bajar → ×10 cada escalón</span>
+                <span class="stair-badge-up">Subir → :10 cada escalón</span>
+              </div>
+            </div>
+            <svg id="staircaseSvg" class="staircase-svg" viewBox="0 0 640 270" role="img" aria-label="Escalera visual de unidades"></svg>
+            <div id="staircaseCaption" class="staircase-caption">Toca cualquier escalón para ver el nombre de la unidad.</div>
+          </div>
+
+          <!-- Visual Hint Box -->
+          <div id="hintBox" class="hint-box" hidden>
+            <p class="hint-title">💡 Pista paso a paso</p>
+            <ol id="hintSteps" class="hint-steps" data-aula-read="5"></ol>
+            <div id="timelineWrap" class="timeline-wrap" hidden>
+              <svg id="timelineSvg" class="timeline-svg" viewBox="0 0 560 124" role="img" aria-label="Línea de tiempo visual"></svg>
+            </div>
+          </div>
+        </div>
+
+        <!-- INTERACTIVE ANSWER AREAS -->
+
+        <!-- 1. Multiple Choice Options -->
+        <div id="optionsWrap" class="options-grid" hidden></div>
+
+        <!-- 2. Compare (< = >) -->
+        <div id="compareBtns" class="compare-btns" hidden>
+          <button class="compare-btn" type="button" data-sym="<">
+            <span class="sym">&lt;</span>
+            <span class="lbl">Menor que</span>
+          </button>
+          <button class="compare-btn" type="button" data-sym="=">
+            <span class="sym">=</span>
+            <span class="lbl">Igual que</span>
+          </button>
+          <button class="compare-btn" type="button" data-sym=">">
+            <span class="sym">&gt;</span>
+            <span class="lbl">Mayor que</span>
+          </button>
+        </div>
+
+        <!-- 3. Clock Setter Controls (poner-hora) -->
+        <div id="clockControls" class="clock-controls" hidden>
+          <div class="clock-btn-row">
+            <button class="clock-step-btn hour-btn" type="button" data-dh="-1">−1 h</button>
+            <button class="clock-step-btn hour-btn" type="button" data-dh="1">+1 h</button>
+          </div>
+          <div class="clock-btn-row">
+            <button class="clock-step-btn min-btn" type="button" data-dm="-15">−15 min</button>
+            <button class="clock-step-btn min-btn" type="button" data-dm="-5" id="btnM5Minus">−5 min</button>
+            <button class="clock-step-btn min-btn" type="button" data-dm="-1" id="btnM1Minus">−1 min</button>
+            <button class="clock-step-btn min-btn" type="button" data-dm="1" id="btnM1Plus">+1 min</button>
+            <button class="clock-step-btn min-btn" type="button" data-dm="5" id="btnM5Plus">+5 min</button>
+            <button class="clock-step-btn min-btn" type="button" data-dm="15">+15 min</button>
+          </div>
+          <div class="clock-tap-note">También puedes tocar alrededor de la esfera del reloj para mover la aguja larga.</div>
+          <button id="checkClockBtn" class="btn btn-primary btn-lg" type="button">Comprobar reloj ✓</button>
+        </div>
+
+        <!-- 4. Touch Numeric Keypad (single or dual box) -->
+        <div id="keypadArea" class="keypad-area" hidden>
+          <div id="answerBoxes" class="answer-boxes"></div>
+          <div class="keypad-grid" role="group" aria-label="Teclado numérico">
+            <button class="key-btn" type="button" data-key="1">1</button>
+            <button class="key-btn" type="button" data-key="2">2</button>
+            <button class="key-btn" type="button" data-key="3">3</button>
+            <button class="key-btn" type="button" data-key="4">4</button>
+            <button class="key-btn" type="button" data-key="5">5</button>
+            <button class="key-btn" type="button" data-key="6">6</button>
+            <button class="key-btn" type="button" data-key="7">7</button>
+            <button class="key-btn" type="button" data-key="8">8</button>
+            <button class="key-btn" type="button" data-key="9">9</button>
+            <button class="key-btn key-del" type="button" data-key="del" aria-label="Borrar último dígito">⌫</button>
+            <button class="key-btn" type="button" data-key="0">0</button>
+            <button class="key-btn key-ok" type="button" data-key="ok">✓ Comprobar</button>
+          </div>
+        </div>
+
+        <div id="feedbackBox" class="feedback" role="status" aria-live="polite" hidden></div>
+
+        <div class="action-row">
+          <div class="action-left">
+            <button id="hintBtn" class="btn btn-hint" type="button">💡 Una pista</button>
+            <button id="revealBtn" class="btn" type="button">Ver solución</button>
+          </div>
+          <div class="action-right">
+            <button id="nextBtn" class="btn btn-primary btn-lg" type="button" hidden>Siguiente reto →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUMMARY SCREEN -->
+    <section id="summaryScreen" class="card-shell" hidden>
+      <div class="summary-header">
+        <div class="summary-star" aria-hidden="true">★</div>
+        <h2 id="summaryTitle">¡Ronda completada!</h2>
+        <p id="summarySub">Nivel Fácil · Reto mixto</p>
+      </div>
+
+      <div class="summary-kpis">
+        <div class="kpi-box">
+          <div class="kpi-label">Aciertos a la primera</div>
+          <div id="sumCorrect" class="kpi-val">0 / 10</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Precisión</div>
+          <div id="sumAccuracy" class="kpi-val">0%</div>
+        </div>
+        <div class="kpi-box">
+          <div class="kpi-label">Mejor racha</div>
+          <div id="sumStreak" class="kpi-val">0</div>
+        </div>
+      </div>
+
+      <div class="insights-grid">
+        <div class="insight-card best">
+          <div class="insight-label">Punto fuerte</div>
+          <div id="bestCatName" class="insight-name">—</div>
+          <div id="bestCatSub" class="insight-sub"></div>
+        </div>
+        <div class="insight-card focus">
+          <div class="insight-label">Para seguir practicando</div>
+          <div id="weakCatName" class="insight-name">—</div>
+          <div id="weakCatSub" class="insight-sub"></div>
+        </div>
+      </div>
+
+      <ul id="summaryList" class="strategy-list"></ul>
+
+      <div class="summary-actions">
+        <button id="reviewMissedBtn" class="btn btn-primary btn-lg" type="button" hidden>Repasar fallos (0)</button>
+        <button id="newRoundBtn" class="btn btn-primary btn-lg" type="button">Nueva ronda →</button>
+        <button id="backSetupBtn" class="btn btn-lg" type="button">Cambiar nivel o modo</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/registro.js"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    const Aula = window.Aula || { activate(){}, begin(){}, attempt(){}, hint(){}, reveal(){} };
+    const $ = id => document.getElementById(id);
+
+    /* === GENERATOR_START === */
+    const LEVELS = {
+      facil: { key: 'facil', name: 'Fácil', optionsCount: 3 },
+      medio: { key: 'medio', name: 'Medio', optionsCount: 4 },
+      dificil: { key: 'dificil', name: 'Difícil', optionsCount: 4 }
+    };
+
+    const PRACTICE_MODES = [
+      { key: 'mixto', label: 'Reto mixto' },
+      { key: 'leer-reloj', label: 'Leer el reloj' },
+      { key: 'poner-hora', label: 'Poner la hora' },
+      { key: 'duracion', label: 'Duración y horarios' },
+      { key: 'escalera', label: 'Escalera de medidas' },
+      { key: 'compleja', label: 'Compleja, comparar y estimar' }
+    ];
+
+    const CONCRETE_MODES = ['leer-reloj', 'poner-hora', 'duracion', 'escalera', 'compleja'];
+
+    const STAIRCASE_FAMILIES = {
+      longitud: {
+        title: 'Escalera de longitud',
+        units: ['km', 'hm', 'dam', 'm', 'dm', 'cm', 'mm'],
+        names: ['kilómetro', 'hectómetro', 'decámetro', 'metro', 'decímetro', 'centímetro', 'milímetro']
+      },
+      masa: {
+        title: 'Escalera de masa',
+        units: ['kg', 'hg', 'dag', 'g', 'dg', 'cg', 'mg'],
+        names: ['kilogramo', 'hectogramo', 'decagramo', 'gramo', 'decigramo', 'centigramo', 'miligramo']
+      },
+      capacidad: {
+        title: 'Escalera de capacidad',
+        units: ['kl', 'hl', 'dal', 'l', 'dl', 'cl', 'ml'],
+        names: ['kilolitro', 'hectolitro', 'decalitro', 'litro', 'decilitro', 'centilitro', 'mililitro']
+      }
+    };
+
+    const HOUR_WORDS = {
+      1: 'La una', 2: 'Las dos', 3: 'Las tres', 4: 'Las cuatro',
+      5: 'Las cinco', 6: 'Las seis', 7: 'Las siete', 8: 'Las ocho',
+      9: 'Las nueve', 10: 'Las diez', 11: 'Las once', 12: 'Las doce'
+    };
+
+    const MIN_WORDS = {
+      1: 'un minuto', 2: 'dos', 3: 'tres', 4: 'cuatro', 5: 'cinco',
+      6: 'seis', 7: 'siete', 8: 'ocho', 9: 'nueve', 10: 'diez',
+      11: 'once', 12: 'doce', 13: 'trece', 14: 'catorce', 15: 'cuarto',
+      16: 'dieciséis', 17: 'diecisiete', 18: 'dieciocho', 19: 'diecinueve', 20: 'veinte',
+      21: 'veintiuno', 22: 'veintidós', 23: 'veintitrés', 24: 'veinticuatro', 25: 'veinticinco',
+      26: 'veintiséis', 27: 'veintisiete', 28: 'veintiocho', 29: 'veintinueve', 30: 'media'
+    };
+
+    let genSeq = 0;
+
+    function getModeLabel(modeKey) {
+      const m = PRACTICE_MODES.find(x => x.key === modeKey);
+      return m ? m.label : 'Reto mixto';
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function shuffle(arr) {
+      const c = [...arr];
+      for (let i = c.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [c[i], c[j]] = [c[j], c[i]];
+      }
+      return c;
+    }
+
+    function formatNum(n) {
+      const num = Math.round(Number(n));
+      if (!Number.isFinite(num)) return '0';
+      const s = String(Math.abs(num));
+      const grouped = s.replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      return num < 0 ? `−${grouped}` : grouped;
+    }
+
+    function pad2(n) {
+      return String(Math.round(n)).padStart(2, '0');
+    }
+
+    function formatTime24(h, m) {
+      return `${pad2(h)}:${pad2(m)}`;
+    }
+
+    function formatTime12(h, m) {
+      const h12 = ((h % 12) || 12);
+      return `${h12}:${pad2(m)}`;
+    }
+
+    function timeToSpanish(h, m) {
+      const h12 = ((h % 12) || 12);
+      if (m === 0) return `${HOUR_WORDS[h12]} en punto`;
+      if (m === 15) return `${HOUR_WORDS[h12]} y cuarto`;
+      if (m === 30) return `${HOUR_WORDS[h12]} y media`;
+      if (m < 30) return `${HOUR_WORDS[h12]} y ${MIN_WORDS[m]}`;
+      const nextH = (h12 % 12) + 1;
+      const rem = 60 - m;
+      if (rem === 15) return `${HOUR_WORDS[nextH]} menos cuarto`;
+      return `${HOUR_WORDS[nextH]} menos ${MIN_WORDS[rem]}`;
+    }
+
+    function makeId(prefix) {
+      genSeq++;
+      return `${prefix}-${genSeq}-${Math.floor(Math.random() * 1e6)}`;
+    }
+
+    function uniqueOptionObjects(correctObj, candidateObjs, count) {
+      const map = new Map();
+      map.set(String(correctObj.value), correctObj);
+      for (const cand of shuffle(candidateObjs)) {
+        if (map.size >= count) break;
+        const k = String(cand.value);
+        if (!map.has(k)) map.set(k, cand);
+      }
+      return shuffle([...map.values()]);
+    }
+
+    function makeNumericOptions(answer, unit, count, candidates) {
+      const correctObj = { value: String(answer), label: `${formatNum(answer)}${unit ? ' ' + unit : ''}` };
+      const pool = [];
+      for (const val of candidates) {
+        if (Number.isInteger(val) && val > 0 && val !== answer) {
+          pool.push({ value: String(val), label: `${formatNum(val)}${unit ? ' ' + unit : ''}` });
+        }
+      }
+      let extra = 1;
+      while (pool.length < count + 4) {
+        const delta = pick([10, 100, 5, 1, 2, 50]) * extra;
+        const v = answer + delta;
+        if (v !== answer && v > 0) {
+          pool.push({ value: String(v), label: `${formatNum(v)}${unit ? ' ' + unit : ''}` });
+        }
+        extra++;
+      }
+      return uniqueOptionObjects(correctObj, pool, count);
+    }
+
+    function makeTimeOptions(targetH, targetM, is24h, count, minuteStep) {
+      const fmt = (h, m) => is24h ? formatTime24(h, m) : formatTime12(h, m);
+      const ansStr = fmt(targetH, targetM);
+      const correctObj = { value: ansStr, label: ansStr };
+      const cands = [];
+      const hShiftPool = [-1, 1, -2, 2];
+      const mShiftPool = minuteStep === 1
+        ? [-1, 1, -2, 2, -5, 5, -10, 10]
+        : (minuteStep === 5 ? [-5, 5, -10, 10, -15, 15] : [-15, 15, 30]);
+
+      for (const dm of mShiftPool) {
+        const total = (targetH * 60 + targetM + dm + 1440) % 1440;
+        let nh = Math.floor(total / 60);
+        const nm = total % 60;
+        if (is24h) {
+          if (targetH >= 12 && nh < 12) nh += 12;
+          if (targetH < 12 && nh >= 12) nh -= 12;
+        } else {
+          nh = (nh % 12) || 12;
+        }
+        const s = fmt(nh, nm);
+        if (s !== ansStr) cands.push({ value: s, label: s });
+      }
+      for (const dh of hShiftPool) {
+        let nh = targetH + dh;
+        if (is24h) {
+          if (targetH >= 12) nh = 12 + ((nh - 12 + 12) % 12);
+          else nh = ((nh + 12) % 12);
+          if (nh === 0) nh = 12;
+        } else {
+          nh = ((nh - 1 + 12) % 12) + 1;
+        }
+        const s = fmt(nh, targetM);
+        if (s !== ansStr) cands.push({ value: s, label: s });
+      }
+      if (is24h && targetH >= 13 && targetH <= 22) {
+        const wrongPeriod = fmt(targetH - 12, targetM);
+        if (wrongPeriod !== ansStr) cands.push({ value: wrongPeriod, label: wrongPeriod });
+      }
+      return uniqueOptionObjects(correctObj, cands, count);
+    }
+
+    /* ---------- 1. LEER EL RELOJ ---------- */
+    function genLeerReloj(levelKey) {
+      const cfg = LEVELS[levelKey];
+      if (levelKey === 'facil') {
+        const h = randInt(1, 12);
+        const m = pick([0, 15, 30, 45]);
+        const ansVal = `${h}:${pad2(m)}`;
+        const correctObj = { value: ansVal, label: timeToSpanish(h, m), sub: ansVal };
+        const pool = [];
+        for (const altM of [0, 15, 30, 45]) {
+          if (altM !== m) {
+            const v = `${h}:${pad2(altM)}`;
+            pool.push({ value: v, label: timeToSpanish(h, altM), sub: v });
+          }
+        }
+        const nextH = (h % 12) + 1;
+        const prevH = ((h - 2 + 12) % 12) + 1;
+        pool.push({ value: `${nextH}:${pad2(m)}`, label: timeToSpanish(nextH, m), sub: `${nextH}:${pad2(m)}` });
+        pool.push({ value: `${prevH}:${pad2(m)}`, label: timeToSpanish(prevH, m), sub: `${prevH}:${pad2(m)}` });
+
+        const qHint = m === 0
+          ? 'Cuando la aguja larga señala el 12, es una hora en punto (:00).'
+          : m === 15
+            ? 'Cuando la aguja larga señala el 3, ha pasado un cuarto de hora (:15).'
+            : m === 30
+              ? 'Cuando la aguja larga señala el 6, ha pasado media hora (:30).'
+              : 'Cuando la aguja larga señala el 9, falta un cuarto para la siguiente hora (:45).';
+
+        return {
+          id: makeId('leer-f'),
+          levelKey, levelName: cfg.name,
+          modeKey: 'leer-reloj',
+          categoryKey: 'leer-reloj',
+          categoryLabel: 'Leer el reloj',
+          inputType: 'options',
+          instruction: '¿Qué hora marca este reloj?',
+          promptText: `Leer el reloj analógico (${ansVal})`,
+          displayExpr: '',
+          clockData: { hour: h, minute: m, period: '', showMinMarksDefault: true, interactive: false },
+          options: uniqueOptionObjects(correctObj, pool, 3),
+          answer: ansVal,
+          hintSteps: [
+            'Mira primero la aguja corta (azul): indica la hora. Si ya ha pasado un número, está entre esa hora y la siguiente.',
+            qHint
+          ],
+          hintVisual: 'clock-quarters',
+          solutionText: `El reloj marca las ${formatTime12(h, m)} (${timeToSpanish(h, m)}).`
+        };
+      }
+
+      if (levelKey === 'medio') {
+        const isAfternoon = Math.random() < 0.5;
+        const h24 = isAfternoon ? randInt(13, 21) : randInt(7, 11);
+        const m = pick([5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
+        const askWords = Math.random() < 0.4;
+
+        if (askWords) {
+          const ansText = timeToSpanish(h24, m);
+          const correctObj = { value: ansText, label: ansText };
+          const cands = [];
+          for (const dm of [-10, -5, 5, 10, 15, -15]) {
+            const nm = (m + dm + 60) % 60;
+            const t = timeToSpanish(h24, nm);
+            if (t !== ansText) cands.push({ value: t, label: t });
+          }
+          const nextH = (h24 % 12) + 1;
+          cands.push({ value: timeToSpanish(nextH, m), label: timeToSpanish(nextH, m) });
+
+          return {
+            id: makeId('leer-mw'),
+            levelKey, levelName: cfg.name,
+            modeKey: 'leer-reloj',
+            categoryKey: 'leer-reloj',
+            categoryLabel: 'Leer el reloj',
+            inputType: 'options',
+            instruction: '¿Cómo se lee la hora de este reloj?',
+            promptText: `Leer reloj en palabras (${formatTime12(h24, m)})`,
+            displayExpr: '',
+            clockData: { hour: h24, minute: m, period: '', showMinMarksDefault: false, interactive: false },
+            options: uniqueOptionObjects(correctObj, cands, 4),
+            answer: ansText,
+            hintSteps: [
+              'La aguja corta (azul) señala la hora y la aguja larga (coral) los minutos de 5 en 5.',
+              m > 30
+                ? 'Como la aguja larga ha pasado del 6, se dice «menos» los minutos que faltan para llegar al 12.'
+                : 'Como la aguja larga está entre el 12 y el 6, se dice «y» los minutos que ha recorrido.'
+            ],
+            hintVisual: 'clock-marks',
+            solutionText: `El reloj marca ${ansText.toLowerCase()} (${formatTime12(h24, m)}).`
+          };
+        }
+
+        const ans24 = formatTime24(h24, m);
+        const periodLabel = isAfternoon ? '☀️ Por la tarde' : '🌅 Por la mañana';
+        return {
+          id: makeId('leer-m'),
+          levelKey, levelName: cfg.name,
+          modeKey: 'leer-reloj',
+          categoryKey: 'leer-reloj',
+          categoryLabel: 'Leer el reloj',
+          inputType: 'options',
+          instruction: '¿Qué hora digital corresponde a este reloj?',
+          promptText: `Leer reloj digital (${periodLabel}, ${ans24})`,
+          displayExpr: '',
+          clockData: { hour: h24, minute: m, period: isAfternoon ? 'tarde' : 'manana', periodLabel, showMinMarksDefault: false, interactive: false },
+          options: makeTimeOptions(h24, m, true, 4, 5),
+          answer: ans24,
+          hintSteps: [
+            'Cuenta los minutos de 5 en 5 desde el 12 con la aguja larga (coral).',
+            isAfternoon
+              ? 'Como es por la tarde, suma 12 a la hora que señala la aguja corta (azul).'
+              : 'Como es por la mañana, la hora digital coincide con el número que acaba de pasar la aguja corta (azul).'
+          ],
+          hintVisual: 'clock-marks',
+          solutionText: `${periodLabel}: el reloj marca las ${ans24} (${timeToSpanish(h24, m).toLowerCase()}).`
+        };
+      }
+
+      // dificil: exact minute!
+      const isAfternoon = Math.random() < 0.55;
+      const h24 = isAfternoon ? randInt(13, 22) : randInt(7, 11);
+      const nonFiveMins = [];
+      for (let mm = 1; mm <= 59; mm++) {
+        if (mm % 5 !== 0) nonFiveMins.push(mm);
+      }
+      const m = pick(nonFiveMins);
+      const ans24 = formatTime24(h24, m);
+      const periodLabel = isAfternoon ? '☀️ Por la tarde' : '🌅 Por la mañana';
+      return {
+        id: makeId('leer-d'),
+        levelKey, levelName: cfg.name,
+        modeKey: 'leer-reloj',
+        categoryKey: 'leer-reloj',
+        categoryLabel: 'Leer el reloj (minuto exacto)',
+        inputType: 'options',
+        instruction: 'Observa bien las rayitas de los minutos. ¿Qué hora exacta marca?',
+        promptText: `Leer reloj exacto (${periodLabel}, ${ans24})`,
+        displayExpr: '',
+        clockData: { hour: h24, minute: m, period: isAfternoon ? 'tarde' : 'manana', periodLabel, showMinMarksDefault: false, interactive: false },
+        options: makeTimeOptions(h24, m, true, 4, 1),
+        answer: ans24,
+        hintSteps: [
+          'Primero mira el último número grande que ha pasado la aguja larga (coral) y multiplica por 5.',
+          'Luego cuenta de 1 en 1 las rayitas pequeñas hasta la punta de la aguja larga.',
+          isAfternoon
+            ? 'Al ser por la tarde, suma 12 a la hora que marca la aguja corta (azul).'
+            : 'Al ser por la mañana, mantén la hora que marca la aguja corta (azul).'
+        ],
+        hintVisual: 'clock-marks',
+        solutionText: `${periodLabel}: la hora exacta es ${ans24}.`
+      };
+    }
+
+    /* ---------- 2. PONER LA HORA ---------- */
+    function genPonerHora(levelKey) {
+      const cfg = LEVELS[levelKey];
+      let targetH, targetM, step, display, period = '', periodLabel = '';
+      if (levelKey === 'facil') {
+        targetH = randInt(1, 12);
+        targetM = pick([0, 15, 30, 45]);
+        step = 15;
+        display = `${timeToSpanish(targetH, targetM)} (${formatTime12(targetH, targetM)})`;
+      } else if (levelKey === 'medio') {
+        const use24 = Math.random() < 0.5;
+        targetM = pick([5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55]);
+        step = 5;
+        if (use24) {
+          targetH = randInt(13, 21);
+          period = 'tarde';
+          periodLabel = '☀️ Por la tarde';
+          display = `${formatTime24(targetH, targetM)}`;
+        } else {
+          targetH = randInt(1, 12);
+          display = timeToSpanish(targetH, targetM);
+        }
+      } else {
+        const use24 = Math.random() < 0.7;
+        const nonFive = [];
+        for (let mm = 1; mm <= 59; mm++) {
+          if (mm % 5 !== 0) nonFive.push(mm);
+        }
+        targetM = pick(nonFive);
+        step = 1;
+        if (use24) {
+          targetH = Math.random() < 0.6 ? randInt(13, 22) : randInt(7, 11);
+          period = targetH >= 12 ? 'tarde' : 'manana';
+          periodLabel = targetH >= 12 ? '☀️ Por la tarde' : '🌅 Por la mañana';
+          display = formatTime24(targetH, targetM);
+        } else {
+          targetH = randInt(1, 12);
+          display = timeToSpanish(targetH, targetM);
+        }
+      }
+
+      const targetH12 = ((targetH % 12) || 12);
+      let startH = ((targetH12 + randInt(2, 7) - 1) % 12) + 1;
+      let startM = levelKey === 'facil' ? 0 : pick([0, 15, 30]);
+      if (startH === targetH12 && startM === targetM) {
+        startH = (startH % 12) + 1;
+      }
+
+      const hintSteps = [];
+      if (targetH >= 13) {
+        hintSteps.push(`La hora ${formatTime24(targetH, targetM)} es por la tarde: resta 12 a las horas para colocar la aguja corta (azul).`);
+      } else if (targetM > 30 && display.includes('menos')) {
+        hintSteps.push('Cuando dice «menos», la aguja corta (azul) todavía está antes de la hora nombrada, acercándose a ella.');
+      } else {
+        hintSteps.push('Coloca primero la aguja corta (azul) en la hora indicada.');
+      }
+      hintSteps.push(
+        step === 15
+          ? 'Mueve la aguja larga (coral): 12 es en punto, 3 es y cuarto, 6 es y media, 9 es menos cuarto.'
+          : step === 5
+            ? 'Mueve la aguja larga (coral) contando de 5 en 5 minutos desde el 12.'
+            : 'Coloca primero la decena/múltiplo de 5 más cercano y ajusta con +1 min o −1 min hasta el minuto exacto.'
+      );
+
+      return {
+        id: makeId('poner'),
+        levelKey, levelName: cfg.name,
+        modeKey: 'poner-hora',
+        categoryKey: 'poner-hora',
+        categoryLabel: 'Poner la hora',
+        inputType: 'clock-set',
+        instruction: 'Mueve las agujas del reloj para poner esta hora:',
+        promptText: `Poner en el reloj: ${display}`,
+        displayExpr: display,
+        clockData: {
+          hour: startH,
+          minute: startM,
+          targetHour: targetH12,
+          targetMinute: targetM,
+          step,
+          period,
+          periodLabel,
+          showMinMarksDefault: levelKey === 'facil',
+          interactive: true
+        },
+        answer: { hour: targetH12, minute: targetM },
+        hintSteps,
+        hintVisual: 'clock-marks',
+        solutionText: `Las agujas correctas marcan ${formatTime12(targetH12, targetM)} (${timeToSpanish(targetH12, targetM).toLowerCase()}).`
+      };
+    }
+
+    /* ---------- 3. DURACIÓN Y HORARIOS ---------- */
+    function genDuracion(levelKey) {
+      const cfg = LEVELS[levelKey];
+
+      if (levelKey === 'facil') {
+        const kind = pick(['end-hour', 'end-half', 'fact']);
+        if (kind === 'fact') {
+          const facts = [
+            { q: '¿Cuántos minutos tiene 1 hora?', ans: 60, unit: 'min', cands: [30, 100, 24], hint: 'Cuando la aguja larga da una vuelta entera al reloj, recorre 12 grupos de 5 minutos.' },
+            { q: '¿Cuántos minutos tiene media hora?', ans: 30, unit: 'min', cands: [15, 60, 45], hint: 'Media hora es la mitad de 60 minutos (del 12 al 6).' },
+            { q: '¿Cuántos minutos tiene un cuarto de hora?', ans: 15, unit: 'min', cands: [30, 45, 25], hint: 'Un cuarto de hora va desde el 12 hasta el 3 contando de 5 en 5.' },
+            { q: '¿Cuántas horas tiene 1 día completo?', ans: 24, unit: 'h', cands: [12, 60, 30], hint: 'Un día entero tiene 12 horas de mañana y 12 horas de tarde-noche.' },
+            { q: '¿Cuántos días tiene 1 semana?', ans: 7, unit: 'días', cands: [5, 10, 12], hint: 'Cuenta de lunes a domingo.' }
+          ];
+          const f = pick(facts);
+          return {
+            id: makeId('dur-ff'),
+            levelKey, levelName: cfg.name,
+            modeKey: 'duracion',
+            categoryKey: 'duracion',
+            categoryLabel: 'Unidades de tiempo',
+            inputType: 'options',
+            instruction: 'Elige la respuesta correcta:',
+            promptText: f.q,
+            displayExpr: f.q,
+            isStory: true,
+            options: makeNumericOptions(f.ans, f.unit, 3, f.cands),
+            answer: String(f.ans),
+            hintSteps: [f.hint],
+            solutionText: `${f.q} Respuesta: ${f.ans} ${f.unit}.`
+          };
+        }
+
+        if (kind === 'end-hour') {
+          const startH = randInt(9, 17);
+          const addH = pick([1, 2, 3]);
+          const endH = startH + addH;
+          const act = pick(['La clase de música', 'El taller de dibujo', 'El partido', 'La visita al museo']);
+          const q = `${act} empieza a las ${formatTime24(startH, 0)} y dura ${addH} ${addH === 1 ? 'hora' : 'horas'}. ¿A qué hora acaba?`;
+          const ansStr = formatTime24(endH, 0);
+          return {
+            id: makeId('dur-fh'),
+            levelKey, levelName: cfg.name,
+            modeKey: 'duracion',
+            categoryKey: 'duracion',
+            categoryLabel: 'Duración y horarios',
+            inputType: 'options',
+            instruction: 'Calcula la hora a la que termina:',
+            promptText: q,
+            displayExpr: q,
+            isStory: true,
+            options: makeTimeOptions(endH, 0, true, 3, 15).map(o => ({ value: o.value, label: o.label })),
+            answer: ansStr,
+            timelineData: {
+              type: 'forward-simple',
+              startLabel: formatTime24(startH, 0),
+              hops: [{ label: `+${addH} h`, toLabel: '?' }]
+            },
+            hintSteps: [
+              `Salimos de las ${formatTime24(startH, 0)}.`,
+              `Suma ${addH} a las horas; los minutos siguen siendo :00.`
+            ],
+            hintVisual: 'timeline',
+            solutionText: `Si empieza a las ${formatTime24(startH, 0)} y dura ${addH} h, acaba a las ${ansStr}.`
+          };
+        }
+
+        // end-half
+        const startH = randInt(9, 18);
+        const startM = pick([0, 30]);
+        const endTotal = startH * 60 + startM + 30;
+        const endH = Math.floor(endTotal / 60);
+        const endM = endTotal % 60;
+        const q = `El recreo empieza a las ${formatTime24(startH, startM)} y dura media hora (30 min). ¿A qué hora acaba?`;
+        const ansStr = formatTime24(endH, endM);
+        return {
+          id: makeId('dur-fm'),
+          levelKey, levelName: cfg.name,
+          modeKey: 'duracion',
+          categoryKey: 'duracion',
+          categoryLabel: 'Duración y horarios',
+          inputType: 'options',
+          instruction: 'Calcula a qué hora termina:',
+          promptText: q,
+          displayExpr: q,
+          isStory: true,
+          options: makeTimeOptions(endH, endM, true, 3, 15),
+          answer: ansStr,
+          timelineData: {
+            type: 'forward-simple',
+            startLabel: formatTime24(startH, startM),
+            hops: [{ label: '+30 min', toLabel: '?' }]
+          },
+          hintSteps: [
+            'Media hora son 30 minutos.',
+            startM === 0
+              ? `Añade 30 minutos a las ${formatTime24(startH, 0)}.`
+              : `De :30 a la siguiente hora en punto van exactamente 30 minutos.`
+          ],
+          hintVisual: 'timeline',
+          solutionText: `${formatTime24(startH, startM)} + 30 min = ${ansStr}.`
+        };
+      }
+
+      if (levelKey === 'medio') {
+        const sub = pick(['conv-hm', 'conv-ms', 'conv-dh', 'conv-mixed', 'elapsed-simple']);
+        if (sub === 'conv-hm') {
+          const h = randInt(2, 6);
+          const ans = h * 60;
+          return {
+            id: makeId('dur-mhm'),
+            levelKey, levelName: cfg.name,
+            modeKey: 'duracion',
+            categoryKey: 'tiempo-conv',
+            categoryLabel: 'Horas, minutos y segundos',
+            inputType: 'keypad',
+            instruction: 'Escribe el número equivalente en minutos:',
+            promptText: `${h} h = ___ min`,
+            displayExpr: `${h} h = ___ min`,
+            answer: ans,
+            answerUnit: 'min',
+            hintSteps: [
+              'Recuerda: 1 hora = 60 minutos.',
+              `Multiplica ${h} × 60 (truco: haz ${h} × 6 y añade un cero).`
+            ],
+            solutionText: `${h} h = ${h} × 60 min = ${formatNum(ans)} min.`
+          };
+        }
+        if (sub === 'conv-ms') {
+          const m = randInt(2, 6);
+          const ans = m * 60;
+          return {
+            id: makeId('dur-mms'),
+            levelKey, levelName: cfg.name,
+            modeKey: 'duracion',
+            categoryKey: 'tiempo-conv',
+            categoryLabel: 'Horas, minutos y segundos',
+            inputType: 'keypad',
+            instruction: 'Escribe el número equivalente en segundos:',
+            promptText: `${m} min = ___ s`,
+            displayExpr: `${m} min = ___ s`,
+            answer: ans,
+            answerUnit: 's',
+            hintSteps: [
+              'Recuerda: 1 minuto = 60 segundos.',
+              `Multiplica ${m} × 60 (truco: haz ${m} × 6 y añade un cero).`
+            ],
+            solutionText: `${m} min = ${m} × 60 s = ${formatNum(ans)} s.`
+          };
+        }
+        if (sub === 'conv-dh') {
+          const d = pick([2, 3, 4]);
+          const ans = d * 24;
+          return {
+            id: makeId('dur-mdh'),
+            levelKey, levelName: cfg.name,
+            modeKey: 'duracion',
+            categoryKey: 'tiempo-conv',
+            categoryLabel: 'Horas, minutos y segundos',
+            inputType: 'keypad',
+            instruction: 'Pasa los días a horas:',
+            promptText: `${d} días = ___ h`,
+            displayExpr: `${d} días = ___ h`,
+            answer: ans,
+            answerUnit: 'h',
+            hintSteps: [
+              'Recuerda: 1 día = 24 horas.',
+              `Multiplica ${d} × 24 (puedes hacer ${d} × 20 y sumarle ${d} × 4).`
+            ],
+            solutionText: `${d} días = ${d} × 24 h = ${formatNum(ans)} h.`
+          };
+        }
+        if (sub === 'conv-mixed') {
+          const h = pick([1, 2]);
+          const extra = pick([15, 20, 30, 45]);
+          const ans = h * 60 + extra;
+          return {
+            id: makeId('dur-mmx'),
+            levelKey, levelName: cfg.name,
+            modeKey: 'duracion',
+            categoryKey: 'tiempo-conv',
+            categoryLabel: 'Horas, minutos y segundos',
+            inputType: 'keypad',
+            instruction: 'Pasa todo a minutos:',
+            promptText: `${h} h ${extra} min = ___ min`,
+            displayExpr: `${h} h ${extra} min = ___ min`,
+            answer: ans,
+            answerUnit: 'min',
+            hintSteps: [
+              `Primero pasa ${h} h a minutos (${h} × 60).`,
+              `Después suma los ${extra} min que ya tenías.`
+            ],
+            solutionText: `${h} h (${h * 60} min) + ${extra} min = ${formatNum(ans)} min.`
+          };
+        }
+
+        // elapsed-simple (multiples of 15 min)
+        const startH = randInt(9, 18);
+        const startM = pick([0, 15, 30, 45]);
+        const dur = pick([15, 30, 45]);
+        const endTotal = startH * 60 + startM + dur;
+        const endH = Math.floor(endTotal / 60);
+        const endM = endTotal % 60;
+        const ansStr = formatTime24(endH, endM);
+        const act = pick(['Un entrenamiento', 'Una película corta', 'El taller de robótica', 'La clase de natación']);
+        const q = `${act} empieza a las ${formatTime24(startH, startM)} y dura ${dur} min. ¿A qué hora acaba?`;
+
+        const crosses = startM > 0 && (startM + dur) > 60;
+        const toHour = 60 - startM;
+        const rem = dur - toHour;
+        const timelineData = crosses
+          ? {
+              type: 'forward-bridge',
+              startLabel: formatTime24(startH, startM),
+              hops: [
+                { label: `+${toHour} min`, toLabel: formatTime24(startH + 1, 0), milestone: true },
+                { label: `+${rem} min`, toLabel: '?' }
+              ]
+            }
+          : {
+              type: 'forward-simple',
+              startLabel: formatTime24(startH, startM),
+              hops: [{ label: `+${dur} min`, toLabel: '?' }]
+            };
+
+        return {
+          id: makeId('dur-mel'),
+          levelKey, levelName: cfg.name,
+          modeKey: 'duracion',
+          categoryKey: 'duracion',
+          categoryLabel: 'Duración y horarios',
+          inputType: 'options',
+          instruction: 'Calcula la hora de finalización:',
+          promptText: q,
+          displayExpr: q,
+          isStory: true,
+          options: makeTimeOptions(endH, endM, true, 4, 5),
+          answer: ansStr,
+          timelineData,
+          hintSteps: crosses
+            ? [
+                `Primero llega a la hora en punto (${formatTime24(startH + 1, 0)}): faltan ${toHour} min.`,
+                `Todavía quedan ${dur} − ${toHour} = ${rem} min después de las ${formatTime24(startH + 1, 0)}.`
+              ]
+            : [
+                `Salimos de las ${formatTime24(startH, startM)}.`,
+                `Suma ${dur} minutos a :${pad2(startM)} (recuerda que 60 min forman 1 hora completa).`
+              ],
+          hintVisual: 'timeline',
+          solutionText: `${formatTime24(startH, startM)} + ${dur} min = ${ansStr}.`
+        };
+      }
+
+      // dificil (4.º): elapsed time crossing hours, duration calculation, start time, multi-hour!
+      const sub = pick(['end-cross', 'duration-cross', 'start-cross', 'end-multihour']);
+
+      if (sub === 'end-cross') {
+        const startH = randInt(9, 19);
+        const startM = pick([20, 25, 35, 40, 45, 50]);
+        const toHour = 60 - startM;
+        const rem = pick([10, 15, 20, 25, 30, 35].filter(r => r + toHour <= 55));
+        const dur = toHour + rem;
+        const endH = startH + 1;
+        const endM = rem;
+        const ansStr = formatTime24(endH, endM);
+        const act = pick(['El partido de baloncesto', 'Una película documental', 'La visita guiada', 'El concierto escolar']);
+        const q = `${act} empieza a las ${formatTime24(startH, startM)} y dura ${dur} min. ¿A qué hora acaba?`;
+        return {
+          id: makeId('dur-dec'),
+          levelKey, levelName: cfg.name,
+          modeKey: 'duracion',
+          categoryKey: 'duracion',
+          categoryLabel: 'Duración y horarios',
+          inputType: 'options',
+          instruction: 'Calcula la hora exacta a la que termina:',
+          promptText: q,
+          displayExpr: q,
+          isStory: true,
+          options: makeTimeOptions(endH, endM, true, 4, 5),
+          answer: ansStr,
+          timelineData: {
+            type: 'forward-bridge',
+            startLabel: formatTime24(startH, startM),
+            hops: [
+              { label: `+${toHour} min`, toLabel: formatTime24(endH, 0), milestone: true },
+              { label: `+${rem} min`, toLabel: '?' }
+            ]
+          },
+          hintSteps: [
+            `Divide los ${dur} min en dos saltos pasando por la hora en punto (${formatTime24(endH, 0)}).`,
+            `De :${pad2(startM)} a las ${formatTime24(endH, 0)} van ${toHour} min.`,
+            `Aún te quedan ${dur} − ${toHour} = ${rem} min después de las ${formatTime24(endH, 0)}.`
+          ],
+          hintVisual: 'timeline',
+          solutionText: `De ${formatTime24(startH, startM)} a ${formatTime24(endH, 0)} van ${toHour} min; sumamos los ${rem} min restantes → acaba a las ${ansStr}.`
+        };
+      }
+
+      if (sub === 'duration-cross') {
+        const startH = randInt(9, 18);
+        const startM = pick([25, 30, 35, 40, 45, 50]);
+        const toHour = 60 - startM;
+        const endM = pick([10, 15, 20, 25, 30, 35]);
+        const endH = startH + 1;
+        const dur = toHour + endM;
+        const act = pick(['El ensayo de teatro', 'El entrenamiento', 'El viaje en autobús', 'El taller de ciencias']);
+        const q = `${act} empieza a las ${formatTime24(startH, startM)} y termina a las ${formatTime24(endH, endM)}. ¿Cuántos minutos dura?`;
+        return {
+          id: makeId('dur-ddc'),
+          levelKey, levelName: cfg.name,
+          modeKey: 'duracion',
+          categoryKey: 'duracion',
+          categoryLabel: 'Duración y horarios',
+          inputType: 'keypad',
+          instruction: 'Calcula cuántos minutos dura en total:',
+          promptText: q,
+          displayExpr: q,
+          isStory: true,
+          answer: dur,
+          answerUnit: 'min',
+          timelineData: {
+            type: 'duration-bridge',
+            startLabel: formatTime24(startH, startM),
+            hops: [
+              { label: `+${toHour} min`, toLabel: formatTime24(endH, 0), milestone: true },
+              { label: `+${endM} min`, toLabel: formatTime24(endH, endM) }
+            ]
+          },
+          hintSteps: [
+            `Salta primero hasta la hora en punto (${formatTime24(endH, 0)}): van ${toHour} min.`,
+            `Desde las ${formatTime24(endH, 0)} hasta las ${formatTime24(endH, endM)} van otros ${endM} min.`,
+            `Suma los dos saltos (${toHour} + ${endM}) para hallar la duración total.`
+          ],
+          hintVisual: 'timeline',
+          solutionText: `De ${formatTime24(startH, startM)} a ${formatTime24(endH, 0)} hay ${toHour} min, más ${endM} min = ${dur} min.`
+        };
+      }
+
+      if (sub === 'start-cross') {
+        const endH = randInt(10, 19);
+        const endM = pick([10, 15, 20, 25]);
+        const beforeHour = pick([15, 20, 25, 30, 35]);
+        const dur = endM + beforeHour;
+        const startH = endH - 1;
+        const startM = 60 - beforeHour;
+        const ansStr = formatTime24(startH, startM);
+        const q = `Una excursión dura ${dur} min y termina a las ${formatTime24(endH, endM)}. ¿A qué hora empezó?`;
+        return {
+          id: makeId('dur-dsc'),
+          levelKey, levelName: cfg.name,
+          modeKey: 'duracion',
+          categoryKey: 'duracion',
+          categoryLabel: 'Duración y horarios',
+          inputType: 'options',
+          instruction: 'Retrocede en el tiempo para encontrar la hora de inicio:',
+          promptText: q,
+          displayExpr: q,
+          isStory: true,
+          options: makeTimeOptions(startH, startM, true, 4, 5),
+          answer: ansStr,
+          timelineData: {
+            type: 'backward-bridge',
+            startLabel: '?',
+            hops: [
+              { label: `−${beforeHour} min`, toLabel: formatTime24(endH, 0), milestone: true },
+              { label: `−${endM} min`, toLabel: formatTime24(endH, endM) }
+            ]
+          },
+          hintSteps: [
+            `Retrocede desde las ${formatTime24(endH, endM)} hasta la hora en punto (${formatTime24(endH, 0)}): quitas ${endM} min.`,
+            `Todavía debes retroceder ${dur} − ${endM} = ${beforeHour} min antes de las ${formatTime24(endH, 0)}.`
+          ],
+          hintVisual: 'timeline',
+          solutionText: `Si restamos ${dur} min a las ${formatTime24(endH, endM)}, la excursión empezó a las ${ansStr}.`
+        };
+      }
+
+      // end-multihour
+      const startH = randInt(8, 17);
+      const startM = pick([25, 30, 35, 40, 45]);
+      const addH = pick([1, 2]);
+      const addM = pick([25, 30, 35, 40]);
+      const total = startH * 60 + startM + addH * 60 + addM;
+      const endH = Math.floor(total / 60);
+      const endM = total % 60;
+      const ansStr = formatTime24(endH, endM);
+      const midH = startH + addH;
+      const toHour = 60 - startM;
+      const rem = addM - toHour;
+      const q = `Un tren sale a las ${formatTime24(startH, startM)} y el viaje dura ${addH} h y ${addM} min. ¿A qué hora llega?`;
+      const hops = [
+        { label: `+${addH} h`, toLabel: formatTime24(midH, startM), milestone: true }
+      ];
+      if (rem > 0) {
+        hops.push({ label: `+${toHour} min`, toLabel: formatTime24(midH + 1, 0), milestone: true });
+        hops.push({ label: `+${rem} min`, toLabel: '?' });
+      } else {
+        hops.push({ label: `+${addM} min`, toLabel: '?' });
+      }
+
+      return {
+        id: makeId('dur-dmh'),
+        levelKey, levelName: cfg.name,
+        modeKey: 'duracion',
+        categoryKey: 'duracion',
+        categoryLabel: 'Duración y horarios',
+        inputType: 'options',
+        instruction: 'Calcula la hora de llegada:',
+        promptText: q,
+        displayExpr: q,
+        isStory: true,
+        options: makeTimeOptions(endH, endM, true, 4, 5),
+        answer: ansStr,
+        timelineData: {
+          type: 'forward-multi',
+          startLabel: formatTime24(startH, startM),
+          hops
+        },
+        hintSteps: [
+          `Suma primero las horas enteras: de ${formatTime24(startH, startM)} más ${addH} h llegas a las ${formatTime24(midH, startM)}.`,
+          rem > 0
+            ? `Luego suma ${addM} min: ${toHour} min hasta las ${formatTime24(midH + 1, 0)} y todavía ${rem} min más.`
+            : `Luego añade los ${addM} min restantes.`
+        ],
+        hintVisual: 'timeline',
+        solutionText: `${formatTime24(startH, startM)} + ${addH} h ${addM} min = ${ansStr}.`
+      };
+    }
+
+    /* ---------- 4. ESCALERA DE MEDIDAS ---------- */
+    function genEscalera(levelKey) {
+      const cfg = LEVELS[levelKey];
+      let familyKey, fromUnit, toUnit, value, answer;
+
+      if (levelKey === 'facil') {
+        const templates = [
+          { fam: 'longitud', from: 'm', to: 'cm', min: 1, max: 9 },
+          { fam: 'longitud', from: 'm', to: 'dm', min: 2, max: 9 },
+          { fam: 'longitud', from: 'cm', to: 'mm', min: 2, max: 9 },
+          { fam: 'longitud', from: 'dm', to: 'cm', min: 2, max: 9 },
+          { fam: 'longitud', from: 'km', to: 'm', min: 1, max: 9 },
+          { fam: 'masa', from: 'kg', to: 'g', min: 1, max: 8 },
+          { fam: 'capacidad', from: 'l', to: 'ml', min: 1, max: 8 }
+        ];
+        const t = pick(templates);
+        familyKey = t.fam;
+        fromUnit = t.from;
+        toUnit = t.to;
+        const fam = STAIRCASE_FAMILIES[familyKey];
+        const fromIdx = fam.units.indexOf(fromUnit);
+        const toIdx = fam.units.indexOf(toUnit);
+        const jumps = Math.abs(toIdx - fromIdx);
+        const factor = Math.pow(10, jumps);
+        value = randInt(t.min, t.max);
+        answer = value * factor;
+
+        const cands = [
+          value * 10,
+          value * 100,
+          value * 1000,
+          (value + 1) * factor,
+          Math.max(1, value - 1) * factor
+        ];
+
+        return {
+          id: makeId('esc-f'),
+          levelKey, levelName: cfg.name,
+          modeKey: 'escalera',
+          categoryKey: 'escalera',
+          categoryLabel: 'Escalera de medidas',
+          inputType: 'options',
+          instruction: 'Usa la escalera de medidas y elige la equivalencia:',
+          promptText: `${formatNum(value)} ${fromUnit} = ___ ${toUnit}`,
+          displayExpr: `${formatNum(value)} ${fromUnit} = ___ ${toUnit}`,
+          staircaseData: { familyKey, fromUnit, toUnit, fromIdx, toIdx, jumps, direction: 'down', factor },
+          options: makeNumericOptions(answer, toUnit, 3, cands),
+          answer: String(answer),
+          hintSteps: [
+            `Mira en la escalera: de ${fromUnit} a ${toUnit} bajamos ${jumps} ${jumps === 1 ? 'escalón' : 'escalones'}.`,
+            `Al bajar multiplicamos por ${formatNum(factor)} (añadimos ${jumps} ${jumps === 1 ? 'cero' : 'ceros'} a ${formatNum(value)}).`
+          ],
+          hintVisual: 'staircase',
+          solutionText: `De ${fromUnit} a ${toUnit} se baja ${jumps} ${jumps === 1 ? 'escalón' : 'escalones'} (×${formatNum(factor)}): ${formatNum(value)} ${fromUnit} = ${formatNum(answer)} ${toUnit}.`
+        };
+      }
+
+      if (levelKey === 'medio') {
+        const templates = [
+          { fam: 'longitud', from: 'km', to: 'm', dir: 'down', min: 2, max: 12 },
+          { fam: 'longitud', from: 'm', to: 'cm', dir: 'down', min: 2, max: 15 },
+          { fam: 'longitud', from: 'cm', to: 'mm', dir: 'down', min: 3, max: 25 },
+          { fam: 'longitud', from: 'm', to: 'mm', dir: 'down', min: 2, max: 9 },
+          { fam: 'longitud', from: 'cm', to: 'm', dir: 'up', min: 2, max: 12 },
+          { fam: 'longitud', from: 'mm', to: 'cm', dir: 'up', min: 2, max: 20 },
+          { fam: 'longitud', from: 'm', to: 'km', dir: 'up', min: 2, max: 9 },
+          { fam: 'masa', from: 'kg', to: 'g', dir: 'down', min: 2, max: 9 },
+          { fam: 'masa', from: 'g', to: 'kg', dir: 'up', min: 2, max: 9 },
+          { fam: 'capacidad', from: 'l', to: 'ml', dir: 'down', min: 2, max: 9 },
+          { fam: 'capacidad', from: 'ml', to: 'l', dir: 'up', min: 2, max: 9 }
+        ];
+        const t = pick(templates);
+        familyKey = t.fam;
+        fromUnit = t.from;
+        toUnit = t.to;
+        const fam = STAIRCASE_FAMILIES[familyKey];
+        const fromIdx = fam.units.indexOf(fromUnit);
+        const toIdx = fam.units.indexOf(toUnit);
+        const jumps = Math.abs(toIdx - fromIdx);
+        const factor = Math.pow(10, jumps);
+        if (t.dir === 'down') {
+          value = randInt(t.min, t.max);
+          answer = value * factor;
+        } else {
+          answer = randInt(t.min, t.max);
+          value = answer * factor;
+        }
+
+        return {
+          id: makeId('esc-m'),
+          levelKey, levelName: cfg.name,
+          modeKey: 'escalera',
+          categoryKey: 'escalera',
+          categoryLabel: 'Escalera de medidas',
+          inputType: 'keypad',
+          instruction: 'Convierte la medida usando la escalera:',
+          promptText: `${formatNum(value)} ${fromUnit} = ___ ${toUnit}`,
+          displayExpr: `${formatNum(value)} ${fromUnit} = ___ ${toUnit}`,
+          staircaseData: { familyKey, fromUnit, toUnit, fromIdx, toIdx, jumps, direction: t.dir, factor },
+          answer,
+          answerUnit: toUnit,
+          hintSteps: t.dir === 'down'
+            ? [
+                `De ${fromUnit} a ${toUnit} bajamos ${jumps} ${jumps === 1 ? 'escalón' : 'escalones'}.`,
+                `Bajar significa multiplicar por ${formatNum(factor)} (añade ${jumps} ${jumps === 1 ? 'cero' : 'ceros'}).`
+              ]
+            : [
+                `De ${fromUnit} a ${toUnit} subimos ${jumps} ${jumps === 1 ? 'escalón' : 'escalones'}.`,
+                `Subir significa dividir entre ${formatNum(factor)} (quita ${jumps} ${jumps === 1 ? 'cero' : 'ceros'}).`
+              ],
+          hintVisual: 'staircase',
+          solutionText: `${formatNum(value)} ${fromUnit} ${t.dir === 'down' ? '×' : ':'} ${formatNum(factor)} = ${formatNum(answer)} ${toUnit}.`
+        };
+      }
+
+      // dificil: full metric staircase (hm, dam, dm, hg, dag, hl, dal, dl, cl...)
+      const templates = [
+        { fam: 'longitud', from: 'hm', to: 'm', dir: 'down', min: 2, max: 18 },
+        { fam: 'longitud', from: 'dam', to: 'dm', dir: 'down', min: 2, max: 15 },
+        { fam: 'longitud', from: 'km', to: 'dam', dir: 'down', min: 2, max: 14 },
+        { fam: 'longitud', from: 'km', to: 'hm', dir: 'down', min: 3, max: 25 },
+        { fam: 'longitud', from: 'dm', to: 'mm', dir: 'down', min: 3, max: 25 },
+        { fam: 'longitud', from: 'mm', to: 'm', dir: 'up', min: 2, max: 9 },
+        { fam: 'longitud', from: 'cm', to: 'dm', dir: 'up', min: 4, max: 35 },
+        { fam: 'longitud', from: 'm', to: 'hm', dir: 'up', min: 2, max: 18 },
+        { fam: 'longitud', from: 'dm', to: 'dam', dir: 'up', min: 2, max: 15 },
+        { fam: 'masa', from: 'hg', to: 'g', dir: 'down', min: 2, max: 25 },
+        { fam: 'masa', from: 'dag', to: 'g', dir: 'down', min: 3, max: 40 },
+        { fam: 'masa', from: 'kg', to: 'hg', dir: 'down', min: 2, max: 20 },
+        { fam: 'masa', from: 'g', to: 'hg', dir: 'up', min: 2, max: 18 },
+        { fam: 'masa', from: 'dg', to: 'g', dir: 'up', min: 3, max: 30 },
+        { fam: 'capacidad', from: 'hl', to: 'l', dir: 'down', min: 2, max: 16 },
+        { fam: 'capacidad', from: 'dal', to: 'dl', dir: 'down', min: 2, max: 14 },
+        { fam: 'capacidad', from: 'l', to: 'cl', dir: 'down', min: 3, max: 25 },
+        { fam: 'capacidad', from: 'cl', to: 'l', dir: 'up', min: 2, max: 18 },
+        { fam: 'capacidad', from: 'dl', to: 'l', dir: 'up', min: 4, max: 45 },
+        { fam: 'capacidad', from: 'l', to: 'hl', dir: 'up', min: 2, max: 15 }
+      ];
+      const t = pick(templates);
+      familyKey = t.fam;
+      fromUnit = t.from;
+      toUnit = t.to;
+      const fam = STAIRCASE_FAMILIES[familyKey];
+      const fromIdx = fam.units.indexOf(fromUnit);
+      const toIdx = fam.units.indexOf(toUnit);
+      const jumps = Math.abs(toIdx - fromIdx);
+      const factor = Math.pow(10, jumps);
+      if (t.dir === 'down') {
+        value = randInt(t.min, t.max);
+        answer = value * factor;
+      } else {
+        answer = randInt(t.min, t.max);
+        value = answer * factor;
+      }
+
+      return {
+        id: makeId('esc-d'),
+        levelKey, levelName: cfg.name,
+        modeKey: 'escalera',
+        categoryKey: 'escalera',
+        categoryLabel: 'Escalera de medidas',
+        inputType: 'keypad',
+        instruction: 'Calcula la equivalencia exacta en la escalera:',
+        promptText: `${formatNum(value)} ${fromUnit} = ___ ${toUnit}`,
+        displayExpr: `${formatNum(value)} ${fromUnit} = ___ ${toUnit}`,
+        staircaseData: { familyKey, fromUnit, toUnit, fromIdx, toIdx, jumps, direction: t.dir, factor },
+        answer,
+        answerUnit: toUnit,
+        hintSteps: t.dir === 'down'
+          ? [
+              `Localiza ${fromUnit} y cuenta hasta ${toUnit}: bajas ${jumps} ${jumps === 1 ? 'escalón' : 'escalones'}.`,
+              `Cada escalón hacia abajo multiplica por 10, así que multiplica por ${formatNum(factor)}.`
+            ]
+          : [
+              `Localiza ${fromUnit} y cuenta hasta ${toUnit}: subes ${jumps} ${jumps === 1 ? 'escalón' : 'escalones'}.`,
+              `Cada escalón hacia arriba divide entre 10, así que divide entre ${formatNum(factor)}.`
+            ],
+        hintVisual: 'staircase',
+        solutionText: `De ${fromUnit} a ${toUnit} (${t.dir === 'down' ? '×' : ':'}${formatNum(factor)}): ${formatNum(value)} ${fromUnit} = ${formatNum(answer)} ${toUnit}.`
+      };
+    }
+
+    /* ---------- 5. COMPLEJA, COMPARAR Y ESTIMAR ---------- */
+    const EASY_UNIT_BANK = [
+      { q: '¿Qué unidad usarías para medir el largo de un lápiz?', ans: 'cm', opts: ['cm', 'm', 'km'], hint: 'Un lápiz cabe en tu estuche: es mucho más pequeño que 1 metro.', sol: 'Un lápiz mide unos 15 cm (centímetros).' },
+      { q: '¿Qué unidad usarías para medir la altura de una puerta?', ans: 'm', opts: ['cm', 'm', 'km'], hint: 'Una puerta mide más o menos como una persona adulta alta.', sol: 'La altura de una puerta se mide en metros (unos 2 m).' },
+      { q: '¿Qué unidad usarías para medir la distancia entre dos ciudades?', ans: 'km', opts: ['cm', 'm', 'km'], hint: 'Las carreteras miden distancias muy largas.', sol: 'Las distancias largas se miden en kilómetros (km).' },
+      { q: '¿Qué unidad usarías para medir el peso de una sandía?', ans: 'kg', opts: ['g', 'kg', 'ml'], hint: 'Una sandía pesa bastante; es una medida de masa grande.', sol: 'Una sandía pesa varios kilogramos (kg).' },
+      { q: '¿Qué unidad usarías para medir el peso de una fresa?', ans: 'g', opts: ['g', 'kg', 'l'], hint: 'Una fresa pesa muy poquito; pesa mucho menos de 1 kilo.', sol: 'El peso de una fresa se mide en gramos (g).' },
+      { q: '¿Qué unidad usarías para medir el agua de una botella grande?', ans: 'l', opts: ['ml', 'l', 'kg'], hint: 'El agua mide capacidad y una botella grande llena varios vasos.', sol: 'Una botella grande se mide en litros (l).' },
+      { q: '¿Qué unidad usarías para medir el jarabe de una cucharadita?', ans: 'ml', opts: ['ml', 'l', 'm'], hint: 'En una cucharadita cabe una cantidad muy pequeña de líquido.', sol: 'Una cucharadita de jarabe se mide en mililitros (ml).' },
+      { q: '¿Qué unidad usarías para medir el peso de una mochila llena de libros?', ans: 'kg', opts: ['g', 'kg', 'cm'], hint: 'Una mochila llena pesa varios kilos.', sol: 'El peso de una mochila llena se mide en kilogramos (kg).' },
+      { q: '¿Qué unidad usarías para medir el ancho de un cuaderno?', ans: 'cm', opts: ['cm', 'm', 'km'], hint: 'Un cuaderno se mide fácilmente con la regla del estuche.', sol: 'El ancho de un cuaderno se mide en centímetros (cm).' }
+    ];
+
+    const MEDIO_MAGNITUDE_BANK = [
+      { q: 'La distancia desde el colegio hasta el parque es una medida de...', ans: 'Longitud', hint: '¿Mide distancia/largo, peso, líquido o tiempo?', sol: 'Las distancias se miden con la magnitud de Longitud (m, km...).' },
+      { q: 'El peso de una bolsa de naranjas en la frutería es una medida de...', ans: 'Masa', hint: 'Se mide con una balanza en gramos o kilogramos.', sol: 'El peso en gramos o kilogramos corresponde a la Masa.' },
+      { q: 'La cantidad de leche que cabe en una jarra es una medida de...', ans: 'Capacidad', hint: 'Se mide en litros o mililitros.', sol: 'El líquido que cabe en un recipiente es su Capacidad.' },
+      { q: 'Lo que dura una película en el cine es una medida de...', ans: 'Tiempo', hint: 'Se mide con el reloj en horas y minutos.', sol: 'La duración de una actividad corresponde al Tiempo.' },
+      { q: 'La estatura de un jugador de baloncesto es una medida de...', ans: 'Longitud', hint: 'Se mide con una cinta métrica en metros y centímetros.', sol: 'La altura o estatura es una medida de Longitud.' },
+      { q: 'Lo que cabe en una bañera llena de agua es una medida de...', ans: 'Capacidad', hint: 'Piensa si se mide en metros, kilos, litros o minutos.', sol: 'El agua que cabe en una bañera es una medida de Capacidad.' },
+      { q: 'Lo que pesa un cachorro en la báscula del veterinario es una medida de...', ans: 'Masa', hint: 'La báscula mide gramos y kilogramos.', sol: 'El peso en la báscula corresponde a la Masa.' },
+      { q: 'Los segundos que tardas en correr 100 metros son una medida de...', ans: 'Tiempo', hint: 'Los segundos y minutos los marca un reloj.', sol: 'Los segundos corresponden a la magnitud Tiempo.' }
+    ];
+
+    const REASONABLENESS_BANK = [
+      { stmt: '«Un lápiz nuevo mide 15 metros.»', ans: 'grande', hint: 'Piensa que una clase entera mide unos 7 u 8 metros de largo.', sol: 'No, es demasiado grande: un lápiz mide unos 15 centímetros, no metros.' },
+      { stmt: '«Una botella de agua grande tiene 2 litros.»', ans: 'si', hint: 'Recuerda las botellas familiares que ves en el supermercado.', sol: 'Sí, tiene sentido: una botella grande suele ser de 1,5 o 2 litros.' },
+      { stmt: '«Un coche pesa 120 gramos.»', ans: 'pequena', hint: '120 gramos es más o menos lo que pesa una manzana pequeña.', sol: 'No, es demasiado pequeña: un coche pesa más de 1.000 kilogramos.' },
+      { stmt: '«El recreo del colegio dura 30 minutos.»', ans: 'si', hint: '30 minutos es media hora.', sol: 'Sí, tiene sentido: media hora es una duración habitual de recreo.' },
+      { stmt: '«Una hormiga mide 4 kilómetros.»', ans: 'grande', hint: '4 kilómetros es un paseo muy largo a pie.', sol: 'No, es demasiado grande: una hormiga mide unos 4 milímetros.' },
+      { stmt: '«Un paquete de arroz pesa 1 kilogramo.»', ans: 'si', hint: '1 kilogramo son 1.000 gramos, un peso habitual de cocina.', sol: 'Sí, tiene sentido: el arroz se vende normalmente en paquetes de 1 kg.' },
+      { stmt: '«Una cuchara sopera tiene 5 litros de capacidad.»', ans: 'grande', hint: '5 litros es una garrafa entera de agua.', sol: 'No, es demasiado grande: en una cuchara caben unos 15 mililitros.' },
+      { stmt: '«La puerta de clase mide 2 metros de alto.»', ans: 'si', hint: 'Un adulto suele medir entre 1 m 60 cm y 1 m 90 cm.', sol: 'Sí, tiene sentido: una puerta mide aproximadamente 2 metros.' },
+      { stmt: '«Una goma de borrar pesa 25 kilogramos.»', ans: 'grande', hint: '25 kilogramos pesa más o menos como un niño pequeño.', sol: 'No, es demasiado grande: una goma pesa unos 25 gramos.' },
+      { stmt: '«Una piscina municipal tiene 200 mililitros de agua.»', ans: 'pequena', hint: '200 mililitros es solo un vaso de agua.', sol: 'No, es demasiado pequeña: en una piscina caben miles de litros.' },
+      { stmt: '«Una moneda de 1 euro mide unos 2 centímetros de ancho.»', ans: 'si', hint: 'Imagina dos rayitas de 1 cm en tu regla escolar.', sol: 'Sí, tiene sentido: una moneda mide algo más de 2 cm.' },
+      { stmt: '«Tardé 3 horas en parpadear una sola vez.»', ans: 'grande', hint: 'Parpadear dura menos de un segundo.', sol: 'No, es demasiado grande: un parpadeo dura menos de 1 segundo.' }
+    ];
+
+    function genCompleja(levelKey) {
+      const cfg = LEVELS[levelKey];
+
+      if (levelKey === 'facil') {
+        if (Math.random() < 0.65) {
+          const item = pick(EASY_UNIT_BANK);
+          const unitFull = { cm: 'cm (centímetros)', m: 'm (metros)', km: 'km (kilómetros)', g: 'g (gramos)', kg: 'kg (kilogramos)', l: 'l (litros)', ml: 'ml (mililitros)' };
+          const opts = shuffle(item.opts).map(u => ({ value: u, label: u, sub: unitFull[u] ? unitFull[u].replace(/^\S+\s*/, '') : '' }));
+          return {
+            id: makeId('cmp-fu'),
+            levelKey, levelName: cfg.name,
+            modeKey: 'compleja',
+            categoryKey: 'elegir-unidad',
+            categoryLabel: 'Elegir la unidad',
+            inputType: 'options',
+            instruction: 'Elige la unidad más adecuada:',
+            promptText: item.q,
+            displayExpr: item.q,
+            isStory: true,
+            options: opts,
+            answer: item.ans,
+            hintSteps: [item.hint],
+            solutionText: item.sol
+          };
+        }
+
+        // Simple intuitive comparison
+        const pairs = [
+          { l: '1 m', r: '90 cm', lv: 100, rv: 90, u: 'cm', fact: '1 m = 100 cm' },
+          { l: '1 m', r: '100 cm', lv: 100, rv: 100, u: 'cm', fact: '1 m = 100 cm' },
+          { l: '2 m', r: '150 cm', lv: 200, rv: 150, u: 'cm', fact: '1 m = 100 cm' },
+          { l: '1 kg', r: '1.000 g', lv: 1000, rv: 1000, u: 'g', fact: '1 kg = 1.000 g' },
+          { l: '2 kg', r: '1.500 g', lv: 2000, rv: 1500, u: 'g', fact: '1 kg = 1.000 g' },
+          { l: '500 g', r: '1 kg', lv: 500, rv: 1000, u: 'g', fact: '1 kg = 1.000 g' },
+          { l: '1 l', r: '500 ml', lv: 1000, rv: 500, u: 'ml', fact: '1 l = 1.000 ml' },
+          { l: '800 ml', r: '1 l', lv: 800, rv: 1000, u: 'ml', fact: '1 l = 1.000 ml' },
+          { l: '2 l', r: '2.000 ml', lv: 2000, rv: 2000, u: 'ml', fact: '1 l = 1.000 ml' }
+        ];
+        const p = pick(pairs);
+        const sym = p.lv < p.rv ? '<' : p.lv > p.rv ? '>' : '=';
+        return {
+          id: makeId('cmp-fc'),
+          levelKey, levelName: cfg.name,
+          modeKey: 'compleja',
+          categoryKey: 'comparar',
+          categoryLabel: 'Comparar medidas',
+          inputType: 'compare',
+          instruction: 'Elige el signo correcto (<, = o >):',
+          promptText: `Compara ${p.l} y ${p.r}`,
+          compareData: { left: p.l, right: p.r },
+          answer: sym,
+          hintSteps: [
+            `Recuerda la equivalencia: ${p.fact}.`,
+            `Pasa las dos medidas a ${p.u} antes de compararlas.`
+          ],
+          solutionText: `${p.l} (${formatNum(p.lv)} ${p.u}) ${sym} ${p.r} (${formatNum(p.rv)} ${p.u}).`
+        };
+      }
+
+      if (levelKey === 'medio') {
+        const sub = pick(['magnitude', 'magnitude', 'complex-simple', 'unit-choice']);
+        if (sub === 'magnitude') {
+          const item = pick(MEDIO_MAGNITUDE_BANK);
+          const opts = shuffle(['Longitud', 'Masa', 'Capacidad', 'Tiempo']).map(m => ({ value: m, label: m }));
+          return {
+            id: makeId('cmp-mm'),
+            levelKey, levelName: cfg.name,
+            modeKey: 'compleja',
+            categoryKey: 'magnitudes',
+            categoryLabel: 'Magnitudes',
+            inputType: 'options',
+            instruction: '¿Qué magnitud estamos midiendo?',
+            promptText: item.q,
+            displayExpr: item.q,
+            isStory: true,
+            options: opts,
+            answer: item.ans,
+            hintSteps: [item.hint],
+            solutionText: item.sol
+          };
+        }
+        if (sub === 'unit-choice') {
+          const item = pick(EASY_UNIT_BANK);
+          const allU = ['mm', 'cm', 'm', 'km', 'g', 'kg', 'ml', 'l'];
+          const cands = allU.filter(u => u !== item.ans).map(u => ({ value: u, label: u }));
+          return {
+            id: makeId('cmp-mu'),
+            levelKey, levelName: cfg.name,
+            modeKey: 'compleja',
+            categoryKey: 'elegir-unidad',
+            categoryLabel: 'Elegir la unidad',
+            inputType: 'options',
+            instruction: 'Elige la unidad más adecuada:',
+            promptText: item.q,
+            displayExpr: item.q,
+            isStory: true,
+            options: uniqueOptionObjects({ value: item.ans, label: item.ans }, cands, 4),
+            answer: item.ans,
+            hintSteps: [item.hint],
+            solutionText: item.sol
+          };
+        }
+
+        // complex -> simple intro
+        const specs = [
+          { big: 'm', small: 'cm', mult: 100, a: randInt(1, 5), b: pick([20, 25, 30, 50, 75]) },
+          { big: 'kg', small: 'g', mult: 1000, a: randInt(1, 4), b: pick([250, 500, 750]) },
+          { big: 'l', small: 'ml', mult: 1000, a: randInt(1, 4), b: pick([250, 500, 750]) },
+          { big: 'km', small: 'm', mult: 1000, a: randInt(1, 4), b: pick([200, 300, 500, 800]) }
+        ];
+        const s = pick(specs);
+        const ans = s.a * s.mult + s.b;
+        return {
+          id: makeId('cmp-mcs'),
+          levelKey, levelName: cfg.name,
+          modeKey: 'compleja',
+          categoryKey: 'forma-compleja',
+          categoryLabel: 'Forma compleja e incompleja',
+          inputType: 'keypad',
+          instruction: 'Expresa la medida en una sola unidad (forma incompleja):',
+          promptText: `${s.a} ${s.big} ${s.b} ${s.small} = ___ ${s.small}`,
+          displayExpr: `${s.a} ${s.big} ${s.b} ${s.small} = ___ ${s.small}`,
+          answer: ans,
+          answerUnit: s.small,
+          hintSteps: [
+            `Primero pasa ${s.a} ${s.big} a ${s.small} (recuerda: 1 ${s.big} = ${formatNum(s.mult)} ${s.small}).`,
+            `Después suma los ${s.b} ${s.small} que ya tienes.`
+          ],
+          solutionText: `${s.a} ${s.big} (${formatNum(s.a * s.mult)} ${s.small}) + ${s.b} ${s.small} = ${formatNum(ans)} ${s.small}.`
+        };
+      }
+
+      // dificil (4.º): complex->simple, simple->complex (dual-keypad), compare mixed units, reasonableness!
+      const sub = pick(['to-simple', 'to-complex', 'compare', 'reasonableness']);
+
+      if (sub === 'to-simple') {
+        const specs = [
+          { big: 'm', small: 'cm', mult: 100, a: randInt(2, 9), b: pick([5, 8, 15, 35, 42, 60, 85]) },
+          { big: 'km', small: 'm', mult: 1000, a: randInt(1, 7), b: pick([50, 80, 125, 250, 400, 650, 820]) },
+          { big: 'kg', small: 'g', mult: 1000, a: randInt(1, 8), b: pick([50, 75, 150, 250, 340, 500, 750]) },
+          { big: 'l', small: 'ml', mult: 1000, a: randInt(1, 8), b: pick([50, 120, 250, 350, 500, 750, 800]) }
+        ];
+        const s = pick(specs);
+        const ans = s.a * s.mult + s.b;
+        return {
+          id: makeId('cmp-dts'),
+          levelKey, levelName: cfg.name,
+          modeKey: 'compleja',
+          categoryKey: 'forma-compleja',
+          categoryLabel: 'Forma compleja → incompleja',
+          inputType: 'keypad',
+          instruction: 'Pasa de forma compleja a forma incompleja:',
+          promptText: `${s.a} ${s.big} ${s.b} ${s.small} = ___ ${s.small}`,
+          displayExpr: `${s.a} ${s.big} ${s.b} ${s.small} = ___ ${s.small}`,
+          answer: ans,
+          answerUnit: s.small,
+          hintSteps: [
+            `1 ${s.big} equivale a ${formatNum(s.mult)} ${s.small}.`,
+            `Convierte ${s.a} ${s.big} a ${s.small} y suma ${s.b} ${s.small} (¡ojo con los ceros intermedios!).`
+          ],
+          solutionText: `${s.a} ${s.big} ${s.b} ${s.small} = ${formatNum(s.a * s.mult)} ${s.small} + ${s.b} ${s.small} = ${formatNum(ans)} ${s.small}.`
+        };
+      }
+
+      if (sub === 'to-complex') {
+        const specs = [
+          { big: 'kg', small: 'g', mult: 1000, a: randInt(1, 7), b: pick([50, 150, 250, 450, 620, 850]) },
+          { big: 'km', small: 'm', mult: 1000, a: randInt(1, 8), b: pick([80, 200, 305, 450, 720, 900]) },
+          { big: 'l', small: 'ml', mult: 1000, a: randInt(1, 6), b: pick([50, 125, 250, 400, 750, 950]) },
+          { big: 'm', small: 'cm', mult: 100, a: randInt(2, 9), b: pick([8, 15, 35, 45, 68, 90]) }
+        ];
+        const s = pick(specs);
+        const total = s.a * s.mult + s.b;
+        return {
+          id: makeId('cmp-dtc'),
+          levelKey, levelName: cfg.name,
+          modeKey: 'compleja',
+          categoryKey: 'forma-compleja',
+          categoryLabel: 'Forma incompleja → compleja',
+          inputType: 'dual-keypad',
+          instruction: 'Descompón esta medida en forma compleja (toca cada casilla para escribir):',
+          promptText: `${formatNum(total)} ${s.small} = ___ ${s.big} ___ ${s.small}`,
+          displayExpr: `${formatNum(total)} ${s.small} = ___ ${s.big}  ___ ${s.small}`,
+          answer: { a: s.a, b: s.b },
+          dualUnits: [s.big, s.small],
+          hintSteps: [
+            `Recuerda: 1 ${s.big} = ${formatNum(s.mult)} ${s.small}.`,
+            s.mult === 1000
+              ? `Las unidades de millar te indican los ${s.big} completos, y el resto son los ${s.small}.`
+              : `Las centenas te indican los ${s.big} completos, y las dos últimas cifras son los ${s.small}.`
+          ],
+          solutionText: `${formatNum(total)} ${s.small} = ${s.a} ${s.big} y ${s.b} ${s.small}.`
+        };
+      }
+
+      if (sub === 'compare') {
+        const kind = pick(['km-m', 'm-cm', 'kg-g', 'l-ml', 'h-min']);
+        const rel = pick(['<', '=', '>']);
+        let left, right, lv, rv, unit, fact;
+
+        if (kind === 'h-min') {
+          const h = pick([1, 2]);
+          const m = pick([10, 15, 20, 30, 45]);
+          lv = h * 60 + m;
+          left = `${h} h ${m} min`;
+          rv = rel === '=' ? lv : (rel === '<' ? lv + pick([15, 20, 30]) : lv - pick([15, 20, 25]));
+          right = `${rv} min`;
+          unit = 'min';
+          fact = '1 h = 60 min';
+        } else {
+          const map = {
+            'km-m': { big: 'km', small: 'm', mult: 1000, delta: [100, 200, 300] },
+            'm-cm': { big: 'm', small: 'cm', mult: 100, delta: [20, 45, 50] },
+            'kg-g': { big: 'kg', small: 'g', mult: 1000, delta: [100, 250, 360] },
+            'l-ml': { big: 'l', small: 'ml', mult: 1000, delta: [150, 250, 400] }
+          };
+          const m = map[kind];
+          const a = randInt(1, 5);
+          const b = m.mult === 1000 ? pick([50, 200, 350, 400, 600]) : pick([5, 25, 40, 50, 75]);
+          lv = a * m.mult + b;
+          left = `${a} ${m.big} ${b} ${m.small}`;
+          const d = pick(m.delta);
+          rv = rel === '=' ? lv : (rel === '<' ? lv + d : Math.max(m.mult, lv - d));
+          // Make sure relationship still matches exact rel
+          if (rel === '>' && rv >= lv) rv = lv - 10;
+          right = `${formatNum(rv)} ${m.small}`;
+          unit = m.small;
+          fact = `1 ${m.big} = ${formatNum(m.mult)} ${m.small}`;
+        }
+
+        const swapSides = Math.random() < 0.35;
+        if (swapSides) {
+          [left, right] = [right, left];
+          [lv, rv] = [rv, lv];
+        }
+        const ansSym = lv < rv ? '<' : lv > rv ? '>' : '=';
+
+        return {
+          id: makeId('cmp-dc'),
+          levelKey, levelName: cfg.name,
+          modeKey: 'compleja',
+          categoryKey: 'comparar',
+          categoryLabel: 'Comparar medidas mixtas',
+          inputType: 'compare',
+          instruction: 'Compara las dos medidas y elige <, = o >:',
+          promptText: `Compara ${left} y ${right}`,
+          compareData: { left, right },
+          answer: ansSym,
+          hintSteps: [
+            `Pasa las dos cantidades a ${unit} antes de comparar.`,
+            `Recuerda: ${fact}. Ten cuidado con los ceros al unir las unidades.`
+          ],
+          solutionText: `${left} (${formatNum(lv)} ${unit}) ${ansSym} ${right} (${formatNum(rv)} ${unit}).`
+        };
+      }
+
+      // reasonableness ("¿Tiene sentido esa medida?")
+      const item = pick(REASONABLENESS_BANK);
+      const opts = [
+        { value: 'si', label: 'Sí, tiene sentido' },
+        { value: 'grande', label: 'No, es demasiado grande' },
+        { value: 'pequena', label: 'No, es demasiado pequeña' }
+      ];
+      return {
+        id: makeId('cmp-dr'),
+        levelKey, levelName: cfg.name,
+        modeKey: 'compleja',
+        categoryKey: 'estimar',
+        categoryLabel: '¿Tiene sentido esa medida?',
+        inputType: 'options',
+        instruction: 'Lee la frase y decide si esa medida es realista:',
+        promptText: `${item.stmt} ¿Tiene sentido esta medida?`,
+        displayExpr: `${item.stmt} ¿Tiene sentido esta medida?`,
+        isStory: true,
+        options: opts,
+        answer: item.ans,
+        hintSteps: [item.hint],
+        solutionText: item.sol
+      };
+    }
+
+    function generateChallenge(levelKey, modeKey) {
+      const safeLevel = LEVELS[levelKey] ? levelKey : 'facil';
+      const targetMode = modeKey === 'mixto' || !CONCRETE_MODES.includes(modeKey)
+        ? pick(CONCRETE_MODES)
+        : modeKey;
+
+      switch (targetMode) {
+        case 'leer-reloj': return genLeerReloj(safeLevel);
+        case 'poner-hora': return genPonerHora(safeLevel);
+        case 'duracion': return genDuracion(safeLevel);
+        case 'escalera': return genEscalera(safeLevel);
+        case 'compleja': return genCompleja(safeLevel);
+        default: return genLeerReloj(safeLevel);
+      }
+    }
+    /* === GENERATOR_END === */
+
+    // ---- APP STATE ----
+    const ROUND_SIZE = 10;
+    let levelKey = 'facil';
+    let modeKey = 'mixto';
+    let roundActive = false;
+    let reviewMode = false;
+    let completedCount = 0;
+    let correctCount = 0;
+    let streakOk = 0;
+    let bestStreak = 0;
+    let streakErr = 0;
+    let currentChallenge = null;
+    let challengeDone = false;
+    let challengeMissed = false;
+    let hintUsed = false;
+    let showMinMarks = true;
+    let showQuartersOverlay = false;
+    let showStairHops = false;
+    let studentClockH = 12;
+    let studentClockM = 0;
+    let typedA = '';
+    let typedB = '';
+    let activeBox = 0;
+    let missedItems = [];
+    let reviewQueue = [];
+    let categoryStats = {};
+    let recentPrompts = [];
+    let mixtoDeck = [];
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function stopSpeech() {
+      try {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      } catch {}
+    }
+
+    function speakCurrentChallenge() {
+      if (!currentChallenge || !('speechSynthesis' in window)) return;
+      stopSpeech();
+      let text = `${currentChallenge.instruction}. `;
+      if (currentChallenge.compareData) {
+        text += `${currentChallenge.compareData.left}, comparado con, ${currentChallenge.compareData.right}.`;
+      } else if (currentChallenge.displayExpr) {
+        text += currentChallenge.displayExpr.replace(/___/g, 'qué número');
+      } else if (currentChallenge.clockData && currentChallenge.clockData.periodLabel) {
+        text += currentChallenge.clockData.periodLabel.replace(/[^\w\sáéíóúñÁÉÍÓÚÑ]/g, '');
+      }
+      try {
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'es-ES';
+        u.rate = 0.94;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    // ---- SVG RENDERING ----
+    const SVG_NS = 'http://www.w3.org/2000/svg';
+    function svgEl(tag, attrs = {}, text = null) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, String(v));
+      }
+      if (text !== null) el.textContent = String(text);
+      return el;
+    }
+
+    function renderAnalogClock(hour, minute, opts = {}) {
+      const svg = $('clockSvg');
+      svg.replaceChildren();
+      const interactive = !!opts.interactive;
+      svg.classList.toggle('interactive', interactive);
+      svg.setAttribute('aria-label', interactive ? 'Reloj analógico interactivo' : 'Reloj analógico');
+
+      const cx = 130, cy = 130, r = 104;
+
+      // Soft outer bezel
+      svg.append(svgEl('circle', { cx, cy, r: 122, fill: 'var(--soft)', stroke: 'var(--accent)', 'stroke-width': 4 }));
+      svg.append(svgEl('circle', { cx, cy, r: 112, fill: '#ffffff', stroke: '#d6e2de', 'stroke-width': 1.5 }));
+
+      // Optional quarter highlights in hint mode (Fácil)
+      if (opts.quartersOverlay) {
+        const qMarks = [
+          { angle: 0, text: 'en punto', x: 130, y: 15 },
+          { angle: 90, text: 'y cuarto', x: 244, y: 133 },
+          { angle: 180, text: 'y media', x: 130, y: 252 },
+          { angle: 270, text: 'menos cuarto', x: 16, y: 133 }
+        ];
+        // Subtle 4-sector lines
+        svg.append(svgEl('line', { x1: cx, y1: cy - 104, x2: cx, y2: cy + 104, stroke: '#d7e6f8', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }));
+        svg.append(svgEl('line', { x1: cx - 104, y1: cy, x2: cx + 104, y2: cy, stroke: '#d7e6f8', 'stroke-width': 1.5, 'stroke-dasharray': '4 4' }));
+        qMarks.forEach(q => {
+          const rad = (q.angle - 90) * Math.PI / 180;
+          const bx = cx + Math.cos(rad) * 86;
+          const by = cy + Math.sin(rad) * 86;
+          svg.append(svgEl('circle', { cx: bx, cy: by, r: 15, fill: '#e6f0fc', opacity: '.75' }));
+        });
+      }
+
+      // 60 minute ticks
+      for (let i = 0; i < 60; i++) {
+        const rad = (i * 6 - 90) * Math.PI / 180;
+        const isHour = i % 5 === 0;
+        const r1 = isHour ? 97 : 103;
+        const r2 = 109;
+        svg.append(svgEl('line', {
+          x1: (cx + Math.cos(rad) * r1).toFixed(2),
+          y1: (cy + Math.sin(rad) * r1).toFixed(2),
+          x2: (cx + Math.cos(rad) * r2).toFixed(2),
+          y2: (cy + Math.sin(rad) * r2).toFixed(2),
+          stroke: isHour ? '#16365c' : '#8ea29d',
+          'stroke-width': isHour ? 3 : 1.3,
+          'stroke-linecap': 'round'
+        }));
+      }
+
+      // Outer 5-min labels (:00, :05, :10...) when enabled
+      if (opts.showMinMarks) {
+        for (let i = 0; i < 12; i++) {
+          const minVal = i * 5;
+          const rad = (i * 30 - 90) * Math.PI / 180;
+          const tx = cx + Math.cos(rad) * 116;
+          const ty = cy + Math.sin(rad) * 116 + 3.5;
+          svg.append(svgEl('text', {
+            x: tx.toFixed(1),
+            y: ty.toFixed(1),
+            'text-anchor': 'middle',
+            'font-size': '10.5',
+            'font-weight': '800',
+            fill: '#b83c24'
+          }, pad2(minVal)));
+        }
+      }
+
+      // Hour numerals 1-12
+      for (let n = 1; n <= 12; n++) {
+        const rad = (n * 30 - 90) * Math.PI / 180;
+        const nx = cx + Math.cos(rad) * 82;
+        const ny = cy + Math.sin(rad) * 82 + 6.5;
+        svg.append(svgEl('text', {
+          x: nx.toFixed(1),
+          y: ny.toFixed(1),
+          'text-anchor': 'middle',
+          'font-size': '19',
+          'font-weight': '800',
+          fill: '#162e29'
+        }, String(n)));
+      }
+
+      // Hands (accurate proportional hour hand)
+      const h12 = ((hour % 12) + 12) % 12;
+      const hourAngle = (h12 + minute / 60) * 30;
+      const minAngle = minute * 6;
+
+      // Hour hand (navy, shorter, thicker)
+      const hRad = (hourAngle - 90) * Math.PI / 180;
+      const hx = cx + Math.cos(hRad) * 54;
+      const hy = cy + Math.sin(hRad) * 54;
+      const hTailX = cx - Math.cos(hRad) * 12;
+      const hTailY = cy - Math.sin(hRad) * 12;
+      svg.append(svgEl('line', {
+        x1: hTailX.toFixed(1), y1: hTailY.toFixed(1),
+        x2: hx.toFixed(1), y2: hy.toFixed(1),
+        stroke: '#16365c', 'stroke-width': 8, 'stroke-linecap': 'round'
+      }));
+
+      // Minute hand (coral, longer, sleek)
+      const mRad = (minAngle - 90) * Math.PI / 180;
+      const mx = cx + Math.cos(mRad) * 86;
+      const my = cy + Math.sin(mRad) * 86;
+      const mTailX = cx - Math.cos(mRad) * 15;
+      const mTailY = cy - Math.sin(mRad) * 15;
+      svg.append(svgEl('line', {
+        x1: mTailX.toFixed(1), y1: mTailY.toFixed(1),
+        x2: mx.toFixed(1), y2: my.toFixed(1),
+        stroke: '#d1492f', 'stroke-width': 5, 'stroke-linecap': 'round'
+      }));
+      // Tip dot on minute hand for crisp reading
+      svg.append(svgEl('circle', {
+        cx: mx.toFixed(1), cy: my.toFixed(1), r: 3.5, fill: '#d1492f'
+      }));
+
+      // Center pin
+      svg.append(svgEl('circle', { cx, cy, r: 7.5, fill: '#16365c' }));
+      svg.append(svgEl('circle', { cx, cy, r: 3.2, fill: '#ffd166' }));
+    }
+
+    function renderStaircase(data, highlightHops) {
+      const panel = $('staircasePanel');
+      if (!data) {
+        panel.hidden = true;
+        return;
+      }
+      panel.hidden = false;
+      const fam = STAIRCASE_FAMILIES[data.familyKey];
+      $('staircaseTitle').textContent = fam.title;
+      const svg = $('staircaseSvg');
+      svg.replaceChildren();
+
+      const stepW = 78;
+      const stepH = 29;
+      const startX = 24;
+      const startY = 30;
+      const dx = 84;
+      const dy = 31;
+
+      // Diagonal guide arrows for down (×10) and up (:10)
+      svg.append(svgEl('line', { x1: 235, y1: 36, x2: 565, y2: 152, stroke: '#d67028', 'stroke-width': 2.5, 'stroke-dasharray': '6 4' }));
+      svg.append(svgEl('text', { x: 468, y: 24, fill: '#9a3f0e', 'font-size': '13', 'font-weight': '800', 'text-anchor': 'middle' }, 'Bajar: × 10 por cada escalón ↘'));
+
+      svg.append(svgEl('line', { x1: 350, y1: 242, x2: 68, y2: 142, stroke: '#1d5799', 'stroke-width': 2.5, 'stroke-dasharray': '6 4' }));
+      svg.append(svgEl('text', { x: 155, y: 260, fill: '#16497a', 'font-size': '13', 'font-weight': '800', 'text-anchor': 'middle' }, '↖ Subir: : 10 por cada escalón'));
+
+      // Draw each staircase step
+      const centers = [];
+      fam.units.forEach((u, i) => {
+        const x = startX + i * dx;
+        const y = startY + i * dy;
+        centers.push({ x: x + stepW / 2, y: y + stepH / 2, topY: y, botY: y + stepH });
+
+        const isFrom = i === data.fromIdx;
+        const isTo = i === data.toIdx;
+        const inRange = highlightHops && ((i >= Math.min(data.fromIdx, data.toIdx)) && (i <= Math.max(data.fromIdx, data.toIdx)));
+
+        const g = svgEl('g', { class: 'stair-step-g', 'data-idx': i });
+        // Step riser shadow
+        g.append(svgEl('rect', {
+          x: x + 2, y: y + 4, width: stepW, height: stepH, rx: 9,
+          fill: 'rgba(20,59,52,.08)'
+        }));
+        const fill = isFrom ? '#1d5799' : isTo ? '#e2f6ea' : inRange ? '#fff3dc' : '#f7faf9';
+        const stroke = isFrom ? '#183d6a' : isTo ? '#176641' : inRange ? '#d68227' : '#b7cac4';
+        const strokeW = (isFrom || isTo) ? 3 : 1.8;
+
+        g.append(svgEl('rect', {
+          x, y, width: stepW, height: stepH, rx: 9,
+          fill, stroke, 'stroke-width': strokeW,
+          'stroke-dasharray': isTo ? '5 3' : ''
+        }));
+
+        g.append(svgEl('text', {
+          x: x + stepW / 2,
+          y: y + 20,
+          'text-anchor': 'middle',
+          'font-size': '15.5',
+          'font-weight': '900',
+          fill: isFrom ? '#ffffff' : isTo ? '#14532d' : '#162e29'
+        }, u));
+
+        if (isFrom) {
+          g.append(svgEl('text', {
+            x: x + stepW / 2, y: y - 5,
+            'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '800', fill: '#183d6a'
+          }, 'SALIDA'));
+        } else if (isTo) {
+          g.append(svgEl('text', {
+            x: x + stepW / 2, y: y + stepH + 13,
+            'text-anchor': 'middle', 'font-size': '10.5', 'font-weight': '800', fill: '#14532d'
+          }, 'META'));
+        }
+
+        g.addEventListener('click', () => {
+          $('staircaseCaption').textContent = `${u} = ${fam.names[i]} (escalón ${i + 1} de 7).`;
+        });
+        svg.append(g);
+      });
+
+      // Draw hop arcs when hint is shown (never leaking the final number!)
+      if (highlightHops && data.jumps > 0) {
+        const dir = data.fromIdx < data.toIdx ? 1 : -1;
+        const color = dir > 0 ? '#c44900' : '#1d5799';
+        const hopLabel = dir > 0 ? '×10' : ':10';
+
+        for (let step = 0; step < data.jumps; step++) {
+          const a = data.fromIdx + step * dir;
+          const b = a + dir;
+          const ca = centers[a];
+          const cb = centers[b];
+          const mx = (ca.x + cb.x) / 2 + (dir > 0 ? 18 : -18);
+          const my = (ca.y + cb.y) / 2 + (dir > 0 ? -24 : 26);
+
+          const startPtY = dir > 0 ? ca.topY : ca.botY;
+          const endPtY = dir > 0 ? cb.topY : cb.botY;
+
+          svg.append(svgEl('path', {
+            d: `M ${ca.x} ${startPtY} Q ${mx} ${my} ${cb.x} ${endPtY}`,
+            fill: 'none',
+            stroke: color,
+            'stroke-width': 2.8,
+            'stroke-linecap': 'round'
+          }));
+          // Arrowhead dot at target
+          svg.append(svgEl('circle', { cx: cb.x, cy: endPtY, r: 4, fill: color }));
+          // Label badge
+          const lx = mx + (dir > 0 ? 4 : -4);
+          const ly = my + (dir > 0 ? 2 : 12);
+          svg.append(svgEl('rect', { x: lx - 17, y: ly - 11, width: 34, height: 17, rx: 6, fill: '#fff', stroke: color, 'stroke-width': 1.5 }));
+          svg.append(svgEl('text', { x: lx, y: ly + 1.5, 'text-anchor': 'middle', 'font-size': '11', 'font-weight': '900', fill: color }, hopLabel));
+        }
+        $('staircaseCaption').textContent = `${data.jumps} ${data.jumps === 1 ? 'salto' : 'saltos'} hacia ${dir > 0 ? 'abajo' : 'arriba'} (${dir > 0 ? '×' : ':'}${formatNum(data.factor)}).`;
+      } else {
+        $('staircaseCaption').textContent = 'Toca cualquier escalón para ver el nombre de la unidad. Si necesitas ver los saltos, pulsa «Una pista».';
+      }
+    }
+
+    function renderTimeline(tData) {
+      const wrap = $('timelineWrap');
+      if (!tData) {
+        wrap.hidden = true;
+        return;
+      }
+      wrap.hidden = false;
+      const svg = $('timelineSvg');
+      svg.replaceChildren();
+
+      const nodes = [{ label: tData.startLabel, milestone: false }];
+      tData.hops.forEach(h => {
+        nodes.push({ label: h.toLabel, milestone: !!h.milestone, hopLabel: h.label });
+      });
+
+      const count = nodes.length;
+      const padX = 56;
+      const usableW = 560 - padX * 2;
+      const baseY = 82;
+
+      // Baseline
+      svg.append(svgEl('line', { x1: padX, y1: baseY, x2: 560 - padX, y2: baseY, stroke: '#9ab9dd', 'stroke-width': 3.5, 'stroke-linecap': 'round' }));
+
+      const xs = nodes.map((_, i) => padX + (count > 1 ? (usableW * i) / (count - 1) : usableW / 2));
+
+      // Draw arcs
+      for (let i = 1; i < count; i++) {
+        const x1 = xs[i - 1];
+        const x2 = xs[i];
+        const mx = (x1 + x2) / 2;
+        const arcY = 26;
+        svg.append(svgEl('path', {
+          d: `M ${x1} ${baseY - 8} Q ${mx} ${arcY} ${x2} ${baseY - 8}`,
+          fill: 'none', stroke: '#1d5799', 'stroke-width': 2.6, 'stroke-dasharray': '5 3'
+        }));
+        const lbl = nodes[i].hopLabel || '';
+        const bw = Math.max(58, lbl.length * 8 + 16);
+        svg.append(svgEl('rect', { x: mx - bw / 2, y: 12, width: bw, height: 22, rx: 8, fill: '#e6f0fc', stroke: '#1d5799', 'stroke-width': 1.5 }));
+        svg.append(svgEl('text', { x: mx, y: 27, 'text-anchor': 'middle', 'font-size': '12.5', 'font-weight': '900', fill: '#183d6a' }, lbl));
+      }
+
+      // Draw nodes
+      nodes.forEach((n, i) => {
+        const x = xs[i];
+        const isQ = n.label === '?';
+        svg.append(svgEl('circle', {
+          cx: x, cy: baseY, r: n.milestone ? 9 : 8,
+          fill: isQ ? '#fff0d9' : n.milestone ? '#176641' : '#183d6a',
+          stroke: isQ ? '#b85c0b' : '#ffffff',
+          'stroke-width': 2.5
+        }));
+        svg.append(svgEl('text', {
+          x, y: baseY + 26,
+          'text-anchor': 'middle',
+          'font-size': isQ ? '16' : '14',
+          'font-weight': '900',
+          fill: isQ ? '#9a4306' : n.milestone ? '#14532d' : '#162e29'
+        }, n.label));
+      });
+    }
+
+    // ---- UI SYNC ----
+    function renderModeChips() {
+      ['welcomeModeGrid', 'practiceModeGrid'].forEach(gridId => {
+        const grid = $(gridId);
+        grid.replaceChildren();
+        PRACTICE_MODES.forEach(m => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mode-chip';
+          btn.dataset.mode = m.key;
+          btn.setAttribute('aria-pressed', String(modeKey === m.key));
+          btn.textContent = m.label;
+          btn.addEventListener('click', () => {
+            if (modeKey === m.key && roundActive && gridId === 'practiceModeGrid') return;
+            modeKey = m.key;
+            renderModeChips();
+            if (roundActive && gridId === 'practiceModeGrid') {
+              startRound(false);
+            }
+          });
+          grid.append(btn);
+        });
+      });
+    }
+
+    function syncLevelUi() {
+      document.body.dataset.level = levelKey;
+      const themeColors = { facil: '#183d6a', medio: '#14402c', dificil: '#5c310d' };
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.content = themeColors[levelKey] || '#183d6a';
+
+      document.querySelectorAll('.level-btn').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.pick === levelKey));
+      });
+      document.querySelectorAll('.pick-card').forEach(c => {
+        c.setAttribute('aria-pressed', String(c.dataset.level === levelKey));
+      });
+      $('levelIndicator').textContent = `Nivel: ${LEVELS[levelKey].name}`;
+    }
+
+    function selectLevel(newLvl, restartIfPractice) {
+      if (!LEVELS[newLvl]) return;
+      levelKey = newLvl;
+      syncLevelUi();
+      if (roundActive && restartIfPractice) {
+        startRound(false);
+      }
+    }
+
+    function showScreen(id) {
+      ['welcomeScreen', 'practiceScreen', 'summaryScreen'].forEach(s => {
+        $(s).hidden = s !== id;
+      });
+    }
+
+    function updateStatusBar() {
+      const total = reviewMode ? (completedCount + reviewQueue.length + (challengeDone ? 0 : 1)) : ROUND_SIZE;
+      const curIdx = Math.min(completedCount + (challengeDone ? 0 : 1), Math.max(1, total));
+      $('progressPill').textContent = reviewMode ? `Repaso ${curIdx} / ${total}` : `Reto ${curIdx} / ${ROUND_SIZE}`;
+      $('scorePill').textContent = `✓ ${correctCount} · Racha ${streakOk}`;
+      $('reviewBadge').hidden = !reviewMode;
+      const pct = total > 0 ? Math.min(100, Math.round((completedCount / total) * 100)) : 0;
+      $('progressFill').style.width = `${pct}%`;
+    }
+
+    function recordCatOutcome(key, label, ok) {
+      if (!categoryStats[key]) categoryStats[key] = { key, label, attempts: 0, correct: 0 };
+      categoryStats[key].attempts++;
+      if (ok) categoryStats[key].correct++;
+    }
+
+    function queueMissed(ch) {
+      if (!missedItems.some(m => m.id === ch.id)) {
+        missedItems.push({ ...ch });
+      }
+    }
+
+    function updateMinMarksToggleBtn() {
+      const btn = $('toggleMinMarksBtn');
+      btn.setAttribute('aria-pressed', String(showMinMarks));
+      btn.textContent = showMinMarks ? 'Ocultar marcas de 5 min' : 'Mostrar marcas de 5 min';
+    }
+
+    function updateKeypadBoxes() {
+      const boxes = $('answerBoxes');
+      boxes.replaceChildren();
+      if (!currentChallenge) return;
+
+      if (currentChallenge.inputType === 'keypad') {
+        const slot = document.createElement('div');
+        slot.className = 'answer-slot';
+        const box = document.createElement('div');
+        box.className = 'answer-box active' + (typedA === '' ? ' placeholder' : '');
+        box.textContent = typedA === '' ? '?' : formatNum(Number(typedA));
+        slot.append(box);
+        if (currentChallenge.answerUnit) {
+          const u = document.createElement('span');
+          u.className = 'answer-unit';
+          u.textContent = currentChallenge.answerUnit;
+          slot.append(u);
+        }
+        boxes.append(slot);
+      } else if (currentChallenge.inputType === 'dual-keypad') {
+        const units = currentChallenge.dualUnits || ['', ''];
+        [0, 1].forEach(idx => {
+          const val = idx === 0 ? typedA : typedB;
+          const slot = document.createElement('div');
+          slot.className = 'answer-slot';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'answer-box' + (activeBox === idx ? ' active' : '') + (val === '' ? ' placeholder' : '');
+          btn.setAttribute('aria-label', `Casilla ${idx + 1} (${units[idx]})`);
+          btn.textContent = val === '' ? '?' : val;
+          btn.addEventListener('click', () => {
+            if (challengeDone) return;
+            activeBox = idx;
+            updateKeypadBoxes();
+          });
+          slot.append(btn);
+          const u = document.createElement('span');
+          u.className = 'answer-unit';
+          u.textContent = units[idx];
+          slot.append(u);
+          boxes.append(slot);
+        });
+      }
+    }
+
+    // ---- RENDER CHALLENGE ----
+    function pickNextGenerated() {
+      let pickedMode = modeKey;
+      if (modeKey === 'mixto') {
+        if (!mixtoDeck.length) mixtoDeck = shuffle(CONCRETE_MODES);
+        pickedMode = mixtoDeck.pop();
+      }
+      let cand = generateChallenge(levelKey, pickedMode);
+      for (let tries = 0; tries < 8; tries++) {
+        if (!recentPrompts.includes(cand.promptText)) break;
+        cand = generateChallenge(levelKey, pickedMode);
+      }
+      recentPrompts.push(cand.promptText);
+      if (recentPrompts.length > 8) recentPrompts.shift();
+      return cand;
+    }
+
+    function loadNextChallenge() {
+      stopSpeech();
+      if (!reviewMode && completedCount >= ROUND_SIZE) {
+        finishRound();
+        return;
+      }
+      if (reviewMode && reviewQueue.length === 0) {
+        finishRound();
+        return;
+      }
+
+      currentChallenge = reviewMode ? reviewQueue.shift() : pickNextGenerated();
+      challengeDone = false;
+      challengeMissed = false;
+      hintUsed = false;
+      showQuartersOverlay = false;
+      showStairHops = false;
+      typedA = '';
+      typedB = '';
+      activeBox = 0;
+
+      // Reset UI containers
+      $('categoryTag').textContent = currentChallenge.categoryLabel;
+      $('challengeInstruction').textContent = currentChallenge.instruction;
+      $('hintBox').hidden = true;
+      $('timelineWrap').hidden = true;
+      $('feedbackBox').hidden = true;
+      $('nextBtn').hidden = true;
+      $('hintBtn').disabled = false;
+      $('hintBtn').classList.remove('pulse-tip');
+      $('revealBtn').disabled = false;
+
+      // Period badge
+      const pb = $('periodBadge');
+      if (currentChallenge.clockData && currentChallenge.clockData.periodLabel) {
+        pb.textContent = currentChallenge.clockData.periodLabel;
+        pb.className = 'period-badge' + (currentChallenge.clockData.period === 'manana' ? ' morning' : '');
+        pb.hidden = false;
+      } else {
+        pb.hidden = true;
+      }
+
+      // Display expression
+      const exprEl = $('challengeExpr');
+      if (currentChallenge.displayExpr) {
+        exprEl.textContent = currentChallenge.displayExpr;
+        exprEl.className = 'challenge-expr' + (currentChallenge.isStory ? ' story' : '');
+        exprEl.hidden = false;
+      } else {
+        exprEl.hidden = true;
+      }
+
+      // Clock stage
+      if (currentChallenge.clockData) {
+        $('clockStage').hidden = false;
+        showMinMarks = !!currentChallenge.clockData.showMinMarksDefault;
+        updateMinMarksToggleBtn();
+        studentClockH = currentChallenge.clockData.hour;
+        studentClockM = currentChallenge.clockData.minute;
+        renderAnalogClock(studentClockH, studentClockM, {
+          interactive: !!currentChallenge.clockData.interactive,
+          showMinMarks,
+          quartersOverlay: false
+        });
+      } else {
+        $('clockStage').hidden = true;
+      }
+
+      // Compare stage
+      if (currentChallenge.compareData) {
+        $('compareStage').hidden = false;
+        $('compareLeft').textContent = currentChallenge.compareData.left;
+        $('compareRight').textContent = currentChallenge.compareData.right;
+        $('compareSlot').textContent = '?';
+      } else {
+        $('compareStage').hidden = true;
+      }
+
+      // Staircase
+      renderStaircase(currentChallenge.staircaseData || null, false);
+
+      // Hide all answer controls first
+      $('optionsWrap').hidden = true;
+      $('compareBtns').hidden = true;
+      $('clockControls').hidden = true;
+      $('keypadArea').hidden = true;
+
+      // Show active answer control
+      if (currentChallenge.inputType === 'options') {
+        const wrap = $('optionsWrap');
+        wrap.replaceChildren();
+        const n = currentChallenge.options.length;
+        wrap.className = 'options-grid' + (n === 4 ? ' cols-4' : n === 2 ? ' cols-2' : '');
+        currentChallenge.options.forEach(opt => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'opt-btn';
+          b.dataset.val = String(opt.value);
+          const mainSpan = document.createElement('span');
+          mainSpan.textContent = opt.label;
+          b.append(mainSpan);
+          if (opt.sub) {
+            const subSpan = document.createElement('span');
+            subSpan.className = 'opt-sub';
+            subSpan.textContent = opt.sub;
+            b.append(subSpan);
+          }
+          b.addEventListener('click', () => submitOptionAnswer(String(opt.value), b));
+          wrap.append(b);
+        });
+        wrap.hidden = false;
+      } else if (currentChallenge.inputType === 'compare') {
+        document.querySelectorAll('#compareBtns .compare-btn').forEach(b => {
+          b.disabled = false;
+          b.classList.remove('correct', 'wrong');
+        });
+        $('compareBtns').hidden = false;
+      } else if (currentChallenge.inputType === 'clock-set') {
+        const step = currentChallenge.clockData.step || 5;
+        $('btnM5Minus').hidden = step > 5;
+        $('btnM5Plus').hidden = step > 5;
+        $('btnM1Minus').hidden = step > 1;
+        $('btnM1Plus').hidden = step > 1;
+        document.querySelectorAll('#clockControls button').forEach(b => { b.disabled = false; });
+        $('clockControls').hidden = false;
+      } else if (currentChallenge.inputType === 'keypad' || currentChallenge.inputType === 'dual-keypad') {
+        updateKeypadBoxes();
+        document.querySelectorAll('#keypadArea .key-btn').forEach(b => { b.disabled = false; });
+        $('keypadArea').hidden = false;
+      }
+
+      Aula.begin(currentChallenge.categoryLabel, currentChallenge.promptText, currentChallenge.levelName);
+      updateStatusBar();
+    }
+
+    // ---- HANDLE ANSWERS ----
+    function markSuccess(answerLabel) {
+      challengeDone = true;
+      completedCount++;
+      if (!challengeMissed) {
+        correctCount++;
+        streakOk++;
+        streakErr = 0;
+        if (streakOk > bestStreak) bestStreak = streakOk;
+        recordCatOutcome(currentChallenge.categoryKey, currentChallenge.categoryLabel, true);
+      } else {
+        streakOk = 0;
+      }
+
+      const fb = $('feedbackBox');
+      fb.className = 'feedback ok';
+      fb.textContent = `✓ ¡Muy bien! ${currentChallenge.solutionText}`;
+      fb.hidden = false;
+
+      $('hintBtn').disabled = true;
+      $('revealBtn').disabled = true;
+      $('nextBtn').hidden = false;
+      const isLast = (!reviewMode && completedCount >= ROUND_SIZE) || (reviewMode && reviewQueue.length === 0);
+      $('nextBtn').textContent = isLast ? 'Ver resumen →' : 'Siguiente reto →';
+      updateStatusBar();
+      $('nextBtn').focus();
+    }
+
+    function markWrong(feedbackText) {
+      if (!challengeMissed) {
+        challengeMissed = true;
+        streakOk = 0;
+        streakErr++;
+        recordCatOutcome(currentChallenge.categoryKey, currentChallenge.categoryLabel, false);
+        queueMissed(currentChallenge);
+      }
+      $('hintBtn').classList.toggle('pulse-tip', streakErr >= 2);
+      const fb = $('feedbackBox');
+      fb.className = 'feedback err';
+      fb.textContent = feedbackText;
+      fb.hidden = false;
+      updateStatusBar();
+    }
+
+    function submitOptionAnswer(val, clickedBtn) {
+      if (!currentChallenge || challengeDone) return;
+      const ok = String(val) === String(currentChallenge.answer);
+      Aula.attempt(currentChallenge.categoryLabel, ok, val);
+
+      if (ok) {
+        if (clickedBtn) clickedBtn.classList.add('correct');
+        document.querySelectorAll('#optionsWrap .opt-btn').forEach(b => {
+          b.disabled = true;
+          if (b.dataset.val === String(currentChallenge.answer)) b.classList.add('correct');
+        });
+        markSuccess(val);
+      } else {
+        if (clickedBtn) {
+          clickedBtn.classList.add('wrong');
+          clickedBtn.disabled = true;
+        }
+        markWrong('✗ Esa opción no coincide. Inténtalo otra vez o pulsa «Una pista».');
+      }
+    }
+
+    function submitCompareAnswer(sym, clickedBtn) {
+      if (!currentChallenge || challengeDone) return;
+      const ok = sym === currentChallenge.answer;
+      Aula.attempt(currentChallenge.categoryLabel, ok, sym);
+
+      if (ok) {
+        $('compareSlot').textContent = sym;
+        document.querySelectorAll('#compareBtns .compare-btn').forEach(b => {
+          b.disabled = true;
+          if (b.dataset.sym === currentChallenge.answer) b.classList.add('correct');
+        });
+        markSuccess(sym);
+      } else {
+        if (clickedBtn) {
+          clickedBtn.classList.add('wrong');
+          clickedBtn.disabled = true;
+        }
+        markWrong(`✗ El signo «${sym}» no es correcto. Prueba a pasar ambas medidas a la misma unidad o pulsa «Una pista».`);
+      }
+    }
+
+    function submitClockAnswer() {
+      if (!currentChallenge || challengeDone || currentChallenge.inputType !== 'clock-set') return;
+      const curH12 = ((studentClockH % 12) || 12);
+      const ok = curH12 === currentChallenge.answer.hour && studentClockM === currentChallenge.answer.minute;
+      const answerStr = formatTime12(curH12, studentClockM);
+      Aula.attempt(currentChallenge.categoryLabel, ok, answerStr);
+
+      if (ok) {
+        document.querySelectorAll('#clockControls button').forEach(b => { b.disabled = true; });
+        markSuccess(answerStr);
+      } else {
+        markWrong('✗ Todavía no coincide la posición de las agujas. Revisa la aguja corta (horas) y la aguja larga (minutos), o pulsa «Una pista».');
+      }
+    }
+
+    function submitKeypadAnswer() {
+      if (!currentChallenge || challengeDone) return;
+
+      if (currentChallenge.inputType === 'keypad') {
+        if (typedA === '') return;
+        const val = Number(typedA);
+        const ok = val === currentChallenge.answer;
+        Aula.attempt(currentChallenge.categoryLabel, ok, `${formatNum(val)} ${currentChallenge.answerUnit || ''}`.trim());
+
+        if (ok) {
+          document.querySelectorAll('#keypadArea .key-btn').forEach(b => { b.disabled = true; });
+          markSuccess(String(val));
+        } else {
+          const prev = formatNum(val);
+          typedA = '';
+          updateKeypadBoxes();
+          markWrong(`✗ ${prev} ${currentChallenge.answerUnit || ''} no coincide. Revisa los saltos o pulsa «Una pista».`.trim());
+        }
+      } else if (currentChallenge.inputType === 'dual-keypad') {
+        if (typedA === '' || typedB === '') {
+          markWrong('Completa las dos casillas antes de comprobar.');
+          return;
+        }
+        const a = Number(typedA);
+        const b = Number(typedB);
+        const ok = a === currentChallenge.answer.a && b === currentChallenge.answer.b;
+        const units = currentChallenge.dualUnits || ['', ''];
+        const ansStr = `${a} ${units[0]} ${b} ${units[1]}`;
+        Aula.attempt(currentChallenge.categoryLabel, ok, ansStr);
+
+        if (ok) {
+          document.querySelectorAll('#keypadArea .key-btn').forEach(btn => { btn.disabled = true; });
+          markSuccess(ansStr);
+        } else {
+          markWrong(`✗ ${ansStr} no coincide. Revisa las dos casillas o pulsa «Una pista».`);
+        }
+      }
+    }
+
+    function showHint() {
+      if (!currentChallenge || challengeDone) return;
+      if (!hintUsed) {
+        hintUsed = true;
+        Aula.hint(currentChallenge.categoryLabel);
+      }
+
+      const list = $('hintSteps');
+      list.replaceChildren();
+      (currentChallenge.hintSteps || []).forEach(step => {
+        const li = document.createElement('li');
+        li.className = 'hint-step';
+        li.textContent = step;
+        list.append(li);
+      });
+
+      // Visual aids that illuminate WITHOUT leaking the answer
+      if (currentChallenge.hintVisual === 'clock-quarters' && currentChallenge.clockData) {
+        showMinMarks = true;
+        showQuartersOverlay = true;
+        updateMinMarksToggleBtn();
+        renderAnalogClock(studentClockH, studentClockM, {
+          interactive: !!currentChallenge.clockData.interactive,
+          showMinMarks: true,
+          quartersOverlay: true
+        });
+      } else if (currentChallenge.hintVisual === 'clock-marks' && currentChallenge.clockData) {
+        showMinMarks = true;
+        updateMinMarksToggleBtn();
+        renderAnalogClock(studentClockH, studentClockM, {
+          interactive: !!currentChallenge.clockData.interactive,
+          showMinMarks: true,
+          quartersOverlay: false
+        });
+      }
+
+      if (currentChallenge.staircaseData) {
+        showStairHops = true;
+        renderStaircase(currentChallenge.staircaseData, true);
+      }
+
+      if (currentChallenge.timelineData) {
+        renderTimeline(currentChallenge.timelineData);
+      } else {
+        $('timelineWrap').hidden = true;
+      }
+
+      $('hintBox').hidden = false;
+      $('hintBtn').classList.remove('pulse-tip');
+    }
+
+    function revealSolution() {
+      if (!currentChallenge || challengeDone) return;
+      challengeDone = true;
+      completedCount++;
+      if (!challengeMissed) {
+        challengeMissed = true;
+        streakOk = 0;
+        streakErr++;
+        recordCatOutcome(currentChallenge.categoryKey, currentChallenge.categoryLabel, false);
+        queueMissed(currentChallenge);
+      }
+      Aula.reveal(currentChallenge.categoryLabel);
+
+      if (currentChallenge.inputType === 'options') {
+        document.querySelectorAll('#optionsWrap .opt-btn').forEach(b => {
+          b.disabled = true;
+          if (b.dataset.val === String(currentChallenge.answer)) b.classList.add('correct');
+        });
+      } else if (currentChallenge.inputType === 'compare') {
+        $('compareSlot').textContent = currentChallenge.answer;
+        document.querySelectorAll('#compareBtns .compare-btn').forEach(b => {
+          b.disabled = true;
+          if (b.dataset.sym === currentChallenge.answer) b.classList.add('correct');
+        });
+      } else if (currentChallenge.inputType === 'clock-set') {
+        studentClockH = currentChallenge.answer.hour;
+        studentClockM = currentChallenge.answer.minute;
+        renderAnalogClock(studentClockH, studentClockM, {
+          interactive: false,
+          showMinMarks: true,
+          quartersOverlay: false
+        });
+        document.querySelectorAll('#clockControls button').forEach(b => { b.disabled = true; });
+      } else if (currentChallenge.inputType === 'keypad') {
+        typedA = String(currentChallenge.answer);
+        updateKeypadBoxes();
+        document.querySelectorAll('#keypadArea .key-btn').forEach(b => { b.disabled = true; });
+      } else if (currentChallenge.inputType === 'dual-keypad') {
+        typedA = String(currentChallenge.answer.a);
+        typedB = String(currentChallenge.answer.b);
+        updateKeypadBoxes();
+        document.querySelectorAll('#keypadArea .key-btn').forEach(b => { b.disabled = true; });
+      }
+
+      const fb = $('feedbackBox');
+      fb.className = 'feedback info';
+      fb.textContent = `Solución: ${currentChallenge.solutionText}`;
+      fb.hidden = false;
+
+      $('hintBtn').disabled = true;
+      $('revealBtn').disabled = true;
+      const isLast = (!reviewMode && completedCount >= ROUND_SIZE) || (reviewMode && reviewQueue.length === 0);
+      $('nextBtn').textContent = isLast ? 'Ver resumen →' : 'Siguiente reto →';
+      $('nextBtn').hidden = false;
+      updateStatusBar();
+      $('nextBtn').focus();
+    }
+
+    // ---- CLOCK INTERACTION (poner-hora) ----
+    function adjustStudentClock(dh, dm) {
+      if (!currentChallenge || challengeDone || currentChallenge.inputType !== 'clock-set') return;
+      let total = ((studentClockH % 12) * 60 + studentClockM) + dh * 60 + dm;
+      total = ((total % 720) + 720) % 720;
+      studentClockH = Math.floor(total / 60) || 12;
+      studentClockM = total % 60;
+      renderAnalogClock(studentClockH, studentClockM, {
+        interactive: true,
+        showMinMarks,
+        quartersOverlay: showQuartersOverlay
+      });
+    }
+
+    function handleClockFacePointer(e) {
+      if (!currentChallenge || challengeDone || currentChallenge.inputType !== 'clock-set') return;
+      const svg = $('clockSvg');
+      const rect = svg.getBoundingClientRect();
+      const x = e.clientX - rect.left - rect.width / 2;
+      const y = e.clientY - rect.top - rect.height / 2;
+      if (Math.hypot(x, y) < 14) return;
+      let deg = (Math.atan2(y, x) * 180 / Math.PI) + 90;
+      if (deg < 0) deg += 360;
+      const step = currentChallenge.clockData.step || 5;
+      const rawMin = Math.round(deg / 6) % 60;
+      const snapped = (Math.round(rawMin / step) * step) % 60;
+      studentClockM = snapped;
+      renderAnalogClock(studentClockH, studentClockM, {
+        interactive: true,
+        showMinMarks,
+        quartersOverlay: showQuartersOverlay
+      });
+    }
+
+    // ---- ROUND LIFECYCLE ----
+    function startRound(isReview = false) {
+      stopSpeech();
+      roundActive = true;
+      reviewMode = isReview;
+      completedCount = 0;
+      correctCount = 0;
+      streakOk = 0;
+      bestStreak = 0;
+      streakErr = 0;
+      categoryStats = {};
+      recentPrompts = [];
+      mixtoDeck = [];
+
+      if (isReview) {
+        reviewQueue = missedItems.map(m => ({ ...m }));
+        missedItems = [];
+      } else {
+        reviewQueue = [];
+        missedItems = [];
+      }
+
+      showScreen('practiceScreen');
+      Aula.activate(getModeLabel(modeKey));
+      loadNextChallenge();
+    }
+
+    function finishRound() {
+      stopSpeech();
+      roundActive = false;
+      const total = completedCount;
+      const pct = total > 0 ? Math.round((correctCount / total) * 100) : 0;
+
+      $('summaryTitle').textContent = reviewMode
+        ? '¡Repaso de fallos completado!'
+        : (pct >= 80 ? '¡Gran dominio del reloj y las medidas!' : '¡Ronda completada!');
+      $('summarySub').textContent = `Nivel ${LEVELS[levelKey].name} · ${getModeLabel(modeKey)}`;
+      $('sumCorrect').textContent = `${correctCount} / ${total}`;
+      $('sumAccuracy').textContent = `${pct}%`;
+      $('sumStreak').textContent = String(bestStreak);
+
+      const statsArr = Object.values(categoryStats).map(s => ({
+        ...s,
+        pct: s.attempts > 0 ? Math.round((s.correct / s.attempts) * 100) : 0
+      }));
+
+      if (statsArr.length) {
+        const best = [...statsArr].sort((a, b) => b.pct - a.pct || b.correct - a.correct)[0];
+        $('bestCatName').textContent = best.label;
+        $('bestCatSub').textContent = `${best.correct} de ${best.attempts} aciertos (${best.pct}%)`;
+
+        const weakList = statsArr.filter(s => s.pct < 100).sort((a, b) => a.pct - b.pct || b.attempts - a.attempts);
+        if (weakList.length) {
+          const weak = weakList[0];
+          $('weakCatName').textContent = weak.label;
+          $('weakCatSub').textContent = `${weak.correct} de ${weak.attempts} aciertos (${weak.pct}%)`;
+        } else {
+          $('weakCatName').textContent = '¡Todo superado!';
+          $('weakCatSub').textContent = 'Has acertado todos los retos de esta ronda a la primera.';
+        }
+      } else {
+        $('bestCatName').textContent = '—';
+        $('bestCatSub').textContent = '';
+        $('weakCatName').textContent = '—';
+        $('weakCatSub').textContent = '';
+      }
+
+      const list = $('summaryList');
+      list.replaceChildren();
+      statsArr.sort((a, b) => b.pct - a.pct).forEach(s => {
+        const li = document.createElement('li');
+        li.className = 'strategy-item';
+        li.innerHTML = `<span>${escapeHtml(s.label)}</span><span>${s.correct}/${s.attempts} (${s.pct}%)</span>`;
+        list.append(li);
+      });
+
+      const revBtn = $('reviewMissedBtn');
+      if (missedItems.length > 0) {
+        revBtn.textContent = `Repasar fallos (${missedItems.length})`;
+        revBtn.hidden = false;
+      } else {
+        revBtn.hidden = true;
+      }
+
+      showScreen('summaryScreen');
+    }
+
+    // ---- EVENT WIRING ----
+    $('homeBrandBtn').addEventListener('click', () => {
+      stopSpeech();
+      roundActive = false;
+      showScreen('welcomeScreen');
+    });
+
+    document.querySelectorAll('.level-btn').forEach(btn => {
+      btn.addEventListener('click', () => selectLevel(btn.dataset.pick, true));
+    });
+    document.querySelectorAll('.pick-card').forEach(card => {
+      card.addEventListener('click', () => selectLevel(card.dataset.level, false));
+    });
+
+    $('startRoundBtn').addEventListener('click', () => startRound(false));
+    $('speakBtn').addEventListener('click', speakCurrentChallenge);
+    $('hintBtn').addEventListener('click', showHint);
+    $('revealBtn').addEventListener('click', revealSolution);
+    $('nextBtn').addEventListener('click', loadNextChallenge);
+
+    $('reviewMissedBtn').addEventListener('click', () => startRound(true));
+    $('newRoundBtn').addEventListener('click', () => startRound(false));
+    $('backSetupBtn').addEventListener('click', () => showScreen('welcomeScreen'));
+
+    $('toggleMinMarksBtn').addEventListener('click', () => {
+      showMinMarks = !showMinMarks;
+      updateMinMarksToggleBtn();
+      if (currentChallenge && currentChallenge.clockData) {
+        renderAnalogClock(studentClockH, studentClockM, {
+          interactive: !!currentChallenge.clockData.interactive && !challengeDone,
+          showMinMarks,
+          quartersOverlay: showQuartersOverlay
+        });
+      }
+    });
+
+    $('clockSvg').addEventListener('click', handleClockFacePointer);
+    document.querySelectorAll('#clockControls .clock-step-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        adjustStudentClock(Number(btn.dataset.dh || 0), Number(btn.dataset.dm || 0));
+      });
+    });
+    $('checkClockBtn').addEventListener('click', submitClockAnswer);
+
+    document.querySelectorAll('#compareBtns .compare-btn').forEach(btn => {
+      btn.addEventListener('click', () => submitCompareAnswer(btn.dataset.sym, btn));
+    });
+
+    function handleDigitInput(k) {
+      if (!currentChallenge || challengeDone) return;
+      if (currentChallenge.inputType !== 'keypad' && currentChallenge.inputType !== 'dual-keypad') return;
+
+      if (k === 'ok') {
+        submitKeypadAnswer();
+        return;
+      }
+      if (currentChallenge.inputType === 'keypad') {
+        if (k === 'del') {
+          typedA = typedA.slice(0, -1);
+        } else if (typedA.length < 6) {
+          typedA = typedA === '0' ? k : typedA + k;
+        }
+      } else {
+        if (activeBox === 0) {
+          if (k === 'del') {
+            typedA = typedA.slice(0, -1);
+          } else if (typedA.length < 3) {
+            typedA = typedA === '0' ? k : typedA + k;
+          }
+        } else {
+          if (k === 'del') {
+            typedB = typedB.slice(0, -1);
+          } else if (typedB.length < 4) {
+            typedB = typedB === '0' ? k : typedB + k;
+          }
+        }
+      }
+      updateKeypadBoxes();
+    }
+
+    document.querySelectorAll('#keypadArea .key-btn').forEach(btn => {
+      btn.addEventListener('click', () => handleDigitInput(btn.dataset.key));
+    });
+
+    // Physical keyboard support
+    document.addEventListener('keydown', e => {
+      if ($('practiceScreen').hidden) return;
+      if (e.target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName)) return;
+
+      if (e.key === 'Enter') {
+        if (challengeDone) {
+          e.preventDefault();
+          loadNextChallenge();
+        } else if (currentChallenge && (currentChallenge.inputType === 'keypad' || currentChallenge.inputType === 'dual-keypad')) {
+          e.preventDefault();
+          submitKeypadAnswer();
+        } else if (currentChallenge && currentChallenge.inputType === 'clock-set') {
+          e.preventDefault();
+          submitClockAnswer();
+        }
+        return;
+      }
+
+      if (challengeDone || !currentChallenge) return;
+
+      if (currentChallenge.inputType === 'keypad' || currentChallenge.inputType === 'dual-keypad') {
+        if (/^[0-9]$/.test(e.key)) {
+          e.preventDefault();
+          handleDigitInput(e.key);
+        } else if (e.key === 'Backspace' || e.key === 'Delete') {
+          e.preventDefault();
+          handleDigitInput('del');
+        } else if (e.key === 'Tab' && currentChallenge.inputType === 'dual-keypad') {
+          e.preventDefault();
+          activeBox = activeBox === 0 ? 1 : 0;
+          updateKeypadBoxes();
+        }
+      }
+    });
+
+    // Init
+    syncLevelUi();
+    renderModeChips();
+    if ('speechSynthesis' in window) {
+      try { window.speechSynthesis.getVoices(); } catch {}
+    }
+  })();
+  </script>
+</body>
+</html>

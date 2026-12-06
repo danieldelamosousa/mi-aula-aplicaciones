@@ -1,5 +1,5 @@
 // Service Worker para Mi aula · Aplicaciones (PWA + modo offline completo en el aula)
-const CACHE_NAME = 'mi-aula-v8';
+const CACHE_NAME = 'mi-aula-v9';
 const PRECACHE_URLS = [
   '/',
   '/abrir',
@@ -15,7 +15,7 @@ const PRECACHE_URLS = [
   '/scripts/qrcode.js',
   '/registro.js',
   '/assets/mercadito-cover.webp',
-  // All 12 built-in interactive apps for resilient offline classroom use
+  // All 17 built-in interactive apps for resilient offline classroom use
   '/apps/mercadito/',
   '/apps/palabras/',
   '/apps/ortografia/',
@@ -36,7 +36,12 @@ const PRECACHE_URLS = [
   '/apps/expresion-oral/fase4_docente.js',
   '/apps/expresion-oral/modulos_fase2.js',
   '/apps/expresion-oral/app.js',
-  '/apps/calculo-mental/'
+  '/apps/calculo-mental/',
+  '/apps/operaciones-caja/',
+  '/apps/dictados/',
+  '/apps/reloj-medidas/',
+  '/apps/fracciones-decimales/',
+  '/apps/geometria-robot/'
 ];
 
 self.addEventListener('install', event => {

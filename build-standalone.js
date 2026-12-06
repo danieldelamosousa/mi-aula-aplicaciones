@@ -23,7 +23,12 @@ const APP_IDS = [
   'taller-problemas',
   'clases-palabras',
   'expresion-oral',
-  'calculo-mental'
+  'calculo-mental',
+  'operaciones-caja',
+  'dictados',
+  'reloj-medidas',
+  'fracciones-decimales',
+  'geometria-robot'
 ];
 
 const INLINE_BRIDGE = `<script>(function(){'use strict';
@@ -256,6 +261,12 @@ const finalHtml = `<!doctype html>
     .mental-chip.trick { background: #dcfce7; border-color: #22c55e; color: #166534; }
     .mental-arrow { font-weight: 800; color: #475569; font-size: 14px; }
 
+    .cover-ops-box { background: #edf5ef; flex-direction: column; gap: 8px; padding: 14px; }
+    .cover-dictation { background: linear-gradient(135deg, #fef3e2 0%, #f3e8ff 100%); flex-direction: column; gap: 8px; padding: 14px; }
+    .cover-clock { background: linear-gradient(135deg, #e0f2fe 0%, #dcfce7 100%); flex-direction: column; gap: 8px; padding: 14px; }
+    .cover-fractions { background: linear-gradient(135deg, #fceee6 0%, #fef9c3 100%); flex-direction: column; gap: 8px; padding: 14px; }
+    .cover-geo { background: linear-gradient(135deg, #e6f4f1 0%, #e0e7ff 100%); flex-direction: column; gap: 8px; padding: 14px; }
+
     .cover-custom { background: #ebe6f4; color: #544973; font-family: Georgia, serif; font-size: 64px; font-weight: 700; }
 
     .cover-cap {
@@ -342,7 +353,7 @@ const finalHtml = `<!doctype html>
 
       <div class="flex items-center justify-between gap-3 flex-wrap">
         <div id="areaFilters" class="flex items-center gap-2 flex-wrap"></div>
-        <span id="resultCount" class="text-xs font-semibold text-[var(--muted-foreground)] tabular-nums">12 aplicaciones</span>
+        <span id="resultCount" class="text-xs font-semibold text-[var(--muted-foreground)] tabular-nums">17 aplicaciones</span>
       </div>
     </section>
 
@@ -455,7 +466,7 @@ const finalHtml = `<!doctype html>
   <main id="viewDocente" class="max-w-6xl mx-auto px-5 py-8" hidden>
     <section id="docLogin" class="max-w-md mx-auto my-8 p-7 rounded-2xl bg-[var(--card)] border border-[var(--border)] space-y-4" hidden>
       <h1 class="text-2xl font-extrabold tracking-tight">Acceso docente</h1>
-      <p class="text-sm text-[var(--muted-foreground)]">Introduce tu PIN para consultar resultados reales de las 12 aplicaciones, gestionar la lista de clase y organizar el portal.</p>
+      <p class="text-sm text-[var(--muted-foreground)]">Introduce tu PIN para consultar resultados reales de las 17 aplicaciones, gestionar la lista de clase y organizar el portal.</p>
       <div id="docDefaultTip" class="p-3 rounded-xl bg-[var(--secondary)] text-xs">
         PIN inicial por defecto: <strong class="font-mono">1234</strong>. Puedes cambiarlo o desactivarlo en <em>Ajustes</em>.
       </div>
@@ -748,7 +759,12 @@ const finalHtml = `<!doctype html>
       { id: 'taller-problemas', title: 'Taller de problemas paso a paso', area: 'Matemáticas', cycle: '3.º y 4.º', unit: 'Problemas', description: 'Lee despacio, selecciona los datos clave, elige el esquema visual y resuelve problemas de nivel inicial, 3.º y 4.º paso a paso.', cover: 'problems', visible: true, builtIn: true },
       { id: 'clases-palabras', title: 'Clases de palabras y oraciones', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Gramática', description: 'Identifica sustantivos, adjetivos, verbos, determinantes y pronombres con código de color DUA, practica concordancia y construye oraciones.', cover: 'grammar', visible: true, builtIn: true },
       { id: 'expresion-oral', title: 'Taller de Expresión Oral', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Expresión oral', description: 'Seis estaciones ilustradas: describe escenas y objetos, palabras prohibidas, dados de historias, ¿qué tengo en la cabeza?, role-play con termómetro, debates y recital.', cover: 'oral', visible: true, builtIn: true },
-      { id: 'calculo-mental', title: 'Cálculo mental exprés', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Cálculo mental', description: 'Entrena estrategias de cálculo mental en tres niveles con trucos visuales paso a paso, teclado táctil u opciones y repaso de fallos.', cover: 'mental', visible: true, builtIn: true }
+      { id: 'calculo-mental', title: 'Cálculo mental exprés', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Cálculo mental', description: 'Entrena estrategias de cálculo mental en tres niveles con trucos visuales paso a paso, teclado táctil u opciones y repaso de fallos.', cover: 'mental', visible: true, builtIn: true },
+      { id: 'operaciones-caja', title: 'Operaciones y división en caja', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Operaciones', description: 'Sumas y restas con préstamo en columna, multiplicación por 1 y 2 cifras, división española en caja con resto y pruebas de la operación.', cover: 'ops-box', visible: true, builtIn: true },
+      { id: 'dictados', title: 'Taller de dictados con audio', area: 'Lengua', cycle: '2.º ciclo', unit: 'Ortografía', description: 'Dictados interactivos con voz normal o lenta, signos dictados, tres modos DUA (huecos, guiado y completo) y corrección palabra a palabra.', cover: 'dictation', visible: true, builtIn: true },
+      { id: 'reloj-medidas', title: 'Taller de reloj y medidas', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Medida', description: 'Lee y pon la hora en relojes analógicos, calcula duraciones y practica conversiones con escalera visual DUA y forma compleja e incompleja.', cover: 'clock-measure', visible: true, builtIn: true },
+      { id: 'fracciones-decimales', title: 'Fracciones, decimales y porcentajes', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Fracciones', description: 'Colorea y compara fracciones con barras y círculos manipulativos, calcula la fracción de una cantidad, opera decimales cotidianos y porcentajes.', cover: 'fractions', visible: true, builtIn: true },
+      { id: 'geometria-robot', title: 'Geometría y el robot de las flechas', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Geometría', description: 'Traza y programa rutas con el robot de las flechas, dibuja simetrías en cuadrícula y practica perímetros, rectas, ángulos y figuras.', cover: 'geo-robot', visible: true, builtIn: true }
     ];
 
     function defaultState() {
@@ -848,6 +864,11 @@ const finalHtml = `<!doctype html>
         case 'problems': return \`<div class="cover cover-problems"><div class="problems-steps"><span class="prob-step s1">1. Datos</span><span class="prob-arrow">→</span><span class="prob-step s2">2. Esquema</span><span class="prob-arrow">→</span><span class="prob-step s3">3. Solución</span></div><span class="cover-cap">Lee · Dibuja · Calcula</span></div>\`;
         case 'grammar': return \`<div class="cover cover-grammar"><div class="grammar-chips"><span class="gram-chip det">La</span><span class="gram-chip sus">perra</span><span class="gram-chip adj">alegre</span><span class="gram-chip ver">corre</span></div><span class="cover-cap">Sustantivo · Adjetivo · Verbo · Oración</span></div>\`;
         case 'mental': return \`<div class="cover cover-mental"><div class="mental-preview"><span class="mental-bolt">⚡</span><span class="mental-chip op">38 + 9</span><span class="mental-arrow">→</span><span class="mental-chip trick">48 − 1</span></div><span class="cover-cap">Trucos · Dobles · Series · Estimación</span></div>\`;
+        case 'ops-box': return \`<div class="cover cover-ops-box"><div class="mental-preview"><span class="mental-chip op">432 | 6</span><span class="mental-arrow">→</span><span class="mental-chip trick">72</span></div><span class="cover-cap">Columna · Préstamo · Caja española</span></div>\`;
+        case 'dictation': return \`<div class="cover cover-dictation"><div class="mental-preview"><span class="mental-chip">🔊</span><span class="mental-chip trick">🐢</span><span class="mental-chip op">brújula</span></div><span class="cover-cap">Audio lento · Huecos DUA · Autocorrección</span></div>\`;
+        case 'clock-measure': return \`<div class="cover cover-clock"><div class="mental-preview"><span class="mental-chip op">🕒 10:15</span><span class="mental-arrow">·</span><span class="mental-chip trick">km → m → cm</span></div><span class="cover-cap">Reloj · Duración · Escalera ×10</span></div>\`;
+        case 'fractions': return \`<div class="cover cover-fractions"><div class="mental-preview"><span class="mental-chip op">3/4</span><span class="mental-arrow">=</span><span class="mental-chip trick">0,75 · 75 %</span></div><span class="cover-cap">Barras · Decimales · Porcentajes</span></div>\`;
+        case 'geo-robot': return \`<div class="cover cover-geo"><div class="mental-preview"><span class="mental-chip">🤖</span><span class="mental-chip op">→ ↑</span><span class="mental-chip trick">⭐</span></div><span class="cover-cap">Robot · Simetría · Perímetros · Ángulos</span></div>\`;
         default: return \`<div class="cover cover-custom">\${esc((app.title || 'A').charAt(0).toUpperCase())}</div>\`;
       }
     }

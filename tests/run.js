@@ -55,7 +55,16 @@ async function runTests() {
     const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
     const standaloneText = fs.readFileSync(path.join(ROOT, 'build-standalone.js'), 'utf8');
 
-    assert.ok(core.BUILT_IN_APPS.length >= 12, 'Expected at least 12 built-in apps');
+    assert.ok(core.BUILT_IN_APPS.length >= 17, 'Expected at least 17 built-in apps');
+
+    const fullAulaApps = new Set([
+      'calculo-mental',
+      'operaciones-caja',
+      'dictados',
+      'reloj-medidas',
+      'fracciones-decimales',
+      'geometria-robot'
+    ]);
 
     for (const app of core.BUILT_IN_APPS) {
       const htmlPath = path.join(ROOT, 'public/apps', app.id, 'index.html');
@@ -70,14 +79,14 @@ async function runTests() {
         html.includes('data-aula-read'),
         `App ${app.id} missing data-aula-read for DUA TTS`
       );
-      if (app.id === 'taller-problemas' || app.id === 'clases-palabras' || app.id === 'calculo-mental') {
+      if (app.id === 'taller-problemas' || app.id === 'clases-palabras' || fullAulaApps.has(app.id)) {
         assert.ok(html.includes('Aula.begin('), `App ${app.id} missing Aula.begin(...)`);
         assert.ok(html.includes('Aula.attempt('), `App ${app.id} missing Aula.attempt(...)`);
       }
-      if (app.id === 'calculo-mental') {
-        assert.ok(html.includes('Aula.activate('), 'calculo-mental missing Aula.activate(...)');
-        assert.ok(html.includes('Aula.hint('), 'calculo-mental missing Aula.hint(...)');
-        assert.ok(html.includes('Aula.reveal('), 'calculo-mental missing Aula.reveal(...)');
+      if (fullAulaApps.has(app.id)) {
+        assert.ok(html.includes('Aula.activate('), `${app.id} missing Aula.activate(...)`);
+        assert.ok(html.includes('Aula.hint('), `${app.id} missing Aula.hint(...)`);
+        assert.ok(html.includes('Aula.reveal('), `${app.id} missing Aula.reveal(...)`);
       }
       assert.ok(
         swText.includes(`/apps/${app.id}/`),
@@ -124,8 +133,8 @@ async function runTests() {
     );
   }));
 
-  // 4. Stress-test procedural problem generator in taller-problemas (45 templates x 50 runs = 2,250 instances)
-  suites.push(test('Taller de problemas procedural generator + false options + distinct colors (45 templates × 50 runs = 2,250 problems)', () => {
+  // 4. Stress-test procedural problem generator in taller-problemas (48 templates x 50 runs = 2,400 instances)
+  suites.push(test('Taller de problemas procedural generator + false options + distinct colors (48 templates × 50 runs = 2,400 problems)', () => {
     const html = fs.readFileSync(path.join(ROOT, 'public/apps/taller-problemas/index.html'), 'utf8');
     // Distinct colors for Nivel inicial (blue) vs 3.º (green) vs 4.º (amber)
     assert.ok(html.includes('body[data-level="inicial"]'), 'Missing dedicated Nivel inicial color theme');
@@ -198,9 +207,9 @@ async function runTests() {
         assert.ok(distinctAnswers.size >= 3, `Template in ${lvl} should produce varied answers across runs`);
       }
     }
-    assert.strictEqual(totalTemplates, 45, 'Expected 45 problem templates');
-    assert.strictEqual(hardTemplates, 5, 'Expected 5 hard distractor templates');
-    assert.strictEqual(totalGenerated, 2250, 'Expected 2,250 verified generated problems');
+    assert.strictEqual(totalTemplates, 48, 'Expected 48 problem templates');
+    assert.strictEqual(hardTemplates, 8, 'Expected 8 hard distractor templates');
+    assert.strictEqual(totalGenerated, 2400, 'Expected 2,400 verified generated problems');
   }));
 
   // 4b. Stress-test procedural generator in calculo-mental (3 levels × 7 modes × 3 tiers × 30 runs = 1,890 challenges)
@@ -278,6 +287,127 @@ async function runTests() {
       }
     }
     assert.strictEqual(totalGenerated, 1890, 'Expected 1,890 verified mental-math challenges');
+  }));
+
+  // 4c. Stress-test procedural generators of the 5 new apps
+  function loadGenerator(appId, exportExpr) {
+    const html = fs.readFileSync(path.join(ROOT, 'public/apps', appId, 'index.html'), 'utf8');
+    const startMarker = '/* === GENERATOR_START === */';
+    const endMarker = '/* === GENERATOR_END === */';
+    const startIdx = html.indexOf(startMarker);
+    const endIdx = html.indexOf(endMarker);
+    assert.ok(startIdx > 0 && endIdx > startIdx, `Could not locate generator markers in ${appId}`);
+    return vm.runInNewContext(html.slice(startIdx + startMarker.length, endIdx) + '\n' + exportExpr);
+  }
+
+  suites.push(test('Operaciones y división en caja generator (3 levels × 6 modes × 30 runs = 540 challenges)', () => {
+    const gen = loadGenerator('operaciones-caja', '({ LEVELS, PRACTICE_MODES, generateChallenge });');
+    assert.deepStrictEqual(Object.values(gen.LEVELS).map(l => l.name), ['Fácil', 'Medio', 'Difícil']);
+    assert.strictEqual(gen.PRACTICE_MODES.length, 6);
+    let count = 0;
+    for (const lvl of Object.keys(gen.LEVELS)) {
+      for (const m of gen.PRACTICE_MODES) {
+        for (let i = 0; i < 30; i++) {
+          const c = gen.generateChallenge(lvl, m.key);
+          assert.ok(c && typeof c === 'object' && !JSON.stringify(c).includes('NaN'), `Invalid challenge in ${lvl}/${m.key}`);
+          count++;
+        }
+      }
+    }
+    assert.strictEqual(count, 540);
+  }));
+
+  suites.push(test('Taller de dictados con audio bank & grading engine (25 rules, 150 sentences)', () => {
+    const gen = loadGenerator('dictados', '({ LEVELS, RULE_SETS, getRulesForLevel, buildSpokenText, gradeDictation, generateSession });');
+    assert.deepStrictEqual(Object.values(gen.LEVELS).map(l => l.name), ['Fácil', 'Medio', 'Difícil']);
+    const allRules = [
+      ...gen.getRulesForLevel('facil'),
+      ...gen.getRulesForLevel('medio'),
+      ...gen.getRulesForLevel('dificil')
+    ];
+    assert.strictEqual(allRules.length, 25, 'Expected 25 dictation rule sets');
+    let totalSentences = 0;
+    for (const rule of allRules) {
+      assert.ok(rule.sentences.length >= 6, `Rule ${rule.id} should have at least 6 sentences`);
+      for (const item of rule.sentences) {
+        totalSentences++;
+        assert.strictEqual(item.chunks.join(' '), item.text, `Chunks mismatch in ${rule.id}`);
+        const spoken = gen.buildSpokenText(item.text, true);
+        assert.ok(typeof spoken === 'string' && spoken.length > 0);
+        const g = gen.gradeDictation(item.text, item.text, rule);
+        assert.strictEqual(g.status, 'perfect', `Self-grade failed on "${item.text}"`);
+      }
+    }
+    assert.strictEqual(totalSentences, 150);
+  }));
+
+  suites.push(test('Taller de reloj y medidas generator (3 levels × 6 modes × 30 runs = 540 challenges)', () => {
+    const gen = loadGenerator('reloj-medidas', '({ LEVELS, PRACTICE_MODES, generateChallenge });');
+    assert.deepStrictEqual(Object.values(gen.LEVELS).map(l => l.name), ['Fácil', 'Medio', 'Difícil']);
+    assert.strictEqual(gen.PRACTICE_MODES.length, 6);
+    let count = 0;
+    for (const lvl of Object.keys(gen.LEVELS)) {
+      for (const m of gen.PRACTICE_MODES) {
+        for (let i = 0; i < 30; i++) {
+          const c = gen.generateChallenge(lvl, m.key);
+          assert.ok(c && typeof c === 'object' && !JSON.stringify(c).includes('NaN'), `Invalid challenge in ${lvl}/${m.key}`);
+          count++;
+        }
+      }
+    }
+    assert.strictEqual(count, 540);
+  }));
+
+  suites.push(test('Fracciones, decimales y porcentajes generator (3 levels × 6 modes × 30 runs = 540 challenges)', () => {
+    const gen = loadGenerator('fracciones-decimales', '({ LEVELS, PRACTICE_MODES, generateChallenge });');
+    assert.deepStrictEqual(Object.values(gen.LEVELS).map(l => l.name), ['Fácil', 'Medio', 'Difícil']);
+    assert.strictEqual(gen.PRACTICE_MODES.length, 6);
+    let count = 0;
+    for (const lvl of Object.keys(gen.LEVELS)) {
+      for (const m of gen.PRACTICE_MODES) {
+        for (let i = 0; i < 30; i++) {
+          const c = gen.generateChallenge(lvl, m.key);
+          assert.ok(c && typeof c === 'object' && !JSON.stringify(c).includes('NaN'), `Invalid challenge in ${lvl}/${m.key}`);
+          count++;
+        }
+      }
+    }
+    assert.strictEqual(count, 540);
+  }));
+
+  suites.push(test('Geometría y el robot de las flechas generator (3 levels × 5 modes × 40 runs = 600 challenges)', () => {
+    const gen = loadGenerator('geometria-robot', '({ LEVELS, PRACTICE_MODES, generateChallenge, simulateRobotPath });');
+    assert.deepStrictEqual(Object.values(gen.LEVELS).map(l => l.name), ['Fácil', 'Medio', 'Difícil']);
+    assert.strictEqual(gen.PRACTICE_MODES.length, 5);
+    let count = 0;
+    for (const lvl of Object.keys(gen.LEVELS)) {
+      for (const m of gen.PRACTICE_MODES) {
+        for (let i = 0; i < 40; i++) {
+          const c = gen.generateChallenge(lvl, m.key);
+          assert.ok(c && typeof c === 'object' && !JSON.stringify(c).includes('NaN'), `Invalid challenge in ${lvl}/${m.key}`);
+          if (c.kind === 'robot-trace') {
+            const sim = gen.simulateRobotPath(c.size, c.start, c.arrows, c.obstacles || []);
+            assert.ok(sim.valid, `Robot path invalid in ${lvl}`);
+            assert.strictEqual(sim.end.r, c.target.r);
+            assert.strictEqual(sim.end.c, c.target.c);
+          }
+          count++;
+        }
+      }
+    }
+    assert.strictEqual(count, 600);
+  }));
+
+  suites.push(test('Upgraded ortografia (ll/y, -d/-z, SIGNS) and clases-palabras (tense, modality) datasets', () => {
+    const orthoData = fs.readFileSync(path.join(ROOT, 'public/apps/ortografia/data.js'), 'utf8');
+    const orthoCtx = vm.runInNewContext(orthoData + '\n({ LETTERS, SIGNS });');
+    assert.ok(orthoCtx.LETTERS.some(x => x.group === 'lly'), 'Missing ll/y items in ortografia');
+    assert.ok(orthoCtx.LETTERS.some(x => x.group === 'dz'), 'Missing -d/-z items in ortografia');
+    assert.ok(orthoCtx.SIGNS.length >= 16, 'Expected at least 16 SIGNS items in ortografia');
+
+    const clasesHtml = fs.readFileSync(path.join(ROOT, 'public/apps/clases-palabras/index.html'), 'utf8');
+    assert.ok(clasesHtml.includes('data-tab="tense"') && clasesHtml.includes('data-tab="modality"'),
+      'Missing tense/modality tabs in clases-palabras');
   }));
 
   // 5. Unit tests for core.mjs analytics, pagination & student report
@@ -366,7 +496,7 @@ async function runTests() {
   }));
 
   // 6. End-to-end HTTP integration test against server.js
-  suites.push(test('End-to-end HTTP test (12 apps, batch QR, events, paginated dashboard, student-report)', async () => {
+  suites.push(test('End-to-end HTTP test (17 apps, batch QR, events, paginated dashboard, student-report)', async () => {
     const port = 34000 + Math.floor(Math.random() * 10000);
     const tmpDb = path.join(os.tmpdir(), `mi-aula-test-${Date.now()}-${Math.random().toString(16).slice(2)}.json`);
     const base = `http://127.0.0.1:${port}`;

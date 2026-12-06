@@ -692,6 +692,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
           <button class="mode-btn" id="modeDirectBtn" type="button" aria-pressed="false">Modo directo</button>
         </div>
         <div class="toolbar-right">
+          <button class="tool-btn" id="onlyHardBtn" type="button" aria-pressed="false" hidden>🎯 Datos que sobran</button>
           <button class="tool-btn warn-pill" id="reviewMissedBtn" type="button" hidden>Repasar fallos (0)</button>
           <button class="tool-btn" id="openCustomBtn" type="button">✏️ Crear problema</button>
           <div class="score-pill">
@@ -1615,6 +1616,39 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
             hint1: `Solo pregunta por los balones: las ${shirts} camisetas, las ${rackets} raquetas y la hora sobran.`,
             hint2: `Resta ${a} − ${b} = ${ans}. Prueba: ${ans} + ${b} = ${a}.`
           };
+        },
+        () => {
+          const rows = randInt(4, 8);
+          const each = randInt(5, 9);
+          const ans = rows * each;
+          const watering = randInt(2, 5);
+          const buckets = randInt(6, 12);
+          return {
+            id: 'g3-reto-huerto-sobrantes',
+            hard: true,
+            topic: 'Reto · Datos que sobran (multiplicación)',
+            lines: [
+              `En el huerto escolar han plantado <strong>${rows} filas</strong> con <strong>${each} lechugas</strong> en cada fila.`,
+              `También hay ${buckets} regaderas azules y riegan ${watering} días a la semana.`
+            ],
+            question: '¿Cuántas lechugas han plantado en total?',
+            chips: [
+              { text: `${rows} filas de lechugas`, useful: true },
+              { text: `${each} lechugas por fila`, useful: true },
+              { text: `${buckets} regaderas azules`, useful: false },
+              { text: `Riegan ${watering} días`, useful: false }
+            ],
+            scheme: { type: 'mul', total: '¿Lechugas?', groups: rows, each: `${each} lech.` },
+            op: '×',
+            opOptions: [{ val: '+', sym: '+', desc: 'Sumar' }, { val: '−', sym: '−', desc: 'Restar' }, { val: '×', sym: '×', desc: 'Multiplicar' }],
+            steps: [{ label: 'Multiplicamos filas por lechugas de cada fila', expr: `${rows} × ${each} =`, ans }],
+            answer: ans,
+            starter: 'SOLUCIÓN: Han plantado en total ___',
+            unitCorrect: `${ans} lechugas`,
+            unitOptions: [`${ans} lechugas`, `${ans} regaderas`, `${ans} días`],
+            hint1: `Las ${buckets} regaderas y los ${watering} días de riego no sirven para contar las lechugas.`,
+            hint2: `Multiplica ${rows} × ${each} = ${ans}.`
+          };
         }
       ],
 
@@ -2181,6 +2215,80 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
             hint1: `La edad (${age} años) y la duración (${mins} minutos) no aportan nada para calcular el cambio.`,
             hint2: `Paso 1: ${n} × ${price} = ${cost} €. Paso 2: ${bill} − ${cost} = ${change} €.`
           };
+        },
+        () => {
+          const [total, d, q] = pickExactDiv(4, 9, 10, 24);
+          const tables = randInt(4, 9);
+          const magazines = randInt(18, 45);
+          return {
+            id: 'g4-reto-biblioteca-sobrantes',
+            hard: true,
+            topic: 'Reto · Datos que sobran (división)',
+            lines: [
+              `La biblioteca de Alhama recibe <strong>${total} cuentos nuevos</strong> y los reparte en partes iguales en <strong>${d} cajas</strong>.`,
+              `En la sala hay ${tables} mesas grandes y ${magazines} revistas antiguas.`
+            ],
+            question: '¿Cuántos cuentos nuevos van en cada caja?',
+            chips: [
+              { text: `${total} cuentos nuevos`, useful: true },
+              { text: `${d} cajas iguales`, useful: true },
+              { text: `${tables} mesas grandes`, useful: false },
+              { text: `${magazines} revistas antiguas`, useful: false }
+            ],
+            scheme: { type: 'div', total: `${total} cuentos`, groups: d, each: '¿Cada caja?' },
+            op: '÷',
+            opOptions: [{ val: '+', sym: '+', desc: 'Sumar' }, { val: '×', sym: '×', desc: 'Multiplicar' }, { val: '÷', sym: '÷', desc: 'Dividir' }],
+            steps: [{ label: `Repartimos ${total} cuentos entre ${d} cajas`, expr: `${total} ÷ ${d} =`, ans: q }],
+            answer: q,
+            starter: 'SOLUCIÓN: En cada caja van ___',
+            unitCorrect: `${q} cuentos`,
+            unitOptions: [`${q} cuentos`, `${q} revistas`, `${q} mesas`],
+            hint1: `Ni las ${tables} mesas ni las ${magazines} revistas antiguas intervienen en el reparto de los cuentos nuevos.`,
+            hint2: `Divide ${total} ÷ ${d} = ${q}. Prueba: ${q} × ${d} = ${total}.`
+          };
+        },
+        () => {
+          const buses = randInt(3, 5);
+          const seats = pickOne([28, 32, 36, 40, 45]);
+          const capacity = buses * seats;
+          const empty = randInt(6, 18);
+          const riders = capacity - empty;
+          const km = randInt(95, 130);
+          const guides = randInt(2, 4);
+          return {
+            id: 'g4-reto-excursion-sobrantes',
+            hard: true,
+            topic: 'Reto · Datos que sobran (2 pasos)',
+            lines: [
+              `Para la excursión a Zaragoza (${km} km) alquilan <strong>${buses} autobuses</strong> de <strong>${seats} plazas</strong> cada uno y les esperan ${guides} guías.`,
+              `Al salir quedan <strong>${empty} plazas vacías</strong> en total.`
+            ],
+            question: '¿Cuántas personas viajan en los autobuses?',
+            chips: [
+              { text: `${buses} autobuses`, useful: true },
+              { text: `${seats} plazas por autobús`, useful: true },
+              { text: `${empty} plazas vacías`, useful: true },
+              { text: `Distancia de ${km} km`, useful: false },
+              { text: `${guides} guías en Zaragoza`, useful: false }
+            ],
+            scheme: { type: 'two', stepA: `1.º Plazas totales: ${buses} × ${seats}`, stepB: `2.º Viajeros: plazas − ${empty}` },
+            op: '× y −',
+            opOptions: [
+              { val: '× y −', sym: '× y −', desc: 'Multiplicar y luego restar' },
+              { val: '× y +', sym: '× y +', desc: 'Multiplicar y luego sumar' },
+              { val: '+ y −', sym: '+ y −', desc: 'Sumar y luego restar' }
+            ],
+            steps: [
+              { label: 'Paso 1: ¿Cuántas plazas tienen en total?', expr: `${buses} × ${seats} =`, ans: capacity },
+              { label: 'Paso 2: Quitamos las plazas vacías', expr: `${capacity} − ${empty} =`, ans: riders }
+            ],
+            answer: riders,
+            starter: 'SOLUCIÓN: En los autobuses viajan ___',
+            unitCorrect: `${riders} personas`,
+            unitOptions: [`${riders} personas`, `${riders} kilómetros`, `${riders} autobuses`],
+            hint1: `Los ${km} km de viaje y los ${guides} guías no cambian el número de personas que van en los autobuses.`,
+            hint2: `Paso 1: ${buses} × ${seats} = ${capacity}. Paso 2: ${capacity} − ${empty} = ${riders}.`
+          };
         }
       ]
     };
@@ -2225,8 +2333,11 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
       return problem;
     }
 
-    function generateDeck(lvl) {
-      return shuffle(PROBLEM_GENERATORS[lvl]).map(fn => enrichChips(fn(), lvl));
+    function generateDeck(lvl, onlyHard = false) {
+      const built = shuffle(PROBLEM_GENERATORS[lvl]).map(fn => enrichChips(fn(), lvl));
+      if (!onlyHard) return built;
+      const hardOnly = built.filter(p => p.hard);
+      return hardOnly.length ? hardOnly : built;
     }
 
     const LEVEL_LABELS = {
@@ -2319,15 +2430,30 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
       } catch {}
     }
 
+    let onlyDistractors = false;
+
+    function updateHardBtn() {
+      const btn = $('onlyHardBtn');
+      if (!btn || !currentLevel) return;
+      const hasHard = currentLevel !== 'inicial';
+      btn.hidden = !hasHard;
+      if (!hasHard) onlyDistractors = false;
+      btn.setAttribute('aria-pressed', String(onlyDistractors));
+      btn.classList.toggle('warn-pill', onlyDistractors);
+      btn.textContent = onlyDistractors ? '🎯 Solo datos que sobran: Sí' : '🎯 Datos que sobran';
+    }
+
     function selectLevel(lvl) {
       currentLevel = lvl;
+      if (lvl === 'inicial') onlyDistractors = false;
       document.body.dataset.level = lvl;
       document.querySelectorAll('.level-btn').forEach(b => {
         b.setAttribute('aria-pressed', String(b.dataset.pick === lvl));
       });
       $('welcomeView').hidden = true;
       $('workView').hidden = false;
-      deck = generateDeck(lvl);
+      updateHardBtn();
+      deck = generateDeck(lvl, onlyDistractors);
       index = 0;
       totalShown = 1;
       solvedCount = 0;
@@ -2840,11 +2966,20 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
       index++;
       totalShown++;
       if (index >= deck.length) {
-        deck = generateDeck(currentLevel);
+        deck = generateDeck(currentLevel, onlyDistractors);
         index = 0;
       }
       loadProblem();
     }
+
+    $('onlyHardBtn').addEventListener('click', () => {
+      if (!currentLevel || currentLevel === 'inicial') return;
+      onlyDistractors = !onlyDistractors;
+      updateHardBtn();
+      deck = generateDeck(currentLevel, onlyDistractors);
+      index = 0;
+      loadProblem();
+    });
 
     document.querySelectorAll('.pick-card').forEach(btn => {
       btn.addEventListener('click', () => selectLevel(btn.dataset.level));

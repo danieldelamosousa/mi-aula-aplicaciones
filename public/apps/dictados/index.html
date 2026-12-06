@@ -1,0 +1,3945 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#183d6a">
+<title>Taller de dictados con audio · Lengua</title>
+<style>
+:root {
+  font-family: Arial, "Liberation Sans", system-ui, -apple-system, sans-serif;
+  color: #162e29;
+  background: #f2f7fe;
+  --ink: #162e29;
+  --muted: #475f5a;
+  --line: #d4e0dc;
+  --navy: #183d6a;
+  --accent: #1d5799;
+  --soft: #e6f0fc;
+  --glow: #9bc4f0;
+  --wash: #f2f7fe;
+  --white: #ffffff;
+  --good-bg: #e2f6ea;
+  --good-border: #8ad3a7;
+  --good: #14532d;
+  --almost-bg: #fff5db;
+  --almost-border: #e6b75c;
+  --almost: #7c4308;
+  --err-bg: #fdebec;
+  --err-border: #e5989e;
+  --err: #8f1d27;
+  --hint-bg: #ebf3fc;
+  --hint-border: #a6cbf2;
+  --hint: #1b4275;
+}
+body[data-level="facil"] {
+  --navy: #183d6a;
+  --accent: #1d5799;
+  --soft: #e6f0fc;
+  --glow: #9bc4f0;
+  --wash: #f2f7fe;
+}
+body[data-level="medio"] {
+  --navy: #14402c;
+  --accent: #176641;
+  --soft: #e4f6ec;
+  --glow: #9edbb9;
+  --wash: #f1fbf5;
+}
+body[data-level="dificil"] {
+  --navy: #5c310d;
+  --accent: #8c4810;
+  --soft: #fff0d9;
+  --glow: #f0bf77;
+  --wash: #fffaf0;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-width: 280px;
+  background: var(--wash);
+  color: var(--ink);
+  line-height: 1.6;
+  text-align: left;
+}
+button, input, textarea, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: default; opacity: .55; }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 3px solid #1d64c2;
+  outline-offset: 2px;
+}
+[hidden] { display: none !important; }
+
+/* Header */
+.top {
+  background: var(--navy);
+  color: #fff;
+}
+.top-inner {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 12px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 800;
+  font-size: 1.08rem;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  padding: 4px 6px;
+  border-radius: 10px;
+  text-align: left;
+}
+.brand-icon {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+  background: #ffd166;
+  color: #16332d;
+  display: grid;
+  place-items: center;
+  font-weight: 900;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+.level-pills {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.level-btn {
+  border: 1.5px solid rgba(255,255,255,.35);
+  background: rgba(255,255,255,.12);
+  color: #fff;
+  border-radius: 12px;
+  padding: 10px 16px;
+  min-height: 46px;
+  font-weight: 800;
+  font-size: .95rem;
+  transition: transform .12s ease, background .15s ease;
+}
+.level-btn:hover { background: rgba(255,255,255,.22); }
+.level-btn[data-pick="facil"][aria-pressed="true"] {
+  background: #cfe5ff;
+  border-color: #cfe5ff;
+  color: #133968;
+}
+.level-btn[data-pick="medio"][aria-pressed="true"] {
+  background: #c9f2d8;
+  border-color: #c9f2d8;
+  color: #12472b;
+}
+.level-btn[data-pick="dificil"][aria-pressed="true"] {
+  background: #ffe0ae;
+  border-color: #ffe0ae;
+  color: #5c310d;
+}
+
+.wrap {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 20px 18px 56px;
+}
+
+.card-shell {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  padding: clamp(20px, 3.8vw, 34px);
+  box-shadow: 0 10px 28px rgba(20,59,52,.07);
+}
+
+/* Welcome Screen */
+.welcome-head h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.65rem, 4vw, 2.3rem);
+  letter-spacing: -.02em;
+  line-height: 1.2;
+}
+.welcome-lead {
+  margin: 0 0 24px;
+  color: var(--muted);
+  font-size: 1.03rem;
+  max-width: 72ch;
+}
+.section-label {
+  font-size: .84rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  color: var(--muted);
+  margin: 0 0 10px;
+}
+
+/* Level picker cards */
+.level-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 26px;
+}
+.pick-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+  padding: 18px;
+  border-radius: 16px;
+  border: 2.5px solid #a9cdf2;
+  background: #eef5ff;
+  color: #164173;
+  min-height: 138px;
+  transition: transform .14s ease, box-shadow .14s ease, border-color .14s ease;
+}
+.pick-card[data-level="medio"] {
+  border-color: #9ad8b3;
+  background: #edf9f1;
+  color: #145032;
+}
+.pick-card[data-level="dificil"] {
+  border-color: #ecc07d;
+  background: #fff6e6;
+  color: #6b380f;
+}
+.pick-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(20,59,52,.09);
+}
+.pick-card[aria-pressed="true"] {
+  border-width: 3px;
+  box-shadow: 0 0 0 4px rgba(29,87,153,.14);
+}
+.pick-card[data-level="medio"][aria-pressed="true"] {
+  box-shadow: 0 0 0 4px rgba(23,102,65,.15);
+}
+.pick-card[data-level="dificil"][aria-pressed="true"] {
+  box-shadow: 0 0 0 4px rgba(140,72,16,.16);
+}
+.pick-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+}
+.pick-title {
+  font-size: 1.2rem;
+  font-weight: 900;
+}
+.pick-tag {
+  font-size: .78rem;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.78);
+}
+.pick-desc {
+  font-size: .92rem;
+  line-height: 1.45;
+  opacity: .92;
+}
+
+/* Rule picker */
+.rule-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+  margin-bottom: 26px;
+}
+.rule-card {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  text-align: left;
+  padding: 13px 14px;
+  border-radius: 14px;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  transition: border-color .14s ease, background .14s ease, transform .12s ease;
+}
+.rule-card:hover {
+  border-color: var(--glow);
+  background: var(--wash);
+}
+.rule-card[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--soft);
+  box-shadow: 0 0 0 3px rgba(29,87,153,.11);
+}
+.rule-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.rule-badge {
+  font-size: .78rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--accent);
+  border: 1px solid var(--glow);
+}
+.rule-card[aria-pressed="true"] .rule-badge {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+.rule-title {
+  font-weight: 800;
+  font-size: .96rem;
+  line-height: 1.3;
+}
+.rule-mini {
+  font-size: .84rem;
+  color: var(--muted);
+  line-height: 1.38;
+}
+
+/* Setup row */
+.setup-grid {
+  display: grid;
+  grid-template-columns: 1.4fr .8fr;
+  gap: 18px;
+  margin-bottom: 24px;
+  align-items: start;
+}
+.setup-box {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 15px 16px;
+}
+.seg-group {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.seg-btn {
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 10px 14px;
+  min-height: 44px;
+  font-weight: 700;
+  font-size: .92rem;
+  text-align: left;
+  transition: border-color .14s ease, background .14s ease;
+}
+.seg-btn:hover {
+  border-color: var(--glow);
+}
+.seg-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.mode-explain {
+  margin: 10px 0 0;
+  font-size: .9rem;
+  color: var(--muted);
+}
+
+.start-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+}
+.start-meta {
+  font-size: .94rem;
+  color: var(--muted);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 48px;
+  padding: 11px 20px;
+  border-radius: 14px;
+  border: 2px solid transparent;
+  font-weight: 800;
+  font-size: .98rem;
+  transition: transform .12s ease, background .15s ease, border-color .15s ease;
+}
+.btn:hover:not(:disabled) { transform: translateY(-1px); }
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+.btn-primary:hover:not(:disabled) { filter: brightness(1.07); }
+.btn-soft {
+  background: var(--soft);
+  color: var(--navy);
+  border-color: var(--glow);
+}
+.btn-soft:hover:not(:disabled) { background: #fff; }
+.btn-outline {
+  background: #fff;
+  color: var(--ink);
+  border-color: var(--line);
+}
+.btn-outline:hover:not(:disabled) {
+  border-color: var(--accent);
+  background: var(--wash);
+}
+.btn-good {
+  background: #176641;
+  color: #fff;
+}
+.btn-good:hover:not(:disabled) { filter: brightness(1.08); }
+
+/* Practice Screen */
+.status-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+}
+.status-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--navy);
+  font-weight: 800;
+  font-size: .88rem;
+  border: 1px solid var(--glow);
+}
+.pill-muted {
+  background: #f5f7f6;
+  color: var(--muted);
+  border-color: var(--line);
+}
+.live-modes {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.mini-mode-btn {
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 6px 11px;
+  min-height: 36px;
+  font-weight: 700;
+  font-size: .84rem;
+}
+.mini-mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.progress-track {
+  height: 10px;
+  background: #e6eeec;
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 18px;
+}
+.progress-fill {
+  height: 100%;
+  background: var(--accent);
+  width: 0%;
+  transition: width .25s ease;
+}
+
+.rule-banner {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-left: 5px solid var(--accent);
+  border-radius: 14px;
+  padding: 12px 16px;
+  margin-bottom: 18px;
+}
+.rule-banner-title {
+  font-weight: 800;
+  font-size: 1.05rem;
+  margin: 0 0 2px;
+  color: var(--navy);
+}
+.rule-banner-sub {
+  margin: 0;
+  font-size: .92rem;
+  color: var(--muted);
+}
+
+/* Audio Console */
+.audio-panel {
+  background: var(--soft);
+  border: 1.5px solid var(--glow);
+  border-radius: 18px;
+  padding: 16px 18px;
+  margin-bottom: 20px;
+}
+.audio-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.audio-btn {
+  min-height: 48px;
+  padding: 10px 18px;
+  border-radius: 13px;
+  border: 2px solid var(--accent);
+  background: var(--accent);
+  color: #fff;
+  font-weight: 800;
+  font-size: 1rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.audio-btn.slow {
+  background: #fff;
+  color: var(--navy);
+  border-color: var(--accent);
+}
+.audio-btn.stop {
+  background: #fff;
+  color: var(--err);
+  border-color: var(--err-border);
+}
+.audio-btn.speaking {
+  box-shadow: 0 0 0 4px rgba(29,87,153,.22);
+}
+.audio-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(20,59,52,.12);
+}
+.check-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 700;
+  font-size: .94rem;
+  color: var(--navy);
+  cursor: pointer;
+}
+.check-label input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+  cursor: pointer;
+}
+.audio-status {
+  font-size: .88rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* Fallback notice */
+.fallback-box {
+  margin-top: 12px;
+  background: #fff;
+  border: 1.5px solid var(--almost-border);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.fallback-text {
+  font-size: .92rem;
+  color: var(--almost);
+  margin: 0;
+  max-width: 58ch;
+}
+.flash-card {
+  margin-top: 12px;
+  background: #fff;
+  border: 2px dashed var(--accent);
+  border-radius: 14px;
+  padding: 16px 18px;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--navy);
+}
+.flash-timer {
+  display: block;
+  margin-top: 6px;
+  font-size: .84rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* Workspace modes */
+.work-area {
+  margin-bottom: 16px;
+}
+
+/* Huecos mode */
+.huecos-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.huecos-sentence {
+  background: #fcfefd;
+  border: 2px solid var(--line);
+  border-radius: 16px;
+  padding: 20px 22px;
+  font-size: 1.24rem;
+  line-height: 2.15;
+  letter-spacing: .01em;
+}
+.blank-wrap {
+  display: inline-flex;
+  align-items: center;
+  vertical-align: baseline;
+  margin: 0 2px;
+}
+.blank-input {
+  border: 2.5px solid var(--accent);
+  background: var(--wash);
+  color: var(--ink);
+  border-radius: 10px;
+  padding: 4px 10px;
+  font-size: 1.15rem;
+  font-weight: 800;
+  line-height: 1.3;
+  min-width: 82px;
+  max-width: 240px;
+  transition: border-color .15s ease, background .15s ease;
+}
+.blank-input:focus {
+  background: #fff;
+  box-shadow: 0 0 0 3px rgba(29,87,153,.18);
+}
+.blank-input.state-exact {
+  border-color: var(--good);
+  background: var(--good-bg);
+  color: var(--good);
+}
+.blank-input.state-almost {
+  border-color: var(--almost-border);
+  background: var(--almost-bg);
+  color: var(--almost);
+}
+.blank-input.state-error {
+  border-color: var(--err);
+  background: var(--err-bg);
+  color: var(--err);
+}
+
+.word-bank {
+  margin-top: 14px;
+  background: var(--wash);
+  border: 1.5px solid var(--line);
+  border-radius: 14px;
+  padding: 13px 15px;
+}
+.word-bank-label {
+  font-size: .84rem;
+  font-weight: 800;
+  color: var(--muted);
+  margin: 0 0 9px;
+}
+.bank-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.bank-chip {
+  border: 2px solid var(--glow);
+  background: #fff;
+  color: var(--navy);
+  border-radius: 11px;
+  padding: 8px 14px;
+  min-height: 42px;
+  font-weight: 800;
+  font-size: 1rem;
+  transition: transform .1s ease, background .12s ease;
+}
+.bank-chip:hover {
+  background: var(--soft);
+  transform: translateY(-1px);
+}
+.bank-chip.used {
+  opacity: .55;
+  border-style: dashed;
+}
+
+/* Guiado mode */
+.guided-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.guided-meta {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.chunk-btns {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.chunk-btn {
+  border: 1.5px solid var(--glow);
+  background: #fff;
+  color: var(--navy);
+  border-radius: 10px;
+  padding: 7px 12px;
+  min-height: 38px;
+  font-weight: 800;
+  font-size: .88rem;
+}
+.chunk-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* Textarea */
+.dict-textarea {
+  width: 100%;
+  min-height: 116px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.2rem;
+  line-height: 1.65;
+  resize: vertical;
+  transition: border-color .15s ease;
+}
+.dict-textarea:focus {
+  border-color: var(--accent);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(29,87,153,.14);
+}
+.dict-textarea.state-exact { border-color: var(--good); background: #f6fcf8; }
+.dict-textarea.state-almost { border-color: var(--almost-border); background: #fffdf5; }
+.dict-textarea.state-error { border-color: var(--err-border); background: #fffafa; }
+
+/* Quick-insert character bar */
+.char-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 11px 13px;
+  background: #f6f8f7;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  margin-bottom: 18px;
+}
+.char-label {
+  font-size: .82rem;
+  font-weight: 800;
+  color: var(--muted);
+  margin-right: 4px;
+}
+.char-btn {
+  min-width: 40px;
+  min-height: 40px;
+  padding: 4px 10px;
+  border-radius: 10px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 1.05rem;
+}
+.char-btn:hover {
+  border-color: var(--accent);
+  background: var(--soft);
+}
+.char-btn.shift-btn {
+  font-size: .84rem;
+  padding: 4px 10px;
+  margin-left: 4px;
+}
+.char-btn.shift-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+/* Action buttons */
+.action-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+/* Hint box */
+.hint-box {
+  background: var(--hint-bg);
+  border: 1.5px solid var(--hint-border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-bottom: 16px;
+  color: var(--hint);
+}
+.hint-title {
+  margin: 0 0 6px;
+  font-weight: 800;
+  font-size: .95rem;
+}
+.hint-list {
+  margin: 0;
+  padding-left: 20px;
+  font-size: .96rem;
+}
+.hint-list li + li { margin-top: 5px; }
+
+/* Feedback & Visual Diff */
+.feedback-panel {
+  border-radius: 16px;
+  border: 2px solid var(--line);
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+.feedback-panel.tone-perfect {
+  background: var(--good-bg);
+  border-color: var(--good-border);
+}
+.feedback-panel.tone-almost {
+  background: var(--almost-bg);
+  border-color: var(--almost-border);
+}
+.feedback-panel.tone-error {
+  background: var(--err-bg);
+  border-color: var(--err-border);
+}
+.feedback-panel.tone-info {
+  background: var(--hint-bg);
+  border-color: var(--hint-border);
+}
+.feedback-head {
+  margin: 0 0 8px;
+  font-size: 1.08rem;
+  font-weight: 900;
+}
+.tone-perfect .feedback-head { color: var(--good); }
+.tone-almost .feedback-head { color: var(--almost); }
+.tone-error .feedback-head { color: var(--err); }
+.tone-info .feedback-head { color: var(--hint); }
+
+.diff-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0;
+}
+.diff-tok {
+  display: inline-flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px 11px;
+  border-radius: 11px;
+  border: 1.5px solid transparent;
+  background: #fff;
+}
+.diff-tok.exact {
+  border-color: var(--good-border);
+  color: var(--good);
+}
+.diff-tok.almost {
+  border-color: var(--almost-border);
+  background: #fffdf5;
+  color: var(--almost);
+}
+.diff-tok.error, .diff-tok.missing, .diff-tok.extra {
+  border-color: var(--err-border);
+  background: #fffafa;
+  color: var(--err);
+}
+.diff-word {
+  font-weight: 800;
+  font-size: 1.04rem;
+}
+.diff-note {
+  font-size: .78rem;
+  font-weight: 700;
+  opacity: .92;
+}
+
+.rule-explain-box {
+  margin-top: 12px;
+  background: rgba(255,255,255,.82);
+  border: 1px solid rgba(20,59,52,.14);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: .95rem;
+}
+.solution-reveal {
+  margin-top: 10px;
+  background: #fff;
+  border: 1.5px solid var(--glow);
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-size: 1.12rem;
+  line-height: 1.65;
+}
+.target-mark {
+  background: var(--soft);
+  color: var(--navy);
+  padding: 1px 6px;
+  border-radius: 7px;
+  font-weight: 900;
+  border-bottom: 2px solid var(--accent);
+}
+
+/* Summary Screen */
+.summary-head h2 {
+  margin: 0 0 6px;
+  font-size: clamp(1.5rem, 3.5vw, 2rem);
+}
+.summary-sub {
+  margin: 0 0 20px;
+  color: var(--muted);
+  font-size: 1rem;
+}
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 22px;
+}
+.stat-card {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 14px 16px;
+}
+.stat-label {
+  font-size: .8rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--muted);
+}
+.stat-val {
+  font-size: 1.65rem;
+  font-weight: 900;
+  color: var(--navy);
+  margin-top: 4px;
+}
+.summary-list {
+  list-style: none;
+  margin: 0 0 22px;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.summary-item {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 13px 15px;
+  background: #fff;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.summary-sentence {
+  font-weight: 700;
+  font-size: 1.02rem;
+  margin: 0 0 3px;
+}
+.summary-rule {
+  font-size: .86rem;
+  color: var(--muted);
+  margin: 0;
+}
+.badge-ok {
+  background: var(--good-bg);
+  color: var(--good);
+  border: 1px solid var(--good-border);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 800;
+}
+.badge-review {
+  background: var(--almost-bg);
+  color: var(--almost);
+  border: 1px solid var(--almost-border);
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: .82rem;
+  font-weight: 800;
+}
+
+@media (max-width: 820px) {
+  .level-cards { grid-template-columns: 1fr; }
+  .setup-grid { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+</style>
+</head>
+<body data-level="facil">
+  <header class="top">
+    <div class="top-inner">
+      <button type="button" class="brand" id="homeBrandBtn" title="Volver al inicio del taller">
+        <span class="brand-icon" aria-hidden="true">✎</span>
+        <span>Taller de dictados con audio</span>
+      </button>
+      <nav class="level-pills" aria-label="Elegir nivel">
+        <button type="button" class="level-btn" data-pick="facil" aria-pressed="true">Fácil</button>
+        <button type="button" class="level-btn" data-pick="medio" aria-pressed="false">Medio</button>
+        <button type="button" class="level-btn" data-pick="dificil" aria-pressed="false">Difícil</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- WELCOME / SETUP SCREEN -->
+    <section id="welcomeScreen" class="card-shell">
+      <div class="welcome-head" data-aula-read>
+        <h1>Taller de dictados con audio</h1>
+        <p class="welcome-lead">
+          Escucha cada frase a tu ritmo, escribe con calma y comprueba palabra por palabra.
+          Puedes repetir el audio tantas veces como necesites, escucharlo más despacio o elegir cómo escribir.
+        </p>
+      </div>
+
+      <p class="section-label">1. Elige el nivel</p>
+      <div class="level-cards" role="group" aria-label="Niveles de dictado">
+        <button type="button" class="pick-card" data-level="facil" aria-pressed="true">
+          <span class="pick-head">
+            <span class="pick-title">Fácil</span>
+            <span class="pick-tag">6 reglas</span>
+          </span>
+          <span class="pick-desc">Frases cortas y concretas del día a día. Empieza con huecos y banco de palabras opcional.</span>
+        </button>
+        <button type="button" class="pick-card" data-level="medio" aria-pressed="false">
+          <span class="pick-head">
+            <span class="pick-title">Medio</span>
+            <span class="pick-tag">9 reglas</span>
+          </span>
+          <span class="pick-desc">Agudas, verbos en -aba, g/j, ll/y, -illo/-illa, r tras n/l/s, -d/-z, comas y dos puntos.</span>
+        </button>
+        <button type="button" class="pick-card" data-level="dificil" aria-pressed="false">
+          <span class="pick-head">
+            <span class="pick-title">Difícil</span>
+            <span class="pick-tag">10 reglas</span>
+          </span>
+          <span class="pick-desc">Llanas, esdrújulas, hiatos, -bir, -ger/-gir, -aje, h entre vocales, haber/hacer, -avo/-evo/-ivo y raya.</span>
+        </button>
+      </div>
+
+      <p class="section-label">2. Elige qué regla practicar</p>
+      <div id="ruleGrid" class="rule-grid" role="group" aria-label="Reglas de ortografía"></div>
+
+      <div class="setup-grid">
+        <div class="setup-box">
+          <p class="section-label">3. Modo de práctica</p>
+          <div class="seg-group" id="setupModeGroup" role="group" aria-label="Modo de escritura">
+            <button type="button" class="seg-btn" data-mode="huecos" aria-pressed="true">Completar huecos</button>
+            <button type="button" class="seg-btn" data-mode="guiado" aria-pressed="false">Dictado guiado</button>
+            <button type="button" class="seg-btn" data-mode="completo" aria-pressed="false">Dictado completo</button>
+          </div>
+          <p id="setupModeExplain" class="mode-explain"></p>
+        </div>
+
+        <div class="setup-box">
+          <p class="section-label">4. Número de frases</p>
+          <div class="seg-group" id="setupCountGroup" role="group" aria-label="Cantidad de frases">
+            <button type="button" class="seg-btn" data-count="4" aria-pressed="false">4 frases</button>
+            <button type="button" class="seg-btn" data-count="6" aria-pressed="true">6 frases</button>
+            <button type="button" class="seg-btn" data-count="8" aria-pressed="false">8 frases</button>
+          </div>
+          <p class="mode-explain">Sin reloj ni cuenta atrás: trabaja a tu ritmo.</p>
+        </div>
+      </div>
+
+      <div class="start-bar">
+        <div id="startMeta" class="start-meta"></div>
+        <button type="button" id="startBtn" class="btn btn-primary">Empezar dictado →</button>
+      </div>
+    </section>
+
+    <!-- PRACTICE SCREEN -->
+    <section id="practiceScreen" class="card-shell" hidden>
+      <div class="status-strip">
+        <div class="status-left">
+          <span id="progressPill" class="pill">Frase 1 de 6</span>
+          <span id="scorePill" class="pill pill-muted">Aciertos: 0</span>
+        </div>
+        <div class="live-modes" id="liveModeGroup" role="group" aria-label="Cambiar modo de práctica">
+          <button type="button" class="mini-mode-btn" data-mode="huecos" aria-pressed="false">Huecos</button>
+          <button type="button" class="mini-mode-btn" data-mode="guiado" aria-pressed="false">Guiado</button>
+          <button type="button" class="mini-mode-btn" data-mode="completo" aria-pressed="false">Completo</button>
+        </div>
+      </div>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+
+      <div class="rule-banner" data-aula-read>
+        <p id="activeRuleTitle" class="rule-banner-title"></p>
+        <p id="activeRuleHint" class="rule-banner-sub"></p>
+      </div>
+
+      <!-- AUDIO CONSOLE -->
+      <div class="audio-panel">
+        <div class="audio-controls">
+          <button type="button" id="listenNormalBtn" class="audio-btn">🔊 Escuchar</button>
+          <button type="button" id="listenSlowBtn" class="audio-btn slow">🐢 Más despacio</button>
+          <button type="button" id="stopAudioBtn" class="audio-btn stop" hidden>⏹ Parar</button>
+        </div>
+        <div class="audio-options">
+          <label class="check-label">
+            <input type="checkbox" id="speakPunctCheck">
+            <span>Decir los signos («coma», «punto», «dos puntos», «raya»)</span>
+          </label>
+          <span id="audioStatus" class="audio-status" role="status" aria-live="polite">
+            Pulsa «Escuchar» tantas veces como necesites.
+          </span>
+        </div>
+
+        <div id="audioFallbackBox" class="fallback-box" hidden>
+          <p class="fallback-text">
+            La voz no está disponible en este navegador. Usa el modo visual: mira la frase unos segundos y escríbela después.
+          </p>
+          <button type="button" id="flashSentenceBtn" class="btn btn-soft">👁 Ver frase (5 s)</button>
+        </div>
+        <div id="flashCard" class="flash-card" hidden>
+          <div id="flashText"></div>
+          <span id="flashCountdown" class="flash-timer"></span>
+        </div>
+      </div>
+
+      <!-- WORKSPACE: HUECOS -->
+      <div id="huecosArea" class="work-area" hidden>
+        <div class="huecos-toolbar">
+          <label class="check-label">
+            <input type="checkbox" id="wordBankCheck" checked>
+            <span>Mostrar banco de palabras</span>
+          </label>
+          <span id="huecosCue" class="pill pill-muted"></span>
+        </div>
+        <div id="huecosSentence" class="huecos-sentence"></div>
+        <div id="wordBankBox" class="word-bank">
+          <p class="word-bank-label">Toca una palabra para colocarla en el hueco activo (o escríbela con el teclado):</p>
+          <div id="wordBankChips" class="bank-chips"></div>
+        </div>
+      </div>
+
+      <!-- WORKSPACE: GUIADO -->
+      <div id="guiadoArea" class="work-area" hidden>
+        <div class="guided-bar">
+          <div class="guided-meta">
+            <span id="guidedWordCount" class="pill"></span>
+            <span id="guidedPunctGuide" class="pill pill-muted"></span>
+          </div>
+          <div id="guidedChunks" class="chunk-btns" aria-label="Escuchar por partes"></div>
+        </div>
+        <label class="section-label" for="guiadoInput">Escribe la frase completa</label>
+        <textarea id="guiadoInput" class="dict-textarea" rows="3" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Escucha parte a parte y escribe aquí la frase..."></textarea>
+      </div>
+
+      <!-- WORKSPACE: COMPLETO -->
+      <div id="completoArea" class="work-area" hidden>
+        <label class="section-label" for="completoInput">Escribe el dictado</label>
+        <textarea id="completoInput" class="dict-textarea" rows="3" spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off" placeholder="Escucha la frase y escríbela aquí..."></textarea>
+      </div>
+
+      <!-- QUICK-INSERT ACCENTS & PUNCTUATION BAR -->
+      <div class="char-bar" id="charBar" role="group" aria-label="Insertar tildes y signos de puntuación">
+        <span class="char-label">Insertar:</span>
+        <button type="button" class="char-btn" data-char="á" data-upper="Á">á</button>
+        <button type="button" class="char-btn" data-char="é" data-upper="É">é</button>
+        <button type="button" class="char-btn" data-char="í" data-upper="Í">í</button>
+        <button type="button" class="char-btn" data-char="ó" data-upper="Ó">ó</button>
+        <button type="button" class="char-btn" data-char="ú" data-upper="Ú">ú</button>
+        <button type="button" class="char-btn" data-char="ü" data-upper="Ü">ü</button>
+        <button type="button" class="char-btn" data-char="ñ" data-upper="Ñ">ñ</button>
+        <button type="button" class="char-btn" data-char="¿">¿</button>
+        <button type="button" class="char-btn" data-char="?">?</button>
+        <button type="button" class="char-btn" data-char="¡">¡</button>
+        <button type="button" class="char-btn" data-char="!">!</button>
+        <button type="button" class="char-btn" data-char=",">,</button>
+        <button type="button" class="char-btn" data-char=":">:</button>
+        <button type="button" class="char-btn" data-char="—">—</button>
+        <button type="button" class="char-btn shift-btn" id="shiftCharsBtn" aria-pressed="false" title="Cambiar vocales con tilde a mayúsculas">⇧ Mayús</button>
+      </div>
+
+      <!-- ACTION ROW -->
+      <div class="action-row">
+        <button type="button" id="checkBtn" class="btn btn-primary">Comprobar</button>
+        <button type="button" id="hintBtn" class="btn btn-soft">💡 Una pista</button>
+        <button type="button" id="revealBtn" class="btn btn-outline">👁 Ver solución</button>
+        <button type="button" id="nextBtn" class="btn btn-good" hidden>Siguiente frase →</button>
+      </div>
+
+      <!-- STEP-BY-STEP HINT BOX -->
+      <div id="hintBox" class="hint-box" hidden>
+        <p class="hint-title">Pistas paso a paso</p>
+        <ul id="hintList" class="hint-list"></ul>
+      </div>
+
+      <!-- FEEDBACK & VISUAL DIFF -->
+      <div id="feedbackPanel" class="feedback-panel" hidden>
+        <p id="feedbackHead" class="feedback-head"></p>
+        <div id="diffStrip" class="diff-strip"></div>
+        <div id="solutionReveal" class="solution-reveal" hidden></div>
+        <div id="ruleExplainBox" class="rule-explain-box" hidden></div>
+      </div>
+    </section>
+
+    <!-- SUMMARY SCREEN -->
+    <section id="summaryScreen" class="card-shell" hidden>
+      <div class="summary-head" data-aula-read>
+        <h2 id="summaryTitle">¡Dictado completado!</h2>
+        <p id="summarySub" class="summary-sub"></p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Acertadas</div>
+          <div id="sumCorrect" class="stat-val">0 / 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">A la primera</div>
+          <div id="sumFirstTry" class="stat-val">0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Precisión</div>
+          <div id="sumAccuracy" class="stat-val">0%</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Para repasar</div>
+          <div id="sumMissed" class="stat-val">0</div>
+        </div>
+      </div>
+
+      <p class="section-label">Frases de esta ronda</p>
+      <ul id="summaryList" class="summary-list"></ul>
+
+      <div class="action-row">
+        <button type="button" id="reviewMissedBtn" class="btn btn-primary" hidden>Repasar fallos</button>
+        <button type="button" id="repeatRoundBtn" class="btn btn-soft">Hacer otra ronda</button>
+        <button type="button" id="backSetupBtn" class="btn btn-outline">Cambiar regla o nivel</button>
+      </div>
+    </section>
+  </main>
+
+  <script src="/registro.js"></script>
+  <script>
+  /* === GENERATOR_START === */
+  const LEVELS = {
+    facil: {
+      id: 'facil',
+      name: 'Fácil',
+      defaultMode: 'huecos',
+      defaultCount: 6,
+      tagline: 'Frases cortas y concretas del día a día.'
+    },
+    medio: {
+      id: 'medio',
+      name: 'Medio',
+      defaultMode: 'guiado',
+      defaultCount: 6,
+      tagline: '9 reglas esenciales de ortografía y puntuación.'
+    },
+    dificil: {
+      id: 'dificil',
+      name: 'Difícil',
+      defaultMode: 'completo',
+      defaultCount: 6,
+      tagline: '10 reglas avanzadas de acentuación, verbos y diálogos.'
+    }
+  };
+
+  const RULE_SETS = [
+    // ================= FÁCIL (6 reglas x 6 frases = 36 frases) =================
+    {
+      id: 'facil_bv',
+      level: 'facil',
+      badge: 'b / v',
+      title: 'Palabras con B y V',
+      punctuationRule: false,
+      shortRule: 'Fíjate bien en las palabras cotidianas que llevan b o v (vaso, nube, abuelo, biblioteca, verde).',
+      sentences: [
+        {
+          id: 'facil_bv_1',
+          text: 'Vera bebe agua en un vaso verde.',
+          targets: ['bebe', 'vaso', 'verde'],
+          chunks: ['Vera bebe agua', 'en un vaso verde.']
+        },
+        {
+          id: 'facil_bv_2',
+          text: 'El abuelo de Hugo ve una nube blanca.',
+          targets: ['abuelo', 'nube', 'blanca'],
+          chunks: ['El abuelo de Hugo', 've una nube blanca.']
+        },
+        {
+          id: 'facil_bv_3',
+          text: 'Nora busca un libro bonito en la biblioteca.',
+          targets: ['busca', 'bonito', 'biblioteca'],
+          chunks: ['Nora busca un libro bonito', 'en la biblioteca.']
+        },
+        {
+          id: 'facil_bv_4',
+          text: 'El viento mueve las velas del barco.',
+          targets: ['viento', 'velas', 'barco'],
+          chunks: ['El viento mueve', 'las velas del barco.']
+        },
+        {
+          id: 'facil_bv_5',
+          text: 'En el patio bota el balón nuevo.',
+          targets: ['bota', 'balón', 'nuevo'],
+          chunks: ['En el patio', 'bota el balón nuevo.']
+        },
+        {
+          id: 'facil_bv_6',
+          text: 'La vaca vive cerca del bosque.',
+          targets: ['vaca', 'vive', 'bosque'],
+          chunks: ['La vaca vive', 'cerca del bosque.']
+        }
+      ]
+    },
+    {
+      id: 'facil_gj',
+      level: 'facil',
+      badge: 'g / j',
+      title: 'Palabras con G y J',
+      punctuationRule: false,
+      shortRule: 'Distingue el sonido suave de g (gato, gorra, agua) y el sonido fuerte de j (caja, rojo, hoja).',
+      sentences: [
+        {
+          id: 'facil_gj_1',
+          text: 'El gato juega con una caja roja.',
+          targets: ['gato', 'juega', 'caja'],
+          chunks: ['El gato juega', 'con una caja roja.']
+        },
+        {
+          id: 'facil_gj_2',
+          text: 'Hugo guarda su gorra en el cajón.',
+          targets: ['guarda', 'gorra', 'cajón'],
+          chunks: ['Hugo guarda su gorra', 'en el cajón.']
+        },
+        {
+          id: 'facil_gj_3',
+          text: 'En el jardín canta un pájaro pequeño.',
+          targets: ['jardín', 'pájaro'],
+          chunks: ['En el jardín', 'canta un pájaro pequeño.']
+        },
+        {
+          id: 'facil_gj_4',
+          text: 'Nora dibuja una hoja con goma y lápiz.',
+          targets: ['dibuja', 'hoja', 'goma'],
+          chunks: ['Nora dibuja una hoja', 'con goma y lápiz.']
+        },
+        {
+          id: 'facil_gj_5',
+          text: 'Vera riega las flores con agua fresca.',
+          targets: ['riega', 'agua'],
+          chunks: ['Vera riega las flores', 'con agua fresca.']
+        },
+        {
+          id: 'facil_gj_6',
+          text: 'Mi abuelo trae un jugo de naranja.',
+          targets: ['jugo', 'naranja'],
+          chunks: ['Mi abuelo trae', 'un jugo de naranja.']
+        }
+      ]
+    },
+    {
+      id: 'facil_rrr',
+      level: 'facil',
+      badge: 'r / rr',
+      title: 'R suave y RR fuerte',
+      punctuationRule: false,
+      shortRule: 'Entre vocales, el sonido fuerte se escribe con doble r (rr: perro, carro) y el suave con una sola r (pera, oro).',
+      sentences: [
+        {
+          id: 'facil_rrr_1',
+          text: 'El perro corre por el patio de tierra.',
+          targets: ['perro', 'corre', 'tierra'],
+          chunks: ['El perro corre', 'por el patio de tierra.']
+        },
+        {
+          id: 'facil_rrr_2',
+          text: 'Vera come una pera rica en el recreo.',
+          targets: ['pera', 'rica', 'recreo'],
+          chunks: ['Vera come una pera rica', 'en el recreo.']
+        },
+        {
+          id: 'facil_rrr_3',
+          text: 'El carro rojo sube hasta la torre.',
+          targets: ['carro', 'rojo', 'torre'],
+          chunks: ['El carro rojo', 'sube hasta la torre.']
+        },
+        {
+          id: 'facil_rrr_4',
+          text: 'Nora mira una mariposa rosa en el huerto.',
+          targets: ['mira', 'mariposa', 'rosa'],
+          chunks: ['Nora mira una mariposa rosa', 'en el huerto.']
+        },
+        {
+          id: 'facil_rrr_5',
+          text: 'La rueda gira sobre el barro del camino.',
+          targets: ['rueda', 'gira', 'barro'],
+          chunks: ['La rueda gira', 'sobre el barro del camino.']
+        },
+        {
+          id: 'facil_rrr_6',
+          text: 'Hugo cierra la jarra con mucho cuidado.',
+          targets: ['cierra', 'jarra'],
+          chunks: ['Hugo cierra la jarra', 'con mucho cuidado.']
+        }
+      ]
+    },
+    {
+      id: 'facil_mayus',
+      level: 'facil',
+      badge: 'Mayús .',
+      title: 'Mayúsculas y punto',
+      punctuationRule: true,
+      shortRule: 'Se escribe mayúscula al empezar la frase y en nombres de personas y lugares. Al acabar la frase se pone punto.',
+      sentences: [
+        {
+          id: 'facil_mayus_1',
+          text: 'Vera vive en Alhama.',
+          targets: ['Vera', 'Alhama.'],
+          chunks: ['Vera vive', 'en Alhama.']
+        },
+        {
+          id: 'facil_mayus_2',
+          text: 'Nora y Hugo pasean junto al río Jalón.',
+          targets: ['Nora', 'Hugo', 'Jalón.'],
+          chunks: ['Nora y Hugo pasean', 'junto al río Jalón.']
+        },
+        {
+          id: 'facil_mayus_3',
+          text: 'Mi abuelo lee un cuento en el patio.',
+          targets: ['Mi', 'patio.'],
+          chunks: ['Mi abuelo lee un cuento', 'en el patio.']
+        },
+        {
+          id: 'facil_mayus_4',
+          text: 'Hoy vamos a la biblioteca de Aragón.',
+          targets: ['Hoy', 'Aragón.'],
+          chunks: ['Hoy vamos', 'a la biblioteca de Aragón.']
+        },
+        {
+          id: 'facil_mayus_5',
+          text: 'Lucas riega las plantas del huerto.',
+          targets: ['Lucas', 'huerto.'],
+          chunks: ['Lucas riega las plantas', 'del huerto.']
+        },
+        {
+          id: 'facil_mayus_6',
+          text: 'Marta pinta un mapa de España.',
+          targets: ['Marta', 'España.'],
+          chunks: ['Marta pinta', 'un mapa de España.']
+        }
+      ]
+    },
+    {
+      id: 'facil_h',
+      level: 'facil',
+      badge: 'h muda',
+      title: 'Palabras con H',
+      punctuationRule: false,
+      shortRule: 'La h no suena al leerla, pero debemos escribirla en palabras como huerto, hoja, helado, huevo, hilo y hormiga.',
+      sentences: [
+        {
+          id: 'facil_h_1',
+          text: 'En el huerto hay una hoja muy grande.',
+          targets: ['huerto', 'hay', 'hoja'],
+          chunks: ['En el huerto', 'hay una hoja muy grande.']
+        },
+        {
+          id: 'facil_h_2',
+          text: 'Hugo toma un helado frío en verano.',
+          targets: ['Hugo', 'helado'],
+          chunks: ['Hugo toma un helado frío', 'en verano.']
+        },
+        {
+          id: 'facil_h_3',
+          text: 'Una hormiga lleva una miga por el suelo.',
+          targets: ['hormiga'],
+          chunks: ['Una hormiga lleva una miga', 'por el suelo.']
+        },
+        {
+          id: 'facil_h_4',
+          text: 'Vera cose el botón con hilo azul.',
+          targets: ['hilo'],
+          chunks: ['Vera cose el botón', 'con hilo azul.']
+        },
+        {
+          id: 'facil_h_5',
+          text: 'El perro guarda un hueso en el jardín.',
+          targets: ['hueso'],
+          chunks: ['El perro guarda un hueso', 'en el jardín.']
+        },
+        {
+          id: 'facil_h_6',
+          text: 'Nora mezcla harina y huevo para el bizcocho.',
+          targets: ['harina', 'huevo'],
+          chunks: ['Nora mezcla harina y huevo', 'para el bizcocho.']
+        }
+      ]
+    },
+    {
+      id: 'facil_coma',
+      level: 'facil',
+      badge: ', y',
+      title: 'La coma en listas cortas',
+      punctuationRule: true,
+      shortRule: 'En una lista se separan los elementos con coma (,) y antes del último se escribe «y».',
+      sentences: [
+        {
+          id: 'facil_coma_1',
+          text: 'Vera lleva pan, pera y agua.',
+          targets: ['pan,', 'pera'],
+          chunks: ['Vera lleva pan,', 'pera y agua.']
+        },
+        {
+          id: 'facil_coma_2',
+          text: 'En el huerto hay col, apio y tomate.',
+          targets: ['col,', 'apio'],
+          chunks: ['En el huerto hay col,', 'apio y tomate.']
+        },
+        {
+          id: 'facil_coma_3',
+          text: 'Hugo guarda lápiz, goma y regla.',
+          targets: ['lápiz,', 'goma'],
+          chunks: ['Hugo guarda lápiz,', 'goma y regla.']
+        },
+        {
+          id: 'facil_coma_4',
+          text: 'En la biblioteca veo cuentos, mapas y fotos.',
+          targets: ['cuentos,', 'mapas'],
+          chunks: ['En la biblioteca veo cuentos,', 'mapas y fotos.']
+        },
+        {
+          id: 'facil_coma_5',
+          text: 'Nora dibuja soles, nubes y flores.',
+          targets: ['soles,', 'nubes'],
+          chunks: ['Nora dibuja soles,', 'nubes y flores.']
+        },
+        {
+          id: 'facil_coma_6',
+          text: 'Mi abuelo compra uvas, higos y nueces.',
+          targets: ['uvas,', 'higos'],
+          chunks: ['Mi abuelo compra uvas,', 'higos y nueces.']
+        }
+      ]
+    },
+
+    // ================= MEDIO (9 reglas x 6 frases = 54 frases) =================
+    {
+      id: 'agudas',
+      level: 'medio',
+      badge: 'Agudas',
+      title: 'Tilde en palabras agudas',
+      punctuationRule: false,
+      shortRule: 'Las palabras agudas llevan tilde cuando terminan en vocal, en -n o en -s (camión, sofá, compás).',
+      sentences: [
+        {
+          id: 'agudas_1',
+          text: 'El camión llegó a la estación con un gran melón.',
+          targets: ['camión', 'estación', 'melón'],
+          chunks: ['El camión llegó', 'a la estación', 'con un gran melón.']
+        },
+        {
+          id: 'agudas_2',
+          text: 'Nora cantó una canción alegre en el jardín.',
+          targets: ['cantó', 'canción', 'jardín'],
+          chunks: ['Nora cantó una canción alegre', 'en el jardín.']
+        },
+        {
+          id: 'agudas_3',
+          text: 'El autobús paró frente al café con un balón.',
+          targets: ['autobús', 'café', 'balón'],
+          chunks: ['El autobús paró', 'frente al café', 'con un balón.']
+        },
+        {
+          id: 'agudas_4',
+          text: 'Hugo dibujó un dragón azul con su compás.',
+          targets: ['dibujó', 'dragón', 'compás'],
+          chunks: ['Hugo dibujó un dragón azul', 'con su compás.']
+        },
+        {
+          id: 'agudas_5',
+          text: 'El bebé descansó en el sofá después del parchís.',
+          targets: ['bebé', 'sofá', 'parchís'],
+          chunks: ['El bebé descansó en el sofá', 'después del parchís.']
+        },
+        {
+          id: 'agudas_6',
+          text: 'El colibrí voló cerca del limón y además sonrió.',
+          targets: ['colibrí', 'limón', 'además'],
+          chunks: ['El colibrí voló cerca del limón', 'y además sonrió.']
+        }
+      ]
+    },
+    {
+      id: 'aba',
+      level: 'medio',
+      badge: '-aba',
+      title: 'Verbos en -aba con B',
+      punctuationRule: false,
+      shortRule: 'Todas las formas del pasado de los verbos acabados en -ar terminan en -aba, -abas, -ábamos, -aban y se escriben con b.',
+      sentences: [
+        {
+          id: 'aba_1',
+          text: 'Vera cantaba mientras regaba las flores del huerto.',
+          targets: ['cantaba', 'regaba'],
+          chunks: ['Vera cantaba', 'mientras regaba las flores del huerto.']
+        },
+        {
+          id: 'aba_2',
+          text: 'Los niños jugaban y saltaban contentos en el patio.',
+          targets: ['jugaban', 'saltaban'],
+          chunks: ['Los niños jugaban y saltaban', 'contentos en el patio.']
+        },
+        {
+          id: 'aba_3',
+          text: 'Mi abuelo caminaba despacio y miraba las nubes.',
+          targets: ['caminaba', 'miraba'],
+          chunks: ['Mi abuelo caminaba despacio', 'y miraba las nubes.']
+        },
+        {
+          id: 'aba_4',
+          text: 'En clase dibujábamos mapas y pintábamos ríos.',
+          targets: ['dibujábamos', 'pintábamos'],
+          chunks: ['En clase dibujábamos mapas', 'y pintábamos ríos.']
+        },
+        {
+          id: 'aba_5',
+          text: 'Nora escuchaba música cuando ordenaba su mesa.',
+          targets: ['escuchaba', 'ordenaba'],
+          chunks: ['Nora escuchaba música', 'cuando ordenaba su mesa.']
+        },
+        {
+          id: 'aba_6',
+          text: 'Tú buscabas un cuento y soñabas con viajar.',
+          targets: ['buscabas', 'soñabas'],
+          chunks: ['Tú buscabas un cuento', 'y soñabas con viajar.']
+        }
+      ]
+    },
+    {
+      id: 'gj',
+      level: 'medio',
+      badge: 'ge / je',
+      title: 'Palabras con G y J',
+      punctuationRule: false,
+      shortRule: 'Ante e, i el sonido fuerte puede ir con g (gigante, girasol, colegio) o con j (jirafa, tijeras, jefe).',
+      sentences: [
+        {
+          id: 'gj_1',
+          text: 'La jirafa miró un girasol gigante en el jardín.',
+          targets: ['jirafa', 'girasol', 'gigante'],
+          chunks: ['La jirafa miró', 'un girasol gigante', 'en el jardín.']
+        },
+        {
+          id: 'gj_2',
+          text: 'El jinete guardó unas tijeras y un reloj en la caja.',
+          targets: ['jinete', 'tijeras', 'reloj'],
+          chunks: ['El jinete guardó unas tijeras', 'y un reloj en la caja.']
+        },
+        {
+          id: 'gj_3',
+          text: 'Los gemelos vieron un truco de magia en el colegio.',
+          targets: ['gemelos', 'magia', 'colegio'],
+          chunks: ['Los gemelos vieron un truco de magia', 'en el colegio.']
+        },
+        {
+          id: 'gj_4',
+          text: 'El viajero compró berenjenas y perejil en el mercado.',
+          targets: ['viajero', 'berenjenas', 'perejil'],
+          chunks: ['El viajero compró berenjenas y perejil', 'en el mercado.']
+        },
+        {
+          id: 'gj_5',
+          text: 'Un genio amable mostró su imagen en el espejo.',
+          targets: ['genio', 'imagen', 'espejo'],
+          chunks: ['Un genio amable mostró', 'su imagen en el espejo.']
+        },
+        {
+          id: 'gj_6',
+          text: 'El jefe del taller dejó el coche dentro del garaje.',
+          targets: ['jefe', 'dejó', 'garaje'],
+          chunks: ['El jefe del taller dejó el coche', 'dentro del garaje.']
+        }
+      ]
+    },
+    {
+      id: 'lly',
+      level: 'medio',
+      badge: 'll / y',
+      title: 'Palabras con LL y Y',
+      punctuationRule: false,
+      shortRule: 'Diferencia las palabras con ll (lluvia, llave, calle, estrella) de las que llevan y (playa, payaso, desayuno, jersey).',
+      sentences: [
+        {
+          id: 'lly_1',
+          text: 'Bajo la lluvia perdí la llave en medio de la calle.',
+          targets: ['lluvia', 'llave', 'calle'],
+          chunks: ['Bajo la lluvia', 'perdí la llave', 'en medio de la calle.']
+        },
+        {
+          id: 'lly_2',
+          text: 'En el desayuno tomamos yogur y una galleta dulce.',
+          targets: ['desayuno', 'yogur', 'galleta'],
+          chunks: ['En el desayuno tomamos yogur', 'y una galleta dulce.']
+        },
+        {
+          id: 'lly_3',
+          text: 'El payaso dibujó un rayo y una estrella brillante.',
+          targets: ['payaso', 'rayo', 'estrella'],
+          chunks: ['El payaso dibujó un rayo', 'y una estrella brillante.']
+        },
+        {
+          id: 'lly_4',
+          text: 'Desde la playa vimos una ballena cerca del muelle.',
+          targets: ['playa', 'ballena', 'muelle'],
+          chunks: ['Desde la playa vimos una ballena', 'cerca del muelle.']
+        },
+        {
+          id: 'lly_5',
+          text: 'La yegua y el caballo bebieron agua del arroyo.',
+          targets: ['yegua', 'caballo', 'arroyo'],
+          chunks: ['La yegua y el caballo', 'bebieron agua del arroyo.']
+        },
+        {
+          id: 'lly_6',
+          text: 'El rey dejó su jersey amarillo sobre la silla.',
+          targets: ['rey', 'jersey', 'silla'],
+          chunks: ['El rey dejó su jersey amarillo', 'sobre la silla.']
+        }
+      ]
+    },
+    {
+      id: 'illo',
+      level: 'medio',
+      badge: '-illo / -illa',
+      title: 'Terminadas en -illo e -illa',
+      punctuationRule: false,
+      shortRule: 'Todas las palabras terminadas en -illo y en -illa se escriben siempre con ll (bocadillo, ardilla, castillo).',
+      sentences: [
+        {
+          id: 'illo_1',
+          text: 'Hugo sacó su bocadillo amarillo del bolsillo.',
+          targets: ['bocadillo', 'amarillo', 'bolsillo'],
+          chunks: ['Hugo sacó su bocadillo amarillo', 'del bolsillo.']
+        },
+        {
+          id: 'illo_2',
+          text: 'Una ardilla rápida escondió una semilla junto al castillo.',
+          targets: ['ardilla', 'semilla', 'castillo'],
+          chunks: ['Una ardilla rápida escondió una semilla', 'junto al castillo.']
+        },
+        {
+          id: 'illo_3',
+          text: 'Vera apretó el tornillo con un martillo pequeño.',
+          targets: ['tornillo', 'martillo'],
+          chunks: ['Vera apretó el tornillo', 'con un martillo pequeño.']
+        },
+        {
+          id: 'illo_4',
+          text: 'Nora cenó tortilla de patata y pan con mantequilla.',
+          targets: ['tortilla', 'mantequilla'],
+          chunks: ['Nora cenó tortilla de patata', 'y pan con mantequilla.']
+        },
+        {
+          id: 'illo_5',
+          text: 'Dejé mi cepillo y mis zapatillas al final del pasillo.',
+          targets: ['cepillo', 'zapatillas', 'pasillo'],
+          chunks: ['Dejé mi cepillo y mis zapatillas', 'al final del pasillo.']
+        },
+        {
+          id: 'illo_6',
+          text: 'Bajo la sombrilla encontré un anillo y una campanilla.',
+          targets: ['sombrilla', 'anillo', 'campanilla'],
+          chunks: ['Bajo la sombrilla encontré', 'un anillo y una campanilla.']
+        }
+      ]
+    },
+    {
+      id: 'r_nls',
+      level: 'medio',
+      badge: 'nr / lr / sr',
+      title: 'R fuerte tras n, l y s',
+      punctuationRule: false,
+      shortRule: 'Después de las consonantes n, l y s el sonido fuerte de la r se escribe siempre con una sola r (sonrisa, alrededor, Enrique).',
+      sentences: [
+        {
+          id: 'r_nls_1',
+          text: 'Enrique saludó con una gran sonrisa al llegar.',
+          targets: ['Enrique', 'sonrisa'],
+          chunks: ['Enrique saludó', 'con una gran sonrisa al llegar.']
+        },
+        {
+          id: 'r_nls_2',
+          text: 'Plantamos rosales alrededor del huerto escolar.',
+          targets: ['alrededor'],
+          chunks: ['Plantamos rosales', 'alrededor del huerto escolar.']
+        },
+        {
+          id: 'r_nls_3',
+          text: 'La enredadera cubrió todo el enrejado del jardín.',
+          targets: ['enredadera', 'enrejado'],
+          chunks: ['La enredadera cubrió', 'todo el enrejado del jardín.']
+        },
+        {
+          id: 'r_nls_4',
+          text: 'El vecino honrado deshizo el enredo de la cuerda.',
+          targets: ['honrado', 'enredo'],
+          chunks: ['El vecino honrado', 'deshizo el enredo de la cuerda.']
+        },
+        {
+          id: 'r_nls_5',
+          text: 'Israel desroscó el tapón y miró los alrededores.',
+          targets: ['Israel', 'desroscó', 'alrededores'],
+          chunks: ['Israel desroscó el tapón', 'y miró los alrededores.']
+        },
+        {
+          id: 'r_nls_6',
+          text: 'El gato se enroscó en la manta y nos hizo sonreír.',
+          targets: ['enroscó', 'sonreír'],
+          chunks: ['El gato se enroscó en la manta', 'y nos hizo sonreír.']
+        }
+      ]
+    },
+    {
+      id: 'dz',
+      level: 'medio',
+      badge: '-d / -z',
+      title: 'Terminadas en -d y -z',
+      punctuationRule: false,
+      shortRule: 'Se escriben con -d final las palabras cuyo plural acaba en -des (pared/paredes) y con -z las que hacen el plural en -ces (pez/peces).',
+      sentences: [
+        {
+          id: 'dz_1',
+          text: 'La luz de la tarde iluminó la pared de la ciudad.',
+          targets: ['luz', 'pared', 'ciudad'],
+          chunks: ['La luz de la tarde', 'iluminó la pared de la ciudad.']
+        },
+        {
+          id: 'dz_2',
+          text: 'El pescador sacó un pez brillante con su red.',
+          targets: ['pez', 'red'],
+          chunks: ['El pescador sacó un pez brillante', 'con su red.']
+        },
+        {
+          id: 'dz_3',
+          text: 'Comimos arroz con maíz y una nuez de postre.',
+          targets: ['arroz', 'maíz', 'nuez'],
+          chunks: ['Comimos arroz con maíz', 'y una nuez de postre.']
+        },
+        {
+          id: 'dz_4',
+          text: 'La amistad y la verdad nos hacen vivir en paz.',
+          targets: ['amistad', 'verdad', 'paz'],
+          chunks: ['La amistad y la verdad', 'nos hacen vivir en paz.']
+        },
+        {
+          id: 'dz_5',
+          text: 'Vera dibujó un avestruz feliz con su lápiz azul.',
+          targets: ['avestruz', 'feliz', 'lápiz'],
+          chunks: ['Vera dibujó un avestruz feliz', 'con su lápiz azul.']
+        },
+        {
+          id: 'dz_6',
+          text: 'Después de correr tuve sed y bebí la mitad del agua.',
+          targets: ['sed', 'mitad'],
+          chunks: ['Después de correr tuve sed', 'y bebí la mitad del agua.']
+        }
+      ]
+    },
+    {
+      id: 'coma',
+      level: 'medio',
+      badge: 'Coma ,',
+      title: 'La coma en enumeraciones',
+      punctuationRule: true,
+      shortRule: 'La coma separa los elementos de una enumeración. Antes del último elemento se escribe «y» en lugar de coma.',
+      sentences: [
+        {
+          id: 'coma_1',
+          text: 'En la mochila llevo cuaderno, estuche, carpeta y agenda.',
+          targets: ['cuaderno,', 'estuche,', 'carpeta'],
+          chunks: ['En la mochila llevo cuaderno,', 'estuche,', 'carpeta y agenda.']
+        },
+        {
+          id: 'coma_2',
+          text: 'En el huerto plantamos tomates, pepinos, lechugas y fresas.',
+          targets: ['tomates,', 'pepinos,', 'lechugas'],
+          chunks: ['En el huerto plantamos tomates,', 'pepinos,', 'lechugas y fresas.']
+        },
+        {
+          id: 'coma_3',
+          text: 'A la excursión vinieron Vera, Hugo, Nora y Lucas.',
+          targets: ['Vera,', 'Hugo,'],
+          chunks: ['A la excursión vinieron Vera,', 'Hugo,', 'Nora y Lucas.']
+        },
+        {
+          id: 'coma_4',
+          text: 'Me gustan el rojo, el verde, el azul y el naranja.',
+          targets: ['rojo,', 'verde,'],
+          chunks: ['Me gustan el rojo,', 'el verde,', 'el azul y el naranja.']
+        },
+        {
+          id: 'coma_5',
+          text: 'En el bosque vimos pinos, encinas, ardillas y buitres.',
+          targets: ['pinos,', 'encinas,'],
+          chunks: ['En el bosque vimos pinos,', 'encinas,', 'ardillas y buitres.']
+        },
+        {
+          id: 'coma_6',
+          text: 'Los días de colegio son lunes, martes, miércoles, jueves y viernes.',
+          targets: ['lunes,', 'martes,', 'miércoles,'],
+          chunks: ['Los días de colegio son lunes,', 'martes, miércoles,', 'jueves y viernes.']
+        }
+      ]
+    },
+    {
+      id: 'dospuntos',
+      level: 'medio',
+      badge: 'Dos puntos :',
+      title: 'Los dos puntos',
+      punctuationRule: true,
+      shortRule: 'Se escriben dos puntos (:) tras el saludo de una carta, antes de una enumeración anunciada y antes de reproducir palabras exactas.',
+      sentences: [
+        {
+          id: 'dospuntos_1',
+          text: 'Querida abuela: mañana iremos de excursión al río.',
+          targets: ['abuela:'],
+          chunks: ['Querida abuela:', 'mañana iremos de excursión al río.']
+        },
+        {
+          id: 'dospuntos_2',
+          text: 'En la mesa hay tres frutas: peras, manzanas y plátanos.',
+          targets: ['frutas:', 'peras,'],
+          chunks: ['En la mesa hay tres frutas:', 'peras, manzanas y plátanos.']
+        },
+        {
+          id: 'dospuntos_3',
+          text: 'La maestra dijo: abrid el cuaderno de Lengua.',
+          targets: ['dijo:'],
+          chunks: ['La maestra dijo:', 'abrid el cuaderno de Lengua.']
+        },
+        {
+          id: 'dospuntos_4',
+          text: 'Necesitamos estos materiales: cartulina, tijeras y pegamento.',
+          targets: ['materiales:', 'cartulina,'],
+          chunks: ['Necesitamos estos materiales:', 'cartulina, tijeras y pegamento.']
+        },
+        {
+          id: 'dospuntos_5',
+          text: 'Hola, Hugo: te dejo el libro en tu pupitre.',
+          targets: ['Hugo:'],
+          chunks: ['Hola, Hugo:', 'te dejo el libro en tu pupitre.']
+        },
+        {
+          id: 'dospuntos_6',
+          text: 'El cartel avisaba: silencio en la biblioteca.',
+          targets: ['avisaba:'],
+          chunks: ['El cartel avisaba:', 'silencio en la biblioteca.']
+        }
+      ]
+    },
+
+    // ================= DIFÍCIL (10 reglas x 6 frases = 60 frases) =================
+    {
+      id: 'llanas',
+      level: 'dificil',
+      badge: 'Llanas',
+      title: 'Tilde en palabras llanas',
+      punctuationRule: false,
+      shortRule: 'Las palabras llanas llevan tilde cuando NO terminan en vocal, ni en -n, ni en -s (árbol, lápiz, azúcar, césped).',
+      sentences: [
+        {
+          id: 'llanas_1',
+          text: 'Bajo el árbol encontré un trébol sobre el césped.',
+          targets: ['árbol', 'trébol', 'césped'],
+          chunks: ['Bajo el árbol encontré', 'un trébol sobre el césped.']
+        },
+        {
+          id: 'llanas_2',
+          text: 'Con este lápiz fácil dibujé un cómic muy divertido.',
+          targets: ['lápiz', 'fácil', 'cómic'],
+          chunks: ['Con este lápiz fácil', 'dibujé un cómic muy divertido.']
+        },
+        {
+          id: 'llanas_3',
+          text: 'El tren cruzó el túnel antes del partido de fútbol.',
+          targets: ['túnel', 'fútbol'],
+          chunks: ['El tren cruzó el túnel', 'antes del partido de fútbol.']
+        },
+        {
+          id: 'llanas_4',
+          text: 'El ángel de mármol parece frágil pero es muy útil.',
+          targets: ['ángel', 'mármol', 'frágil'],
+          chunks: ['El ángel de mármol parece frágil', 'pero es muy útil.']
+        },
+        {
+          id: 'llanas_5',
+          text: 'Guardamos el álbum y un fósil difícil de encontrar.',
+          targets: ['álbum', 'fósil', 'difícil'],
+          chunks: ['Guardamos el álbum', 'y un fósil difícil de encontrar.']
+        },
+        {
+          id: 'llanas_6',
+          text: 'El azúcar del dátil y el néctar atraen a las abejas.',
+          targets: ['azúcar', 'dátil', 'néctar'],
+          chunks: ['El azúcar del dátil y el néctar', 'atraen a las abejas.']
+        }
+      ]
+    },
+    {
+      id: 'esdrujulas',
+      level: 'dificil',
+      badge: 'Esdrújulas',
+      title: 'Tilde en esdrújulas',
+      punctuationRule: false,
+      shortRule: 'Las palabras esdrújulas tienen la sílaba tónica en el antepenúltimo lugar y llevan tilde SIEMPRE (música, pájaro, brújula).',
+      sentences: [
+        {
+          id: 'esdrujulas_1',
+          text: 'El sábado escuchamos música y vimos un pájaro azul.',
+          targets: ['sábado', 'música', 'pájaro'],
+          chunks: ['El sábado escuchamos música', 'y vimos un pájaro azul.']
+        },
+        {
+          id: 'esdrujulas_2',
+          text: 'El miércoles el médico nos regaló un plátano dulce.',
+          targets: ['miércoles', 'médico', 'plátano'],
+          chunks: ['El miércoles el médico', 'nos regaló un plátano dulce.']
+        },
+        {
+          id: 'esdrujulas_3',
+          text: 'Apunté el número de teléfono con mi bolígrafo verde.',
+          targets: ['número', 'teléfono', 'bolígrafo'],
+          chunks: ['Apunté el número de teléfono', 'con mi bolígrafo verde.']
+        },
+        {
+          id: 'esdrujulas_4',
+          text: 'Con la brújula y la cámara visitamos una pirámide.',
+          targets: ['brújula', 'cámara', 'pirámide'],
+          chunks: ['Con la brújula y la cámara', 'visitamos una pirámide.']
+        },
+        {
+          id: 'esdrujulas_5',
+          text: 'Un murciélago rápido voló cerca de la lámpara y del semáforo.',
+          targets: ['murciélago', 'lámpara', 'semáforo'],
+          chunks: ['Un murciélago rápido voló', 'cerca de la lámpara y del semáforo.']
+        },
+        {
+          id: 'esdrujulas_6',
+          text: 'En el último espectáculo vimos una película fantástica.',
+          targets: ['último', 'espectáculo', 'película'],
+          chunks: ['En el último espectáculo', 'vimos una película fantástica.']
+        }
+      ]
+    },
+    {
+      id: 'hiatos',
+      level: 'dificil',
+      badge: 'Hiatos í/ú',
+      title: 'Tilde en hiatos',
+      punctuationRule: false,
+      shortRule: 'Cuando se juntan una vocal abierta (a, e, o) y una cerrada tónica (í, ú), se forma hiato y la vocal cerrada lleva tilde siempre (baúl, río, país, caída).',
+      sentences: [
+        {
+          id: 'hiatos_1',
+          text: 'En aquel viejo baúl guardaban mapas de todo el país.',
+          targets: ['baúl', 'país'],
+          chunks: ['En aquel viejo baúl', 'guardaban mapas de todo el país.']
+        },
+        {
+          id: 'hiatos_2',
+          text: 'Aquel día hacía frío junto al río y comimos sandía.',
+          targets: ['día', 'frío', 'río'],
+          chunks: ['Aquel día hacía frío junto al río', 'y comimos sandía.']
+        },
+        {
+          id: 'hiatos_3',
+          text: 'La grúa levantó una gran raíz tras la caída del árbol.',
+          targets: ['grúa', 'raíz', 'caída'],
+          chunks: ['La grúa levantó una gran raíz', 'tras la caída del árbol.']
+        },
+        {
+          id: 'hiatos_4',
+          text: 'Lucía sonreía con alegría al entrar en la panadería.',
+          targets: ['Lucía', 'sonreía', 'panadería'],
+          chunks: ['Lucía sonreía con alegría', 'al entrar en la panadería.']
+        },
+        {
+          id: 'hiatos_5',
+          text: 'Darío leía poesía con buen oído en el tranvía.',
+          targets: ['Darío', 'poesía', 'tranvía'],
+          chunks: ['Darío leía poesía', 'con buen oído en el tranvía.']
+        },
+        {
+          id: 'hiatos_6',
+          text: 'En el campo crecía el maíz y mi tío visitó la galería.',
+          targets: ['crecía', 'maíz', 'galería'],
+          chunks: ['En el campo crecía el maíz', 'y mi tío visitó la galería.']
+        }
+      ]
+    },
+    {
+      id: 'bir',
+      level: 'dificil',
+      badge: '-bir',
+      title: 'Verbos terminados en -bir',
+      punctuationRule: false,
+      shortRule: 'Los verbos terminados en -bir se escriben con b (escribir, subir, recibir), excepto tres: hervir, servir y vivir.',
+      sentences: [
+        {
+          id: 'bir_1',
+          text: 'Vera quiere escribir una carta y recibir respuesta pronto.',
+          targets: ['escribir', 'recibir'],
+          chunks: ['Vera quiere escribir una carta', 'y recibir respuesta pronto.']
+        },
+        {
+          id: 'bir_2',
+          text: 'Vamos a subir al mirador para describir el valle.',
+          targets: ['subir', 'describir'],
+          chunks: ['Vamos a subir al mirador', 'para describir el valle.']
+        },
+        {
+          id: 'bir_3',
+          text: 'El museo va a exhibir cuadros y prohibir las fotos con flash.',
+          targets: ['exhibir', 'prohibir'],
+          chunks: ['El museo va a exhibir cuadros', 'y prohibir las fotos con flash.']
+        },
+        {
+          id: 'bir_4',
+          text: 'Hugo se quiso inscribir en el club para percibir mejor el ritmo.',
+          targets: ['inscribir', 'percibir'],
+          chunks: ['Hugo se quiso inscribir en el club', 'para percibir mejor el ritmo.']
+        },
+        {
+          id: 'bir_5',
+          text: 'Nora escribió un relato y subió el dibujo al mural.',
+          targets: ['escribió', 'subió'],
+          chunks: ['Nora escribió un relato', 'y subió el dibujo al mural.']
+        },
+        {
+          id: 'bir_6',
+          text: 'Recuerda las tres excepciones con v: hervir, servir y vivir.',
+          targets: ['hervir,', 'servir', 'vivir'],
+          chunks: ['Recuerda las tres excepciones con v:', 'hervir, servir y vivir.']
+        }
+      ]
+    },
+    {
+      id: 'gergir',
+      level: 'dificil',
+      badge: '-ger / -gir',
+      title: 'Verbos en -ger y -gir',
+      punctuationRule: false,
+      shortRule: 'Los verbos acabados en -ger y -gir se escriben con g (coger, proteger, dirigir), excepto tejer y crujir.',
+      sentences: [
+        {
+          id: 'gergir_1',
+          text: 'Debemos recoger la basura para proteger el bosque.',
+          targets: ['recoger', 'proteger'],
+          chunks: ['Debemos recoger la basura', 'para proteger el bosque.']
+        },
+        {
+          id: 'gergir_2',
+          text: 'El entrenador va a elegir el equipo y dirigir el partido.',
+          targets: ['elegir', 'dirigir'],
+          chunks: ['El entrenador va a elegir el equipo', 'y dirigir el partido.']
+        },
+        {
+          id: 'gergir_3',
+          text: 'Antes de entregar la ficha hay que corregir y escoger bien.',
+          targets: ['corregir', 'escoger'],
+          chunks: ['Antes de entregar la ficha', 'hay que corregir y escoger bien.']
+        },
+        {
+          id: 'gergir_4',
+          text: 'Oímos rugir al león y vimos surgir un arcoíris.',
+          targets: ['rugir', 'surgir'],
+          chunks: ['Oímos rugir al león', 'y vimos surgir un arcoíris.']
+        },
+        {
+          id: 'gergir_5',
+          text: 'Si lavas el jersey con agua caliente se puede encoger.',
+          targets: ['encoger'],
+          chunks: ['Si lavas el jersey con agua caliente', 'se puede encoger.']
+        },
+        {
+          id: 'gergir_6',
+          text: 'La abuela suele tejer en invierno mientras oye crujir la leña.',
+          targets: ['tejer', 'crujir'],
+          chunks: ['La abuela suele tejer en invierno', 'mientras oye crujir la leña.']
+        }
+      ]
+    },
+    {
+      id: 'aje',
+      level: 'dificil',
+      badge: '-aje',
+      title: 'Palabras terminadas en -aje',
+      punctuationRule: false,
+      shortRule: 'Las palabras terminadas en -aje se escriben siempre con j (viaje, paisaje, equipaje, mensaje).',
+      sentences: [
+        {
+          id: 'aje_1',
+          text: 'Preparamos el equipaje antes del viaje para ver el paisaje.',
+          targets: ['equipaje', 'viaje', 'paisaje'],
+          chunks: ['Preparamos el equipaje antes del viaje', 'para ver el paisaje.']
+        },
+        {
+          id: 'aje_2',
+          text: 'El personaje del cuento envió un mensaje con mucho coraje.',
+          targets: ['personaje', 'mensaje', 'coraje'],
+          chunks: ['El personaje del cuento envió un mensaje', 'con mucho coraje.']
+        },
+        {
+          id: 'aje_3',
+          text: 'En el taller de reciclaje hicimos un traje muy original.',
+          targets: ['reciclaje', 'traje'],
+          chunks: ['En el taller de reciclaje', 'hicimos un traje muy original.']
+        },
+        {
+          id: 'aje_4',
+          text: 'Tras la clase de patinaje guardamos los patines en el garaje.',
+          targets: ['patinaje', 'garaje'],
+          chunks: ['Tras la clase de patinaje', 'guardamos los patines en el garaje.']
+        },
+        {
+          id: 'aje_5',
+          text: 'El aterrizaje fue suave sobre la pista junto al oleaje.',
+          targets: ['aterrizaje', 'oleaje'],
+          chunks: ['El aterrizaje fue suave', 'sobre la pista junto al oleaje.']
+        },
+        {
+          id: 'aje_6',
+          text: 'El aprendizaje del lenguaje merece un gran homenaje.',
+          targets: ['aprendizaje', 'lenguaje', 'homenaje'],
+          chunks: ['El aprendizaje del lenguaje', 'merece un gran homenaje.']
+        }
+      ]
+    },
+    {
+      id: 'h_vocal',
+      level: 'dificil',
+      badge: 'H intermedia',
+      title: 'H entre vocales',
+      punctuationRule: false,
+      shortRule: 'Algunas palabras llevan una h intercalada entre vocales (búho, zanahoria, almohada, ahorrar, cohete, vehículo).',
+      sentences: [
+        {
+          id: 'h_vocal_1',
+          text: 'El búho observaba al conejo comer una zanahoria.',
+          targets: ['búho', 'zanahoria'],
+          chunks: ['El búho observaba al conejo', 'comer una zanahoria.']
+        },
+        {
+          id: 'h_vocal_2',
+          text: 'Hugo apoyó la cabeza en la almohada para pensar cómo ahorrar.',
+          targets: ['almohada', 'ahorrar'],
+          chunks: ['Hugo apoyó la cabeza en la almohada', 'para pensar cómo ahorrar.']
+        },
+        {
+          id: 'h_vocal_3',
+          text: 'Vimos despegar un cohete y pasar un vehículo eléctrico.',
+          targets: ['cohete', 'vehículo'],
+          chunks: ['Vimos despegar un cohete', 'y pasar un vehículo eléctrico.']
+        },
+        {
+          id: 'h_vocal_4',
+          text: 'En la buhardilla olió a albahaca y comimos cacahuetes.',
+          targets: ['buhardilla', 'albahaca', 'cacahuetes'],
+          chunks: ['En la buhardilla olió a albahaca', 'y comimos cacahuetes.']
+        },
+        {
+          id: 'h_vocal_5',
+          text: 'Ahora mismo puedes dejar la mochila ahí y darnos la enhorabuena.',
+          targets: ['Ahora', 'ahí', 'enhorabuena'],
+          chunks: ['Ahora mismo puedes dejar la mochila ahí', 'y darnos la enhorabuena.']
+        },
+        {
+          id: 'h_vocal_6',
+          text: 'Desde la bahía el viento consiguió ahuyentar las nubes.',
+          targets: ['bahía', 'ahuyentar'],
+          chunks: ['Desde la bahía el viento', 'consiguió ahuyentar las nubes.']
+        }
+      ]
+    },
+    {
+      id: 'haber_hacer',
+      level: 'dificil',
+      badge: 'haber / hacer',
+      title: 'Formas de haber y hacer con H',
+      punctuationRule: false,
+      shortRule: 'Todas las formas de los verbos haber (hay, había, hemos, hubo, habrá) y hacer (hace, hicimos, hecho, haré) se escriben con h.',
+      sentences: [
+        {
+          id: 'haber_hacer_1',
+          text: 'Hoy hace buen tiempo y hay flores nuevas en el huerto.',
+          targets: ['hace', 'hay'],
+          chunks: ['Hoy hace buen tiempo', 'y hay flores nuevas en el huerto.']
+        },
+        {
+          id: 'haber_hacer_2',
+          text: 'Hemos hecho un mural precioso porque había muchas ideas.',
+          targets: ['Hemos', 'hecho', 'había'],
+          chunks: ['Hemos hecho un mural precioso', 'porque había muchas ideas.']
+        },
+        {
+          id: 'haber_hacer_3',
+          text: 'Ayer hicimos un experimento y hubo una sorpresa genial.',
+          targets: ['hicimos', 'hubo'],
+          chunks: ['Ayer hicimos un experimento', 'y hubo una sorpresa genial.']
+        },
+        {
+          id: 'haber_hacer_4',
+          text: 'Mañana habrá teatro y haremos un ensayo antes de salir.',
+          targets: ['habrá', 'haremos'],
+          chunks: ['Mañana habrá teatro', 'y haremos un ensayo antes de salir.']
+        },
+        {
+          id: 'haber_hacer_5',
+          text: 'Nora y Hugo han terminado lo que hacía falta en clase.',
+          targets: ['han', 'hacía'],
+          chunks: ['Nora y Hugo han terminado', 'lo que hacía falta en clase.']
+        },
+        {
+          id: 'haber_hacer_6',
+          text: 'Haré las tareas con calma antes de hacer la mochila.',
+          targets: ['Haré', 'hacer'],
+          chunks: ['Haré las tareas con calma', 'antes de hacer la mochila.']
+        }
+      ]
+    },
+    {
+      id: 'avo_ivo',
+      level: 'dificil',
+      badge: '-avo / -evo / -ivo',
+      title: 'Adjetivos en -avo, -evo e -ivo',
+      punctuationRule: false,
+      shortRule: 'Los adjetivos terminados en -avo/-ava, -evo/-eva y -ivo/-iva se escriben siempre con v (octavo, nuevo, activo, creativa).',
+      sentences: [
+        {
+          id: 'avo_ivo_1',
+          text: 'El equipo deportivo estrenó un uniforme nuevo y llamativo.',
+          targets: ['deportivo', 'nuevo', 'llamativo'],
+          chunks: ['El equipo deportivo estrenó', 'un uniforme nuevo y llamativo.']
+        },
+        {
+          id: 'avo_ivo_2',
+          text: 'Vera es muy creativa y siempre tiene un gesto positivo.',
+          targets: ['creativa', 'positivo'],
+          chunks: ['Vera es muy creativa', 'y siempre tiene un gesto positivo.']
+        },
+        {
+          id: 'avo_ivo_3',
+          text: 'Llegamos en octavo lugar tras un día festivo muy activo.',
+          targets: ['octavo', 'festivo', 'activo'],
+          chunks: ['Llegamos en octavo lugar', 'tras un día festivo muy activo.']
+        },
+        {
+          id: 'avo_ivo_4',
+          text: 'El abuelo leyó un cartel informativo sobre un árbol longevo.',
+          targets: ['informativo', 'longevo'],
+          chunks: ['El abuelo leyó un cartel informativo', 'sobre un árbol longevo.']
+        },
+        {
+          id: 'avo_ivo_5',
+          text: 'Ese juego educativo resultó muy expresivo y comprensivo.',
+          targets: ['educativo', 'expresivo', 'comprensivo'],
+          chunks: ['Ese juego educativo resultó', 'muy expresivo y comprensivo.']
+        },
+        {
+          id: 'avo_ivo_6',
+          text: 'El marinero bravo se quedó pensativo con su mapa nuevo.',
+          targets: ['bravo', 'pensativo', 'nuevo'],
+          chunks: ['El marinero bravo se quedó pensativo', 'con su mapa nuevo.']
+        }
+      ]
+    },
+    {
+      id: 'raya',
+      level: 'dificil',
+      badge: 'Raya —',
+      title: 'La raya en los diálogos',
+      punctuationRule: true,
+      shortRule: 'Se escribe raya (—) al principio de cada intervención de un personaje y también antes de las aclaraciones del narrador.',
+      sentences: [
+        {
+          id: 'raya_1',
+          text: '—¿Vienes al patio? —preguntó Vera.',
+          targets: ['—¿Vienes', '—preguntó'],
+          chunks: ['—¿Vienes al patio?', '—preguntó Vera.']
+        },
+        {
+          id: 'raya_2',
+          text: '—¡Qué buen día hace! —exclamó Hugo.',
+          targets: ['—¡Qué', '—exclamó'],
+          chunks: ['—¡Qué buen día hace!', '—exclamó Hugo.']
+        },
+        {
+          id: 'raya_3',
+          text: '—Abre el libro —dijo Nora— y busca el mapa.',
+          targets: ['—Abre', '—dijo', 'Nora—'],
+          chunks: ['—Abre el libro', '—dijo Nora—', 'y busca el mapa.']
+        },
+        {
+          id: 'raya_4',
+          text: '—Traigo fresas del huerto —anunció el abuelo.',
+          targets: ['—Traigo', '—anunció'],
+          chunks: ['—Traigo fresas del huerto', '—anunció el abuelo.']
+        },
+        {
+          id: 'raya_5',
+          text: '—¿Dónde dejaste la brújula? —quiso saber Lucas.',
+          targets: ['—¿Dónde', '—quiso'],
+          chunks: ['—¿Dónde dejaste la brújula?', '—quiso saber Lucas.']
+        },
+        {
+          id: 'raya_6',
+          text: '—¡Lo conseguimos! —gritaron todos—. ¡Qué alegría!',
+          targets: ['—¡Lo', '—gritaron', 'todos—.'],
+          chunks: ['—¡Lo conseguimos!', '—gritaron todos—.', '¡Qué alegría!']
+        }
+      ]
+    }
+  ];
+
+  function getRulesForLevel(levelKey) {
+    return RULE_SETS.filter(r => r.level === levelKey);
+  }
+
+  function buildSpokenText(sentence, speakPunctuation) {
+    const raw = String(sentence || '').trim().replace(/\s+/g, ' ');
+    if (!speakPunctuation) return raw;
+
+    const map = {
+      '...': ' , puntos suspensivos , ',
+      '—': ' , raya , ',
+      '¿': ' , abrir interrogación , ',
+      '?': ' , cerrar interrogación , ',
+      '¡': ' , abrir exclamación , ',
+      '!': ' , cerrar exclamación , ',
+      ':': ' , dos puntos , ',
+      ';': ' , punto y coma , ',
+      ',': ' , coma , ',
+      '.': ' , punto '
+    };
+
+    return raw
+      .replace(/\.{3}|[—¿?¡!:;,.]/g, ch => map[ch] || ch)
+      .replace(/\s+/g, ' ')
+      .replace(/(\s*,\s*)+/g, ', ')
+      .replace(/^,\s*/, '')
+      .replace(/,\s*$/, '')
+      .trim();
+  }
+
+  function stripTildeKeepEnie(str) {
+    return String(str || '')
+      .replace(/ñ/g, '\u0001')
+      .replace(/Ñ/g, '\u0002')
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/\u0001/g, 'ñ')
+      .replace(/\u0002/g, 'Ñ');
+  }
+
+  function stripEdgePunct(tok) {
+    return String(tok || '').replace(/^[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]+|[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]+$/g, '');
+  }
+
+  function tokenizeDictation(str) {
+    const cleaned = String(str || '')
+      .replace(/[“”]/g, '"')
+      .replace(/[‘’]/g, "'")
+      .replace(/([A-Za-zÁÉÍÓÚÜÑáéíóúüñ])([,:;])([A-Za-zÁÉÍÓÚÜÑáéíóúüñ])/g, '$1$2 $3')
+      .trim();
+    if (!cleaned) return [];
+    return cleaned.split(/\s+/).filter(Boolean);
+  }
+
+  function charEditDistance(a, b) {
+    const m = a.length;
+    const n = b.length;
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    for (let i = 0; i <= m; i++) dp[i][0] = i;
+    for (let j = 0; j <= n; j++) dp[0][j] = j;
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+        dp[i][j] = Math.min(dp[i - 1][j] + 1, dp[i][j - 1] + 1, dp[i - 1][j - 1] + cost);
+      }
+    }
+    return dp[m][n];
+  }
+
+  function classifyTokenPair(expTok, actTok, punctuationRule) {
+    if (expTok === actTok) {
+      return { kind: 'exact', reason: '' };
+    }
+
+    const expNoTildeLower = stripTildeKeepEnie(expTok).toLowerCase();
+    const actNoTildeLower = stripTildeKeepEnie(actTok).toLowerCase();
+
+    if (expNoTildeLower === actNoTildeLower) {
+      const onlyCase = expTok.toLowerCase() === actTok.toLowerCase();
+      const onlyTilde = stripTildeKeepEnie(expTok) === stripTildeKeepEnie(actTok);
+      const reason = onlyCase
+        ? 'Casi: revisa la mayúscula'
+        : onlyTilde
+          ? 'Casi: revisa la tilde'
+          : 'Casi: revisa tilde o mayúscula';
+      return { kind: 'almost', reason };
+    }
+
+    // Check hyphen vs em-dash (raya)
+    const expDashNorm = expTok.replace(/—/g, '-');
+    const actDashNorm = actTok.replace(/—/g, '-');
+    if (expTok.includes('—') && actTok.includes('-') && stripTildeKeepEnie(expDashNorm).toLowerCase() === stripTildeKeepEnie(actDashNorm).toLowerCase()) {
+      return { kind: 'almost', reason: 'Casi: usa la raya (—)' };
+    }
+
+    // Check core word match with punctuation difference
+    const expCore = stripEdgePunct(expTok);
+    const actCore = stripEdgePunct(actTok);
+    if (expCore && actCore && stripTildeKeepEnie(expCore).toLowerCase() === stripTildeKeepEnie(actCore).toLowerCase()) {
+      if (punctuationRule) {
+        return { kind: 'error', reason: 'Revisa el signo de puntuación' };
+      }
+      if (expCore === actCore) {
+        return { kind: 'almost', reason: 'Casi: revisa el signo de puntuación' };
+      }
+      return { kind: 'almost', reason: 'Casi: revisa tilde, mayúscula o signo' };
+    }
+
+    return { kind: 'error', reason: 'Revisa la ortografía' };
+  }
+
+  function alignTokenArrays(expTokens, actTokens) {
+    const m = expTokens.length;
+    const n = actTokens.length;
+    const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+    const bt = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0)); // 1=diag, 2=up(del/missing), 3=left(ins/extra)
+
+    for (let i = 1; i <= m; i++) { dp[i][0] = i * 2; bt[i][0] = 2; }
+    for (let j = 1; j <= n; j++) { dp[0][j] = j * 2; bt[0][j] = 3; }
+
+    for (let i = 1; i <= m; i++) {
+      for (let j = 1; j <= n; j++) {
+        const e = expTokens[i - 1];
+        const a = actTokens[j - 1];
+        let subCost = 2.2;
+        if (e === a) {
+          subCost = 0;
+        } else if (stripTildeKeepEnie(stripEdgePunct(e)).toLowerCase() === stripTildeKeepEnie(stripEdgePunct(a)).toLowerCase()) {
+          subCost = 0.4;
+        } else {
+          const eCore = stripTildeKeepEnie(stripEdgePunct(e)).toLowerCase();
+          const aCore = stripTildeKeepEnie(stripEdgePunct(a)).toLowerCase();
+          const maxLen = Math.max(eCore.length, aCore.length, 1);
+          const dist = charEditDistance(eCore, aCore);
+          if (dist / maxLen <= 0.5) subCost = 1.1;
+        }
+
+        const diag = dp[i - 1][j - 1] + subCost;
+        const up = dp[i - 1][j] + 2;
+        const left = dp[i][j - 1] + 2;
+
+        if (diag <= up && diag <= left) {
+          dp[i][j] = diag;
+          bt[i][j] = 1;
+        } else if (up <= left) {
+          dp[i][j] = up;
+          bt[i][j] = 2;
+        } else {
+          dp[i][j] = left;
+          bt[i][j] = 3;
+        }
+      }
+    }
+
+    const aligned = [];
+    let i = m, j = n;
+    while (i > 0 || j > 0) {
+      if (i > 0 && j > 0 && bt[i][j] === 1) {
+        aligned.push({ exp: expTokens[i - 1], act: actTokens[j - 1] });
+        i--; j--;
+      } else if (i > 0 && (j === 0 || bt[i][j] === 2)) {
+        aligned.push({ exp: expTokens[i - 1], act: '' });
+        i--;
+      } else {
+        aligned.push({ exp: '', act: actTokens[j - 1] });
+        j--;
+      }
+    }
+    aligned.reverse();
+    return aligned;
+  }
+
+  function gradeDictation(expected, userInput, options = {}) {
+    const punctuationRule = !!options.punctuationRule;
+    const expTokens = tokenizeDictation(expected);
+    const actTokens = tokenizeDictation(userInput);
+
+    if (actTokens.length === 0) {
+      return {
+        status: 'error',
+        isCorrect: false,
+        score: 0,
+        exactCount: 0,
+        almostCount: 0,
+        errorCount: 0,
+        missingCount: expTokens.length,
+        extraCount: 0,
+        totalExpected: expTokens.length,
+        tokens: expTokens.map(e => ({ expected: e, actual: '', kind: 'missing', reason: 'Falta esta palabra' })),
+        summary: 'Escribe tu respuesta antes de comprobar.'
+      };
+    }
+
+    const pairs = alignTokenArrays(expTokens, actTokens);
+    const tokens = [];
+    let exactCount = 0;
+    let almostCount = 0;
+    let errorCount = 0;
+    let missingCount = 0;
+    let extraCount = 0;
+
+    for (const pair of pairs) {
+      if (pair.exp && pair.act) {
+        const res = classifyTokenPair(pair.exp, pair.act, punctuationRule);
+        tokens.push({ expected: pair.exp, actual: pair.act, kind: res.kind, reason: res.reason });
+        if (res.kind === 'exact') exactCount++;
+        else if (res.kind === 'almost') almostCount++;
+        else errorCount++;
+      } else if (pair.exp && !pair.act) {
+        tokens.push({ expected: pair.exp, actual: '', kind: 'missing', reason: 'Falta esta palabra' });
+        missingCount++;
+      } else {
+        tokens.push({ expected: '', actual: pair.act, kind: 'extra', reason: 'Sobra esta palabra' });
+        extraCount++;
+      }
+    }
+
+    const totalExpected = expTokens.length || 1;
+    const weighted = Math.max(0, exactCount + almostCount * 0.65 - extraCount * 0.5);
+    const score = Math.round(Math.min(100, (weighted / totalExpected) * 100));
+
+    let status = 'error';
+    let summary = 'Revisa las palabras marcadas en rojo y vuelve a intentarlo.';
+    if (errorCount === 0 && missingCount === 0 && extraCount === 0 && almostCount === 0) {
+      status = 'perfect';
+      summary = '¡Perfecto! Todas las palabras y signos están escritos correctamente.';
+    } else if (errorCount === 0 && missingCount === 0 && extraCount === 0 && almostCount > 0) {
+      status = 'almost';
+      summary = '¡Casi! Revisa la tilde, la mayúscula o el signo en las palabras en ámbar.';
+    } else if (missingCount > 0 && errorCount === 0 && almostCount === 0) {
+      summary = 'Te faltan algunas palabras. Vuelve a escuchar la frase con calma.';
+    }
+
+    return {
+      status,
+      isCorrect: status === 'perfect',
+      score,
+      exactCount,
+      almostCount,
+      errorCount,
+      missingCount,
+      extraCount,
+      totalExpected,
+      tokens,
+      summary
+    };
+  }
+
+  function shuffleArray(arr, rng = Math.random) {
+    const copy = arr.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(rng() * (i + 1));
+      const tmp = copy[i];
+      copy[i] = copy[j];
+      copy[j] = tmp;
+    }
+    return copy;
+  }
+
+  function generateSession(levelKey, ruleId = 'mix', count = 6, rng = Math.random) {
+    const levelRules = getRulesForLevel(levelKey);
+    if (!levelRules.length) return [];
+
+    let pool = [];
+    if (ruleId === 'mix' || !ruleId) {
+      const shuffledRules = shuffleArray(levelRules, rng);
+      const picked = [];
+      let roundIdx = 0;
+      while (picked.length < count && roundIdx < 8) {
+        for (const rule of shuffledRules) {
+          if (picked.length >= count) break;
+          const sents = shuffleArray(rule.sentences, rng);
+          const candidate = sents.find(s => !picked.some(p => p.id === s.id));
+          if (candidate) {
+            picked.push({
+              ...candidate,
+              ruleId: rule.id,
+              ruleTitle: rule.title,
+              ruleBadge: rule.badge,
+              shortRule: rule.shortRule,
+              punctuationRule: !!rule.punctuationRule,
+              level: rule.level
+            });
+          }
+        }
+        roundIdx++;
+      }
+      pool = picked;
+    } else {
+      const rule = levelRules.find(r => r.id === ruleId) || levelRules[0];
+      const base = shuffleArray(rule.sentences, rng).map(s => ({
+        ...s,
+        ruleId: rule.id,
+        ruleTitle: rule.title,
+        ruleBadge: rule.badge,
+        shortRule: rule.shortRule,
+        punctuationRule: !!rule.punctuationRule,
+        level: rule.level
+      }));
+      pool = base.slice(0, Math.min(count, base.length));
+      // If user asks for more sentences than the rule has, top up cleanly with other rules from the same level
+      if (pool.length < count) {
+        const extras = [];
+        for (const other of shuffleArray(levelRules.filter(r => r.id !== rule.id), rng)) {
+          for (const s of other.sentences) {
+            extras.push({
+              ...s,
+              ruleId: other.id,
+              ruleTitle: other.title,
+              ruleBadge: other.badge,
+              shortRule: other.shortRule,
+              punctuationRule: !!other.punctuationRule,
+              level: other.level
+            });
+          }
+        }
+        pool = pool.concat(shuffleArray(extras, rng).slice(0, count - pool.length));
+      }
+    }
+
+    return pool;
+  }
+  /* === GENERATOR_END === */
+
+  (() => {
+    'use strict';
+
+    const Aula = window.Aula || {
+      begin() {},
+      activate() {},
+      attempt() {},
+      hint() {},
+      reveal() {}
+    };
+
+    const $ = id => document.getElementById(id);
+
+    const MODE_INFO = {
+      huecos: {
+        label: 'Completar huecos',
+        desc: 'Muestra la frase con 1 a 3 huecos en las palabras clave y banco de palabras opcional.'
+      },
+      guiado: {
+        label: 'Dictado guiado',
+        desc: 'Indica cuántas palabras y signos tiene la frase y permite escucharla parte por parte.'
+      },
+      completo: {
+        label: 'Dictado completo',
+        desc: 'Cuadro libre para escribir toda la frase escuchando el audio a tu ritmo.'
+      }
+    };
+
+    // App state
+    let levelKey = 'facil';
+    let selectedRuleId = 'mix';
+    let practiceMode = LEVELS.facil.defaultMode;
+    let roundSize = LEVELS.facil.defaultCount;
+
+    let sessionItems = [];
+    let currentIndex = 0;
+    let currentItem = null;
+    let itemDone = false;
+    let itemAttempted = false;
+    let itemMissed = false;
+    let hintStep = 0;
+    let reviewMode = false;
+
+    let roundResults = [];
+    let missedItems = [];
+    let correctTotal = 0;
+    let firstTryTotal = 0;
+
+    let speakPunctUserTouched = false;
+    let speakPunctEnabled = false;
+    let shiftCharsOn = false;
+    let activeField = null;
+    let blankSlots = [];
+
+    // Speech synthesis state
+    const hasSpeech = typeof window !== 'undefined'
+      && 'speechSynthesis' in window
+      && typeof SpeechSynthesisUtterance !== 'undefined';
+    let speechRunId = 0;
+    let chunkTimer = null;
+    let flashTimer = null;
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = String(text ?? '');
+      return div.innerHTML;
+    }
+
+    function showScreen(id) {
+      $('welcomeScreen').hidden = id !== 'welcomeScreen';
+      $('practiceScreen').hidden = id !== 'practiceScreen';
+      $('summaryScreen').hidden = id !== 'summaryScreen';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function getModeLabelForAula(item) {
+      const ruleName = item ? item.ruleTitle : (selectedRuleId === 'mix' ? 'Mezcla' : selectedRuleId);
+      return `${MODE_INFO[practiceMode].label} · ${ruleName}`;
+    }
+
+    // ---- SPEECH ENGINE ----
+    function pickSpanishVoice() {
+      if (!hasSpeech) return null;
+      let voices = [];
+      try { voices = window.speechSynthesis.getVoices() || []; } catch { return null; }
+      if (!voices.length) return null;
+
+      const scoreVoice = v => {
+        const lang = (v.lang || '').toLowerCase();
+        const name = (v.name || '').toLowerCase();
+        let score = 0;
+        if (lang === 'es-es' || lang === 'es_es') score += 50;
+        else if (lang.startsWith('es')) score += 20;
+        else return -1;
+        if (v.localService) score += 8;
+        if (/google|microsoft|helena|pablo|monica|mónica|jorge|lucia|lucía|conchita|elena|sergio/.test(name)) score += 15;
+        if (/novelty|bells|whisper/.test(name)) score -= 40;
+        return score;
+      };
+
+      const ranked = voices
+        .map(v => ({ v, s: scoreVoice(v) }))
+        .filter(x => x.s >= 0)
+        .sort((a, b) => b.s - a.s);
+      return ranked.length ? ranked[0].v : null;
+    }
+
+    function stopSpeech() {
+      speechRunId++;
+      if (chunkTimer) {
+        clearTimeout(chunkTimer);
+        chunkTimer = null;
+      }
+      if (hasSpeech) {
+        try { window.speechSynthesis.cancel(); } catch {}
+      }
+      $('listenNormalBtn').classList.remove('speaking');
+      $('listenSlowBtn').classList.remove('speaking');
+      $('stopAudioBtn').hidden = true;
+      document.querySelectorAll('#guidedChunks .chunk-btn').forEach(b => b.classList.remove('active'));
+    }
+
+    function setAudioStatus(msg) {
+      $('audioStatus').textContent = msg;
+    }
+
+    function speakUtterance(text, rate, onEnd, onError) {
+      if (!hasSpeech) {
+        if (onError) onError();
+        return;
+      }
+      try {
+        const utter = new SpeechSynthesisUtterance(text);
+        const voice = pickSpanishVoice();
+        if (voice) utter.voice = voice;
+        utter.lang = voice ? voice.lang : 'es-ES';
+        utter.rate = rate;
+        utter.pitch = 1;
+        utter.onend = () => { if (onEnd) onEnd(); };
+        utter.onerror = () => { if (onError) onError(); };
+        window.speechSynthesis.speak(utter);
+      } catch {
+        if (onError) onError();
+      }
+    }
+
+    function speakNormal() {
+      if (!currentItem) return;
+      if (!hasSpeech) {
+        $('audioFallbackBox').hidden = false;
+        setAudioStatus('Voz no disponible. Usa «Ver frase (5 s)».');
+        return;
+      }
+      stopSpeech();
+      const runId = speechRunId;
+      const text = buildSpokenText(currentItem.text, speakPunctEnabled);
+      $('listenNormalBtn').classList.add('speaking');
+      $('stopAudioBtn').hidden = false;
+      setAudioStatus('Escuchando frase completa…');
+
+      speakUtterance(
+        text,
+        0.92,
+        () => {
+          if (runId !== speechRunId) return;
+          stopSpeech();
+          setAudioStatus('Listo. Puedes volver a escuchar cuando quieras.');
+        },
+        () => {
+          if (runId !== speechRunId) return;
+          stopSpeech();
+          $('audioFallbackBox').hidden = false;
+          setAudioStatus('No se pudo reproducir el audio. Puedes usar «Ver frase (5 s)».');
+        }
+      );
+    }
+
+    function getChunksForItem(item) {
+      if (Array.isArray(item.chunks) && item.chunks.length) return item.chunks;
+      return item.text.split(/(?<=[,:;—])\s+/).filter(Boolean);
+    }
+
+    function speakSlow() {
+      if (!currentItem) return;
+      if (!hasSpeech) {
+        $('audioFallbackBox').hidden = false;
+        setAudioStatus('Voz no disponible. Usa «Ver frase (5 s)».');
+        return;
+      }
+      stopSpeech();
+      const runId = speechRunId;
+      const chunks = getChunksForItem(currentItem);
+      $('listenSlowBtn').classList.add('speaking');
+      $('stopAudioBtn').hidden = false;
+
+      let idx = 0;
+      const chunkBtns = Array.from(document.querySelectorAll('#guidedChunks .chunk-btn'));
+
+      function nextChunk() {
+        if (runId !== speechRunId) return;
+        if (idx >= chunks.length) {
+          stopSpeech();
+          setAudioStatus('Dictado despacio terminado. Repite si lo necesitas.');
+          return;
+        }
+        chunkBtns.forEach((b, bi) => b.classList.toggle('active', bi === idx));
+        setAudioStatus(`Escuchando despacio · parte ${idx + 1} de ${chunks.length}…`);
+        const spoken = buildSpokenText(chunks[idx], speakPunctEnabled);
+        speakUtterance(
+          spoken,
+          0.66,
+          () => {
+            if (runId !== speechRunId) return;
+            idx++;
+            chunkTimer = setTimeout(nextChunk, 580);
+          },
+          () => {
+            if (runId !== speechRunId) return;
+            stopSpeech();
+            $('audioFallbackBox').hidden = false;
+            setAudioStatus('No se pudo reproducir el audio. Usa «Ver frase (5 s)».');
+          }
+        );
+      }
+
+      nextChunk();
+    }
+
+    function speakSingleChunk(chunkIdx) {
+      if (!currentItem) return;
+      const chunks = getChunksForItem(currentItem);
+      if (!chunks[chunkIdx]) return;
+      if (!hasSpeech) {
+        $('audioFallbackBox').hidden = false;
+        return;
+      }
+      stopSpeech();
+      const runId = speechRunId;
+      const chunkBtns = Array.from(document.querySelectorAll('#guidedChunks .chunk-btn'));
+      chunkBtns.forEach((b, bi) => b.classList.toggle('active', bi === chunkIdx));
+      $('stopAudioBtn').hidden = false;
+      setAudioStatus(`Escuchando parte ${chunkIdx + 1} de ${chunks.length}…`);
+
+      speakUtterance(
+        buildSpokenText(chunks[chunkIdx], speakPunctEnabled),
+        0.78,
+        () => {
+          if (runId !== speechRunId) return;
+          stopSpeech();
+          setAudioStatus('Listo.');
+        },
+        () => {
+          if (runId !== speechRunId) return;
+          stopSpeech();
+          $('audioFallbackBox').hidden = false;
+        }
+      );
+    }
+
+    function clearFlashTimer() {
+      if (flashTimer) {
+        clearInterval(flashTimer);
+        flashTimer = null;
+      }
+      $('flashCard').hidden = true;
+    }
+
+    function triggerFlashSentence() {
+      if (!currentItem) return;
+      clearFlashTimer();
+      let left = 5;
+      $('flashText').textContent = currentItem.text;
+      $('flashCountdown').textContent = `Se ocultará en ${left} segundos…`;
+      $('flashCard').hidden = false;
+      flashTimer = setInterval(() => {
+        left--;
+        if (left <= 0) {
+          clearFlashTimer();
+        } else {
+          $('flashCountdown').textContent = `Se ocultará en ${left} segundo${left === 1 ? '' : 's'}…`;
+        }
+      }, 1000);
+    }
+
+    // ---- SETUP UI ----
+    function renderRuleGrid() {
+      const rules = getRulesForLevel(levelKey);
+      const grid = $('ruleGrid');
+      grid.replaceChildren();
+
+      const mixBtn = document.createElement('button');
+      mixBtn.type = 'button';
+      mixBtn.className = 'rule-card';
+      mixBtn.dataset.rule = 'mix';
+      mixBtn.setAttribute('aria-pressed', String(selectedRuleId === 'mix'));
+      mixBtn.innerHTML = `
+        <span class="rule-card-top">
+          <span class="rule-title">Mezcla del nivel</span>
+          <span class="rule-badge">${rules.length} reglas</span>
+        </span>
+        <span class="rule-mini">Combina frases variadas de todas las reglas de ${escapeHtml(LEVELS[levelKey].name)}.</span>
+      `;
+      mixBtn.addEventListener('click', () => {
+        selectedRuleId = 'mix';
+        renderRuleGrid();
+        syncSetupSummary();
+      });
+      grid.append(mixBtn);
+
+      rules.forEach(r => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'rule-card';
+        btn.dataset.rule = r.id;
+        btn.setAttribute('aria-pressed', String(selectedRuleId === r.id));
+        btn.innerHTML = `
+          <span class="rule-card-top">
+            <span class="rule-title">${escapeHtml(r.title)}</span>
+            <span class="rule-badge">${escapeHtml(r.badge)}</span>
+          </span>
+          <span class="rule-mini">${escapeHtml(r.shortRule)}</span>
+        `;
+        btn.addEventListener('click', () => {
+          selectedRuleId = r.id;
+          renderRuleGrid();
+          syncSetupSummary();
+        });
+        grid.append(btn);
+      });
+    }
+
+    function syncLevelUi() {
+      document.body.dataset.level = levelKey;
+      document.querySelectorAll('.level-btn').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.pick === levelKey));
+      });
+      document.querySelectorAll('.pick-card').forEach(c => {
+        c.setAttribute('aria-pressed', String(c.dataset.level === levelKey));
+      });
+      renderRuleGrid();
+      syncModeUi();
+      syncSetupSummary();
+    }
+
+    function syncModeUi() {
+      document.querySelectorAll('#setupModeGroup .seg-btn').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.mode === practiceMode));
+      });
+      document.querySelectorAll('#liveModeGroup .mini-mode-btn').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.mode === practiceMode));
+      });
+      $('setupModeExplain').textContent = MODE_INFO[practiceMode].desc;
+    }
+
+    function syncCountUi() {
+      document.querySelectorAll('#setupCountGroup .seg-btn').forEach(b => {
+        b.setAttribute('aria-pressed', String(Number(b.dataset.count) === roundSize));
+      });
+      syncSetupSummary();
+    }
+
+    function syncSetupSummary() {
+      const rules = getRulesForLevel(levelKey);
+      const chosen = selectedRuleId === 'mix'
+        ? `Mezcla (${rules.length} reglas)`
+        : (rules.find(r => r.id === selectedRuleId)?.title || '');
+      $('startMeta').textContent = `Nivel ${LEVELS[levelKey].name} · ${chosen} · ${MODE_INFO[practiceMode].label} · ${roundSize} frases`;
+    }
+
+    function selectLevel(nextLevel, fromTopBar = false) {
+      if (!LEVELS[nextLevel]) return;
+      levelKey = nextLevel;
+      selectedRuleId = 'mix';
+      practiceMode = LEVELS[nextLevel].defaultMode;
+      syncLevelUi();
+      if (fromTopBar && !$('practiceScreen').hidden) {
+        startSession(false);
+      }
+    }
+
+    // ---- HUECOS BUILDER ----
+    function splitTokenParts(token) {
+      const m = token.match(/^([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]*)([A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]+)([^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]*)$/);
+      if (!m) return { pre: '', core: token, post: '' };
+      return { pre: m[1], core: m[2], post: m[3] };
+    }
+
+    function targetHasPunctuation(target) {
+      return /[^A-Za-zÁÉÍÓÚÜÑáéíóúüñ0-9]/.test(target);
+    }
+
+    function buildHuecosSlots(item) {
+      const tokens = item.text.split(/\s+/);
+      const targets = (item.targets || []).slice(0, 3);
+      const usedTargets = new Set();
+      const slots = [];
+
+      tokens.forEach((tok, tokIdx) => {
+        let matchedIdx = -1;
+        for (let t = 0; t < targets.length; t++) {
+          if (usedTargets.has(t)) continue;
+          const target = targets[t];
+          if (tok === target) {
+            matchedIdx = t;
+            break;
+          }
+          if (!targetHasPunctuation(target)) {
+            const parts = splitTokenParts(tok);
+            if (parts.core.toLowerCase() === target.toLowerCase()) {
+              matchedIdx = t;
+              break;
+            }
+          }
+        }
+
+        if (matchedIdx !== -1) {
+          usedTargets.add(matchedIdx);
+          const target = targets[matchedIdx];
+          if (targetHasPunctuation(target)) {
+            slots.push({ isBlank: true, pre: '', answer: tok, post: '', tokIdx });
+          } else {
+            const parts = splitTokenParts(tok);
+            slots.push({ isBlank: true, pre: parts.pre, answer: parts.core, post: parts.post, tokIdx });
+          }
+        } else {
+          slots.push({ isBlank: false, text: tok, tokIdx });
+        }
+      });
+
+      // Fallback if no target matched (should never happen)
+      if (!slots.some(s => s.isBlank) && slots.length) {
+        const last = slots[slots.length - 1];
+        const parts = splitTokenParts(last.text);
+        slots[slots.length - 1] = { isBlank: true, pre: parts.pre, answer: parts.core, post: parts.post, tokIdx: last.tokIdx };
+      }
+
+      return slots;
+    }
+
+    function buildWordBankOptions(item, slots) {
+      const required = slots.filter(s => s.isBlank).map(s => s.answer);
+      const seen = new Set(required.map(w => w.toLowerCase()));
+      const rule = RULE_SETS.find(r => r.id === item.ruleId);
+      const distractors = [];
+      if (rule) {
+        for (const s of rule.sentences) {
+          if (s.id === item.id) continue;
+          for (const t of s.targets) {
+            if (!seen.has(t.toLowerCase())) {
+              seen.add(t.toLowerCase());
+              distractors.push(t);
+            }
+          }
+        }
+      }
+      const extra = shuffleArray(distractors).slice(0, 2);
+      return shuffleArray(required.concat(extra));
+    }
+
+    function renderHuecosWorkspace(item) {
+      blankSlots = buildHuecosSlots(item);
+      const container = $('huecosSentence');
+      container.replaceChildren();
+
+      $('huecosCue').textContent = `Regla: ${item.ruleBadge}`;
+      const showBankDefault = levelKey === 'facil';
+      $('wordBankCheck').checked = showBankDefault;
+      $('wordBankBox').hidden = !showBankDefault;
+
+      let firstInput = null;
+      blankSlots.forEach((slot, idx) => {
+        if (idx > 0) container.append(document.createTextNode(' '));
+        if (!slot.isBlank) {
+          const span = document.createElement('span');
+          span.textContent = slot.text;
+          container.append(span);
+          return;
+        }
+        const wrap = document.createElement('span');
+        wrap.className = 'blank-wrap';
+        if (slot.pre) wrap.append(document.createTextNode(slot.pre));
+
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'blank-input';
+        inp.dataset.slotIndex = String(idx);
+        inp.setAttribute('aria-label', `Hueco ${slotsCountBefore(blankSlots, idx) + 1}`);
+        inp.setAttribute('spellcheck', 'false');
+        inp.setAttribute('autocomplete', 'off');
+        inp.setAttribute('autocorrect', 'off');
+        inp.setAttribute('autocapitalize', 'off');
+        inp.style.width = `${Math.max(7, Math.min(18, slot.answer.length + 3))}ch`;
+        inp.addEventListener('focus', () => { activeField = inp; });
+        inp.addEventListener('input', () => {
+          inp.classList.remove('state-exact', 'state-almost', 'state-error');
+          syncWordBankUsedState();
+        });
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (itemDone) loadNextItem();
+            else checkCurrentAnswer();
+          }
+        });
+        slot.inputEl = inp;
+        if (!firstInput) firstInput = inp;
+        wrap.append(inp);
+
+        if (slot.post) wrap.append(document.createTextNode(slot.post));
+        container.append(wrap);
+      });
+
+      const bankChips = $('wordBankChips');
+      bankChips.replaceChildren();
+      const options = buildWordBankOptions(item, blankSlots);
+      options.forEach(word => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'bank-chip';
+        chip.textContent = word;
+        chip.addEventListener('mousedown', e => e.preventDefault());
+        chip.addEventListener('click', () => {
+          if (itemDone) return;
+          const blanks = blankSlots.filter(s => s.isBlank && s.inputEl).map(s => s.inputEl);
+          let targetInp = blanks.includes(activeField) ? activeField : null;
+          if (!targetInp || targetInp.value.trim()) {
+            targetInp = blanks.find(b => !b.value.trim()) || targetInp || blanks[0];
+          }
+          if (!targetInp) return;
+          targetInp.value = word;
+          targetInp.classList.remove('state-exact', 'state-almost', 'state-error');
+          syncWordBankUsedState();
+          const nextEmpty = blanks.find(b => !b.value.trim());
+          if (nextEmpty) {
+            nextEmpty.focus();
+            activeField = nextEmpty;
+          } else {
+            targetInp.focus();
+            activeField = targetInp;
+          }
+        });
+        bankChips.append(chip);
+      });
+
+      activeField = firstInput;
+    }
+
+    function slotsCountBefore(slots, idx) {
+      let c = 0;
+      for (let i = 0; i < idx; i++) if (slots[i].isBlank) c++;
+      return c;
+    }
+
+    function syncWordBankUsedState() {
+      const typed = new Set(
+        blankSlots
+          .filter(s => s.isBlank && s.inputEl)
+          .map(s => s.inputEl.value.trim())
+          .filter(Boolean)
+      );
+      document.querySelectorAll('#wordBankChips .bank-chip').forEach(chip => {
+        chip.classList.toggle('used', typed.has(chip.textContent));
+      });
+    }
+
+    function getHuecosReconstructedAnswer() {
+      return blankSlots.map(slot => {
+        if (!slot.isBlank) return slot.text;
+        const val = slot.inputEl ? slot.inputEl.value.trim() : '';
+        return `${slot.pre}${val}${slot.post}`;
+      }).join(' ');
+    }
+
+    // ---- GUIADO & COMPLETO BUILDERS ----
+    function extractPunctuationList(text) {
+      const found = [];
+      const order = ['—', '¿', '?', '¡', '!', ',', ':', ';', '.'];
+      for (const ch of order) {
+        if (text.includes(ch)) found.push(ch);
+      }
+      return found;
+    }
+
+    function renderGuiadoWorkspace(item) {
+      const words = tokenizeDictation(item.text);
+      $('guidedWordCount').textContent = `${words.length} palabras`;
+      const puncts = extractPunctuationList(item.text);
+      $('guidedPunctGuide').textContent = puncts.length
+        ? `Signos en esta frase: ${puncts.join('  ')}`
+        : 'Sin signos especiales';
+
+      const chunksWrap = $('guidedChunks');
+      chunksWrap.replaceChildren();
+      const chunks = getChunksForItem(item);
+      chunks.forEach((_, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chunk-btn';
+        btn.textContent = `🔊 Parte ${idx + 1}`;
+        btn.addEventListener('click', () => speakSingleChunk(idx));
+        chunksWrap.append(btn);
+      });
+
+      const ta = $('guiadoInput');
+      ta.value = '';
+      ta.disabled = false;
+      ta.classList.remove('state-exact', 'state-almost', 'state-error');
+      activeField = ta;
+    }
+
+    function renderCompletoWorkspace() {
+      const ta = $('completoInput');
+      ta.value = '';
+      ta.disabled = false;
+      ta.classList.remove('state-exact', 'state-almost', 'state-error');
+      activeField = ta;
+    }
+
+    function renderActiveWorkspace(preserveText = false) {
+      const prevValue = preserveText ? getCurrentUserAnswer() : '';
+      $('huecosArea').hidden = practiceMode !== 'huecos';
+      $('guiadoArea').hidden = practiceMode !== 'guiado';
+      $('completoArea').hidden = practiceMode !== 'completo';
+
+      if (!currentItem) return;
+      if (practiceMode === 'huecos') {
+        renderHuecosWorkspace(currentItem);
+      } else if (practiceMode === 'guiado') {
+        renderGuiadoWorkspace(currentItem);
+        if (preserveText && prevValue) $('guiadoInput').value = prevValue;
+      } else {
+        renderCompletoWorkspace();
+        if (preserveText && prevValue) $('completoInput').value = prevValue;
+      }
+    }
+
+    function getCurrentUserAnswer() {
+      if (practiceMode === 'huecos') {
+        return getHuecosReconstructedAnswer();
+      }
+      if (practiceMode === 'guiado') {
+        return $('guiadoInput').value.trim();
+      }
+      return $('completoInput').value.trim();
+    }
+
+    function hasAnyInput() {
+      if (practiceMode === 'huecos') {
+        return blankSlots.some(s => s.isBlank && s.inputEl && s.inputEl.value.trim().length > 0);
+      }
+      return getCurrentUserAnswer().length > 0;
+    }
+
+    // ---- QUICK-INSERT BAR ----
+    function insertCharAtCursor(ch) {
+      if (itemDone) return;
+      let field = activeField;
+      if (!field || field.disabled || field.closest('[hidden]')) {
+        if (practiceMode === 'huecos') {
+          const firstBlank = blankSlots.find(s => s.isBlank && s.inputEl)?.inputEl;
+          field = firstBlank || null;
+        } else if (practiceMode === 'guiado') {
+          field = $('guiadoInput');
+        } else {
+          field = $('completoInput');
+        }
+      }
+      if (!field || field.disabled) return;
+
+      const start = typeof field.selectionStart === 'number' ? field.selectionStart : field.value.length;
+      const end = typeof field.selectionEnd === 'number' ? field.selectionEnd : field.value.length;
+      const before = field.value.slice(0, start);
+      const after = field.value.slice(end);
+      field.value = before + ch + after;
+      const pos = start + ch.length;
+      field.focus();
+      try { field.setSelectionRange(pos, pos); } catch {}
+      activeField = field;
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+
+    function syncShiftCharsUi() {
+      $('shiftCharsBtn').setAttribute('aria-pressed', String(shiftCharsOn));
+      document.querySelectorAll('#charBar .char-btn[data-upper]').forEach(btn => {
+        btn.textContent = shiftCharsOn ? btn.dataset.upper : btn.dataset.char;
+      });
+    }
+
+    // ---- PRACTICE LIFECYCLE ----
+    function updateProgressUi() {
+      const total = sessionItems.length || 1;
+      const shownIdx = Math.min(currentIndex + 1, total);
+      $('progressPill').textContent = reviewMode
+        ? `Repaso ${shownIdx} de ${total}`
+        : `Frase ${shownIdx} de ${total}`;
+      $('scorePill').textContent = `Aciertos: ${correctTotal}`;
+      const pct = Math.round(((itemDone ? currentIndex + 1 : currentIndex) / total) * 100);
+      $('progressFill').style.width = `${pct}%`;
+    }
+
+    function highlightTargetsHtml(item) {
+      const tokens = item.text.split(/\s+/);
+      const targets = item.targets || [];
+      return tokens.map(tok => {
+        const core = stripEdgePunct(tok).toLowerCase();
+        const isTarget = targets.some(t => t === tok || (!targetHasPunctuation(t) && t.toLowerCase() === core));
+        return isTarget
+          ? `<span class="target-mark">${escapeHtml(tok)}</span>`
+          : escapeHtml(tok);
+      }).join(' ');
+    }
+
+    function loadItem(idx) {
+      stopSpeech();
+      clearFlashTimer();
+      currentIndex = idx;
+      currentItem = sessionItems[idx];
+      if (!currentItem) {
+        finishSession();
+        return;
+      }
+
+      itemDone = false;
+      itemAttempted = false;
+      itemMissed = false;
+      hintStep = 0;
+
+      // Auto-enable spoken punctuation on punctuation rules unless user already chose manually
+      if (!speakPunctUserTouched) {
+        speakPunctEnabled = !!currentItem.punctuationRule;
+        $('speakPunctCheck').checked = speakPunctEnabled;
+      }
+
+      $('activeRuleTitle').textContent = `${currentItem.ruleTitle} · Nivel ${LEVELS[levelKey].name}`;
+      $('activeRuleHint').textContent = practiceMode === 'huecos'
+        ? 'Escucha la frase y completa los huecos destacados.'
+        : 'Escucha la frase con atención, escríbela y pulsa Comprobar.';
+
+      $('audioFallbackBox').hidden = hasSpeech;
+      setAudioStatus(hasSpeech ? 'Pulsa «Escuchar» tantas veces como necesites.' : 'Usa «Ver frase (5 s)» para realizar el dictado.');
+
+      $('hintBox').hidden = true;
+      $('hintList').replaceChildren();
+      $('feedbackPanel').hidden = true;
+      $('solutionReveal').hidden = true;
+      $('ruleExplainBox').hidden = true;
+
+      $('checkBtn').disabled = false;
+      $('hintBtn').disabled = false;
+      $('revealBtn').disabled = false;
+      $('nextBtn').hidden = true;
+
+      renderActiveWorkspace(false);
+      updateProgressUi();
+
+      Aula.activate(getModeLabelForAula(currentItem));
+      Aula.begin(getModeLabelForAula(currentItem), currentItem.text, LEVELS[levelKey].name);
+    }
+
+    function loadNextItem() {
+      if (currentIndex + 1 >= sessionItems.length) {
+        finishSession();
+      } else {
+        loadItem(currentIndex + 1);
+      }
+    }
+
+    function markMissed(item) {
+      if (!itemMissed) {
+        itemMissed = true;
+        if (!missedItems.some(m => m.id === item.id)) {
+          missedItems.push(item);
+        }
+      }
+    }
+
+    function renderDiffFeedback(result, showSolution) {
+      const panel = $('feedbackPanel');
+      panel.className = 'feedback-panel ' + (
+        showSolution
+          ? 'tone-info'
+          : result.status === 'perfect'
+            ? 'tone-perfect'
+            : result.status === 'almost'
+              ? 'tone-almost'
+              : 'tone-error'
+      );
+      $('feedbackHead').textContent = showSolution
+        ? 'Solución del dictado (esta frase no suma punto y pasa a «Repasar fallos»):'
+        : result.summary;
+
+      const strip = $('diffStrip');
+      strip.replaceChildren();
+      if (!showSolution && result && result.tokens) {
+        result.tokens.forEach(tok => {
+          const el = document.createElement('span');
+          el.className = `diff-tok ${tok.kind}`;
+          const wordEl = document.createElement('span');
+          wordEl.className = 'diff-word';
+          if (tok.kind === 'missing') {
+            wordEl.textContent = '[faltó palabra]';
+          } else {
+            wordEl.textContent = tok.actual;
+          }
+          el.append(wordEl);
+
+          if (tok.reason) {
+            const noteEl = document.createElement('span');
+            noteEl.className = 'diff-note';
+            noteEl.textContent = tok.reason;
+            el.append(noteEl);
+          }
+          strip.append(el);
+        });
+      }
+
+      if (showSolution || (result && result.status === 'perfect')) {
+        $('solutionReveal').innerHTML = highlightTargetsHtml(currentItem);
+        $('solutionReveal').hidden = false;
+      } else {
+        $('solutionReveal').hidden = true;
+      }
+
+      $('ruleExplainBox').innerHTML = `<strong>Regla (${escapeHtml(currentItem.ruleTitle)}):</strong> ${escapeHtml(currentItem.shortRule)}`;
+      $('ruleExplainBox').hidden = false;
+      panel.hidden = false;
+    }
+
+    function updateInputStates(result) {
+      if (practiceMode === 'huecos') {
+        blankSlots.forEach(slot => {
+          if (!slot.isBlank || !slot.inputEl) return;
+          const userVal = `${slot.pre}${slot.inputEl.value.trim()}${slot.post}`;
+          const expectedTok = `${slot.pre}${slot.answer}${slot.post}`;
+          const res = classifyTokenPair(expectedTok, userVal, currentItem.punctuationRule);
+          slot.inputEl.classList.remove('state-exact', 'state-almost', 'state-error');
+          slot.inputEl.classList.add(
+            res.kind === 'exact' ? 'state-exact' : res.kind === 'almost' ? 'state-almost' : 'state-error'
+          );
+        });
+      } else {
+        const ta = practiceMode === 'guiado' ? $('guiadoInput') : $('completoInput');
+        ta.classList.remove('state-exact', 'state-almost', 'state-error');
+        ta.classList.add(
+          result.status === 'perfect' ? 'state-exact' : result.status === 'almost' ? 'state-almost' : 'state-error'
+        );
+      }
+    }
+
+    function lockInputs() {
+      if (practiceMode === 'huecos') {
+        blankSlots.forEach(s => { if (s.inputEl) s.inputEl.disabled = true; });
+      } else {
+        $('guiadoInput').disabled = true;
+        $('completoInput').disabled = true;
+      }
+    }
+
+    function checkCurrentAnswer() {
+      if (!currentItem || itemDone) return;
+      if (!hasAnyInput()) {
+        renderDiffFeedback({
+          status: 'error',
+          summary: 'Escribe tu respuesta antes de comprobar.',
+          tokens: []
+        }, false);
+        return;
+      }
+
+      const answer = getCurrentUserAnswer();
+      const result = gradeDictation(currentItem.text, answer, {
+        punctuationRule: currentItem.punctuationRule
+      });
+
+      const isFirstAttempt = !itemAttempted;
+      itemAttempted = true;
+
+      Aula.attempt(getModeLabelForAula(currentItem), result.isCorrect, answer);
+      updateInputStates(result);
+      renderDiffFeedback(result, false);
+
+      if (result.isCorrect) {
+        itemDone = true;
+        correctTotal++;
+        if (isFirstAttempt && !itemMissed) firstTryTotal++;
+        roundResults.push({
+          item: currentItem,
+          status: itemMissed ? 'revisar' : 'ok',
+          firstTry: isFirstAttempt && !itemMissed
+        });
+        lockInputs();
+        $('checkBtn').disabled = true;
+        $('hintBtn').disabled = true;
+        $('revealBtn').disabled = true;
+        $('nextBtn').textContent = currentIndex + 1 >= sessionItems.length ? 'Ver resumen →' : 'Siguiente frase →';
+        $('nextBtn').hidden = false;
+        updateProgressUi();
+        $('nextBtn').focus();
+      } else {
+        markMissed(currentItem);
+      }
+    }
+
+    function maskWordKeepFirst(word) {
+      const parts = splitTokenParts(word);
+      if (!parts.core) return word;
+      const chars = Array.from(parts.core);
+      const masked = chars[0] + ' ' + chars.slice(1).map(() => '_').join(' ');
+      return `${parts.pre}${masked}${parts.post} (${chars.length} letras)`;
+    }
+
+    function showNextHint() {
+      if (!currentItem || itemDone) return;
+      if (hintStep === 0) {
+        Aula.hint(getModeLabelForAula(currentItem));
+      }
+      hintStep++;
+      const list = $('hintList');
+      const li = document.createElement('li');
+
+      if (hintStep === 1) {
+        const words = tokenizeDictation(currentItem.text).length;
+        const puncts = extractPunctuationList(currentItem.text);
+        const punctMsg = puncts.length ? ` Signos que aparecen: ${puncts.join('  ')}.` : '';
+        li.textContent = `Regla: ${currentItem.shortRule} Esta frase tiene ${words} palabras.${punctMsg}`;
+      } else if (hintStep === 2) {
+        const clues = (currentItem.targets || []).map(maskWordKeepFirst).join('  ·  ');
+        li.textContent = `Primera letra de las palabras clave: ${clues}`;
+      } else {
+        const skeleton = currentItem.text.split(/\s+/).map(tok => {
+          const parts = splitTokenParts(tok);
+          if (!parts.core) return tok;
+          const chars = Array.from(parts.core);
+          return parts.pre + chars[0] + '_'.repeat(Math.max(1, chars.length - 1)) + parts.post;
+        }).join(' ');
+        li.textContent = `Estructura de la frase: ${skeleton}`;
+        $('hintBtn').disabled = true;
+      }
+
+      list.append(li);
+      $('hintBox').hidden = false;
+    }
+
+    function revealSolution() {
+      if (!currentItem || itemDone) return;
+      itemDone = true;
+      markMissed(currentItem);
+      Aula.reveal(getModeLabelForAula(currentItem));
+      roundResults.push({
+        item: currentItem,
+        status: 'revisar',
+        firstTry: false
+      });
+
+      if (practiceMode === 'huecos') {
+        blankSlots.forEach(s => {
+          if (s.inputEl) {
+            s.inputEl.value = s.answer;
+            s.inputEl.classList.remove('state-almost', 'state-error');
+            s.inputEl.classList.add('state-exact');
+          }
+        });
+      }
+      lockInputs();
+      renderDiffFeedback(null, true);
+      $('checkBtn').disabled = true;
+      $('hintBtn').disabled = true;
+      $('revealBtn').disabled = true;
+      $('nextBtn').textContent = currentIndex + 1 >= sessionItems.length ? 'Ver resumen →' : 'Siguiente frase →';
+      $('nextBtn').hidden = false;
+      updateProgressUi();
+      $('nextBtn').focus();
+    }
+
+    function startSession(isReview = false) {
+      stopSpeech();
+      clearFlashTimer();
+      reviewMode = isReview;
+      roundResults = [];
+      correctTotal = 0;
+      firstTryTotal = 0;
+
+      if (isReview) {
+        sessionItems = missedItems.slice();
+        missedItems = [];
+      } else {
+        sessionItems = generateSession(levelKey, selectedRuleId, roundSize);
+        missedItems = [];
+      }
+
+      if (!sessionItems.length) return;
+      showScreen('practiceScreen');
+      loadItem(0);
+    }
+
+    function finishSession() {
+      stopSpeech();
+      clearFlashTimer();
+
+      const total = sessionItems.length || 1;
+      const pct = Math.round((correctTotal / total) * 100);
+      $('summaryTitle').textContent = reviewMode
+        ? '¡Repaso de fallos completado!'
+        : (pct >= 80 ? '¡Excelente trabajo en el dictado!' : '¡Ronda completada!');
+      $('summarySub').textContent = `Nivel ${LEVELS[levelKey].name} · ${MODE_INFO[practiceMode].label}`;
+      $('sumCorrect').textContent = `${correctTotal} / ${total}`;
+      $('sumFirstTry').textContent = String(firstTryTotal);
+      $('sumAccuracy').textContent = `${pct}%`;
+      $('sumMissed').textContent = String(missedItems.length);
+
+      const list = $('summaryList');
+      list.replaceChildren();
+      roundResults.forEach(entry => {
+        const li = document.createElement('li');
+        li.className = 'summary-item';
+        const left = document.createElement('div');
+        left.innerHTML = `
+          <p class="summary-sentence">${highlightTargetsHtml(entry.item)}</p>
+          <p class="summary-rule">${escapeHtml(entry.item.ruleTitle)} · ${escapeHtml(entry.item.shortRule)}</p>
+        `;
+        const badge = document.createElement('span');
+        badge.className = entry.status === 'ok' ? 'badge-ok' : 'badge-review';
+        badge.textContent = entry.status === 'ok' ? 'Acertada' : 'Para repasar';
+        li.append(left, badge);
+        list.append(li);
+      });
+
+      const revBtn = $('reviewMissedBtn');
+      if (missedItems.length > 0) {
+        revBtn.textContent = `Repasar fallos (${missedItems.length})`;
+        revBtn.hidden = false;
+      } else {
+        revBtn.hidden = true;
+      }
+
+      showScreen('summaryScreen');
+    }
+
+    // ---- EVENT WIRING ----
+    $('homeBrandBtn').addEventListener('click', () => {
+      stopSpeech();
+      clearFlashTimer();
+      showScreen('welcomeScreen');
+    });
+
+    document.querySelectorAll('.level-btn').forEach(btn => {
+      btn.addEventListener('click', () => selectLevel(btn.dataset.pick, true));
+    });
+    document.querySelectorAll('.pick-card').forEach(card => {
+      card.addEventListener('click', () => selectLevel(card.dataset.level, false));
+    });
+
+    document.querySelectorAll('#setupModeGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        practiceMode = btn.dataset.mode;
+        syncModeUi();
+        syncSetupSummary();
+      });
+    });
+
+    document.querySelectorAll('#liveModeGroup .mini-mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (practiceMode === btn.dataset.mode) return;
+        const canPreserve = !itemDone && practiceMode !== 'huecos' && btn.dataset.mode !== 'huecos';
+        practiceMode = btn.dataset.mode;
+        syncModeUi();
+        if (currentItem && !itemDone) {
+          $('activeRuleHint').textContent = practiceMode === 'huecos'
+            ? 'Escucha la frase y completa los huecos destacados.'
+            : 'Escucha la frase con atención, escríbela y pulsa Comprobar.';
+          renderActiveWorkspace(canPreserve);
+          Aula.activate(getModeLabelForAula(currentItem));
+        }
+      });
+    });
+
+    document.querySelectorAll('#setupCountGroup .seg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        roundSize = Number(btn.dataset.count) || 6;
+        syncCountUi();
+      });
+    });
+
+    $('startBtn').addEventListener('click', () => startSession(false));
+    $('listenNormalBtn').addEventListener('click', speakNormal);
+    $('listenSlowBtn').addEventListener('click', speakSlow);
+    $('stopAudioBtn').addEventListener('click', () => {
+      stopSpeech();
+      setAudioStatus('Audio detenido.');
+    });
+
+    $('speakPunctCheck').addEventListener('change', e => {
+      speakPunctUserTouched = true;
+      speakPunctEnabled = !!e.target.checked;
+    });
+
+    $('wordBankCheck').addEventListener('change', e => {
+      $('wordBankBox').hidden = !e.target.checked;
+    });
+
+    $('flashSentenceBtn').addEventListener('click', triggerFlashSentence);
+
+    // Quick-insert bar (prevent mousedown focus theft!)
+    document.querySelectorAll('#charBar .char-btn[data-char]').forEach(btn => {
+      btn.addEventListener('mousedown', e => e.preventDefault());
+      btn.addEventListener('click', () => {
+        const ch = (shiftCharsOn && btn.dataset.upper) ? btn.dataset.upper : btn.dataset.char;
+        insertCharAtCursor(ch);
+      });
+    });
+    $('shiftCharsBtn').addEventListener('mousedown', e => e.preventDefault());
+    $('shiftCharsBtn').addEventListener('click', () => {
+      shiftCharsOn = !shiftCharsOn;
+      syncShiftCharsUi();
+    });
+
+    // Track focus on textareas
+    ['guiadoInput', 'completoInput'].forEach(id => {
+      const ta = $(id);
+      ta.addEventListener('focus', () => { activeField = ta; });
+      ta.addEventListener('input', () => {
+        ta.classList.remove('state-exact', 'state-almost', 'state-error');
+      });
+      ta.addEventListener('keydown', e => {
+        if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+          e.preventDefault();
+          if (itemDone) loadNextItem();
+          else checkCurrentAnswer();
+        }
+      });
+    });
+
+    $('checkBtn').addEventListener('click', checkCurrentAnswer);
+    $('hintBtn').addEventListener('click', showNextHint);
+    $('revealBtn').addEventListener('click', revealSolution);
+    $('nextBtn').addEventListener('click', loadNextItem);
+
+    $('reviewMissedBtn').addEventListener('click', () => startSession(true));
+    $('repeatRoundBtn').addEventListener('click', () => startSession(false));
+    $('backSetupBtn').addEventListener('click', () => showScreen('welcomeScreen'));
+
+    // Warm up speech synthesis voices on Chrome/Android
+    if (hasSpeech) {
+      try {
+        window.speechSynthesis.getVoices();
+        window.speechSynthesis.addEventListener?.('voiceschanged', () => { pickSpanishVoice(); });
+      } catch {}
+    }
+
+    // Init
+    syncLevelUi();
+    syncCountUi();
+    syncShiftCharsUi();
+  })();
+  </script>
+</body>
+</html>

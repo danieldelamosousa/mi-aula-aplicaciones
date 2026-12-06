@@ -550,6 +550,8 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
           <button class="tab-btn" role="tab" data-tab="classify" aria-selected="false" type="button">🗂️ Clasifica</button>
           <button class="tab-btn" role="tab" data-tab="agree" aria-selected="false" type="button">⚖️ Concordancia</button>
           <button class="tab-btn" role="tab" data-tab="sentence" aria-selected="false" type="button">🧩 Oraciones</button>
+          <button class="tab-btn" role="tab" data-tab="tense" aria-selected="false" type="button">⏳ Tiempos</button>
+          <button class="tab-btn" role="tab" data-tab="modality" aria-selected="false" type="button">💬 Modalidad</button>
         </div>
         <div class="toolbar-right">
           <button type="button" class="review-btn" id="reviewMissedBtn" aria-pressed="false" hidden>🔁 Repasar fallos (0)</button>
@@ -730,6 +732,58 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
             hint: 'Pregunta al verbo «atraviesa»: ¿qué atraviesa Zaragoza? → «El río Ebro».'
           }
         ]
+      },
+      tense: {
+        inicial: [
+          { sentence: 'Ayer Nora pintó un sol grande.', verb: 'pintó', ans: 'pasado', cue: 'Ayer', hint: 'La palabra «Ayer» indica que ya ocurrió antes.' },
+          { sentence: 'Hoy Hugo lee un cuento en clase.', verb: 'lee', ans: 'presente', cue: 'Hoy', hint: 'La acción ocurre ahora mismo («Hoy»).' },
+          { sentence: 'Mañana Vera visitará a su abuelo.', verb: 'visitará', ans: 'futuro', cue: 'Mañana', hint: 'La palabra «Mañana» indica que ocurrirá después.' },
+          { sentence: 'El perro corre ahora por el patio.', verb: 'corre', ans: 'presente', cue: 'ahora', hint: 'Sucede en este momento.' },
+          { sentence: 'El lunes pasado comimos sopa caliente.', verb: 'comimos', ans: 'pasado', cue: 'El lunes pasado', hint: 'Ya ha pasado.' },
+          { sentence: 'El próximo domingo iremos al parque.', verb: 'iremos', ans: 'futuro', cue: 'El próximo domingo', hint: 'Todavía no ha ocurrido: pasará después.' }
+        ],
+        '3': [
+          { sentence: 'Ayer escuchamos una canción muy alegre en música.', verb: 'escuchamos', ans: 'pasado', cue: 'Ayer', hint: 'Fíjate en «Ayer»: es una acción ya terminada.' },
+          { sentence: 'En este momento los alumnos escriben en su cuaderno.', verb: 'escriben', ans: 'presente', cue: 'En este momento', hint: 'Ocurre ahora mismo.' },
+          { sentence: 'El mes que viene plantaremos flores en el huerto.', verb: 'plantaremos', ans: 'futuro', cue: 'El mes que viene', hint: 'Es un plan para más adelante.' },
+          { sentence: 'Mi abuelo contaba historias antiguas junto al fuego.', verb: 'contaba', ans: 'pasado', cue: 'contaba', hint: 'La terminación «-aba» indica un tiempo pasado.' },
+          { sentence: 'Vera dibuja un mapa de Aragón con rotuladores.', verb: 'dibuja', ans: 'presente', cue: 'dibuja', hint: 'Prueba a añadir «hoy»: «Hoy Vera dibuja».' },
+          { sentence: 'Mañana aprenderemos un juego nuevo de tablas.', verb: 'aprenderemos', ans: 'futuro', cue: 'Mañana', hint: 'Prueba con «mañana»: todavía va a suceder.' }
+        ],
+        '4': [
+          { sentence: 'El verano pasado recorrimos varios pueblos de Huesca.', verb: 'recorrimos', ans: 'pasado', cue: 'El verano pasado', hint: 'Acción acabada en un tiempo anterior.' },
+          { sentence: 'El río Ebro atraviesa Zaragoza con agua abundante.', verb: 'atraviesa', ans: 'presente', cue: 'atraviesa', hint: 'Ocurre en la actualidad.' },
+          { sentence: 'La semana próxima expondremos nuestro mural en el pasillo.', verb: 'expondremos', ans: 'futuro', cue: 'La semana próxima', hint: 'Terminación «-emos» con idea de futuro.' },
+          { sentence: 'Mientras llovía, nosotros preparábamos la obra de teatro.', verb: 'preparábamos', ans: 'pasado', cue: 'Mientras llovía', hint: 'Es pretérito imperfecto: ocurrió antes.' },
+          { sentence: 'Mañana resolverás el reto de fracciones sin problema.', verb: 'resolverás', ans: 'futuro', cue: 'Mañana', hint: 'Acción que ocurrirá más adelante.' },
+          { sentence: 'Cada viernes compartimos lecturas en la biblioteca escolar.', verb: 'compartimos', ans: 'presente', cue: 'Cada viernes', hint: 'Hábito habitual en el presente.' }
+        ]
+      },
+      modality: {
+        inicial: [
+          { sentence: 'La biblioteca abre hoy por la tarde.', ans: 'enunciativa', hint: 'Solo informa de un hecho y termina con punto.' },
+          { sentence: '¿Dónde está mi estuche azul?', ans: 'interrogativa', hint: 'Lleva signos ¿ ? porque hace una pregunta.' },
+          { sentence: '¡Qué dibujo tan bonito has hecho!', ans: 'exclamativa', hint: 'Lleva signos ¡ ! y expresa alegría o sorpresa.' },
+          { sentence: 'Hugo tiene un perro muy simpático.', ans: 'enunciativa', hint: 'Cuenta una idea sin preguntar ni exclamar.' },
+          { sentence: '¿Quieres jugar con nosotros en el patio?', ans: 'interrogativa', hint: 'Sirve para preguntar algo.' },
+          { sentence: '¡Cuánto ha crecido la planta del huerto!', ans: 'exclamativa', hint: 'Expresa asombro entre signos de exclamación.' }
+        ],
+        '3': [
+          { sentence: 'El autobús de la excursión sale a las nueve en punto.', ans: 'enunciativa', hint: 'Comunica un dato real (afirmativa).' },
+          { sentence: '¿Cuántos kilómetros hay desde Alhama hasta Zaragoza?', ans: 'interrogativa', hint: 'Formula una pregunta directa entre ¿ ?.' },
+          { sentence: '¡Menuda sorpresa nos dio el abuelo de Vera!', ans: 'exclamativa', hint: 'Transmite emoción y sorpresa con ¡ !.' },
+          { sentence: 'Hoy no ha llovido durante el recreo.', ans: 'enunciativa', hint: 'Aunque niegue («no ha llovido»), informa de un hecho: es enunciativa negativa.' },
+          { sentence: '¿Has terminado ya el problema de las manzanas?', ans: 'interrogativa', hint: 'Busca obtener una respuesta.' },
+          { sentence: '¡Qué rápido has resuelto las multiplicaciones!', ans: 'exclamativa', hint: 'Expresa admiración o entusiasmo.' }
+        ],
+        '4': [
+          { sentence: 'El palacio de la Aljafería se encuentra en Zaragoza.', ans: 'enunciativa', hint: 'Afirma un hecho objetivo y cierra con punto.' },
+          { sentence: '¿Por qué cambian de color las hojas en otoño?', ans: 'interrogativa', hint: 'Plantea una pregunta directa.' },
+          { sentence: '¡Enhorabuena, habéis conseguido terminar el reto en equipo!', ans: 'exclamativa', hint: 'Expresa alegría y felicitación con signos ¡ !.' },
+          { sentence: 'Todavía no hemos decidido el título del cuento.', ans: 'enunciativa', hint: 'Es enunciativa negativa: informa de algo que no ha ocurrido.' },
+          { sentence: '¿Qué libro me recomiendas para el fin de semana?', ans: 'interrogativa', hint: 'Hace una pregunta al oyente.' },
+          { sentence: '¡Cuidado con el escalón al bajar al patio!', ans: 'exclamativa', hint: 'Expresa aviso con entonación enfática entre ¡ !.' }
+        ]
       }
     };
 
@@ -740,7 +794,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 
     let currentLevel = null;
     let currentTab = 'detect';
-    let idxByTab = { detect: 0, classify: 0, agree: 0, sentence: 0 };
+    let idxByTab = { detect: 0, classify: 0, agree: 0, sentence: 0, tense: 0, modality: 0 };
     let score = 0;
     let solved = false;
     let selectedWordIdx = null;
@@ -856,7 +910,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       });
       $('welcomeView').hidden = true;
       $('workView').hidden = false;
-      idxByTab = { detect: 0, classify: 0, agree: 0, sentence: 0 };
+      idxByTab = { detect: 0, classify: 0, agree: 0, sentence: 0, tense: 0, modality: 0 };
       renderLegend();
       loadCurrentActivity();
     }
@@ -912,6 +966,8 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       if (currentTab === 'detect') renderDetect();
       else if (currentTab === 'classify') renderClassify();
       else if (currentTab === 'agree') renderAgree();
+      else if (currentTab === 'tense') renderTense();
+      else if (currentTab === 'modality') renderModality();
       else renderSentence();
     }
 
@@ -1472,6 +1528,201 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
         Aula.reveal(modeName);
         showSplit();
         setHint(`Sujeto: «${sujStr}» · Predicado: «${item.words.slice(item.subjectEnd).join(' ')}».`);
+        $('nextBtn').hidden = false;
+      });
+
+      $('nextBtn').addEventListener('click', nextItem);
+    }
+
+    // ---- TAB 5: VERB TENSES (PRESENTE, PASADO, FUTURO) ----
+    function renderTense() {
+      const item = currentItem();
+      const modeName = 'Tiempos verbales';
+      let picked = '';
+
+      Aula.activate(modeName);
+      Aula.begin(modeName, `Tiempo verbal (${item.verb}): ${item.sentence}`, LEVEL_LABELS[currentLevel]);
+
+      const highlighted = escapeHtml(item.sentence).replace(
+        new RegExp(`\\b(${item.verb.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')})\\b`, 'i'),
+        '<span class="tag ver" style="padding:2px 9px;font-size:inherit;">$1</span>'
+      );
+
+      const opts = [
+        { val: 'pasado', label: '⏪ Pasado', sub: 'Ya ocurrió (antes / ayer)' },
+        { val: 'presente', label: '⏺️ Presente', sub: 'Ocurre ahora (hoy)' },
+        { val: 'futuro', label: '⏩ Futuro', sub: 'Ocurrirá después (mañana)' }
+      ];
+
+      const area = $('activityArea');
+      area.innerHTML = `
+        <div class="prompt-card" data-aula-read>
+          <div class="prompt-head">
+            <span class="prompt-eyebrow">${eyebrowText('Tiempos verbales')}</span>
+            <button type="button" class="read-btn" id="readTenseBtn">🔊 Escuchar oración</button>
+          </div>
+          <p class="prompt-title">¿En qué tiempo está el verbo destacado?</p>
+          <p class="prompt-sub">Piensa cuándo ocurre la acción: antes (pasado), ahora (presente) o después (futuro).</p>
+        </div>
+
+        <div class="sentence-box" style="font-size:clamp(1.15rem,2.4vw,1.45rem);line-height:1.75;font-weight:700;">
+          ${highlighted}
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:10px;margin:16px 0;">
+          ${opts.map(o => `
+            <button type="button" class="tab-btn" data-tense="${o.val}" aria-pressed="false" style="padding:14px 12px;min-height:68px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;">
+              <span style="font-size:1.05rem;">${o.label}</span>
+              <small style="font-weight:600;opacity:.85;">${o.sub}</small>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="checkBtn">Comprobar</button>
+          <button type="button" class="btn" id="hintBtn">💡 Pista</button>
+          <button type="button" class="btn" id="revealBtn">Ver solución</button>
+          <button type="button" class="btn btn-primary" id="nextBtn" hidden>Siguiente →</button>
+        </div>
+      `;
+
+      $('readTenseBtn').addEventListener('click', () => speakText(item.sentence));
+
+      area.querySelectorAll('[data-tense]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (solved) return;
+          picked = btn.dataset.tense;
+          area.querySelectorAll('[data-tense]').forEach(b => {
+            const on = b === btn;
+            b.setAttribute('aria-pressed', String(on));
+            b.style.background = on ? 'var(--accent)' : '#fff';
+            b.style.color = on ? '#fff' : 'var(--ink)';
+            b.style.borderColor = on ? 'var(--accent)' : 'var(--line)';
+          });
+        });
+      });
+
+      $('checkBtn').addEventListener('click', () => {
+        if (!picked) {
+          setFeedback('Elige primero si el verbo está en pasado, presente o futuro.', 'try');
+          return;
+        }
+        const ok = picked === item.ans;
+        Aula.attempt(modeName, ok, `${item.verb} -> ${picked}`);
+        if (ok) {
+          addScoreOnce();
+          setFeedback(`¡Exacto! «${item.verb}» está en ${item.ans}. ${item.hint}`, 'good');
+          $('nextBtn').hidden = false;
+        } else {
+          recordMiss();
+          setFeedback(`Revisa cuándo ocurre «${item.verb}». Prueba a poner delante «ayer», «hoy» o «mañana».`, 'try');
+        }
+      });
+
+      $('hintBtn').addEventListener('click', () => {
+        Aula.hint(modeName);
+        setHint(`Fíjate en la pista temporal («${item.cue}»). ${item.hint}`);
+      });
+
+      $('revealBtn').addEventListener('click', () => {
+        if (!solved) recordMiss();
+        Aula.reveal(modeName);
+        setHint(`Solución: el verbo «${item.verb}» está en ${item.ans}. ${item.hint}`);
+        $('nextBtn').hidden = false;
+      });
+
+      $('nextBtn').addEventListener('click', nextItem);
+    }
+
+    // ---- TAB 6: SENTENCE MODALITY (ENUNCIATIVA, INTERROGATIVA, EXCLAMATIVA) ----
+    function renderModality() {
+      const item = currentItem();
+      const modeName = 'Tipo de oración';
+      let picked = '';
+
+      Aula.activate(modeName);
+      Aula.begin(modeName, `Modalidad: ${item.sentence}`, LEVEL_LABELS[currentLevel]);
+
+      const opts = [
+        { val: 'enunciativa', label: '📘 Enunciativa', sub: 'Informa de un hecho (afirma o niega)' },
+        { val: 'interrogativa', label: '❓ Interrogativa', sub: 'Hace una pregunta (¿ ?)' },
+        { val: 'exclamativa', label: '❗ Exclamativa', sub: 'Expresa emoción o sorpresa (¡ !)' }
+      ];
+
+      const area = $('activityArea');
+      area.innerHTML = `
+        <div class="prompt-card" data-aula-read>
+          <div class="prompt-head">
+            <span class="prompt-eyebrow">${eyebrowText('Tipo de oración')}</span>
+            <button type="button" class="read-btn" id="readModBtn">🔊 Escuchar entonación</button>
+          </div>
+          <p class="prompt-title">¿Qué tipo de oración es según la intención del hablante?</p>
+          <p class="prompt-sub">Observa los signos y escucha la entonación al leerla en voz alta.</p>
+        </div>
+
+        <div class="sentence-box" style="font-size:clamp(1.2rem,2.5vw,1.5rem);line-height:1.7;font-weight:800;">
+          ${escapeHtml(item.sentence)}
+        </div>
+
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;margin:16px 0;">
+          ${opts.map(o => `
+            <button type="button" class="tab-btn" data-mod="${o.val}" aria-pressed="false" style="padding:14px 12px;min-height:72px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;">
+              <span style="font-size:1.05rem;">${o.label}</span>
+              <small style="font-weight:600;opacity:.85;">${o.sub}</small>
+            </button>
+          `).join('')}
+        </div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="checkBtn">Comprobar</button>
+          <button type="button" class="btn" id="hintBtn">💡 Pista</button>
+          <button type="button" class="btn" id="revealBtn">Ver solución</button>
+          <button type="button" class="btn btn-primary" id="nextBtn" hidden>Siguiente →</button>
+        </div>
+      `;
+
+      $('readModBtn').addEventListener('click', () => speakText(item.sentence));
+
+      area.querySelectorAll('[data-mod]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (solved) return;
+          picked = btn.dataset.mod;
+          area.querySelectorAll('[data-mod]').forEach(b => {
+            const on = b === btn;
+            b.setAttribute('aria-pressed', String(on));
+            b.style.background = on ? 'var(--accent)' : '#fff';
+            b.style.color = on ? '#fff' : 'var(--ink)';
+            b.style.borderColor = on ? 'var(--accent)' : 'var(--line)';
+          });
+        });
+      });
+
+      $('checkBtn').addEventListener('click', () => {
+        if (!picked) {
+          setFeedback('Elige primero si la oración es enunciativa, interrogativa o exclamativa.', 'try');
+          return;
+        }
+        const ok = picked === item.ans;
+        Aula.attempt(modeName, ok, `${picked} | ${item.sentence}`);
+        if (ok) {
+          addScoreOnce();
+          setFeedback(`¡Muy bien! Es una oración ${item.ans}. ${item.hint}`, 'good');
+          $('nextBtn').hidden = false;
+        } else {
+          recordMiss();
+          setFeedback('Observa los signos al principio y al final, y piensa si informa, pregunta o exclama.', 'try');
+        }
+      });
+
+      $('hintBtn').addEventListener('click', () => {
+        Aula.hint(modeName);
+        setHint(item.hint);
+      });
+
+      $('revealBtn').addEventListener('click', () => {
+        if (!solved) recordMiss();
+        Aula.reveal(modeName);
+        setHint(`Solución: es una oración ${item.ans}. ${item.hint}`);
         $('nextBtn').hidden = false;
       });
 
