@@ -474,8 +474,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 }
 .clock-svg-wrap {
   position: relative;
-  width: min(270px, 76vw);
-  height: min(270px, 76vw);
+  width: min(304px, 84vw);
+  height: min(304px, 84vw);
   display: grid;
   place-items: center;
 }
@@ -484,10 +484,30 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   height: 100%;
   display: block;
   user-select: none;
+  -webkit-user-select: none;
   touch-action: manipulation;
 }
 .clock-svg.interactive {
   cursor: pointer;
+  touch-action: none;
+}
+.clock-svg.dragging {
+  cursor: grabbing;
+}
+.clock-hand-group {
+  cursor: grab;
+}
+.clock-svg.dragging .clock-hand-group {
+  cursor: grabbing;
+}
+.clock-hand-group .hand-knob {
+  transition: transform .12s ease;
+}
+.clock-hand-group.active .hand-halo {
+  opacity: .32;
+}
+.clock-hand-group.dragging .hand-halo {
+  opacity: .5;
 }
 .clock-legend {
   display: flex;
@@ -527,8 +547,50 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   align-items: center;
   gap: 10px;
   margin: 8px auto 14px;
-  max-width: 600px;
+  max-width: 620px;
 }
+.clock-hand-picker {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.hand-pill {
+  min-height: 44px;
+  padding: 8px 15px;
+  border-radius: 999px;
+  border: 2px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: .92rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  transition: transform .12s ease, background .14s ease, border-color .14s ease;
+}
+.hand-pill.hour[aria-pressed="true"] {
+  background: #16365c;
+  border-color: #16365c;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(22,54,92,.22);
+}
+.hand-pill.min[aria-pressed="true"] {
+  background: #d1492f;
+  border-color: #d1492f;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(209,73,47,.22);
+}
+.hand-pill .dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: currentColor;
+  display: inline-block;
+}
+.hand-pill.hour:not([aria-pressed="true"]) .dot { background: #16365c; }
+.hand-pill.min:not([aria-pressed="true"]) .dot { background: #d1492f; }
 .clock-btn-row {
   display: flex;
   flex-wrap: wrap;
@@ -536,15 +598,15 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   gap: 8px;
 }
 .clock-step-btn {
-  min-height: 48px;
-  min-width: 78px;
-  padding: 8px 14px;
-  border-radius: 13px;
+  min-height: 44px;
+  min-width: 74px;
+  padding: 7px 13px;
+  border-radius: 12px;
   border: 2px solid var(--line);
   background: #fff;
   color: var(--ink);
   font-weight: 800;
-  font-size: .98rem;
+  font-size: .94rem;
   font-variant-numeric: tabular-nums;
 }
 .clock-step-btn.hour-btn {
@@ -562,9 +624,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   box-shadow: 0 4px 10px rgba(20,59,52,.09);
 }
 .clock-tap-note {
-  font-size: .86rem;
+  font-size: .88rem;
   color: var(--muted);
   font-weight: 700;
+  text-align: center;
+  max-width: 52ch;
 }
 
 /* Interactive DUA Metric Staircase */
@@ -1219,11 +1283,18 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
         <!-- 3. Clock Setter Controls (poner-hora) -->
         <div id="clockControls" class="clock-controls" hidden>
+          <div class="clock-tap-note">Arrastra la <strong>aguja azul (horas)</strong> o la <strong>roja (minutos)</strong> directamente sobre el reloj, o toca un número de la esfera.</div>
+          <div class="clock-hand-picker" role="group" aria-label="Elegir aguja activa al tocar la esfera">
+            <button id="pickHourHandBtn" class="hand-pill hour" type="button" data-pick-hand="hour" aria-pressed="true">
+              <span class="dot" aria-hidden="true"></span> Mover horas (corta)
+            </button>
+            <button id="pickMinHandBtn" class="hand-pill min" type="button" data-pick-hand="minute" aria-pressed="false">
+              <span class="dot" aria-hidden="true"></span> Mover minutos (larga)
+            </button>
+          </div>
           <div class="clock-btn-row">
             <button class="clock-step-btn hour-btn" type="button" data-dh="-1">−1 h</button>
             <button class="clock-step-btn hour-btn" type="button" data-dh="1">+1 h</button>
-          </div>
-          <div class="clock-btn-row">
             <button class="clock-step-btn min-btn" type="button" data-dm="-15">−15 min</button>
             <button class="clock-step-btn min-btn" type="button" data-dm="-5" id="btnM5Minus">−5 min</button>
             <button class="clock-step-btn min-btn" type="button" data-dm="-1" id="btnM1Minus">−1 min</button>
@@ -1231,7 +1302,6 @@ button:focus-visible, input:focus-visible, select:focus-visible {
             <button class="clock-step-btn min-btn" type="button" data-dm="5" id="btnM5Plus">+5 min</button>
             <button class="clock-step-btn min-btn" type="button" data-dm="15">+15 min</button>
           </div>
-          <div class="clock-tap-note">También puedes tocar alrededor de la esfera del reloj para mover la aguja larga.</div>
           <button id="checkClockBtn" class="btn btn-primary btn-lg" type="button">Comprobar reloj ✓</button>
         </div>
 
@@ -2721,6 +2791,13 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     let showStairHops = false;
     let studentClockH = 12;
     let studentClockM = 0;
+    let activeClockHand = 'hour'; // 'hour' | 'minute'
+    let draggingHand = null;
+    let dragPointerId = null;
+    let lastDragMin = null;
+    let dragStartPt = null;
+    let grabbedKnob = false;
+    let dragMoved = false;
     let typedA = '';
     let typedB = '';
     let activeBox = 0;
@@ -2863,35 +2940,98 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
       // Hour hand (navy, shorter, thicker)
       const hRad = (hourAngle - 90) * Math.PI / 180;
-      const hx = cx + Math.cos(hRad) * 54;
-      const hy = cy + Math.sin(hRad) * 54;
+      const hx = cx + Math.cos(hRad) * 56;
+      const hy = cy + Math.sin(hRad) * 56;
       const hTailX = cx - Math.cos(hRad) * 12;
       const hTailY = cy - Math.sin(hRad) * 12;
-      svg.append(svgEl('line', {
+
+      const hourGroup = svgEl('g', {
+        class: `clock-hand-group${interactive && activeClockHand === 'hour' ? ' active' : ''}${draggingHand === 'hour' ? ' dragging' : ''}`,
+        'data-hand': 'hour'
+      });
+      if (interactive) {
+        hourGroup.append(svgEl('line', {
+          x1: cx, y1: cy, x2: hx.toFixed(1), y2: hy.toFixed(1),
+          stroke: 'transparent', 'stroke-width': 28, 'stroke-linecap': 'round'
+        }));
+      }
+      hourGroup.append(svgEl('line', {
         x1: hTailX.toFixed(1), y1: hTailY.toFixed(1),
         x2: hx.toFixed(1), y2: hy.toFixed(1),
-        stroke: '#16365c', 'stroke-width': 8, 'stroke-linecap': 'round'
+        stroke: '#16365c', 'stroke-width': 8.5, 'stroke-linecap': 'round'
       }));
+      if (interactive) {
+        hourGroup.append(svgEl('circle', {
+          class: 'hand-halo',
+          cx: hx.toFixed(1), cy: hy.toFixed(1), r: 16,
+          fill: '#16365c', opacity: activeClockHand === 'hour' ? '.26' : '.12'
+        }));
+        hourGroup.append(svgEl('circle', {
+          class: 'hand-knob',
+          cx: hx.toFixed(1), cy: hy.toFixed(1), r: 9.5,
+          fill: '#ffffff', stroke: '#16365c', 'stroke-width': 3.5
+        }));
+        hourGroup.append(svgEl('circle', {
+          cx: hx.toFixed(1), cy: hy.toFixed(1), r: 22,
+          fill: 'transparent'
+        }));
+      }
 
       // Minute hand (coral, longer, sleek)
       const mRad = (minAngle - 90) * Math.PI / 180;
-      const mx = cx + Math.cos(mRad) * 86;
-      const my = cy + Math.sin(mRad) * 86;
+      const mx = cx + Math.cos(mRad) * 88;
+      const my = cy + Math.sin(mRad) * 88;
       const mTailX = cx - Math.cos(mRad) * 15;
       const mTailY = cy - Math.sin(mRad) * 15;
-      svg.append(svgEl('line', {
+
+      const minGroup = svgEl('g', {
+        class: `clock-hand-group${interactive && activeClockHand === 'minute' ? ' active' : ''}${draggingHand === 'minute' ? ' dragging' : ''}`,
+        'data-hand': 'minute'
+      });
+      if (interactive) {
+        minGroup.append(svgEl('line', {
+          x1: cx, y1: cy, x2: mx.toFixed(1), y2: my.toFixed(1),
+          stroke: 'transparent', 'stroke-width': 26, 'stroke-linecap': 'round'
+        }));
+      }
+      minGroup.append(svgEl('line', {
         x1: mTailX.toFixed(1), y1: mTailY.toFixed(1),
         x2: mx.toFixed(1), y2: my.toFixed(1),
-        stroke: '#d1492f', 'stroke-width': 5, 'stroke-linecap': 'round'
+        stroke: '#d1492f', 'stroke-width': 5.2, 'stroke-linecap': 'round'
       }));
-      // Tip dot on minute hand for crisp reading
-      svg.append(svgEl('circle', {
-        cx: mx.toFixed(1), cy: my.toFixed(1), r: 3.5, fill: '#d1492f'
-      }));
+      if (interactive) {
+        minGroup.append(svgEl('circle', {
+          class: 'hand-halo',
+          cx: mx.toFixed(1), cy: my.toFixed(1), r: 15,
+          fill: '#d1492f', opacity: activeClockHand === 'minute' ? '.26' : '.12'
+        }));
+        minGroup.append(svgEl('circle', {
+          class: 'hand-knob',
+          cx: mx.toFixed(1), cy: my.toFixed(1), r: 8.5,
+          fill: '#ffffff', stroke: '#d1492f', 'stroke-width': 3.2
+        }));
+        minGroup.append(svgEl('circle', {
+          cx: mx.toFixed(1), cy: my.toFixed(1), r: 22,
+          fill: 'transparent'
+        }));
+      } else {
+        // Tip dot on minute hand for crisp reading
+        minGroup.append(svgEl('circle', {
+          cx: mx.toFixed(1), cy: my.toFixed(1), r: 3.5, fill: '#d1492f'
+        }));
+      }
+
+      // Paint active/dragged hand on top so overlapping hands are always grabbable
+      const hourOnTop = interactive && (draggingHand === 'hour' || (!draggingHand && activeClockHand === 'hour'));
+      if (hourOnTop) {
+        svg.append(minGroup, hourGroup);
+      } else {
+        svg.append(hourGroup, minGroup);
+      }
 
       // Center pin
-      svg.append(svgEl('circle', { cx, cy, r: 7.5, fill: '#16365c' }));
-      svg.append(svgEl('circle', { cx, cy, r: 3.2, fill: '#ffd166' }));
+      svg.append(svgEl('circle', { cx, cy, r: 7.5, fill: '#16365c', 'pointer-events': 'none' }));
+      svg.append(svgEl('circle', { cx, cy, r: 3.2, fill: '#ffd166', 'pointer-events': 'none' }));
     }
 
     function renderStaircase(data, highlightHops) {
@@ -3337,12 +3477,23 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         $('compareBtns').hidden = false;
       } else if (currentChallenge.inputType === 'clock-set') {
         const step = currentChallenge.clockData.step || 5;
+        activeClockHand = 'hour';
+        draggingHand = null;
+        dragPointerId = null;
+        lastDragMin = null;
+        $('clockSvg').classList.remove('dragging');
+        syncHandPicker();
         $('btnM5Minus').hidden = step > 5;
         $('btnM5Plus').hidden = step > 5;
         $('btnM1Minus').hidden = step > 1;
         $('btnM1Plus').hidden = step > 1;
         document.querySelectorAll('#clockControls button').forEach(b => { b.disabled = false; });
         $('clockControls').hidden = false;
+        renderAnalogClock(studentClockH, studentClockM, {
+          interactive: true,
+          showMinMarks,
+          quartersOverlay: showQuartersOverlay
+        });
       } else if (currentChallenge.inputType === 'keypad' || currentChallenge.inputType === 'dual-keypad') {
         updateKeypadBoxes();
         document.querySelectorAll('#keypadArea .key-btn').forEach(b => { b.disabled = false; });
@@ -3603,8 +3754,35 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
 
     // ---- CLOCK INTERACTION (poner-hora) ----
+    function syncHandPicker() {
+      const hBtn = $('pickHourHandBtn');
+      const mBtn = $('pickMinHandBtn');
+      if (hBtn) hBtn.setAttribute('aria-pressed', String(activeClockHand === 'hour'));
+      if (mBtn) mBtn.setAttribute('aria-pressed', String(activeClockHand === 'minute'));
+    }
+
+    function setActiveClockHand(hand) {
+      if (hand !== 'hour' && hand !== 'minute') return;
+      activeClockHand = hand;
+      syncHandPicker();
+      if (currentChallenge && currentChallenge.inputType === 'clock-set' && !challengeDone) {
+        renderAnalogClock(studentClockH, studentClockM, {
+          interactive: true,
+          showMinMarks,
+          quartersOverlay: showQuartersOverlay
+        });
+      }
+    }
+
     function adjustStudentClock(dh, dm) {
       if (!currentChallenge || challengeDone || currentChallenge.inputType !== 'clock-set') return;
+      if (dh !== 0) {
+        activeClockHand = 'hour';
+        syncHandPicker();
+      } else if (dm !== 0) {
+        activeClockHand = 'minute';
+        syncHandPicker();
+      }
       let total = ((studentClockH % 12) * 60 + studentClockM) + dh * 60 + dm;
       total = ((total % 720) + 720) % 720;
       studentClockH = Math.floor(total / 60) || 12;
@@ -3616,24 +3794,140 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       });
     }
 
-    function handleClockFacePointer(e) {
-      if (!currentChallenge || challengeDone || currentChallenge.inputType !== 'clock-set') return;
+    function clockPointerToSvg(e) {
       const svg = $('clockSvg');
       const rect = svg.getBoundingClientRect();
-      const x = e.clientX - rect.left - rect.width / 2;
-      const y = e.clientY - rect.top - rect.height / 2;
-      if (Math.hypot(x, y) < 14) return;
-      let deg = (Math.atan2(y, x) * 180 / Math.PI) + 90;
+      const sx = ((e.clientX - rect.left) / (rect.width || 1)) * 260;
+      const sy = ((e.clientY - rect.top) / (rect.height || 1)) * 260;
+      return { sx, sy, dx: sx - 130, dy: sy - 130 };
+    }
+
+    function applyClockAngle(hand, dx, dy, isDragMove) {
+      if (Math.hypot(dx, dy) < 12) return;
+      let deg = (Math.atan2(dy, dx) * 180 / Math.PI) + 90;
       if (deg < 0) deg += 360;
+
+      if (hand === 'hour') {
+        const nextH = (Math.round(deg / 30) % 12) || 12;
+        if (nextH !== studentClockH) {
+          studentClockH = nextH;
+          renderAnalogClock(studentClockH, studentClockM, {
+            interactive: true,
+            showMinMarks,
+            quartersOverlay: showQuartersOverlay
+          });
+        }
+        return;
+      }
+
       const step = currentChallenge.clockData.step || 5;
       const rawMin = Math.round(deg / 6) % 60;
       const snapped = (Math.round(rawMin / step) * step) % 60;
-      studentClockM = snapped;
-      renderAnalogClock(studentClockH, studentClockM, {
-        interactive: true,
-        showMinMarks,
-        quartersOverlay: showQuartersOverlay
-      });
+
+      // Mechanical carry when dragging the minute hand smoothly across the 12
+      if (isDragMove && lastDragMin !== null && snapped !== lastDragMin) {
+        if (lastDragMin >= 45 && snapped <= 15) {
+          studentClockH = (studentClockH % 12) + 1;
+        } else if (lastDragMin <= 15 && snapped >= 45) {
+          studentClockH = ((studentClockH - 2 + 12) % 12) + 1;
+        }
+      }
+      lastDragMin = snapped;
+
+      if (snapped !== studentClockM || isDragMove) {
+        studentClockM = snapped;
+        renderAnalogClock(studentClockH, studentClockM, {
+          interactive: true,
+          showMinMarks,
+          quartersOverlay: showQuartersOverlay
+        });
+      }
+    }
+
+    function handleClockPointerDown(e) {
+      if (!currentChallenge || challengeDone || currentChallenge.inputType !== 'clock-set') return;
+      if (e.button !== undefined && e.button !== 0 && e.pointerType === 'mouse') return;
+      const svg = $('clockSvg');
+      const { sx, sy, dx, dy } = clockPointerToSvg(e);
+      if (Math.hypot(dx, dy) < 10) return;
+
+      // 1. Check if pointer directly grabbed a hand group or is near a hand's knob
+      const targetHandEl = e.target && e.target.closest ? e.target.closest('[data-hand]') : null;
+      const h12 = ((studentClockH % 12) + 12) % 12;
+      const hRad = ((h12 + studentClockM / 60) * 30 - 90) * Math.PI / 180;
+      const mRad = (studentClockM * 6 - 90) * Math.PI / 180;
+      const distH = Math.hypot(sx - (130 + Math.cos(hRad) * 56), sy - (130 + Math.sin(hRad) * 56));
+      const distM = Math.hypot(sx - (130 + Math.cos(mRad) * 88), sy - (130 + Math.sin(mRad) * 88));
+
+      let chosenHand = activeClockHand;
+      grabbedKnob = false;
+      if (targetHandEl) {
+        chosenHand = targetHandEl.getAttribute('data-hand') === 'hour' ? 'hour' : 'minute';
+        grabbedKnob = true;
+      } else if (Math.min(distH, distM) <= 26) {
+        chosenHand = distH <= distM ? 'hour' : 'minute';
+        grabbedKnob = true;
+      }
+
+      activeClockHand = chosenHand;
+      draggingHand = chosenHand;
+      dragPointerId = e.pointerId;
+      dragStartPt = { sx, sy };
+      dragMoved = false;
+      lastDragMin = studentClockM;
+      syncHandPicker();
+      svg.classList.add('dragging');
+      try { svg.setPointerCapture(e.pointerId); } catch {}
+
+      // If student tapped directly on the dial (not grabbing an existing knob), jump immediately
+      if (!grabbedKnob) {
+        applyClockAngle(chosenHand, dx, dy, false);
+      } else {
+        renderAnalogClock(studentClockH, studentClockM, {
+          interactive: true,
+          showMinMarks,
+          quartersOverlay: showQuartersOverlay
+        });
+      }
+      e.preventDefault();
+    }
+
+    function handleClockPointerMove(e) {
+      if (!draggingHand || e.pointerId !== dragPointerId) return;
+      if (!currentChallenge || challengeDone || currentChallenge.inputType !== 'clock-set') {
+        handleClockPointerUp(e);
+        return;
+      }
+      const { sx, sy, dx, dy } = clockPointerToSvg(e);
+      if (grabbedKnob && !dragMoved && dragStartPt && Math.hypot(sx - dragStartPt.sx, sy - dragStartPt.sy) < 5) {
+        return;
+      }
+      dragMoved = true;
+      applyClockAngle(draggingHand, dx, dy, true);
+      e.preventDefault();
+    }
+
+    function handleClockPointerUp(e) {
+      if (!draggingHand) return;
+      if (e && e.pointerId !== undefined && dragPointerId !== null && e.pointerId !== dragPointerId) return;
+      const svg = $('clockSvg');
+      try {
+        if (dragPointerId !== null) svg.releasePointerCapture(dragPointerId);
+      } catch {}
+      draggingHand = null;
+      dragPointerId = null;
+      lastDragMin = null;
+      dragStartPt = null;
+      grabbedKnob = false;
+      dragMoved = false;
+      svg.classList.remove('dragging');
+      if (currentChallenge && currentChallenge.inputType === 'clock-set' && !challengeDone) {
+        renderAnalogClock(studentClockH, studentClockM, {
+          interactive: true,
+          showMinMarks,
+          quartersOverlay: showQuartersOverlay
+        });
+      }
     }
 
     // ---- ROUND LIFECYCLE ----
@@ -3759,7 +4053,14 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       }
     });
 
-    $('clockSvg').addEventListener('click', handleClockFacePointer);
+    const clockSvgEl = $('clockSvg');
+    clockSvgEl.addEventListener('pointerdown', handleClockPointerDown);
+    clockSvgEl.addEventListener('pointermove', handleClockPointerMove);
+    clockSvgEl.addEventListener('pointerup', handleClockPointerUp);
+    clockSvgEl.addEventListener('pointercancel', handleClockPointerUp);
+    document.querySelectorAll('#clockControls [data-pick-hand]').forEach(btn => {
+      btn.addEventListener('click', () => setActiveClockHand(btn.dataset.pickHand));
+    });
     document.querySelectorAll('#clockControls .clock-step-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         adjustStudentClock(Number(btn.dataset.dh || 0), Number(btn.dataset.dm || 0));
