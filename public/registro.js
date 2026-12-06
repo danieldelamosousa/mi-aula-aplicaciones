@@ -46,10 +46,13 @@
     }
   }
 
-  // Restore saved DUA reading comfort mode immediately to avoid layout flash
+  // Restore saved DUA reading comfort & PDI projection modes immediately
   try {
     if (localStorage.getItem(DUA_TEXT_KEY) === '1') {
       document.documentElement.classList.add('aula-dua-text');
+    }
+    if (localStorage.getItem('mi-aula:portal-pdi') === '1') {
+      document.documentElement.classList.add('aula-pdi');
     }
   } catch {
     // Ignore storage errors
@@ -634,17 +637,20 @@
     const css = document.createElement('style');
     css.textContent = `
       #aula-bar {
-        font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+        font-family: 'Plus Jakarta Sans', Arial, 'Segoe UI', system-ui, sans-serif;
         font-size: 13px;
         display: flex;
         gap: 10px 14px;
         align-items: center;
         justify-content: space-between;
         padding: 9px 18px;
-        background: #eef3ea;
+        background: rgba(247, 245, 238, 0.94);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
         color: #143833;
         flex-wrap: wrap;
-        border-bottom: 1px solid #d1dccd;
+        border-bottom: 1.5px solid #d7dfd4;
+        box-shadow: 0 2px 10px rgba(20, 56, 51, 0.05);
         position: sticky;
         top: 0;
         z-index: 9999;
@@ -658,25 +664,30 @@
       #aula-bar a, #aula-bar button {
         color: #143833;
         font: inherit;
-        font-weight: 600;
-        border: 1px solid #bcccb9;
+        font-weight: 700;
+        border: 1px solid #c3d1c4;
         background: #ffffff;
-        border-radius: 8px;
-        padding: 6px 11px;
+        border-radius: 10px;
+        padding: 6px 12px;
         cursor: pointer;
         text-decoration: none;
         display: inline-flex;
         align-items: center;
         gap: 6px;
         line-height: 1.2;
-        min-height: 32px;
+        min-height: 36px;
+        transition: background-color 0.14s ease, border-color 0.14s ease, transform 0.12s ease;
       }
       #aula-bar a:hover, #aula-bar button:hover {
-        background: #f5f8f2;
-        border-color: #93ae99;
+        background: #eff4ec;
+        border-color: #8faea0;
+      }
+      #aula-bar a:focus-visible, #aula-bar button:focus-visible {
+        outline: 3px solid #c2622b;
+        outline-offset: 2px;
       }
       #aula-bar button[aria-pressed="true"] {
-        background: #dff0e6;
+        background: #e2f1ea;
         border-color: #1a6456;
         color: #12493f;
       }
@@ -691,6 +702,14 @@
       #aula-bar #aula-end:disabled {
         opacity: 0.65;
         cursor: wait;
+      }
+      html.aula-pdi #aula-bar {
+        padding: 12px 22px;
+        font-size: 14.5px;
+      }
+      html.aula-pdi #aula-bar a, html.aula-pdi #aula-bar button {
+        min-height: 44px;
+        padding: 8px 15px;
       }
       .aula-pill {
         display: inline-flex;

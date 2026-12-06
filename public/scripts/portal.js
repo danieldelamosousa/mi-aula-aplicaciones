@@ -4,6 +4,14 @@
   const $ = id => document.getElementById(id);
   const FAV_KEY = 'mi-aula:favoritas';
   const RECENT_KEY = 'mi-aula:recientes';
+  const PDI_KEY = 'mi-aula:portal-pdi';
+  const DARK_KEY = 'mi-aula:portal-dark';
+
+  // Restore PDI and dark-comfort preferences immediately
+  try {
+    if (localStorage.getItem(PDI_KEY) === '1') document.documentElement.classList.add('portal-pdi');
+    if (localStorage.getItem(DARK_KEY) === '1') document.documentElement.classList.add('portal-dark');
+  } catch {}
 
   let allApps = [];
   let selectedArea = '';
@@ -44,6 +52,13 @@
     return div.innerHTML;
   }
 
+  function areaSlug(area) {
+    const a = normalize(area);
+    if (a.includes('matem')) return 'mates';
+    if (a.includes('lengua')) return 'lengua';
+    return 'other';
+  }
+
   function renderCover(app) {
     switch (app.coverType) {
       case 'market':
@@ -66,8 +81,8 @@
           <div class="card-cover cover-ortho" aria-hidden="true">
             <span class="ortho-tile">á</span>
             <span class="ortho-tile">A</span>
-            <span class="ortho-tile">.</span>
-            <span class="cover-caption">Piensa · Corrige · Escribe</span>
+            <span class="ortho-tile">¿?</span>
+            <span class="cover-caption">Tildes · Letras · Puntos · Signos</span>
           </div>`;
       case 'lengua-u3':
         return `
@@ -117,8 +132,13 @@
           <div class="card-cover cover-penalty" aria-hidden="true">
             <div class="penalty-preview">
               <span>6 × 7</span>
-              <span class="penalty-ball">⚽</span>
+              <svg class="cover-svg-ball" width="38" height="38" viewBox="0 0 40 40" fill="none">
+                <circle cx="20" cy="20" r="17" fill="#ffffff" stroke="#143833" stroke-width="2.6"/>
+                <polygon points="20,12 26,16.5 24,23.5 16,23.5 14,16.5" fill="#143833"/>
+                <path d="M20 3v9M34 15l-8 1.5M29 33l-5-9.5M11 33l5-9.5M6 15l8 1.5" stroke="#143833" stroke-width="2"/>
+              </svg>
             </div>
+            <span class="cover-caption">Tablas del 1 al 10 · Grupos iguales</span>
           </div>`;
       case 'problems':
         return `
@@ -141,16 +161,24 @@
               <span class="gram-chip adj">alegre</span>
               <span class="gram-chip ver">corre</span>
             </div>
-            <span class="cover-caption">Sustantivo · Adjetivo · Verbo · Oración</span>
+            <span class="cover-caption">Clases · Tiempos · Modalidad</span>
           </div>`;
       case 'oral':
         return `
           <div class="card-cover cover-oral" aria-hidden="true">
-            <div class="oral-tiles">
-              <span class="oral-tile t1">🖼️</span>
-              <span class="oral-tile t2">🗣️</span>
-              <span class="oral-tile t3">🎲</span>
-              <span class="oral-tile t4">🎭</span>
+            <div class="oral-svg-stage">
+              <span class="oral-tile t1">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="m21 16-5-5-6 6"/></svg>
+              </span>
+              <span class="oral-tile t2">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c2410c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+              </span>
+              <span class="oral-tile t3">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4338ca" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="#4338ca"/><circle cx="15" cy="9" r="1.2" fill="#4338ca"/><circle cx="12" cy="12" r="1.2" fill="#4338ca"/><circle cx="9" cy="15" r="1.2" fill="#4338ca"/><circle cx="15" cy="15" r="1.2" fill="#4338ca"/></svg>
+              </span>
+              <span class="oral-tile t4">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#be123c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+              </span>
             </div>
             <span class="cover-caption">Describe · Prohibidas · Dados · Debate</span>
           </div>`;
@@ -158,7 +186,9 @@
         return `
           <div class="card-cover cover-mental" aria-hidden="true">
             <div class="mental-preview">
-              <span class="mental-bolt">⚡</span>
+              <span class="mental-bolt">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#fef08a" stroke="#fef08a" stroke-width="1.6" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </span>
               <span class="mental-chip op">38 + 9</span>
               <span class="mental-arrow">→</span>
               <span class="mental-chip trick">48 − 1</span>
@@ -181,9 +211,10 @@
         return `
           <div class="card-cover cover-dictation" aria-hidden="true">
             <div class="dict-preview">
-              <span class="dict-badge">🔊</span>
-              <span class="dict-badge slow">🐢</span>
-              <span class="dict-line">La brujula → brújula</span>
+              <span class="dict-badge">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
+              </span>
+              <span class="dict-line">La <del>brujula</del> → <strong>brújula</strong></span>
             </div>
             <span class="cover-caption">Audio lento · Huecos DUA · Autocorrección</span>
           </div>`;
@@ -192,13 +223,14 @@
           <div class="card-cover cover-clock" aria-hidden="true">
             <div class="clock-preview">
               <span class="mini-clock"><span class="hand-h"></span><span class="hand-m"></span></span>
-              <div class="mini-stairs">
-                <span class="stair s1">km</span>
-                <span class="stair s2">m</span>
-                <span class="stair s3">cm</span>
-              </div>
+              <svg width="96" height="66" viewBox="0 0 96 66" fill="none">
+                <polygon points="8,60 8,12 36,12 36,28 64,28 64,44 92,44 92,60" fill="#ffffff" stroke="#1a6456" stroke-width="2.2" stroke-linejoin="round"/>
+                <text x="22" y="23" font-size="9" font-weight="800" fill="#1d5799" text-anchor="middle">km</text>
+                <text x="50" y="39" font-size="9" font-weight="800" fill="#1a6456" text-anchor="middle">m</text>
+                <text x="78" y="55" font-size="9" font-weight="800" fill="#b44b36" text-anchor="middle">cm</text>
+              </svg>
             </div>
-            <span class="cover-caption">Reloj · Duración · Escalera ×10</span>
+            <span class="cover-caption">Reloj arrastrable · Escalera ×10</span>
           </div>`;
       case 'fractions':
         return `
@@ -222,10 +254,14 @@
         return `
           <div class="card-cover cover-geo" aria-hidden="true">
             <div class="geo-preview">
-              <span class="geo-cell bot">🤖</span>
+              <span class="geo-cell bot">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><line x1="12" y1="3" x2="12" y2="8"/><circle cx="12" cy="2.5" r="1.2" fill="#15803d"/><circle cx="9" cy="13.5" r="1.2" fill="#15803d"/><circle cx="15" cy="13.5" r="1.2" fill="#15803d"/><path d="M9 17h6"/></svg>
+              </span>
               <span class="geo-cell">→</span>
               <span class="geo-cell">↑</span>
-              <span class="geo-cell star">⭐</span>
+              <span class="geo-cell star">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="#f59e0b" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>
+              </span>
             </div>
             <span class="cover-caption">Robot · Simetría · Perímetros · Ángulos</span>
           </div>`;
@@ -411,72 +447,136 @@
     }
   }
 
-  function renderCards(filtered) {
-    const grid = $('appsGrid');
-    grid.replaceChildren();
+  function buildCard(app) {
+    const slug = areaSlug(app.area);
+    const article = document.createElement('article');
+    article.className = `app-card area-${slug}`;
+    article.dataset.app = app.id;
 
-    // Sort favorites first when viewing all
-    const ordered = [...filtered].sort((a, b) => {
+    const isFav = favorites.has(app.id);
+    const favBtn = document.createElement('button');
+    favBtn.type = 'button';
+    favBtn.className = 'fav-btn';
+    favBtn.setAttribute('aria-pressed', String(isFav));
+    favBtn.setAttribute('aria-label', isFav ? `Quitar ${app.title} de favoritas` : `Marcar ${app.title} como favorita`);
+    favBtn.title = isFav ? 'Quitar de favoritas' : 'Guardar en favoritas';
+    favBtn.textContent = isFav ? '★' : '☆';
+    favBtn.addEventListener('click', e => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (favorites.has(app.id)) favorites.delete(app.id);
+      else favorites.add(app.id);
+      saveJson(FAV_KEY, [...favorites]);
+      if (favorites.size === 0) onlyFavorites = false;
+      renderFilters();
+      applyFilters();
+    });
+
+    const link = document.createElement('a');
+    link.className = 'card-link';
+    link.href = getAppHref(app);
+    if (!app.builtIn) {
+      link.target = '_blank';
+      link.rel = 'noopener';
+    }
+    link.addEventListener('click', () => recordRecent(app.id));
+
+    const metaParts = [app.cycle, app.unit].filter(Boolean).join(' · ');
+    const actionLabel = app.builtIn ? 'Abrir aplicación' : 'Abrir recurso externo';
+    const actionArrow = app.builtIn ? '→' : '↗';
+
+    link.innerHTML = `
+      ${renderCover(app)}
+      <div class="card-details">
+        <div class="card-meta">
+          <span class="area-tag area-${slug}">${escapeHtml(app.area)}</span>
+          ${metaParts ? `<span class="meta-sep" aria-hidden="true">·</span><span class="cycle-tag">${escapeHtml(metaParts)}</span>` : ''}
+        </div>
+        <h2>${escapeHtml(app.title)}</h2>
+        <p class="card-desc">${escapeHtml(app.description)}</p>
+        <div class="card-action">
+          <span>${actionLabel}</span>
+          <span class="card-arrow" aria-hidden="true">${actionArrow}</span>
+        </div>
+      </div>
+    `;
+
+    article.append(favBtn, link);
+    return article;
+  }
+
+  function renderCards(filtered) {
+    const container = $('appsGrid');
+    container.replaceChildren();
+    if (!filtered.length) return;
+
+    const sortFavFirst = list => [...list].sort((a, b) => {
       const fa = favorites.has(a.id) ? 0 : 1;
       const fb = favorites.has(b.id) ? 0 : 1;
       return fa - fb;
     });
 
-    for (const app of ordered) {
-      const article = document.createElement('article');
-      article.className = 'app-card';
-      article.dataset.app = app.id;
+    const hasQuery = $('searchInput').value.trim().length > 0;
+    const shouldGroup = !selectedArea && !onlyFavorites && !hasQuery && !selectedUnit;
 
-      const isFav = favorites.has(app.id);
-      const favBtn = document.createElement('button');
-      favBtn.type = 'button';
-      favBtn.className = 'fav-btn';
-      favBtn.setAttribute('aria-pressed', String(isFav));
-      favBtn.setAttribute('aria-label', isFav ? `Quitar ${app.title} de favoritas` : `Marcar ${app.title} como favorita`);
-      favBtn.title = isFav ? 'Quitar de favoritas' : 'Guardar en favoritas';
-      favBtn.textContent = isFav ? '★' : '☆';
-      favBtn.addEventListener('click', e => {
-        e.preventDefault();
-        e.stopPropagation();
-        if (favorites.has(app.id)) favorites.delete(app.id);
-        else favorites.add(app.id);
-        saveJson(FAV_KEY, [...favorites]);
-        if (favorites.size === 0) onlyFavorites = false;
-        renderFilters();
-        applyFilters();
-      });
-
-      const link = document.createElement('a');
-      link.className = 'card-link';
-      link.href = getAppHref(app);
-      if (!app.builtIn) {
-        link.target = '_blank';
-        link.rel = 'noopener';
+    if (!shouldGroup) {
+      const grid = document.createElement('div');
+      grid.className = 'apps-grid';
+      for (const app of sortFavFirst(filtered)) {
+        grid.append(buildCard(app));
       }
-      link.addEventListener('click', () => recordRecent(app.id));
+      container.append(grid);
+      return;
+    }
 
-      const metaParts = [app.cycle, app.unit].filter(Boolean).join(' · ');
-      const actionLabel = app.builtIn ? 'Abrir aplicación' : 'Abrir recurso externo';
-      const actionArrow = app.builtIn ? '→' : '↗';
+    const groups = [
+      {
+        key: 'mates',
+        title: 'Matemáticas',
+        subtitle: 'Cálculo, operaciones en caja, problemas, medidas, fracciones y geometría',
+        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="13" x2="10" y2="13"/><line x1="14" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="16" y2="17"/></svg>',
+        items: filtered.filter(a => areaSlug(a.area) === 'mates')
+      },
+      {
+        key: 'lengua',
+        title: 'Lengua Castellana',
+        subtitle: 'Ortografía, dictados con audio, gramática, palabras y expresión oral',
+        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+        items: filtered.filter(a => areaSlug(a.area) === 'lengua')
+      },
+      {
+        key: 'other',
+        title: 'Otros recursos del aula',
+        subtitle: 'Enlaces y actividades complementarias añadidas por el docente',
+        icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>',
+        items: filtered.filter(a => areaSlug(a.area) === 'other')
+      }
+    ].filter(g => g.items.length > 0);
 
-      link.innerHTML = `
-        ${renderCover(app)}
-        <div class="card-details">
-          <div class="card-meta">
-            <span class="area-tag">${escapeHtml(app.area)}</span>
-            ${metaParts ? `<span class="meta-sep" aria-hidden="true">·</span><span class="cycle-tag">${escapeHtml(metaParts)}</span>` : ''}
-          </div>
-          <h2>${escapeHtml(app.title)}</h2>
-          <p class="card-desc">${escapeHtml(app.description)}</p>
-          <div class="card-action">
-            <span>${actionLabel}</span>
-            <span class="card-arrow" aria-hidden="true">${actionArrow}</span>
-          </div>
+    for (const grp of groups) {
+      const section = document.createElement('section');
+      section.className = `area-section area-${grp.key}`;
+      section.setAttribute('aria-label', grp.title);
+
+      const head = document.createElement('div');
+      head.className = 'area-section-head';
+      head.innerHTML = `
+        <span class="area-section-icon" aria-hidden="true">${grp.icon}</span>
+        <div class="area-section-copy">
+          <h2>${grp.title}</h2>
+          <p>${grp.subtitle}</p>
         </div>
+        <span class="area-section-count">${grp.items.length} ${grp.items.length === 1 ? 'app' : 'apps'}</span>
       `;
 
-      article.append(favBtn, link);
-      grid.append(article);
+      const grid = document.createElement('div');
+      grid.className = 'apps-grid';
+      for (const app of sortFavFirst(grp.items)) {
+        grid.append(buildCard(app));
+      }
+
+      section.append(head, grid);
+      container.append(section);
     }
   }
 
@@ -586,6 +686,29 @@
     applyFilters();
     $('searchInput').focus();
   });
+
+  // PDI & Dark-comfort display toggles
+  const pdiBtn = $('pdiModeBtn');
+  if (pdiBtn) {
+    pdiBtn.setAttribute('aria-pressed', String(document.documentElement.classList.contains('portal-pdi')));
+    pdiBtn.addEventListener('click', () => {
+      const next = !document.documentElement.classList.contains('portal-pdi');
+      document.documentElement.classList.toggle('portal-pdi', next);
+      pdiBtn.setAttribute('aria-pressed', String(next));
+      try { localStorage.setItem(PDI_KEY, next ? '1' : '0'); } catch {}
+    });
+  }
+
+  const darkBtn = $('darkModeBtn');
+  if (darkBtn) {
+    darkBtn.setAttribute('aria-pressed', String(document.documentElement.classList.contains('portal-dark')));
+    darkBtn.addEventListener('click', () => {
+      const next = !document.documentElement.classList.contains('portal-dark');
+      document.documentElement.classList.toggle('portal-dark', next);
+      darkBtn.setAttribute('aria-pressed', String(next));
+      try { localStorage.setItem(DARK_KEY, next ? '1' : '0'); } catch {}
+    });
+  }
 
   // Invalid code alert
   if (new URLSearchParams(location.search).get('codigo_invalido') === '1') {
