@@ -31,7 +31,7 @@ export const BUILT_IN_APPS = [
     cycle: '2.º ciclo',
     courses: ['3.º', '4.º'],
     unit: 'U2',
-    description: 'Practica tildes, mayúsculas, tipos de punto, letras dudosas (b/v, g/j, h, r/rr, ll/y, -d/-z) y signos de puntuación (¿? ¡! , : —).',
+    description: 'Ruta de acentuación DUA en 6 fases (sílabas, tónica, reglas, diptongos/hiatos y diacríticas) más talleres de tildes, mayúsculas, puntos, letras (b/v, g/j, h, r/rr, ll/y, -d/-z), signos y fichas imprimibles.',
     coverType: 'ortho',
     position: 3
   },
@@ -141,7 +141,7 @@ export const BUILT_IN_APPS = [
     cycle: '2.º ciclo',
     courses: ['3.º', '4.º'],
     unit: 'Operaciones',
-    description: 'Sumas y restas con préstamo en columna, multiplicación por 1 y 2 cifras, división española en caja con resto y pruebas de la operación.',
+    description: 'Sumas y restas con préstamo, multiplicación por 1 y 2 cifras con doble fila de llevadas, división española en caja con tabla de apoyo y modo «Mi propia operación».',
     coverType: 'ops-box',
     position: 13
   },
