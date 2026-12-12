@@ -208,6 +208,20 @@ assert.ok(restoreReplace.restored.sessions >= 1);
 const afterRestoreReport = await call('teacher/student-report?student=' + encodeURIComponent('Test A Renovado'));
 assert.ok(afterRestoreReport.overview.sessions >= 1);
 
+// Visual curriculum bank JSON import (valid and invalid)
+await call('teacher/book', { kind: 'curriculum', key: 'import', value: { bad: true } }, 'PUT', 400);
+const sampleCurr = {
+  M: { criteria: { '1.1': { cycles: ['C1', 'C2'], detail: {} } }, units: [{ grade: 3, num: 1, title: 'U1', ids: ['1.1'], concrete: {} }], blocks: ['1.1', '1.1', '1.1'] },
+  L: { criteria: { '3.1': { cycles: ['C1', 'C2'], detail: {} } }, units: [{ grade: 3, num: 1, title: 'U1', ids: ['3.1'], concrete: {} }], blocks: ['3.1', '3.1', '3.1'] },
+  rubrics: [{ area: 'M', stage: 2, title: 'Rúbrica test', scale: [10, 5, 0], items: [{ label: 'Ítem 1', description: 'Desc', codes: ['1.1'] }] }]
+};
+const currRes = await call('teacher/book', { kind: 'curriculum', key: 'import', value: sampleCurr }, 'PUT');
+assert.equal(currRes.ok, true);
+assert.equal(currRes.imported.criteriaM, 1);
+assert.equal(currRes.imported.rubrics, 1);
+const bookWithCurr = await call('teacher/book');
+assert.ok(bookWithCurr.catalog && bookWithCurr.catalog.M.criteria['1.1'] && bookWithCurr.catalog.rubrics.length === 1);
+
 // Strict allowedTeacherEmail enforcement (missing header must be denied when configured)
 mem.exec("UPDATE config SET value='profe@cole.es' WHERE key='allowedTeacherEmail'; UPDATE config SET value='true' WHERE key='pinEnabled'");
 const noEmailRes = await onRequest({

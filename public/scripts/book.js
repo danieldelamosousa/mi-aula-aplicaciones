@@ -191,12 +191,52 @@ window.openBook=async(state,planner=window.planRequest)=>{
       '<h3>Evidencias</h3>'+table(['Fecha','Actividad','Criterios','Nivel','Nota','Registro'],current().map(m=>[m.date,m.title,m.codes.join(', '),m.level,fmt(m.score),m.unavailable?'Origen excluido o retirado':m.include?'Evaluación':'Seguimiento']))+btn('print','Imprimir o guardar PDF',true);
     on('print',()=>window.print());
   }
+  function attachCurriculumImporter(box,isUpdate=false){
+    box.innerHTML=(isUpdate?'<h3>Actualizar banco curricular privado</h3>':'<h3 style="margin-top:16px;">Importar banco curricular (JSON)</h3>')
+      +'<p class="dash-sub" style="margin:4px 0 10px;">Sube tu archivo JSON privado con criterios y rúbricas (formato <code>{ M, L, rubrics }</code> o claves <code>2627-0</code>..<code>2627-6</code>). Se guarda solo en tu base privada.</p>'
+      +'<div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">'
+      +'<input type="file" class="bCurFile" accept=".json,application/json">'
+      +'<button type="button" class="btn btn-primary btn-sm bCurImport">Importar banco JSON</button>'
+      +'<button type="button" class="btn btn-sm bCurTpl">Descargar plantilla ejemplo</button>'
+      +'</div><p class="bCurMsg" role="status" style="margin-top:8px;"></p>';
+    const fileInput=box.querySelector('.bCurFile');
+    const importBtn=box.querySelector('.bCurImport');
+    const tplBtn=box.querySelector('.bCurTpl');
+    const msgEl=box.querySelector('.bCurMsg');
+    tplBtn.onclick=()=>{
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([JSON.stringify(sample(),null,2)],{type:'application/json'}));
+      a.download='banco-curricular-plantilla.json';
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+    };
+    importBtn.onclick=async()=>{
+      const file=fileInput.files?.[0];
+      if(!file){msgEl.textContent='Selecciona primero un archivo JSON.';return;}
+      if(isUpdate&&!confirm('¿Sustituir el banco curricular actual por este archivo JSON? Tus evidencias ya guardadas se conservan.'))return;
+      importBtn.disabled=true;
+      msgEl.textContent='Validando e importando banco curricular…';
+      try{
+        const parsed=JSON.parse(await file.text());
+        const res=await request('book',{kind:'curriculum',key:'import',value:parsed});
+        const st=res.imported||{};
+        msgEl.textContent='Banco importado: '+(st.criteriaM||0)+' criterios de Matemáticas, '+(st.criteriaL||0)+' de Lengua y '+(st.rubrics||0)+' rúbricas.';
+        await window.openBook(state,planner);
+      }catch(err){
+        msgEl.textContent=err.message||'No se pudo importar el archivo JSON.';
+      }finally{
+        importBtn.disabled=false;
+      }
+    };
+  }
   function settings(){
     const p=profile(name);
     $('body').innerHTML='<h2>Referente de '+esc(name)+' · '+areas[area]+'</h2><div class="grid8">'+select('ref','Programación individual',list(['Ordinaria','Adaptada · 1.º','Adaptada · 2.º','Adaptada · 3.º']),p.ref)+blocks.map((s,i)=>input('w'+i,s+' (%)',p.weights[i],'type="number" min="0" max="100"')).join('')+'</div><p>Los pesos se aplican al área en todos los trimestres.</p>'+btn('profile','Guardar referente',true)+
     '<h3>Criterios por instrumento · programación de ciclo</h3>'+table(['Instrumento','Criterios'],blocks.map((b,i)=>[b,bank().blocks[i]]))+
     '<h3>Banco de rúbricas</h3>'+[...catalog.rubrics,...records.filter(r=>r.kind==='rubric').map(r=>r.value)].filter(r=>r.area===area).map(r=>'<details><summary>'+esc(r.title)+' · '+(r.stage===1?'Adaptada':r.stage===2?'2.º ciclo':'Personal')+' · '+r.scale.map(fmt).join(' / ')+'</summary>'+r.items.map(it=>'<p>'+esc(it.description)+'</p>').join('')+'</details>').join('')+
-    '<h3>Crear rúbrica personal</h3><div class="grid8">'+input('rt','Nombre','')+input('scale','Puntos de mayor a menor, separados por espacios','10 8 6 5 0')+'</div><label>Un indicador por línea. Puedes añadir criterios después de | <textarea placeholder="Explica la estrategia | 2.1 2.2" id="brit"></textarea></label>'+btn('new','Añadir rúbrica');
+    '<h3>Crear rúbrica personal</h3><div class="grid8">'+input('rt','Nombre','')+input('scale','Puntos de mayor a menor, separados por espacios','10 8 6 5 0')+'</div><label>Un indicador por línea. Puedes añadir criterios después de | <textarea placeholder="Explica la estrategia | 2.1 2.2" id="brit"></textarea></label>'+btn('new','Añadir rúbrica')+
+    (demo?'':'<details style="margin-top:20px;"><summary style="cursor:pointer;font-weight:700;">Actualizar banco curricular privado (JSON)</summary><div id="bCurBox"></div></details>');
+    if(!demo&&$('CurBox'))attachCurriculumImporter($('CurBox'),true);
     on('ref',()=>defaults(+val('ref')).forEach((w,i)=>$('w'+i).value=w),'onchange');
     on('profile',async()=>{
       const weights=blocks.map((_,i)=>+val('w'+i));
@@ -267,13 +307,15 @@ window.openBook=async(state,planner=window.planRequest)=>{
       root.innerHTML='<section class="panel" style="max-width:760px;">'
         +'<div class="panel-head"><div><h2>Cuaderno curricular privado no cargado</h2>'
         +'<p class="dash-sub">El banco de criterios y rúbricas privado no se incluye en el repositorio público por privacidad.</p></div></div>'
-        +'<p style="margin:0 0 14px;line-height:1.6;">Puedes explorar todas las pantallas de <strong>Evaluación, refuerzo espaciado y pasaporte</strong> con datos ficticios en el modo demostración, o cargar el banco curricular en la tabla <code>planning</code> (claves <code>curriculum</code>).</p>'
-        +'<div style="display:flex;gap:10px;flex-wrap:wrap;">'
-        +'<a class="btn btn-primary btn-sm" href="/demostracion">Abrir modo demostración ↗</a>'
+        +'<p style="margin:0 0 14px;line-height:1.6;">Puedes importar tu archivo JSON curricular aquí mismo (sin tocar SQL), o explorar <strong>Evaluación, refuerzo espaciado y pasaporte</strong> con datos ficticios.</p>'
+        +'<div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">'
+        +'<a class="btn btn-sm" href="/demostracion">Abrir modo demostración ↗</a>'
         +'<button type="button" class="btn btn-sm" id="bTryDemoHere">Probar ejemplo aquí (sin guardar)</button>'
-        +'</div></section>';
+        +'</div><div id="bCurEmptyBox" style="padding-top:12px;border-top:1px solid var(--border-subtle,#d7dfd4);"></div></section>';
       const tryBtn=root.querySelector('#bTryDemoHere');
       if(tryBtn)tryBtn.onclick=()=>window.openBook({...state,demo:true},planner);
+      const curBox=root.querySelector('#bCurEmptyBox');
+      if(curBox)attachCurriculumImporter(curBox,false);
       return;
     }
     await loadHistory();

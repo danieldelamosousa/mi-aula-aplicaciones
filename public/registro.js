@@ -7,6 +7,7 @@
   const DUA_TEXT_KEY = 'mi-aula:dua-text';
   const DUA_SPACING_KEY = 'mi-aula:dua-spacing';
   const TTS_RATE_KEY = 'mi-aula:tts-rate';
+  const DARK_MODE_KEY = 'mi-aula-dark';
   let ttsSlow = false;
 
   let token = '';
@@ -143,6 +144,9 @@
     }
     if (localStorage.getItem('mi-aula:portal-pdi') === '1') {
       document.documentElement.classList.add('aula-pdi');
+    }
+    if (localStorage.getItem(DARK_MODE_KEY) === '1') {
+      document.documentElement.classList.add('aula-dark');
     }
   } catch {
     // Ignore storage errors
@@ -1069,7 +1073,105 @@
       .aula-sum-btn.primary:hover {
         background: #134d42;
       }
+      /* Cohesive dark comfort mode synced with portal & teacher panel (mi-aula-dark) */
+      html.aula-dark {
+        color-scheme: dark;
+        background: #121b19 !important;
+      }
+      html.aula-dark body {
+        background: #121b19 !important;
+      }
+      html.aula-dark body > :not(#aula-bar):not(#aula-summary-overlay):not(#aula-confirm-overlay):not(#aula-pause):not(dialog) {
+        filter: invert(0.9) hue-rotate(180deg);
+      }
+      html.aula-dark body > :not(#aula-bar):not(#aula-summary-overlay):not(#aula-confirm-overlay):not(#aula-pause):not(dialog) :is(img, picture, video, canvas, [data-no-dark-invert]) {
+        filter: invert(1) hue-rotate(180deg);
+      }
+      html.aula-dark #aula-bar {
+        background: rgba(19, 30, 28, 0.96);
+        color: #e6efe9;
+        border-bottom-color: #29403b;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+      }
+      html.aula-dark #aula-bar a,
+      html.aula-dark #aula-bar button {
+        background: #1c2c29;
+        border-color: #324c46;
+        color: #e6efe9;
+      }
+      html.aula-dark #aula-bar a:hover,
+      html.aula-dark #aula-bar button:hover {
+        background: #243834;
+        border-color: #496e65;
+      }
+      html.aula-dark #aula-bar button[aria-pressed="true"] {
+        background: #1f4d43;
+        border-color: #48a18d;
+        color: #e9fbf5;
+      }
+      html.aula-dark #aula-bar #aula-end {
+        background: #237a68;
+        border-color: #237a68;
+        color: #ffffff;
+      }
+      html.aula-dark #aula-bar #aula-end:hover {
+        background: #1c6455;
+      }
+      html.aula-dark #aula-bar #aula-help {
+        background: #5b4108;
+        border-color: #8a6514;
+        color: #ffeab3;
+      }
+      html.aula-dark .aula-pill {
+        background: rgba(28, 44, 41, 0.9);
+        border-color: #324c46;
+        color: #d7e6de;
+      }
+      html.aula-dark .aula-pill.live {
+        background: #193d34;
+        border-color: #2d6a5a;
+        color: #a7ebd4;
+      }
+      html.aula-dark #aula-save[data-tone="ok"] { color: #7ee0b8; }
+      html.aula-dark #aula-save[data-tone="sync"] { color: #a7bdb4; }
+      html.aula-dark #aula-save[data-tone="warn"] { color: #ffd685; background: #43300b; border-color: #775512; }
+      html.aula-dark #aula-save[data-tone="err"] { color: #ffb4a8; background: #4a1c17; border-color: #7c3027; }
+      html.aula-dark #aula-support[open],
+      html.aula-dark .aula-summary-card,
+      html.aula-dark #aula-pause {
+        background: #182523;
+        color: #e6efe9;
+        border-color: #2f4943;
+      }
+      html.aula-dark .aula-summary-card h2,
+      html.aula-dark .aula-stat-value {
+        color: #f0f7f2;
+      }
+      html.aula-dark .aula-summary-sub,
+      html.aula-dark .aula-stat-label,
+      html.aula-dark .aula-stat-sub {
+        color: #a9bfb5;
+      }
+      html.aula-dark .aula-summary-stat,
+      html.aula-dark .aula-confirm-meta,
+      html.aula-dark .aula-summary-app {
+        background: #1f312e;
+        border-color: #324c46;
+        color: #dcebe3;
+      }
+      html.aula-dark .aula-sum-btn {
+        background: #1c2c29;
+        border-color: #38544d;
+        color: #e6efe9;
+      }
+      html.aula-dark .aula-sum-btn.primary {
+        background: #237a68;
+        border-color: #237a68;
+        color: #ffffff;
+      }
       @media print {
+        html.aula-dark, html.aula-dark body { background: #ffffff !important; }
+        html.aula-dark body > * { filter: none !important; }
         #aula-bar, #aula-summary-overlay, #aula-confirm-overlay { display: none !important; }
       }
     `;
@@ -1078,6 +1180,7 @@
     const hasTts = 'speechSynthesis' in window;
     const isDuaText = document.documentElement.classList.contains('aula-dua-text');
     const isDuaSpacing = document.documentElement.classList.contains('aula-dua-spacing');
+    const isDarkMode = document.documentElement.classList.contains('aula-dark');
 
     const bar = document.createElement('div');
     bar.id = 'aula-bar';
@@ -1097,6 +1200,7 @@
         ${hasTts ? `<button type="button" id="aula-tts-rate" aria-pressed="${ttsSlow ? 'true' : 'false'}" title="Alternar velocidad de lectura (normal / despacio)">${ttsSlow ? '0.75×' : '1×'}</button>` : ''}
         <button type="button" id="aula-text-size" aria-pressed="${isDuaText ? 'true' : 'false'}" title="Texto más amplio y fácil de leer" aria-label="Aumentar tamaño e interlineado del texto">Aa</button>
         <button type="button" id="aula-dua-spacing" aria-pressed="${isDuaSpacing ? 'true' : 'false'}" title="Espaciado amplio de letras y líneas (apoyo lectura / dislexia)" aria-label="Alternar espaciado amplio de lectura">A·a</button>
+        <button type="button" id="aula-dark" aria-pressed="${isDarkMode ? 'true' : 'false'}" title="Cambiar entre modo claro y descanso visual" aria-label="Alternar modo descanso visual">◐</button>
         <button type="button" id="aula-fs" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
         <button type="button" id="aula-end">${free ? 'Cambiar de modo' : 'Terminar sesión'}</button>
       </div>
@@ -1155,6 +1259,22 @@
         try { localStorage.setItem(DUA_SPACING_KEY, next ? '1' : '0'); } catch {}
       };
     }
+
+    const darkBtn = document.getElementById('aula-dark');
+    const syncDark = enabled => {
+      document.documentElement.classList.toggle('aula-dark', enabled);
+      if (darkBtn) darkBtn.setAttribute('aria-pressed', String(enabled));
+    };
+    if (darkBtn) {
+      darkBtn.onclick = () => {
+        const next = !document.documentElement.classList.contains('aula-dark');
+        syncDark(next);
+        try { localStorage.setItem(DARK_MODE_KEY, next ? '1' : '0'); } catch {}
+      };
+    }
+    window.addEventListener('storage', e => {
+      if (e.key === DARK_MODE_KEY) syncDark(e.newValue === '1');
+    });
 
     const fsBtn = document.getElementById('aula-fs');
     if (!document.fullscreenEnabled) {
