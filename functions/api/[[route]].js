@@ -17,6 +17,7 @@ import {
   recordAuthFailure,
   clearAuthFailures,
   checkWindowRateLimit,
+  isSameOriginMutation,
   isTeacherAuthenticated,
   isClassroomUnlocked,
   jsonResponse,
@@ -27,7 +28,14 @@ import {
   summarizeSessionRow,
   buildTasksFromDbEvents
 } from '../_lib/db.js';
-import { aggregateDashboard, buildStudentReport, BUILT_IN_APPS, DEFAULT_STUDENTS } from '../_lib/core.mjs';
+import {
+  aggregateDashboard,
+  buildStudentReport,
+  BUILT_IN_APPS,
+  DEFAULT_STUDENTS,
+  normalizeBackupPayload,
+  renameInPlanningRow
+} from '../_lib/core.mjs';
 
 async function readJson(request) {
   try {
@@ -53,6 +61,10 @@ export async function onRequest(context) {
     const url = new URL(request.url);
     const pathname = url.pathname;
     const method = request.method.toUpperCase();
+
+    if (!isSameOriginMutation(request)) {
+      return jsonResponse({ error: 'Solicitud bloqueada por origen no permitido.' }, 403);
+    }
 
     // Graceful read-only fallback for Cloudflare Pages Preview deployments without D1 binding
     if (!db) {
@@ -498,14 +510,13 @@ export async function onRequest(context) {
     if (method === 'POST' && pathname === '/api/teacher/login') {
       const cfg = await getConfig(db);
       const accessEmail = getAccessEmail(request);
-      if (cfg.allowedTeacherEmail && accessEmail && accessEmail !== cfg.allowedTeacherEmail) {
+      if (cfg.allowedTeacherEmail && accessEmail !== cfg.allowedTeacherEmail) {
         return jsonResponse({ error: 'Tu cuenta de Cloudflare Access no está autorizada para este panel.' }, 403);
       }
 
       const clientHash = await getClientHash(request);
       const ipKey = `login:${clientHash}`;
-      const globalKey = 'login:global';
-      const retryAfter = await checkAuthLock(db, [ipKey, globalKey]);
+      const retryAfter = await checkAuthLock(db, [ipKey]);
       if (retryAfter > 0) {
         return jsonResponse(
           { error: formatRetryMessage(retryAfter) },
@@ -521,22 +532,18 @@ export async function onRequest(context) {
         : { ok: true, needsUpgrade: false };
 
       if (cfg.pinEnabled && !ok) {
-        const [ipRes, glRes] = await Promise.all([
-          recordAuthFailure(db, ipKey, { t1: 5, l1: 300, t2: 8, l2: 900, t3: 10, l3: 1800 }),
-          recordAuthFailure(db, globalKey, { t1: 15, l1: 600, t2: 25, l2: 1800, t3: 40, l3: 3600 })
-        ]);
-        const lockSec = Math.max(ipRes.lockSec, glRes.lockSec);
-        if (lockSec > 0) {
+        const ipRes = await recordAuthFailure(db, ipKey, { t1: 5, l1: 300, t2: 8, l2: 900, t3: 10, l3: 1800 });
+        if (ipRes.lockSec > 0) {
           return jsonResponse(
-            { error: formatRetryMessage(lockSec) },
+            { error: formatRetryMessage(ipRes.lockSec) },
             429,
-            { 'Retry-After': String(lockSec) }
+            { 'Retry-After': String(ipRes.lockSec) }
           );
         }
         return jsonResponse({ error: 'PIN incorrecto. Inténtalo de nuevo.' }, 401);
       }
 
-      await clearAuthFailures(db, [ipKey, globalKey]);
+      await clearAuthFailures(db, [ipKey]);
 
       const sid = randomToken(24);
       const expiresAt = Date.now() + 12 * 3600 * 1000;
@@ -751,24 +758,39 @@ export async function onRequest(context) {
         const cutoffIso = resolveDateCutoff(range);
 
         const sessionsStmt = cutoffIso
-          ? db.prepare('SELECT * FROM sessions WHERE created_at >= ? ORDER BY created_at DESC').bind(cutoffIso)
-          : db.prepare('SELECT * FROM sessions ORDER BY created_at DESC');
-
-        const aggStmt = cutoffIso
           ? db.prepare(
-              `SELECT
-                 e.session_token,
-                 SUM(CASE WHEN e.kind = 'attempt' THEN 1 ELSE 0 END) AS attempts,
-                 SUM(CASE WHEN e.kind = 'attempt' AND e.correct = 1 THEN 1 ELSE 0 END) AS correct,
-                 SUM(CASE WHEN e.kind = 'hint' THEN 1 ELSE 0 END) AS hints,
-                 SUM(CASE WHEN e.kind = 'reveal' THEN 1 ELSE 0 END) AS reveals,
-                 COUNT(DISTINCT CASE WHEN e.task_id IS NOT NULL AND e.task_id != '' AND e.task_id != 'session' THEN e.task_id END) AS task_count
-               FROM events e
-               JOIN sessions s ON s.token = e.session_token
-               WHERE s.created_at >= ?
-               GROUP BY e.session_token`
-            ).bind(cutoffIso)
+              `SELECT * FROM sessions s
+               WHERE json_array_length(s.students_json) = 1
+                 AND json_extract(s.students_json, '$[0]') = ?
+                 AND s.created_at >= ?
+                 AND NOT EXISTS (SELECT 1 FROM planning x WHERE x.kind = 'exclude' AND x.ref = s.token AND x.payload = 'true')
+               ORDER BY s.created_at DESC`
+            ).bind(studentName, cutoffIso)
           : db.prepare(
+              `SELECT * FROM sessions s
+               WHERE json_array_length(s.students_json) = 1
+                 AND json_extract(s.students_json, '$[0]') = ?
+                 AND NOT EXISTS (SELECT 1 FROM planning x WHERE x.kind = 'exclude' AND x.ref = s.token AND x.payload = 'true')
+               ORDER BY s.created_at DESC`
+            ).bind(studentName);
+
+        const [students, apps, sessionsRes] = await Promise.all([
+          getStudents(db),
+          getApps(db, false),
+          sessionsStmt.all()
+        ]);
+
+        const matchingRows = sessionsRes.results || [];
+        const matchingTokens = matchingRows.map(r => r.token);
+        const aggByToken = new Map();
+        const attemptEvents = [];
+
+        // Query session aggregates and attempt events only for this student's sessions
+        for (let i = 0; i < matchingTokens.length; i += 80) {
+          const chunk = matchingTokens.slice(i, i + 80);
+          const placeholders = chunk.map(() => '?').join(',');
+          const [aggChunk, evChunk] = await Promise.all([
+            db.prepare(
               `SELECT
                  session_token,
                  SUM(CASE WHEN kind = 'attempt' THEN 1 ELSE 0 END) AS attempts,
@@ -777,41 +799,22 @@ export async function onRequest(context) {
                  SUM(CASE WHEN kind = 'reveal' THEN 1 ELSE 0 END) AS reveals,
                  COUNT(DISTINCT CASE WHEN task_id IS NOT NULL AND task_id != '' AND task_id != 'session' THEN task_id END) AS task_count
                FROM events
+               WHERE session_token IN (${placeholders})
                GROUP BY session_token`
-            );
-
-        const [students, apps, sessionsRes, aggRes] = await Promise.all([
-          getStudents(db),
-          getApps(db, false),
-          sessionsStmt.all(),
-          aggStmt.all()
-        ]);
-
-        const aggByToken = new Map();
-        for (const row of aggRes.results || []) {
-          aggByToken.set(row.session_token, row);
-        }
-
-        const excluded = new Set((await db.prepare("SELECT ref FROM planning WHERE kind='exclude' AND payload='true'").all()).results.map(r=>r.ref));
-        const summaries = (sessionsRes.results || [])
-          .map(row => summarizeSessionFromAgg(row, aggByToken.get(row.token)))
-          .filter(s => s.students.length===1 && s.students.includes(studentName) && !excluded.has(s.token));
-
-        const matchingTokens = summaries.map(s => s.token); // Individual evidence only
-        const attemptEvents = [];
-        // Query attempt events in chunks to stay safely below SQLite parameter limits
-        for (let i = 0; i < matchingTokens.length; i += 80) {
-          const chunk = matchingTokens.slice(i, i + 80);
-          const placeholders = chunk.map(() => '?').join(',');
-          const { results } = await db.prepare(
-            `SELECT s.created_at AS session_date, s.app_id, s.app_title, e.mode, e.level, e.correct
-             FROM events e
-             JOIN sessions s ON s.token = e.session_token
-             WHERE e.kind = 'attempt' AND e.session_token IN (${placeholders})`
-          ).bind(...chunk).all();
-          for (const ev of results || []) {
+            ).bind(...chunk).all(),
+            db.prepare(
+              `SELECT s.created_at AS session_date, s.app_id, s.app_title, e.mode, e.level, e.correct
+               FROM events e
+               JOIN sessions s ON s.token = e.session_token
+               WHERE e.kind = 'attempt' AND e.session_token IN (${placeholders})`
+            ).bind(...chunk).all()
+          ]);
+          for (const row of aggChunk.results || []) {
+            aggByToken.set(row.session_token, row);
+          }
+          for (const ev of evChunk.results || []) {
             attemptEvents.push({
-              at:ev.session_date,
+              at: ev.session_date,
               app: ev.app_id,
               appTitle: ev.app_title,
               mode: ev.mode || '',
@@ -821,6 +824,7 @@ export async function onRequest(context) {
           }
         }
 
+        const summaries = matchingRows.map(row => summarizeSessionFromAgg(row, aggByToken.get(row.token)));
         const studentRec = students.find(st => st.name === studentName);
         const report = buildStudentReport({
           studentName,
@@ -842,10 +846,12 @@ export async function onRequest(context) {
         const session = await db.prepare('SELECT * FROM sessions WHERE token = ?').bind(token).first();
         if (!session) return jsonResponse({ error: 'Sesión no encontrada.' }, 404);
         const { results: evs } = await db.prepare('SELECT * FROM events WHERE session_token = ? ORDER BY rowid ASC').bind(token).all();
+        const tasks = buildTasksFromDbEvents(evs || []);
         return jsonResponse({
           summary: summarizeSessionRow(session, evs || []),
           note:(await plans.cloudStore(db).get('control',token))?.note||'',
-          evidence: plans.evidence(buildTasksFromDbEvents(evs || [])), tasks: buildTasksFromDbEvents(evs || [])
+          evidence: plans.evidence(tasks),
+          tasks
         });
       }
 
@@ -884,6 +890,67 @@ export async function onRequest(context) {
         });
         await db.batch(stmts);
         return jsonResponse({ students: cleaned });
+      }
+
+      if (method === 'POST' && pathname === '/api/teacher/students/rename') {
+        const body = await readJson(request);
+        const fromRaw = String(body.from || '').trim().slice(0, 60);
+        const to = String(body.to || '').trim().slice(0, 60);
+        const hasCourse = typeof body.course === 'string';
+        const nextCourse = hasCourse ? body.course.trim().slice(0, 20) : undefined;
+        if (!fromRaw || !to) {
+          return jsonResponse({ error: 'Indica el nombre actual y el nuevo nombre.' }, 400);
+        }
+
+        const roster = await getStudents(db);
+        const existing = roster.find(s => s.name === fromRaw) || roster.find(s => s.name.toLocaleLowerCase('es') === fromRaw.toLocaleLowerCase('es'));
+        if (!existing) {
+          return jsonResponse({ error: 'Alumno no encontrado en la lista.' }, 404);
+        }
+        const from = existing.name;
+        const sameIgnoreCase = from.toLocaleLowerCase('es') === to.toLocaleLowerCase('es');
+        if (!sameIgnoreCase && roster.some(s => s.name.toLocaleLowerCase('es') === to.toLocaleLowerCase('es'))) {
+          return jsonResponse({ error: `Ya existe un alumno llamado «${to}» en la lista.` }, 409);
+        }
+
+        const stmts = [];
+        if (hasCourse) {
+          stmts.push(db.prepare('UPDATE students SET name = ?, course = ? WHERE name = ?').bind(to, nextCourse, from));
+        } else {
+          stmts.push(db.prepare('UPDATE students SET name = ? WHERE name = ?').bind(to, from));
+        }
+
+        let updatedSessions = 0;
+        let updatedPlanning = 0;
+        if (from !== to) {
+          const { results: sessRows } = await db.prepare('SELECT token, students_json FROM sessions WHERE students_json LIKE ?').bind(`%${from}%`).all();
+          for (const row of sessRows || []) {
+            let list = [];
+            try { list = JSON.parse(row.students_json || '[]'); } catch {}
+            if (!Array.isArray(list) || !list.includes(from)) continue;
+            const nextList = [...new Set(list.map(n => (n === from ? to : n)))];
+            stmts.push(db.prepare('UPDATE sessions SET students_json = ? WHERE token = ?').bind(JSON.stringify(nextList), row.token));
+            updatedSessions++;
+          }
+
+          const { results: planRows } = await db.prepare("SELECT kind, ref, payload FROM planning WHERE kind IN ('profile', 'avatar', 'profile8', 'mark', 'room')").all();
+          for (const row of planRows || []) {
+            let val;
+            try { val = JSON.parse(row.payload); } catch { continue; }
+            const res = renameInPlanningRow(row.kind, row.ref, val, from, to);
+            if (!res.changed) continue;
+            if (res.key !== row.ref) {
+              stmts.push(db.prepare('DELETE FROM planning WHERE kind = ? AND ref = ?').bind(row.kind, row.ref));
+            }
+            stmts.push(db.prepare('INSERT OR REPLACE INTO planning (kind, ref, payload) VALUES (?, ?, ?)').bind(row.kind, res.key, JSON.stringify(res.value)));
+            updatedPlanning++;
+          }
+        }
+
+        for (let i = 0; i < stmts.length; i += 80) {
+          await db.batch(stmts.slice(i, i + 80));
+        }
+        return jsonResponse({ ok: true, from, to, updated: { sessions: updatedSessions, planning: updatedPlanning } });
       }
 
       if (method === 'POST' && pathname === '/api/teacher/apps') {
@@ -1232,7 +1299,7 @@ export async function onRequest(context) {
           db.prepare('SELECT * FROM apps ORDER BY position ASC, id ASC').all(),
           db.prepare('SELECT * FROM sessions ORDER BY created_at DESC').all(),
           db.prepare('SELECT * FROM events ORDER BY received_at ASC').all(),
-          db.prepare('SELECT kind, ref, payload FROM planning').all().catch(() => ({ results: [] }))
+          Promise.resolve(db.prepare('SELECT kind, ref, payload FROM planning').all()).catch(() => ({ results: [] }))
         ]);
         const payload = {
           version: 1,
@@ -1260,10 +1327,104 @@ export async function onRequest(context) {
           }
         });
       }
+
+      if (method === 'POST' && pathname === '/api/teacher/restore') {
+        const body = await readJson(request);
+        const mode = body.mode === 'replace' ? 'replace' : 'merge';
+        const rawBackup = body.backup && typeof body.backup === 'object' ? body.backup : body;
+        let normalized;
+        try {
+          normalized = normalizeBackupPayload(rawBackup);
+        } catch (err) {
+          return jsonResponse({ error: err.message }, 400);
+        }
+
+        const stmts = [];
+        const counts = { students: 0, apps: 0, sessions: 0, events: 0, planning: 0 };
+
+        if (mode === 'replace') {
+          stmts.push(
+            db.prepare('DELETE FROM events'),
+            db.prepare('DELETE FROM sessions'),
+            db.prepare('DELETE FROM planning'),
+            db.prepare('DELETE FROM students'),
+            db.prepare('DELETE FROM apps WHERE built_in = 0')
+          );
+          if (normalized.config.aulaName) stmts.push(db.prepare('INSERT OR REPLACE INTO config (key, value) VALUES (?, ?)').bind('aulaName', normalized.config.aulaName));
+          if (normalized.config.subtitle !== undefined) stmts.push(db.prepare('INSERT OR REPLACE INTO config (key, value) VALUES (?, ?)').bind('subtitle', normalized.config.subtitle));
+          if (normalized.config.sessionTtlHours !== undefined) stmts.push(db.prepare('INSERT OR REPLACE INTO config (key, value) VALUES (?, ?)').bind('sessionTtlHours', String(normalized.config.sessionTtlHours)));
+          if (normalized.config.allowGuestStudents !== undefined) stmts.push(db.prepare('INSERT OR REPLACE INTO config (key, value) VALUES (?, ?)').bind('allowGuestStudents', normalized.config.allowGuestStudents ? 'true' : 'false'));
+        }
+
+        const existingStudents = mode === 'replace' ? [] : await getStudents(db);
+        const existingLower = new Set(existingStudents.map(s => s.name.toLocaleLowerCase('es')));
+        let nextPos = existingStudents.length;
+        for (const st of normalized.students) {
+          if (mode === 'merge' && existingLower.has(st.name.toLocaleLowerCase('es'))) continue;
+          existingLower.add(st.name.toLocaleLowerCase('es'));
+          stmts.push(db.prepare('INSERT OR IGNORE INTO students (name, course, position) VALUES (?, ?, ?)').bind(st.name, st.course, nextPos++));
+          counts.students++;
+        }
+
+        for (const app of normalized.apps) {
+          if (app.builtIn) {
+            if (mode === 'replace') {
+              stmts.push(db.prepare('UPDATE apps SET visible = ? WHERE id = ?').bind(app.visible ? 1 : 0, app.id));
+              counts.apps++;
+            }
+          } else {
+            stmts.push(
+              db.prepare(
+                `INSERT OR IGNORE INTO apps (id, title, area, cycle, unit, description, cover_type, external_url, visible, built_in, position)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 100)`
+              ).bind(app.id, app.title, app.area, app.cycle, app.unit, app.description, app.coverType, app.externalUrl, app.visible ? 1 : 0)
+            );
+            counts.apps++;
+          }
+        }
+
+        for (const s of normalized.sessions) {
+          stmts.push(
+            db.prepare(
+              `INSERT OR IGNORE INTO sessions (token, code, app_id, app_title, students_json, created_at, expires_at, last_activity_at, ended_at, active_ms)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+            ).bind(s.token, s.code, s.app, s.appTitle, JSON.stringify(s.students), s.createdAt, s.expiresAt, s.lastActivityAt, s.endedAt, s.activeMs)
+          );
+          counts.sessions++;
+          for (const ev of s.events) {
+            stmts.push(
+              db.prepare(
+                `INSERT OR IGNORE INTO events (id, session_token, kind, task_id, mode, level, prompt, answer, correct, assisted, task_ms, active_ms, client_at, received_at)
+                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+              ).bind(
+                ev.id, s.token, ev.kind, ev.taskId, ev.mode, ev.level, ev.prompt, ev.answer,
+                ev.correct === null ? null : (ev.correct ? 1 : 0),
+                ev.assisted ? 1 : 0, ev.taskMs, ev.activeMs, ev.clientAt, ev.receivedAt
+              )
+            );
+            counts.events++;
+          }
+        }
+
+        const planSql = mode === 'replace'
+          ? 'INSERT OR REPLACE INTO planning (kind, ref, payload) VALUES (?, ?, ?)'
+          : 'INSERT OR IGNORE INTO planning (kind, ref, payload) VALUES (?, ?, ?)';
+        for (const row of normalized.planning) {
+          stmts.push(db.prepare(planSql).bind(row.kind, row.key, JSON.stringify(row.value)));
+          counts.planning++;
+        }
+
+        for (let i = 0; i < stmts.length; i += 80) {
+          await db.batch(stmts.slice(i, i + 80));
+        }
+
+        return jsonResponse({ ok: true, mode, restored: counts });
+      }
     }
 
     return jsonResponse({ error: 'Ruta de API no encontrada.' }, 404);
   } catch (err) {
-    return jsonResponse({ error: err?.message || 'Error interno del servidor.' }, 500);
+    console.error('Error en API Mi aula:', err);
+    return jsonResponse({ error: 'Error interno del servidor.' }, 500);
   }
 }

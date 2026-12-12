@@ -89,33 +89,37 @@
         answer=tell?'Una mañana…':'Tiene…';pool=tell?['Al final…','Y así terminó.','Fin.','Por último…']:['Hasta mañana.','¿Qué hora es?','Muchas gracias.','Adiós.'];
         hint=tell?'Piensa en el comienzo, el problema y el final.':'Habla de la forma y el color.';break;
       }
-      case 'Idea literal':{
-        const items=[
-          ['El martes regamos las lechugas del huerto. ¿Qué día regamos?','El martes',['El lunes','El jueves','El sábado']],
-          ['En la biblioteca podemos llevar dos libros. ¿Cuántos libros?','Dos',['Uno','Cinco','Diez']],
-          ['La ardilla guardó avellanas en tres huecos. ¿Cuántos huecos?','Tres',['Uno','Seis','Nueve']]
-        ];
-        const [text,ans,wr]=row(items);
-        q=text;answer=ans;pool=wr;hint='Vuelve a leer el dato exacto en la frase.';break;
-      }
-      case 'Vocabulario en contexto':{
-        const items=[
-          ['Si las familias donaron libros, ¿qué hicieron?','Los regalaron',['Los escondieron','Los rompieron','Los pintaron']],
-          ['Una persona previsora es quien…','Se prepara con tiempo',['Llega siempre tarde','Olvida todo','No comparte']],
-          ['Las acequias sirven para…','Llevar agua a las huertas',['Guardar lápices','Medir la hora','Contar cuentos']]
-        ];
-        const [text,ans,wr]=row(items);
-        q=text;answer=ans;pool=wr;hint='Piensa en el sentido de la palabra dentro de la frase.';break;
-      }
       case 'Conectores de orden':{
-        q='_____, lava bien las fresas antes de cortarlas.';
-        answer='Primero';pool=['Por último','Sin embargo','Aunque','Porque'];
-        hint='Es el primer paso de una secuencia.';break;
+        const items=[
+          ['_____, lava bien las fresas antes de cortarlas.','Primero',['Por último','Sin embargo','Aunque','Porque'],'Es el primer paso de una secuencia.'],
+          ['Precalienta el horno; _____, mezcla la harina y los huevos.','después',['porque','pero','aunque','sin embargo'],'Indica el paso que viene a continuación.'],
+          ['Primero dibuja el boceto, luego coloréalo y, _____, firma tu lámina.','por último',['al principio','porque','aunque','sin embargo'],'Marca el cierre o paso final.'],
+          ['_____, reúne todos los materiales sobre la mesa.','En primer lugar',['Finalmente','Porque','Pero','Aunque'],'Introduce el comienzo de unas instrucciones.'],
+          ['Echa la pasta al agua hirviendo y, _____, remueve con cuidado.','a continuación',['porque','aunque','sin embargo','al principio'],'Señala la acción que sigue de inmediato.'],
+          ['Primero lee el problema; _____, subraya los datos importantes.','luego',['por último','porque','pero','aunque'],'Indica el segundo paso tras leer.'],
+          ['Recoge las fichas, guarda los lápices y, _____, coloca la silla.','finalmente',['primero','porque','aunque','pero'],'Sirve para terminar una serie de pasos.'],
+          ['_____, elige el tema de tu cuento y decide los personajes.','Al principio',['Por último','Porque','Sin embargo','Aunque'],'Abre el orden de la redacción.'],
+          ['Dobla el papel por la mitad; _____, recorta por la línea de puntos.','en segundo lugar',['finalmente','porque','pero','aunque'],'Ordena el segundo paso de la manualidad.'],
+          ['Bate las claras y, _____, incorpora el azúcar poco a poco.','seguidamente',['por último','porque','aunque','sin embargo'],'Indica la acción inmediatamente posterior.']
+        ];
+        const [text,ans,wr,tip]=row(items.slice(0,4+Math.min(6,l*2)));
+        q=text;answer=ans;pool=wr;hint=tip;break;
       }
       case 'Conectores de causa':{
-        q='Nos pusimos el chubasquero _____ empezó a llover.';
-        answer='porque';pool=['pero','primero','después','aunque'];
-        hint='Responde a la pregunta ¿por qué?.';break;
+        const items=[
+          ['Nos pusimos el chubasquero _____ empezó a llover.','porque',['pero','primero','después','aunque'],'Responde a la pregunta ¿por qué?.'],
+          ['No pudimos salir al patio _____ hacía mucho viento.','ya que',['primero','por último','sin embargo','luego'],'Introduce el motivo o causa.'],
+          ['Llegó puntual _____ salió de casa con tiempo.','puesto que',['aunque','pero','primero','después'],'Explica la razón de haber llegado puntual.'],
+          ['_____ olvidó el paraguas, volvió empapado a casa.','Como',['Pero','Después','Por último','Sin embargo'],'Al inicio de la frase, introduce la causa.'],
+          ['El partido se aplazó _____ la tormenta inundó el campo.','debido a que',['aunque','primero','pero','luego'],'Señala el motivo del aplazamiento.'],
+          ['Aprobaron el reto _____ repasaron juntos toda la semana.','porque',['sin embargo','finalmente','primero','pero'],'Une el resultado con su causa directa.'],
+          ['Llevamos gorra y agua _____ hoy hará mucho calor.','ya que',['pero','luego','por último','aunque'],'Explica por qué llevamos gorra y agua.'],
+          ['La planta creció sana _____ la regamos cada martes.','gracias a que',['pero','sin embargo','primero','aunque'],'Introduce una causa positiva.'],
+          ['No encendimos la luz _____ entraba mucho sol por la ventana.','pues',['primero','por último','pero','aunque'],'Explica el motivo de no encenderla.'],
+          ['Se retrasó el autobús _____ había obras en la avenida.','porque',['aunque','después','primero','sin embargo'],'Responde a ¿por qué se retrasó?.']
+        ];
+        const [text,ans,wr,tip]=row(items.slice(0,4+Math.min(6,l*2)));
+        q=text;answer=ans;pool=wr;hint=tip;break;
       }
       case 'Leer pictogramas':{
         const k=l<=2?2:5, nIcons=1+rnd(5);
@@ -126,10 +130,17 @@
         const items=[
           ['En una bolsa solo hay bolas rojas. Sacar una roja es…','Seguro',['Imposible','Poco probable','Nunca']],
           ['En una bolsa hay 5 azules y 0 verdes. Sacar una verde es…','Imposible',['Seguro','Muy probable','Siempre']],
-          ['En una bolsa hay 5 azules y 1 roja. Sacar una azul es…','Muy probable',['Imposible','Poco probable','Nunca']]
+          ['En una bolsa hay 5 azules y 1 roja. Sacar una azul es…','Muy probable',['Imposible','Poco probable','Nunca']],
+          ['En una bolsa hay 9 verdes y 1 amarilla. Sacar una amarilla es…','Poco probable',['Seguro','Muy probable','Imposible']],
+          ['Al lanzar un dado normal del 1 al 6, sacar un 8 es…','Imposible',['Seguro','Muy probable','Poco probable']],
+          ['Al lanzar un dado normal del 1 al 6, sacar un número menor que 7 es…','Seguro',['Imposible','Poco probable','Nunca']],
+          ['En una ruleta con 4 partes rojas y 4 azules, salir rojo o azul es…','Igual de probable',['Seguro','Imposible','Nunca']],
+          ['En una caja hay 7 lápices azules y 1 rojo. Sacar un lápiz azul es…','Muy probable',['Imposible','Poco probable','Nunca']],
+          ['En una caja hay 8 fichas amarillas y ninguna negra. Sacar una amarilla es…','Seguro',['Imposible','Poco probable','Nunca']],
+          ['En un bote hay 10 canicas verdes y 1 blanca. Sacar la blanca es…','Poco probable',['Seguro','Imposible','Muy probable']]
         ];
-        const [text,ans,wr]=row(items);
-        q=text;answer=ans;pool=wr;hint='Fíjate en cuántas bolas hay de cada color.';break;
+        const [text,ans,wr]=row(items.slice(0,4+Math.min(6,l*2)));
+        q=text;answer=ans;pool=wr;hint='Fíjate en cuántas opciones favorables hay respecto al total.';break;
       }
       default:throw Error('Contenido no disponible');
     }

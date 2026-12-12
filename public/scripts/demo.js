@@ -101,6 +101,18 @@
     "title": "Geometría y el robot de las flechas",
     "area": "Matemáticas",
     "builtIn": true
+  },
+  {
+    "id": "taller-escritura",
+    "title": "Taller de escritura guiada",
+    "area": "Lengua",
+    "builtIn": true
+  },
+  {
+    "id": "graficos-datos",
+    "title": "Gráficos, tablas y probabilidad",
+    "area": "Matemáticas",
+    "builtIn": true
   }
 ];
   let records=[{kind:'template',key:'ejemplo',value:{title:'Un partido de tablas',app:'penaltis-tablas',topic:'Tablas',level:3,count:3,tables:[2,3,5],minutes:0,hints:true,reveal:true}}];

@@ -740,8 +740,32 @@
           <strong>${escapeHtml(name)}</strong>
           ${course ? `<span style="margin-left:8px;font-size:12px;color:var(--ink-muted);">${escapeHtml(course)}</span>` : ''}
         </div>
-        <button class="btn btn-ghost btn-sm remove-st-btn" type="button" aria-label="Quitar a ${escapeHtml(name)}">Quitar</button>
+        <div style="display:flex;gap:6px;align-items:center;">
+          <button class="btn btn-ghost btn-sm rename-st-btn" type="button" aria-label="Renombrar a ${escapeHtml(name)}">Renombrar</button>
+          <button class="btn btn-ghost btn-sm remove-st-btn" type="button" aria-label="Quitar a ${escapeHtml(name)}">Quitar</button>
+        </div>
       `;
+      row.querySelector('.rename-st-btn').addEventListener('click', async () => {
+        const proposed = prompt(`Nuevo nombre para «${name}» (se actualizarán sus sesiones, apoyos DUA y cuaderno):`, name);
+        if (proposed === null) return;
+        const to = proposed.trim();
+        if (!to || to === name) return;
+        const res = await fetch('/api/teacher/students/rename', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ from: name, to })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showNotice(data.error || 'No se pudo renombrar al alumno.', true);
+          return;
+        }
+        const extra = [];
+        if (data.updated?.sessions) extra.push(`${data.updated.sessions} sesiones`);
+        if (data.updated?.planning) extra.push(`${data.updated.planning} registros de apoyos/cuaderno`);
+        showNotice(`Renombrado «${name}» → «${to}»${extra.length ? ' (' + extra.join(' y ') + ' actualizados)' : ''}.`);
+        await loadDashboard();
+      });
       row.querySelector('.remove-st-btn').addEventListener('click', async () => {
         const next = state.students.filter(item => (typeof item === 'string' ? item : item.name) !== name);
         await saveStudents(next, `Se quitó a ${name} de la lista.`);
@@ -1021,6 +1045,49 @@
       showNotice(data.error || 'No se pudo guardar la configuración.', true);
     }
   });
+
+  if ($('restoreBackupBtn')) {
+    $('restoreBackupBtn').addEventListener('click', async () => {
+      const fileInput = $('restoreBackupFile');
+      const modeSelect = $('restoreBackupMode');
+      const statusEl = $('restoreBackupStatus');
+      const file = fileInput?.files?.[0];
+      if (!file) {
+        if (statusEl) statusEl.textContent = 'Selecciona primero un archivo JSON de copia de seguridad.';
+        return;
+      }
+      const mode = modeSelect?.value === 'replace' ? 'replace' : 'merge';
+      const warnMsg = mode === 'replace'
+        ? '¿Seguro que quieres REEMPLAZAR todo el alumnado, sesiones, tareas y cuaderno con esta copia? (Tu PIN y claves actuales se conservan).'
+        : '¿Fusionar los datos de esta copia con los actuales? No se borrará ningún dato existente.';
+      if (!confirm(warnMsg)) return;
+
+      const btn = $('restoreBackupBtn');
+      btn.disabled = true;
+      if (statusEl) statusEl.textContent = 'Restaurando copia…';
+      try {
+        const parsed = JSON.parse(await file.text());
+        const res = await fetch('/api/teacher/restore', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ mode, backup: parsed })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) throw new Error(data.error || 'No se pudo restaurar la copia.');
+        const r = data.restored || {};
+        const msg = `Copia restaurada (${mode === 'replace' ? 'reemplazo' : 'fusión'}): ${r.students || 0} alumnos, ${r.sessions || 0} sesiones, ${r.planning || 0} registros de planificación/cuaderno.`;
+        if (statusEl) statusEl.textContent = msg;
+        fileInput.value = '';
+        showNotice(msg);
+        await loadDashboard();
+      } catch (err) {
+        if (statusEl) statusEl.textContent = err.message || 'Archivo JSON no válido.';
+        showNotice(err.message || 'No se pudo restaurar la copia.', true);
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
 
   function setLiveMode(enabled) {
     liveMode = Boolean(enabled);

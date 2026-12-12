@@ -15,8 +15,10 @@ const SCHEMA_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS auth_attempts (key TEXT PRIMARY KEY, failures INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS idx_sessions_code ON sessions(code)`,
   `CREATE INDEX IF NOT EXISTS idx_sessions_created ON sessions(created_at DESC)`,
+  `CREATE INDEX IF NOT EXISTS idx_sessions_app_created ON sessions(app_id, created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_events_session ON events(session_token)`,
-  `CREATE INDEX IF NOT EXISTS idx_events_session_kind ON events(session_token, kind)`
+  `CREATE INDEX IF NOT EXISTS idx_events_session_kind ON events(session_token, kind)`,
+  `CREATE INDEX IF NOT EXISTS idx_planning_kind ON planning(kind)`
 ];
 
 const PBKDF2_ITERATIONS = 100000;
@@ -316,10 +318,27 @@ export function parseCookies(request) {
   return cookies;
 }
 
+export function isSameOriginMutation(request) {
+  const method = String(request.method || 'GET').toUpperCase();
+  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return true;
+  const secFetchSite = String(request.headers.get('sec-fetch-site') || '').trim().toLowerCase();
+  if (secFetchSite === 'cross-site') return false;
+  const origin = String(request.headers.get('origin') || '').trim();
+  if (origin) {
+    try {
+      const reqOrigin = new URL(request.url).origin;
+      if (origin !== reqOrigin) return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+
 export async function isTeacherAuthenticated(db, request, config = null) {
   const cfg = config || await getConfig(db);
   const accessEmail = getAccessEmail(request);
-  if (cfg.allowedTeacherEmail && accessEmail && accessEmail !== cfg.allowedTeacherEmail) {
+  if (cfg.allowedTeacherEmail && accessEmail !== cfg.allowedTeacherEmail) {
     return false;
   }
   if (!cfg.pinEnabled) return true;
@@ -370,7 +389,8 @@ export function safeExternalUrl(value) {
 }
 
 export function csvEscape(val) {
-  const s = String(val ?? '');
+  let s = String(val ?? '');
+  if (/^[\s\t\r]*[=+@-]/.test(s)) s = `'${s}`;
   if (/[",\r\n;]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
 }

@@ -515,7 +515,13 @@ async function runTests() {
   }));
 
   // 6. End-to-end HTTP integration test against server.js
-  suites.push(test('End-to-end HTTP test (17 apps, batch QR, events, paginated dashboard, student-report)', async () => {
+  suites.push(test('End-to-end HTTP test (19 apps, batch QR, events, security, rename, restore)', async () => {
+    // Verify demo.js lists all built-in apps
+    const demoText = fs.readFileSync(path.join(ROOT, 'public/scripts/demo.js'), 'utf8');
+    for (const app of core.BUILT_IN_APPS) {
+      assert.ok(demoText.includes(`"id": "${app.id}"`), `demo.js missing built-in app ${app.id}`);
+    }
+
     const port = 34000 + Math.floor(Math.random() * 10000);
     const tmpDb = path.join(os.tmpdir(), `mi-aula-test-${Date.now()}-${Math.random().toString(16).slice(2)}.json`);
     const base = `http://127.0.0.1:${port}`;
@@ -537,17 +543,20 @@ async function runTests() {
       }
       assert.ok(ready, 'Test server did not start in time');
 
-      // Check core pages & all 12 built-in apps return 200
+      // Check core pages & all built-in apps return 200
       const pages = ['/', '/abrir', '/docente', '/sw.js', '/registro.js', ...core.BUILT_IN_APPS.map(a => `/apps/${a.id}/`)];
       for (const p of pages) {
         const r = await fetch(`${base}${p}`);
         assert.strictEqual(r.status, 200, `Expected HTTP 200 for ${p}, got ${r.status}`);
       }
 
+      // Malformed URI must return 400 (not 500)
+      assert.strictEqual((await fetch(`${base}/%E0%A4%A`)).status, 400);
+
       const appsResp = await (await fetch(`${base}/api/apps`)).json();
       assert.strictEqual(appsResp.apps.length, core.BUILT_IN_APPS.length);
 
-      // Batch session creation for the two new apps
+      // Batch session creation
       const batchRes = await fetch(`${base}/api/sessions/batch`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -557,7 +566,7 @@ async function runTests() {
       const batchData = await batchRes.json();
       assert.strictEqual(batchData.sessions.length, 2);
 
-      // Record events for Lucía G.
+      // Record events for Lucía G. (including formula-like answer to test CSV neutralization)
       const evRes = await fetch(`${base}/api/events`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -566,11 +575,19 @@ async function runTests() {
           events: [
             { id: 'e1', kind: 'attempt', taskId: 't1', mode: 'Paso a paso', level: '3.º Primaria', prompt: 'P1', answer: '415', correct: true, activeMs: 30000 },
             { id: 'e2', kind: 'attempt', taskId: 't2', mode: 'Paso a paso', level: '3.º Primaria', prompt: 'P2', answer: '166', correct: true, activeMs: 60000 },
-            { id: 'e3', kind: 'attempt', taskId: 't3', mode: 'Paso a paso', level: '3.º Primaria', prompt: 'P3', answer: '50', correct: false, activeMs: 90000 }
+            { id: 'e3', kind: 'attempt', taskId: 't3', mode: 'Paso a paso', level: '3.º Primaria', prompt: 'P3', answer: '=2+2', correct: false, activeMs: 90000 }
           ]
         })
       });
       assert.strictEqual(evRes.status, 200);
+
+      // Cross-origin CSRF protection
+      const csrfRes = await fetch(`${base}/api/teacher/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: 'https://evil.example' },
+        body: JSON.stringify({ pin: '1234' })
+      });
+      assert.strictEqual(csrfRes.status, 403);
 
       // Teacher login
       const loginRes = await fetch(`${base}/api/teacher/login`, {
@@ -580,6 +597,10 @@ async function runTests() {
       });
       assert.strictEqual(loginRes.status, 200);
       const cookie = loginRes.headers.get('set-cookie').split(';')[0];
+
+      // CSV formula neutralization check
+      const csvText = await (await fetch(`${base}/api/teacher/export.csv`, { headers: { Cookie: cookie } })).text();
+      assert.ok(csvText.includes("'=2+2"), 'Local export.csv must neutralize formula cells');
 
       // Paginated dashboard
       const dashRes = await fetch(`${base}/api/teacher/dashboard?page=1&pageSize=10`, { headers: { Cookie: cookie } });
@@ -639,6 +660,35 @@ async function runTests() {
       assert.ok(Array.isArray(bkp.students) && Array.isArray(bkp.apps) && bkp.apps.length >= 19);
       assert.strictEqual(bkp.config.pinHash, undefined, 'Backup must not expose pinHash');
       assert.strictEqual(bkp.config.pinSalt, undefined, 'Backup must not expose pinSalt');
+
+      // Cascade rename in local server
+      const renRes = await fetch(`${base}/api/teacher/students/rename`, {
+        method: 'POST',
+        headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ from: 'Lucía G.', to: 'Lucía García' })
+      });
+      assert.strictEqual(renRes.status, 200);
+      const renData = await renRes.json();
+      assert.ok(renData.updated.sessions >= 1);
+      const repRenamed = await (await fetch(`${base}/api/teacher/student-report?student=${encodeURIComponent('Lucía García')}`, {
+        headers: { Cookie: cookie }
+      })).json();
+      assert.strictEqual(repRenamed.overview.attempts, 3);
+
+      // Restore from backup (merge and replace)
+      const restRes = await fetch(`${base}/api/teacher/restore`, {
+        method: 'POST',
+        headers: { Cookie: cookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ mode: 'replace', backup: bkp })
+      });
+      assert.strictEqual(restRes.status, 200);
+      const restData = await restRes.json();
+      assert.strictEqual(restData.ok, true);
+      assert.ok(restData.restored.sessions >= 2);
+      const repRestored = await (await fetch(`${base}/api/teacher/student-report?student=${encodeURIComponent('Lucía G.')}`, {
+        headers: { Cookie: cookie }
+      })).json();
+      assert.strictEqual(repRestored.overview.attempts, 3);
     } finally {
       child.kill('SIGTERM');
       try { fs.unlinkSync(tmpDb); } catch {}

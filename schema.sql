@@ -85,6 +85,7 @@ CREATE TABLE IF NOT EXISTS planning (
 
 CREATE INDEX IF NOT EXISTS idx_sessions_code ON sessions(code);
 CREATE INDEX IF NOT EXISTS idx_sessions_created ON sessions(created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_sessions_app_created ON sessions(app_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_events_session ON events(session_token);
 CREATE INDEX IF NOT EXISTS idx_events_session_kind ON events(session_token, kind);
 CREATE INDEX IF NOT EXISTS idx_planning_kind ON planning(kind);

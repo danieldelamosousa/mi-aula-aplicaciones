@@ -615,3 +615,217 @@ export function buildStudentReport({
     recentSessions: matching.slice(0, 10)
   };
 }
+
+export function renameInPlanningRow(kind, key, value, from, to) {
+  let nextKey = key;
+  let nextValue = value;
+  let changed = false;
+
+  if ((kind === 'profile' || kind === 'avatar') && key === from) {
+    nextKey = to;
+    changed = true;
+  } else if (kind === 'profile8' && (key === `M|${from}` || key === `L|${from}`)) {
+    nextKey = `${key.slice(0, 2)}${to}`;
+    changed = true;
+  } else if (kind === 'mark' && value && typeof value === 'object' && value.name === from) {
+    nextValue = { ...value, name: to };
+    changed = true;
+  } else if (kind === 'room' && value && Array.isArray(value.people) && value.people.some(p => p && p.name === from)) {
+    nextValue = {
+      ...value,
+      people: value.people.map(p => (p && p.name === from ? { ...p, name: to } : p))
+    };
+    changed = true;
+  }
+
+  return { changed, key: nextKey, value: nextValue };
+}
+
+export function normalizeBackupPayload(raw) {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+    throw new Error('Archivo de copia de seguridad no válido.');
+  }
+  const hasAnySection = Array.isArray(raw.students) || Array.isArray(raw.sessions) || Array.isArray(raw.apps) || Array.isArray(raw.planning);
+  if (!hasAnySection) {
+    throw new Error('La copia no contiene secciones reconocibles (alumnado, sesiones, aplicaciones o planificación).');
+  }
+
+  // Config (only non-secret display/classroom settings)
+  const cfgIn = raw.config && typeof raw.config === 'object' ? raw.config : {};
+  const config = {};
+  if (typeof cfgIn.aulaName === 'string' && cfgIn.aulaName.trim()) config.aulaName = cfgIn.aulaName.trim().slice(0, 60);
+  if (typeof cfgIn.subtitle === 'string') config.subtitle = cfgIn.subtitle.trim().slice(0, 80);
+  if (cfgIn.sessionTtlHours !== undefined) {
+    const ttl = Number(cfgIn.sessionTtlHours);
+    if (Number.isFinite(ttl)) config.sessionTtlHours = Math.max(1, Math.min(24, Math.round(ttl)));
+  }
+  if (typeof cfgIn.allowGuestStudents === 'boolean') config.allowGuestStudents = cfgIn.allowGuestStudents;
+
+  // Students
+  const seenStudents = new Set();
+  const students = [];
+  for (const item of (Array.isArray(raw.students) ? raw.students : []).slice(0, 500)) {
+    const name = String(typeof item === 'string' ? item : item?.name || '').trim().slice(0, 60);
+    const course = String(typeof item === 'string' ? '' : item?.course || '').trim().slice(0, 20);
+    if (!name) continue;
+    const k = name.toLocaleLowerCase('es');
+    if (seenStudents.has(k)) continue;
+    seenStudents.add(k);
+    students.push({ name, course });
+  }
+
+  // Apps (visibility of built-ins + custom external apps)
+  const apps = [];
+  const seenAppIds = new Set();
+  for (const item of (Array.isArray(raw.apps) ? raw.apps : []).slice(0, 200)) {
+    if (!item || typeof item !== 'object') continue;
+    const id = String(item.id || '').trim().slice(0, 80);
+    if (!id || seenAppIds.has(id)) continue;
+    const builtIn = BUILT_IN_APP_MAP.has(id);
+    const visible = item.visible === undefined ? true : Boolean(item.visible);
+    if (builtIn) {
+      seenAppIds.add(id);
+      apps.push({ ...BUILT_IN_APP_MAP.get(id), visible, builtIn: true });
+      continue;
+    }
+    const extRaw = String(item.externalUrl || item.external_url || '').trim();
+    if (!extRaw) continue;
+    let safeUrl = '';
+    try {
+      const parsed = new URL(extRaw);
+      if (!['https:', 'http:'].includes(parsed.protocol) || parsed.username || parsed.password) continue;
+      safeUrl = parsed.href;
+    } catch {
+      continue;
+    }
+    const title = String(item.title || '').trim().slice(0, 80);
+    if (!title) continue;
+    seenAppIds.add(id);
+    apps.push({
+      id,
+      title,
+      area: String(item.area || 'Otras áreas').trim().slice(0, 40),
+      cycle: String(item.cycle || '2.º ciclo').trim().slice(0, 30),
+      unit: String(item.unit || '').trim().slice(0, 30),
+      description: String(item.description || 'Recurso externo añadido por el docente.').trim().slice(0, 240),
+      coverType: String(item.coverType || item.cover_type || 'custom').slice(0, 30),
+      externalUrl: safeUrl,
+      visible,
+      builtIn: false
+    });
+  }
+
+  // Events (separate array from Cloudflare backups OR nested inside local sessions)
+  const eventsByToken = new Map();
+  const pushEvent = (token, ev) => {
+    if (!token || !ev || typeof ev !== 'object') return;
+    const id = String(ev.id || '').trim().slice(0, 100);
+    if (!id) return;
+    if (!eventsByToken.has(token)) eventsByToken.set(token, []);
+    const list = eventsByToken.get(token);
+    if (list.length >= 2000) return;
+    list.push({
+      id,
+      kind: String(ev.kind || 'attempt').slice(0, 32),
+      taskId: String(ev.taskId ?? ev.task_id ?? 'session').slice(0, 100),
+      mode: String(ev.mode || '').slice(0, 64),
+      level: String(ev.level || '').slice(0, 120),
+      prompt: String(ev.prompt || '').slice(0, 500),
+      answer: String(ev.answer || '').slice(0, 1200),
+      correct: ev.correct === null || ev.correct === undefined ? null : Boolean(ev.correct),
+      assisted: Boolean(ev.assisted),
+      taskMs: Math.max(0, Number(ev.taskMs ?? ev.task_ms) || 0),
+      activeMs: Math.max(0, Number(ev.activeMs ?? ev.active_ms) || 0),
+      clientAt: String(ev.clientAt || ev.client_at || new Date().toISOString()),
+      receivedAt: String(ev.receivedAt || ev.received_at || new Date().toISOString())
+    });
+  };
+
+  if (Array.isArray(raw.events)) {
+    for (const ev of raw.events.slice(0, 100000)) {
+      const tk = String(ev?.session_token || ev?.sessionToken || '').trim();
+      pushEvent(tk, ev);
+    }
+  }
+
+  // Planning
+  const planning = [];
+  const seenPlanning = new Set();
+  const ALLOWED_KINDS = new Set(['template', 'profile', 'exclude', 'session', 'control', 'room', 'seat', 'profile8', 'mark', 'rubric', 'rules', 'links', 'avatar', 'curriculum']);
+  for (const row of (Array.isArray(raw.planning) ? raw.planning : []).slice(0, 5000)) {
+    if (!row || typeof row !== 'object') continue;
+    const kind = String(row.kind || '').trim();
+    const key = String(row.key ?? row.ref ?? '').trim().slice(0, 250);
+    if (!ALLOWED_KINDS.has(kind) || !key) continue;
+    let value = row.value !== undefined ? row.value : row.payload;
+    if (typeof value === 'string') {
+      try { value = JSON.parse(value); } catch {}
+    }
+    const pk = `${kind}\0${key}`;
+    if (seenPlanning.has(pk)) continue;
+    seenPlanning.add(pk);
+    planning.push({ kind, key, value });
+  }
+
+  // Sessions
+  const sessions = [];
+  const seenTokens = new Set();
+  const seenCodes = new Set();
+  for (const s of (Array.isArray(raw.sessions) ? raw.sessions : []).slice(0, 10000)) {
+    if (!s || typeof s !== 'object') continue;
+    const token = String(s.token || '').trim().slice(0, 120);
+    const code = String(s.code || '').trim().slice(0, 32);
+    if (!token || !code || seenTokens.has(token) || seenCodes.has(code)) continue;
+    seenTokens.add(token);
+    seenCodes.add(code);
+
+    let stList = [];
+    if (Array.isArray(s.students)) {
+      stList = s.students.map(x => String(x || '').trim().slice(0, 60)).filter(Boolean);
+    } else if (typeof s.students_json === 'string') {
+      try {
+        const parsed = JSON.parse(s.students_json);
+        if (Array.isArray(parsed)) stList = parsed.map(x => String(x || '').trim().slice(0, 60)).filter(Boolean);
+      } catch {}
+    }
+    if (!stList.length) continue;
+
+    if (Array.isArray(s.events)) {
+      for (const ev of s.events) pushEvent(token, ev);
+    }
+
+    const createdAt = String(s.createdAt || s.created_at || new Date().toISOString());
+    const expiresAt = String(s.expiresAt || s.expires_at || createdAt);
+    const lastActivityAt = String(s.lastActivityAt || s.last_activity_at || createdAt);
+    const endedAt = s.endedAt ?? s.ended_at ?? null;
+    const app = String(s.app || s.app_id || '').trim().slice(0, 80);
+    const appTitle = String(s.appTitle || s.app_title || BUILT_IN_APP_MAP.get(app)?.title || app).trim().slice(0, 100);
+    if (!app) continue;
+
+    // Ensure local session.plan is also represented in planning if absent
+    if (s.plan && typeof s.plan === 'object') {
+      const pk = `session\0${token}`;
+      if (!seenPlanning.has(pk)) {
+        seenPlanning.add(pk);
+        planning.push({ kind: 'session', key: token, value: s.plan });
+      }
+    }
+
+    sessions.push({
+      token,
+      code,
+      app,
+      appTitle,
+      students: stList,
+      createdAt,
+      expiresAt,
+      lastActivityAt,
+      endedAt: endedAt ? String(endedAt) : null,
+      activeMs: Math.max(0, Number(s.activeMs ?? s.active_ms) || 0),
+      plan: s.plan && typeof s.plan === 'object' ? s.plan : undefined,
+      events: eventsByToken.get(token) || []
+    });
+  }
+
+  return { config, students, apps, sessions, planning };
+}
