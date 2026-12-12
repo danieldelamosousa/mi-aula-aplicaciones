@@ -472,7 +472,44 @@ function getIsoWeekKey(isoStr) {
   };
 }
 
+// Las dos partes de una inferencia se miden por separado. Un reintento
+// nunca genera un segundo ejercicio en el perfil.
+export function readingProfile(events=[]){
+  const tasks=new Map(), skills=new Map();
+  const names={Localiza:'Entiendo la pregunta',Deduce:'Busco pistas',Relaciona:'Desmonto oraciones',
+    'Palabras en contexto':'Vocabulario en contexto',Interpreta:'Interpretación global'};
+  for(const e of events){
+    if(!['attempt','hint','reveal'].includes(e.kind)||!e.id)continue;
+    const mode=String(e.mode||''), pieces=mode.split(' · ');
+    const skill=pieces[0]==='Detectives'?(pieces[2]==='Pruebas'?'Justificar con pistas':pieces[1]):
+      pieces[0]==='Lectura'?names[pieces.at(-1)]:null;
+    if(!skill)continue;
+    const key=JSON.stringify([e.session,e.id]);
+    if(!tasks.has(key))tasks.set(key,{skill,at:e.at,tries:0});
+    const t=tasks.get(key);
+    if(t.result)continue;
+    if(e.kind==='hint'||e.assisted)t.help=true;
+    if(e.kind==='reveal')t.result='revealed';
+    if(e.kind==='attempt'){
+      t.tries++;
+      if(e.correct)t.result=t.help?'helped':t.tries===1?'first':'retry';
+    }
+  }
+  for(const t of tasks.values()){
+    if(!t.tries&&!t.result)continue;
+    if(!skills.has(t.skill))skills.set(t.skill,{skill:t.skill,total:0,first:0,retry:0,helped:0,revealed:0,pending:0,weeks:new Map()});
+    const g=skills.get(t.skill);
+    g.total++;g[t.result||'pending']++;
+    const week=getIsoWeekKey(t.at);
+    if(!week)continue;
+    if(!g.weeks.has(week.key))g.weeks.set(week.key,{label:week.label,at:t.at,total:0,first:0});
+    const w=g.weeks.get(week.key);w.total++;if(t.result==='first')w.first++;
+  }
+  return [...skills.values()].map(({weeks,...g})=>({...g,weeks:[...weeks.values()].sort((a,b)=>Date.parse(a.at)-Date.parse(b.at)).slice(-4)}));
+}
+
 export function buildStudentReport({
+  readingEvents=[],
   studentName,
   studentCourse = '',
   summaries = [],
@@ -636,6 +673,7 @@ export function buildStudentReport({
       accuracy: attempts > 0 ? Math.round((correct / attempts) * 100) : null,
       activeMs
     },
+    reading:readingProfile(readingEvents),
     progress:[...history].map(([label,days])=>({label,days})),
     trendDelta,
     timeline,

@@ -755,6 +755,31 @@
       </div>
     `;
 
+    if(r.reading?.length){
+      const section=document.createElement('section');
+      section.className='report-section';
+      const map={
+        'Justificar con pistas':'Busco pistas',
+        'Vocabulario en contexto':'Entre líneas',
+        'Interpretación global':'Busco pistas'
+      };
+      const rows=r.reading.slice().sort((a,b)=>a.first/a.total-b.first/b.total);
+      const weakest=rows.find(x=>x.total>=3&&x.first/x.total<.8);
+      const target=weakest&&window.Detectives.find(g=>g.name===(map[weakest.skill]||weakest.skill));
+      let advice='Recoge al menos tres respuestas por habilidad para orientar el refuerzo.';
+      if(target){
+        advice='Refuerzo sugerido para «'+weakest.skill+'» · '+target.name+'. '+target.description+
+          ' Prueba una ronda de cinco y compara el primer intento en la próxima sesión.';
+      }else if(rows.some(x=>x.total>=3)){
+        advice='Alterna talleres con el reto del día y recoge más respuestas en las habilidades menos practicadas.';
+      }
+      section.innerHTML='<h3>Perfil lector</h3><p>Solo sesiones individuales incluidas en el periodo. Cada pregunta cuenta una vez. Justificar con pistas se valora aparte. Las respuestas escritas quedan para revisión.</p>'+
+        '<div style="overflow:auto"><table style="width:100%"><thead><tr><th>Habilidad</th><th>Primer intento sin pista</th><th>Tras reintento sin pista</th><th>Con pista</th><th>Solución vista</th><th>Sin resolver</th><th>Primer intento por semana</th></tr></thead><tbody>'+
+        rows.map(g=>'<tr><th scope="row">'+escapeHtml(g.skill)+'</th><td>'+g.first+'/'+g.total+' · '+Math.round(100*g.first/g.total)+' %</td><td>'+g.retry+'</td><td>'+g.helped+'</td><td>'+g.revealed+'</td><td>'+g.pending+'</td><td>'+
+          g.weeks.map(w=>escapeHtml(w.label)+' · '+w.first+'/'+w.total).join('<br>')+'</td></tr>').join('')+
+        '</tbody></table></div><p>Se muestran hasta cuatro semanas de práctica por habilidad.</p><p><strong>'+escapeHtml(advice)+'</strong></p>';
+      $('studentReportBody').querySelector('.report-header-card').after(section);
+    }
     if(r.progress?.length){
       const section=document.createElement('section');
       section.className='content-history';

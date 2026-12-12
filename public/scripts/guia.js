@@ -28,7 +28,7 @@ window.startGuide=(p,token,ended)=>{
   main.replaceChildren();
   const heading=document.createElement('h1');heading.textContent=p.title;main.append(heading);
   const start=document.createElement('button');start.className='primary';start.textContent=state.started?'Continuar':'Empezar';
-  const desc=document.createElement('p');desc.textContent=(p.app==='lectura'?Math.min(5,p.count)+' de opción múltiple y 3 para escribir':p.count+' ejercicios')+' · '+(p.minutes?p.minutes+' min':'A tu ritmo');
+  const desc=document.createElement('p');desc.textContent=(p.app==='lectura'?Math.min(5,p.count)+(p.workshop?' retos de detective':' de opción múltiple y 3 para escribir'):p.count+' ejercicios')+' · '+(p.minutes?p.minutes+' min':'A tu ritmo');
   main.append(desc,start);
   const finish=()=>{
     if(done)return;

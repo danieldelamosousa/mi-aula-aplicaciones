@@ -33,6 +33,7 @@
   let ready = app !== 'guia';
   let autoSpeak = false, preferences=null;
   function adaptGame(p){
+    if(app==='lectura')window.Aula.readingSupport=p;
     preferences=p;guideTotal=p.count||0;
     const lvl=p.level;
     if(lvl && !attemptCount){

@@ -244,6 +244,21 @@ assert.deepEqual(bookWithCurr.catalog.pcc.M,fakePcc);
 assert.ok(!(await plan()).records.some(r=>r.key==='pcc-2627-v1'));
 assert.ok(bookWithCurr.catalog && bookWithCurr.catalog.M.criteria['1.1'] && bookWithCurr.catalog.rubrics.length === 1);
 
+const sampleWorkshop={app:'lectura',topic:'Busco pistas',workshop:3,round:4,count:4,title:'Investiga',hints:true};
+await plan({kind:'template',key:'readcase',value:sampleWorkshop});
+const assigned=(await plan({kind:'assign',key:'readcase',value:['Test B']})).sessions[0];
+const readToken=(await call('sessions/resolve?code='+assigned.code)).url.split('#sesion=')[1];
+const rp=(await call('sessions/info?token='+readToken)).plan;
+assert.deepEqual([rp.workshop,rp.round,rp.count],[3,4,4]);
+const readEvents=[['a','attempt',true],['b','attempt',false],['b','attempt',true],['c','hint'],['c','attempt',true],['d','reveal'],['e','written'],['f','attempt',false]].map(([taskId,kind,correct],i)=>({taskId,kind,id:'reading'+i,mode:'Detectives · Busco pistas',correct,clientAt:new Date(1770123456789+i*1000).toISOString()}));
+await call('events',{token:readToken,events:readEvents},'POST');
+const readReport=()=>call('teacher/student-report?student=Test%20B');
+const [rs]=(await readReport()).reading;
+assert.deepEqual([rs.total,rs.first,rs.retry,rs.helped,rs.revealed,rs.pending],[5,1,1,1,1,1]);
+await plan({kind:'exclude',key:readToken,value:true});
+assert.deepEqual((await readReport()).reading,[]);
+console.log('✓ Perfil lector · asignación, aciertos, reintentos, ayudas, soluciones y exclusiones');
+
 // Strict allowedTeacherEmail enforcement (missing header must be denied when configured)
 mem.exec("UPDATE config SET value='profe@cole.es' WHERE key='allowedTeacherEmail'; UPDATE config SET value='true' WHERE key='pinEnabled'");
 const noEmailRes = await onRequest({
@@ -328,3 +343,20 @@ for(const g of workshops){
   }
 }
 console.log('✓ Detectives · 7 talleres, 42 rondas y 210 situaciones distintas');
+await import('../public/apps/lectura/missions.js');
+const {links,daily}=window.Missions;
+for(const b of books){
+  assert.equal(links[b.id].length,2);
+  for(const item of links[b.id]){
+    assert.ok(workshops[item.skill]&&item.text&&item.q);
+    assert.equal(item.answers.length,item.slots?.length||3);
+  }
+}
+const days=Array.from({length:42},(_,i)=>daily(new Date(Date.UTC(2026,2,20+i,12))));
+assert.equal(new Set(days.flatMap(d=>d.items.map(x=>x.text))).size,210);
+assert.ok(days.every(d=>new Set(d.items.map(x=>x.skill)).size===5));
+assert.equal(daily(new Date('2026-03-29T22:01Z')).key,'2026-03-30');
+const {readingProfile}=await import('../functions/_lib/core.mjs');
+const weekly=readingProfile([1,8,15,22,29].map((d,i)=>({session:d,id:'same',kind:'attempt',mode:'Lectura · Título · Deduce',at:new Date(Date.UTC(2026,5,d)).toISOString(),correct:i>1})));
+assert.deepEqual(weekly[0].weeks.map(w=>w.first),[0,1,1,1]);
+console.log('✓ Retos vinculados, 42 días sin repetir, horario de Madrid y evolución semanal');

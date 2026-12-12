@@ -106,7 +106,7 @@ function bundleApp(appId) {
 
   if(appId==='lectura'){
     html=html.replace('<link rel="stylesheet" href="reader.css">',()=>'<style>'+fs.readFileSync(path.join(dir,'reader.css'),'utf8')+'</style>');
-    for(const src of ['/scripts/lecturas.js','/scripts/retos.js','bank.js','detectives.js','reader.js']){
+    for(const src of ['/scripts/lecturas.js','/scripts/retos.js','bank.js','missions.js','detectives.js','reader.js']){
       html=html.replace('<script src="'+src+'"></script>',()=>'<script>'+fs.readFileSync(path.join(src.startsWith('/')?PUBLIC:dir,src),'utf8')+'</script>');
     }
   }

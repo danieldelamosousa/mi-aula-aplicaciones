@@ -113,3 +113,38 @@ html.aula-dark .reader button.major{background:#6845a4}
  .reader .slot{padding:9px;font-size:.9em}
 }
 
+
+.reader .doors{max-width:1120px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.reader .doors .cover{min-height:145px}
+.reader .doors .cover svg{width:168px}
+.reader .doors b{font-size:1.35em}
+.reader .printCases{margin:24px auto;display:block}
+.reader .casePrint{width:min(510px,94vw);padding:24px;border:1px solid var(--line);border-radius:20px;color:var(--ink);background:var(--paper);max-height:88dvh}
+.reader .casePrint::backdrop{background:#1e163777}
+.reader .casePrint label,.reader .caseToggle{display:block;margin:10px 0}
+.reader .casePrint select{display:block;width:100%;font:inherit;border:1px solid var(--line);border-radius:10px;background:white;padding:10px}
+.reader input[type=checkbox]{width:21px;height:21px;vertical-align:middle;accent-color:var(--violet)}
+.reader .casePrint fieldset{border:1px solid var(--line);border-radius:12px}
+.reader .casePrint .line{margin-top:16px}
+.reader .casePanel .reread,.reader mark{background:#fff0af;color:#322a15}
+.reader .question .casePanel{margin:0;padding:0;box-shadow:none;border:0;background:transparent;gap:12px;min-width:0}
+.reader .question .casePanel .scene{font-size:1em;padding:12px}
+.reader .question .casePanel h2{font-size:1.13em}
+.reader .question .casePanel .slot{font-size:.92em}
+.reader .question:has(.casePanel){grid-template-columns:minmax(0,1fr)}
+#guide.reader .casePanel [aria-pressed=true]{background:var(--violet);color:white}
+#guide.reader .casePanel .right,#guide.reader .casePanel .filled{background:var(--ok);color:var(--green)}
+#guide.reader .casePanel .fragment{font:inherit;padding:4px}
+@media(max-width:850px){
+ .reader .library.doors{grid-template-columns:1fr;max-width:580px}
+ .reader .doors button{display:grid;grid-template-columns:26% minmax(0,1fr)}
+ .reader .doors .blurb{padding:14px;gap:8px}
+}
+@media print{
+ .reader .sheets.largePrint{font-size:15pt!important;line-height:1.6!important}
+ .reader .caseSheets .ruled{height:auto;min-height:10mm;border:0}
+ .reader .caseSheets .ruled:empty{border-bottom:1px solid #777}
+ .reader .caseSheets .item{margin-bottom:13pt}
+ .reader .caseSheets .item p{white-space:pre-wrap}
+}
+

@@ -759,7 +759,7 @@ async function runTests() {
 
   suites.push(test('El club de lectura · scripts, integración y caché',()=>{
   const read=file=>fs.readFileSync(path.join(ROOT,'public',file),'utf8');
-  for(const file of ['scripts/lecturas.js','apps/lectura/reader.js','apps/lectura/bank.js','apps/lectura/detectives.js']){
+  for(const file of ['scripts/lecturas.js','apps/lectura/reader.js','apps/lectura/bank.js','apps/lectura/missions.js','apps/lectura/detectives.js']){
     new vm.Script(read(file));
     assert.ok(read('sw.js').includes('/'+file));
   }

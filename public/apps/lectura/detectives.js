@@ -19,8 +19,12 @@
   ];
   const picture=i=>'<svg aria-hidden="true" viewBox="0 0 160 116" fill="none" stroke="#263251" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">'+icons[i]+'</svg>';
 
-  window.openDetectives=(root,{node,button,art,colors,shelf})=>{
+  window.openDetectives=(root,{node,button,art,colors,shelf},config={})=>{
     const groups=window.Detectives;
+    const {plan,inline,save=()=>{},state={},finish:leave}=config;
+    const pref=plan||window.Aula?.readingSupport||{};
+    const day=window.Missions.daily();
+    const daily={name:'Reto del día',items:day.items};
     function page(title,subtitle,back){
       root.replaceChildren();
       if(back)button(root,back[0],back[1],'back');
@@ -45,6 +49,8 @@
       grid.classList.add('doors');
       card(grid,-1,'Biblioteca','Lee a tu ritmo, cambia las frases de cada párrafo y escribe tus ideas.','8 lecturas','Elegir lectura',()=>shelf(root));
       card(grid,2,'Detectives de palabras','Busca pruebas en el texto, une pistas y ordena lo que va a pasar.','7 talleres','Elegir taller',menu);
+      card(grid,0,daily.name,'Resuelve cinco situaciones de talleres distintos. Cada día hay una nueva combinación.',day.key.split('-').reverse().join(' · '),'Empezar',()=>play(daily,0));
+      button(root,'Preparar ficha imprimible',()=>window.Missions.print(root,node,button),'printCases');
     }
     function menu(){
       const grid=page('Detectives de palabras','Elige qué quieres investigar. Cada ronda tiene cinco retos.',['← Club de lectura',home]);
@@ -59,42 +65,53 @@
       }
     }
     function play(g,r){
-      let index=0,first=0,assisted=0;
-      const back=()=>rounds(g);
+      const count=inline?1:Math.min(5,plan?.count||5);
+      const progress=plan&&!inline?state:config.progress||{};
+      let index=progress.caseIndex||0,first=progress.caseFirst||0,assisted=progress.caseHelp||0;
+      const back=g===daily?home:()=>rounds(g);
+      const tag=inline?config.title:g===daily?day.key.split('-').reverse().join('/'):'Ronda '+(r+1);
+      const remember=()=>{Object.assign(progress,{caseIndex:index,caseFirst:first,caseHelp:assisted});save();};
       function layout(){
         root.replaceChildren();
         const bar=node(root,'div','','line');
-        button(bar,'← Rondas',back);
+        if(!leave)button(bar,g===daily?'← Club de lectura':'← Rondas',back);
+        if(plan&&!inline)node(bar,'strong').id='remaining';
         node(bar,'b',g.name);
-        node(bar,'span','Ronda '+(r+1),'kicker');
+        node(bar,'span',tag,'kicker');
         const panel=node(root,'section','','casePanel');
-        window.scrollTo(0,0);
+        if(inline)root.scrollTop=0;else window.scrollTo(0,0);
         return panel;
       }
       function finish(){
+        if(inline)return leave();
         const panel=layout();
-        node(panel,'span','5 de 5 retos completados','kicker');
+        node(panel,'span',count+' de '+count+' retos completados','kicker');
         node(panel,'h1','¡Caso cerrado!');
-        node(panel,'p','Al primer intento sin ayuda: '+first+' de 5. Con pista o solución: '+assisted+'.');
+        node(panel,'p','Al primer intento sin ayuda: '+first+' de '+count+'. Con pista o solución: '+assisted+'.');
+        if(leave){button(panel,'Terminar tarea',leave,'major');return;}
+        if(g===daily){button(panel,'Volver al club',home,'major');return;}
         if(r<5)button(panel,'Siguiente ronda →',()=>play(g,r+1),'major');
         button(panel,'Repetir ronda',()=>play(g,r));
         button(panel,'Elegir otro taller',menu);
       }
       function challenge(){
         const item=g.items[5*r+index];
-        let retried=false,helped=false;
+        const skill=item.skill??groups.indexOf(g);
+        let retried=!!progress.retry,helped=!!progress.help;
+        const checkpoint=()=>{progress.retry=retried;progress.help=helped;remember();};
         function stage(proof=false){
           const panel=layout();
-          node(panel,'span','Reto '+(index+1)+' de 5'+(proof?' · Busca las pruebas':''),'kicker');
-          const line=node(panel,'progress');line.max=5;line.value=index+1;line.setAttribute('aria-label','Reto '+(index+1)+' de 5');
+          node(panel,'span','Reto '+(index+1)+' de '+count+(proof?' · Busca las pruebas':''),'kicker');
+          const line=node(panel,'progress');line.max=count;line.value=index+1;line.setAttribute('aria-label','Reto '+(index+1)+' de '+count);
           const story=node(panel,'p',item.text,'scene');story.dataset.aulaRead='1';
           const q=proof?'Toca una palabra clave de cada una de las dos pistas que justifican «'+item.answers[0]+'».':item.q;
           const h=node(panel,'h2',q);h.dataset.aulaRead='2';h.tabIndex=-1;h.focus({preventScroll:true});
           const area=node(panel,'div','','caseWork');
           const msg=node(panel,'p','','caseMsg');msg.setAttribute('role','status');
           const tools=node(panel,'div','','line');
-          const mode='Detectives · '+g.name+(proof?' · Pruebas':'');
-          Aula.begin(mode,item.text+' '+q,'Ronda '+(r+1));Aula.activate(mode);
+          const mode='Detectives · '+groups[skill].name+(proof?' · Pruebas':'');
+          const resume=plan?{id:['reto',state.seed,config.title||r,index,Number(proof)].join('-'),assisted:!!progress.hinted}:null;
+          Aula.begin(mode,item.text+' '+q,tag,resume);Aula.activate(mode);
           let locked=false;
           function done(solution){
             locked=true;
@@ -102,23 +119,46 @@
             area.querySelectorAll('button').forEach(b=>b.disabled=true);
             tools.replaceChildren();
             msg.textContent=solution?'Solución · '+solution:'✓ ¡Bien hecho!';
-            const next=button(tools,item.parts&&!proof?'Buscar las dos pistas →':index===4?'Ver resultado →':'Siguiente reto →',()=>{
-              if(item.parts&&!proof)return stage(true);
+            const next=button(tools,item.parts&&!proof?'Buscar las dos pistas →':inline?'Seguir leyendo →':index===count-1?'Ver resultado →':'Siguiente reto →',()=>{
+              if(item.parts&&!proof){progress.proof=true;progress.hinted=false;checkpoint();return stage(true);}
               if(!retried&&!helped)first++;
               if(helped)assisted++;
-              if(++index===5)finish();else challenge();
+              index++;progress.proof=progress.help=progress.retry=progress.hinted=false;remember();
+              if(plan&&!inline)Aula.completed=index;
+              if(index===count)finish();else challenge();
             },'major');
             next.focus();
           }
+          let step=0;
           const hint=button(tools,'Pista',()=>{
-            helped=true;Aula.hint(mode);
+            helped=progress.hinted=true;checkpoint();Aula.hint(mode);
+            step++;hint.textContent='Otra pista';
+            if(step===1){
+              story.classList.add('reread');
+              msg.textContent='Vuelve a leer la situación. Piensa qué te pide la pregunta.';
+              return;
+            }
+            if(step>=3){
+              hint.hidden=true;
+              if(proof){
+                msg.textContent='Busca una palabra de «'+item.parts[1]+'» y otra prueba diferente.';
+                story.querySelectorAll('button[data-clue="1"]').forEach(b=>b.classList.add('reread'));
+              }else if(item.slots){
+                msg.textContent='Coloca «'+item.answers[0]+'» en «'+item.slots[0]+'».';
+              }else{
+                const options=[...area.querySelectorAll('.alternative')].filter(b=>!b.disabled);
+                if(options.length>2)options.find(b=>b.textContent!==item.answers[0]).hidden=true;
+                msg.textContent='Lee las opciones que quedan y comprueba cuál encaja.';
+              }
+              return;
+            }
             msg.textContent=proof?'Elige detalles que apoyen la respuesta. Descarta los que solo sitúan la escena.':
-              item.slots?'Empieza por «'+item.slots[0]+'». Le corresponde «'+item.answers[0]+'».':
+              item.slots?'Empieza por «'+item.slots[0]+'». Busca esa parte en el texto.':
               ['Fíjate en la palabra que pregunta. ¿Pide un lugar, una persona, un momento u otro dato?','',
                'Busca dos detalles que puedan tener la misma explicación.','Relaciona los detalles con una situación que conozcas.',
-               'Piensa en lo que sabe o quiere el personaje en ese momento.','','Sustituye la expresión por cada opción. ¿Cuál encaja con la escena?'][groups.indexOf(g)];
+               'Piensa en lo que sabe o quiere el personaje en ese momento.','','Sustituye la expresión por cada opción. ¿Cuál encaja con la escena?'][skill];
           });
-          hint.id='hintDetectives';
+          hint.id='hintDetectives';hint.hidden=!!plan&&!plan.hints;
           const answer=proof?[item.parts[1],item.parts[3]].join(' + '):item.slots?item.slots.map((s,i)=>s+' → '+item.answers[i]).join(' · '):item.answers[0];
           const reveal=button(tools,'Ver solución',()=>{helped=true;Aula.reveal(mode);done(answer);});
           reveal.hidden=true;
@@ -126,8 +166,9 @@
             if(locked)return;
             Aula.attempt(mode,ok,value);
             if(ok)return done();
-            retried=true;reveal.hidden=false;
+            retried=true;checkpoint();reveal.hidden=!!plan&&!plan.reveal;
             msg.textContent=proof?'Revisa si las dos pistas explican la respuesta.':item.slots?'Revisa la posición de las fichas. Puedes cambiarlas de sitio.':'Vuelve a leer la situación y prueba otra opción.';
+            if(pref.gradual&&!hint.hidden)hint.click();
           }
           if(proof){
             story.replaceChildren();
@@ -147,7 +188,7 @@
                   b.setAttribute('aria-pressed',selected.has(word));
                   msg.textContent=selected.size+' de 2 palabras marcadas.';
                 },'fragment');
-                b.setAttribute('aria-pressed','false');
+                b.dataset.clue=i;b.setAttribute('aria-pressed','false');
 
               }
             });
@@ -166,7 +207,8 @@
           }else if(item.slots){
             board(area,item,msg,check,()=>locked);
           }else{
-            for(const a of shuffle(item.answers)){
+            const options=Number(pref.choices)===2?[item.answers[0],shuffle(item.answers.slice(1))[0]]:item.answers;
+            for(const a of shuffle(options)){
               const b=button(area,a,()=>{
                 const ok=a===item.answers[0];
                 b.classList.add(ok?'right':'miss');b.disabled=true;
@@ -176,9 +218,9 @@
             }
           }
         }
-        stage();
+        stage(!!progress.proof);
       }
-      challenge();
+      if(index>=count)finish();else challenge();
     }
     function board(area,item,msg,check,locked){
       node(area,'p','Arrastra cada ficha o tócala y luego elige una casilla. Toca una ficha colocada para devolverla.');
@@ -230,6 +272,8 @@
         check(values.every((v,i)=>v===i),values.map(v=>item.answers[v]).join(' · '));
       },'major');
     }
+    if(inline)return play({name:groups[inline.skill].name,items:[inline]},0);
+    if(plan?.workshop)return play(groups[Number(plan.workshop)-1],Number(plan.round||1)-1);
     home();
   };
 })();
