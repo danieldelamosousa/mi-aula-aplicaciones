@@ -10,10 +10,11 @@ export function profile(p = {}) {
     visual: !!p.visual, gradual: !!p.gradual, calm: !!p.calm
   };
 }
-export function reading(p) {
+export function reading(p,app) {
   if(!p) return undefined;
   const {size,spacing,speak,calm}=p;
-  return {size,spacing,speak,calm};
+  const level=['palabras','ortografia','taller-lengua-u3','expresion-oral','clases-palabras','dictados'].includes(app)?p.language:p.math;
+  return {size,spacing,speak,calm,level,count:p.count,simple:p.simple,gradual:p.gradual,visual:p.visual};
 }
 export function template(p, apps) {
   const app = apps.find(a => a.id === p.app && a.builtIn);
@@ -58,10 +59,59 @@ export function evidence(tasks) {
 }
 
 // One record per template, profile or session. Existing sessions remain unchanged.
-export async function planner({method,body,store,apps,students,issue,hours}) {
+export async function planner({method,body,store,apps,students,issue,hours,control}) {
   if (method === 'GET') return {records:await store.list()};
   const {kind,key,value} = body;
   if (!key || typeof key!=='string' || key.length>100) throw Error('Falta la referencia.');
+  if (kind==='control') {
+    const current=await store.get('control',key)||{};
+    const next=command(current,value);
+    if(value.action==='finish'||value.action==='extend') await control(key,value.action);
+    await store.set('control',key,next);
+    return {ok:true};
+  }
+  if(kind==='room'){
+    if(await store.get('room',key)) throw Error('Esa rotación ya existe.');
+    const room=await createRoom(value,students,store);
+    await store.set('room',key,room);
+    return {room};
+  }
+  if(kind==='seat'){
+    const room=await store.get('room',key);
+    const person=room?.people.find(p=>p.id===value);
+    if(!person || room.started) throw Error('Revisa el grupo.');
+    if(await store.get('seat',person.id)) return {ok:true};
+    const pref=await store.get('profile',person.name)||{};
+    const codes=[];
+    for(const step of room.steps){
+      if(!step.task){codes.push(null);continue;}
+      const app=apps.find(a=>a.id===step.task.app);
+      if(!app) throw Error('La actividad ya no existe.');
+      const plan=assignment({...step.task,start:'',end:'',minutes:0},app,pref,24);
+      plan.rotation=person.id;
+      const session=await issue(person.name,app,plan);
+      codes.push(session.code);
+    }
+    await store.set('seat',person.id,{room:key,codes,group:person.group,checks:[]});
+    return {ok:true};
+  }
+  if(kind==='clock'){
+    const room=await store.get('room',key);
+    if(!room) throw Error('No existe esta rotación.');
+    const now=Date.now();
+    if(value==='start' && !room.started) room.started=now;
+    else if(value==='pause' && room.started && !room.pause) room.pause=now;
+    else if(value==='resume' && room.pause){room.started+=now-room.pause;room.pause=0;}
+    else if(value==='next' && room.started) room.started-=roundAt(room,now).remaining;
+    else if(value==='finish')room.closed=true;
+    await store.set('room',key,room);
+    return {room};
+  }
+  if(kind==='board'){
+    const room=await store.get('room',key);
+    if(!room)throw Error('Rotación no disponible.');
+    return {room,seats:await store.many('seat',room.people.map(p=>p.id))};
+  }
   if (kind==='restore') {
     if(!Array.isArray(value) || value.length>500) throw Error('Copia no válida.');
     const current=await store.list();
@@ -100,7 +150,8 @@ export function localStore(db,save) {
   const rows = db.planning ||= [];
   const find = (kind,key)=>rows.find(r=>r.kind===kind && r.key===key);
   return {
-    list:()=>rows.filter(r=>r.kind!=='session'),
+    list:()=>rows.filter(r=>['template','profile','room'].includes(r.kind)),
+    many:(k,ids)=>Object.fromEntries(ids.map(id=>[id,find(k,id)?.value])),
     get:(k,id)=>find(k,id)?.value,
     set(kind,key,value) {
       const row=find(kind,key);
@@ -112,8 +163,13 @@ export function localStore(db,save) {
 }
 export function cloudStore(db) {
   return {
+    async many(kind,ids){
+      if(!ids.length)return {};
+      const {results}=await db.prepare("SELECT ref,payload FROM planning WHERE kind=? AND ref IN ("+ids.map(()=>'?').join(',')+")").bind(kind,...ids).all();
+      return Object.fromEntries(results.map(r=>[r.ref,JSON.parse(r.payload)]));
+    },
     async list() {
-      const {results}=await db.prepare("SELECT kind, ref, payload FROM planning WHERE kind != 'session'").all();
+      const {results}=await db.prepare("SELECT kind, ref, payload FROM planning WHERE kind IN ('template','profile','room')").all();
       return results.map(r=>({kind:r.kind,key:r.ref,value:JSON.parse(r.payload)}));
     },
     async get(k,id) {
@@ -124,3 +180,81 @@ export function cloudStore(db) {
   };
 }
 export const writePlan=(db,k,id,v)=>db.prepare("INSERT OR REPLACE INTO planning(kind,ref,payload) VALUES(?,?,?)").bind(k,id,JSON.stringify(v));
+
+export function command(prev,v,now=Date.now()){
+  const c={...prev};
+  if(v.action==='pause' && !c.pause)c.pause=now;
+  if(v.action==='resume' && c.pause){c.credit=(c.credit||0)+now-c.pause;c.pause=0;}
+  if(v.action==='extend')c.credit=(c.credit||0)+300000;
+  if(v.action==='ack')c.ack=now;
+  if(v.action==='finish')c.closed=true;
+  if(v.action==='note')c.note=String(v.text||'').trim().slice(0,1000);
+  return c;
+}
+export async function roomCodes(store,key){
+  const room=await store.get('room',key);
+  if(!room)return [];
+  const seats=await store.many('seat',room.people.map(p=>p.id));
+  return Object.values(seats).flatMap(s=>s?.codes||[]).filter(Boolean);
+}
+async function createRoom(v,students,store){
+  const names=v.groups.flat();
+  if(v.steps.length<2||v.steps.length>6||!names.length||names.length>32||
+    names.length!==new Set(names).size||!names.every(n=>students.some(s=>(s.name||s)===n))) throw Error('Revisa las estaciones y participantes.');
+  const steps=[];
+  for(const s of v.steps){
+    const task=s.type==='Digital'?await store.get('template',s.ref):null;
+    if(s.type==='Digital'&&!task)throw Error('Selecciona una plantilla por estación digital.');
+    const title=String(task?.title||s.title||'').trim().slice(0,180);
+    if(!title)throw Error('Escribe las instrucciones de cada estación.');
+    steps.push({title,type:s.type,task});
+  }
+  const people=v.groups.flatMap((group,i)=>group.map(name=>({group:i,name,id:crypto.randomUUID().replace(/-/g,'').slice(0,20)})));
+  return {title:String(v.title||'Rotación').slice(0,70),steps,people,minutes:num(v.minutes,1,60,12),created:Date.now()};
+}
+export function roundAt(room,now=Date.now()){
+  const duration=room.minutes*60000;
+  const elapsed=room.started?Math.max(0,(room.pause||now)-room.started):0;
+  const index=Math.floor(elapsed/duration);
+  return {index,remaining:duration-elapsed%duration,done:!!room.closed||index>=room.steps.length};
+}
+export async function route(store,{id,check}){
+  const seat=await store.get('seat',id);
+  if(!seat)return {error:'El código aún no está preparado.'};
+  const room=await store.get('room',seat.room);
+  if(!room||Date.now()-room.created>86400000)return {error:'La rotación ha caducado.'};
+  const time=roundAt(room);
+  const position=(seat.group+time.index)%room.steps.length;
+  const step=room.steps[position];
+  if(check===position && room.started && !room.pause && !time.done && !step.task && !seat.checks.includes(position)){
+    seat.checks.push(position);await store.set('seat',id,seat);
+  }
+  return {...time,waiting:!room.started,paused:!!room.pause,number:position+1,total:room.steps.length,
+    title:step.title,type:step.type,group:seat.group+1,checked:seat.checks.includes(position),
+    code:room.started&&!room.pause&&!time.done?seat.codes[position]:null};
+}
+export async function pulse(store,session,b){
+  if(!session)return {closed:true};
+  const c=await store.get('control',b.token)||{};
+  const closed=!!session.endedAt||Date.parse(session.expiresAt)<=Date.now()||!!c.closed;
+  if(!closed && b.update) {
+    const at=Date.now();
+    const previous=await store.get('pulse',b.token)||{};
+    await store.set('pulse',b.token,{at,action:at-num(b.idle,0,86400000),prompt:String(b.prompt||'').slice(0,350),
+      errors:num(b.errors,0,999),total:num(b.total,0,999),done:num(b.done,0,9999),
+      help:b.help?at:previous.help||0});
+  }
+  return {closed,pause:c.pause||0,credit:c.credit||0,ack:c.ack||0,expiresAt:session.expiresAt};
+}
+export async function enrich(store,live){
+  const ids=live.map(s=>s.token);
+  const [updates,commands]=await Promise.all(['pulse','control'].map(k=>store.many(k,ids)));
+  for(const s of live){
+    const p=updates[s.token]||{},c=commands[s.token]||{};
+    s.activity=p;s.command=c;
+    s.help=(p.help||0)>(c.ack||0);
+    s.idle=!!p.action && Date.now()-p.action>120000 && !c.pause;
+    s.needsAttention=!!(s.help||s.idle||p.errors>=3||s.needsAttention);
+  }
+  live.sort((a,b)=>Number(b.help)-Number(a.help)||Number(b.needsAttention)-Number(a.needsAttention));
+}

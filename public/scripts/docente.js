@@ -69,6 +69,7 @@
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.tab;
+      if(target==='turnos')window.openStations(state).catch(e=>showNotice(e.message,true));
       if (target==='planes' && state) window.openPlanner(state,showNotice,loadDashboard);
       document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
       document.querySelectorAll('.tab-panel').forEach(panel => {
@@ -131,6 +132,8 @@
   });
 
   $('logoutBtn').addEventListener('click', async () => {
+    $('tab-turnos').replaceChildren();
+    $('tab-turnos').hidden=true;
     $('tab-planes').replaceChildren();
     document.querySelector('.tab-btn[data-tab="sesiones"]').click();
     state=null;
@@ -222,7 +225,34 @@
         </div>
       `;
       btn.addEventListener('click', () => openSessionDetail(s.token));
-      grid.append(btn);
+      const box=document.createElement('article');
+      box.className='follow-card';
+      const a=s.activity||{}, c=s.command||{};
+      const alert=s.help?'Solicita ayuda':c.pause?'En pausa':a.errors>=3?'Tres o más errores seguidos':s.idle?'Dos minutos sin interacción':'';
+      const detail=document.createElement('div');
+      detail.innerHTML=(alert?'<strong class="attention-label">'+alert+'</strong>':'')+
+        '<p>'+escapeHtml(a.prompt||'Esperando el primer ejercicio')+'</p>'+
+        (a.total?'<progress max="'+Number(a.total)+'" value="'+Number(a.done||0)+'"></progress> '+(a.done||0)+' de '+a.total:'')+
+        (c.note?'<p><b>Observación</b> '+escapeHtml(c.note)+'</p>':'');
+      const controls=document.createElement('div');controls.className='st-buttons';
+      const add=(action,label)=>{
+        const b=document.createElement('button');b.type='button';b.className='btn btn-sm';b.textContent=label;
+        b.onclick=async()=>{
+          if(action==='finish'&&!confirm('¿Finalizar la sesión de '+s.students.join(', ')+'? Las respuestas pendientes sin conexión podrían quedar sin enviar.'))return;
+          const text=action==='note'?prompt('Observación docente para esta sesión',c.note||''):'';
+          if(text===null)return;
+          b.disabled=true;
+          try{
+            await window.planRequest({kind:'control',key:s.token,value:{action,text}});
+            await loadDashboard();
+          }catch(e){showNotice(e.message,true);b.disabled=false;}
+        };
+        controls.append(b);
+      };
+      if(s.help)add('ack','Atender ayuda');
+      add(c.pause?'resume':'pause',c.pause?'Reanudar':'Pausar');
+      add('extend','+5 min');add('note','Anotar');add('finish','Finalizar');
+      box.append(btn,detail,controls);grid.append(box);
     }
   }
 
@@ -396,7 +426,7 @@
   async function openSessionDetail(token) {
     const res = await fetch(`/api/teacher/sessions/${encodeURIComponent(token)}`, { cache: 'no-store' });
     if (!res.ok) return showNotice('No se pudo abrir el detalle de la sesión.', true);
-    const { summary, tasks, evidence=[] } = await res.json();
+    const { summary, tasks, note, evidence=[] } = await res.json();
 
     $('detailTitle').textContent = `${summary.appTitle} · ${summary.code}`;
     $('detailSubtitle').textContent = `${summary.students.join(', ')} · ${formatDate(summary.createdAt)} · ${formatDuration(summary.activeMs)}`;
@@ -436,6 +466,7 @@
       `<section class="task-card"><strong>${escapeHtml([g.mode,g.level].filter(Boolean).join(' · '))}</strong>
        <p>${g.exercises} ejercicios · ${g.attempts} intentos · ${g.meanSeconds} s por ejercicio</p>
        <p>A la primera sin ayuda ${g.first} · Autocorrecciones ${g.recovered} · Resueltos con pista ${g.helped} · Soluciones vistas ${g.revealed}</p></section>`).join(''));
+    if(note)body.insertAdjacentHTML('afterbegin','<p><b>Observación docente</b> '+escapeHtml(note)+'</p>');
     $('detailDialog').showModal();
   }
 
@@ -594,6 +625,20 @@
       </div>
     `;
 
+    if(r.progress?.length){
+      const section=document.createElement('section');
+      section.className='content-history';
+      section.innerHTML='<h3>Evolución por contenido</h3><p>Porcentaje de aciertos por día de práctica. Cada barra indica aciertos e intentos.</p>';
+      for(const row of r.progress){
+        const h=document.createElement('h4');h.textContent=row.label;section.append(h);
+        for(const [day,v] of Object.entries(row.days).sort()){
+          const bar=document.createElement('div');
+          bar.innerHTML='<span>'+escapeHtml(day.split('-').reverse().join('/'))+'</span><progress max="'+v.attempts+'" value="'+v.correct+'"></progress><b>'+Math.round(v.correct*100/v.attempts)+' % · '+v.correct+'/'+v.attempts+'</b>';
+          section.append(bar);
+        }
+      }
+      $('studentReportBody').append(section);
+    }
     $('studentReportDialog').showModal();
   }
 

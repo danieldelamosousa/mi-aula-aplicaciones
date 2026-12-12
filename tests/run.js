@@ -25,6 +25,7 @@ async function runTests() {
       'build-standalone.js',
       'public/registro.js',
       'public/sw.js',
+      'public/scripts/estaciones.js','public/scripts/ruta.js','public/scripts/demo.js',
       'public/scripts/planes.js','public/scripts/retos.js','public/scripts/guia.js',
       'public/scripts/portal.js',
       'public/scripts/gate.js',
@@ -614,6 +615,14 @@ async function runTests() {
       assert.equal(info.plan.level,1);
       assert.equal(info.plan.choices,2);
       assert.equal((await fetch(base+'/apps/guia/')).status,200);
+      const {room}=await putPlan({kind:'room',key:'r',value:{minutes:5,groups:[[name]],steps:[{type:'Digital',ref:'t'},{type:'Escrita',title:'Texto'}]}});
+      const id=room.people[0].id;
+      await putPlan({kind:'seat',key:'r',value:id});
+      await putPlan({kind:'clock',key:'r',value:'start'});
+      const status=await (await fetch(base+'/api/route',{method:'POST',body:JSON.stringify({id})})).json();
+      assert.ok(status.code);
+      const st=await (await fetch(base+'/api/teacher/station-report?key=r',{headers:{Cookie:cookie}})).json();
+      assert.equal(st.rows.length,1);
     } finally {
       child.kill('SIGTERM');
       try { fs.unlinkSync(tmpDb); } catch {}
