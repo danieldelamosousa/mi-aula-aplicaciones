@@ -395,6 +395,30 @@
     }
   }
 
+  function renderDay(){
+    const root=$('day16');
+    if(!root||!state.today){if(root)root.hidden=true;return;}
+    root.hidden=false;
+    const {rows,date}=state.today;
+    const touched=rows.filter(r=>r.attempts).length;
+    const title=id=>state.apps.find(a=>a.id===id)?.title||id;
+    const focus=root.contains(document.activeElement)?document.activeElement.dataset.row:null;
+    const opened=root.querySelector('details')?.open??true;
+    root.innerHTML='<details '+(opened?'open':'')+'><summary>Hoy en el aula · '+escapeHtml(date.split('-').reverse().join('/'))+' · '+touched+' de '+rows.length+' con respuestas individuales</summary>'+
+      '<p>Sesiones iniciadas hoy en Madrid. Los equipos se cuentan aparte. Los filtros de sesiones no modifican esta vista.</p>'+
+      '<div class="grid8">'+rows.map((r,i)=>{
+        const status=r.active?'En curso':r.attempts?'Con respuestas':r.individual?'Sin intentos':r.team?'En equipo':'Sin sesión';
+        return '<article><small>'+escapeHtml(r.course||'')+' · '+status+'</small><h3>'+escapeHtml(r.name)+'</h3>'+
+          '<div>'+(r.attempts?r.correct+' aciertos de '+r.attempts+' intentos':'Sin respuestas individuales')+'</div>'+
+          '<small>'+r.hints+' pistas · '+r.team+' sesiones en equipo</small><p>'+r.apps.map(a=>escapeHtml(title(a))).join(' · ')+'</p>'+
+          '<button class="btn btn-sm" type="button" data-row="'+i+'">Ver informe</button></article>';
+      }).join('')+'</div></details>';
+    root.querySelectorAll('button[data-row]').forEach(b=>{
+      b.onclick=()=>openStudentReport(rows[+b.dataset.row].name);
+      if(b.dataset.row===focus)b.focus({preventScroll:true});
+    });
+  }
+
   function renderAll() {
     if (!state) return;
 
@@ -406,6 +430,7 @@
     }
     $('logoutBtn').hidden = !state.config.pinEnabled;
 
+    renderDay();
     // Metrics
     $('mSessions').textContent = state.metrics.totalSessions;
     $('mActiveSub').textContent = `${state.metrics.activeSessions} ${state.metrics.activeSessions === 1 ? 'activa' : 'activas'} ahora`;

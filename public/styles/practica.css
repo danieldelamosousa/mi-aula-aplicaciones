@@ -176,3 +176,23 @@ html.aula-dua-spacing #aula-workshop :is(h2,p,button){letter-spacing:.06em;line-
   #aula-workshop .tools button{padding-inline:9px}
   #aula-workshop .scene{margin:8px 0}
 }
+
+#aula-journal{width:min(530px,94vw);max-width:94vw!important;box-sizing:border-box;margin:auto;overflow:auto;text-align:left}
+#aula-journal::backdrop{background:#102e36a8}
+#aula-journal :is(h2,h3,p,label){color:#173b36;line-height:1.35;text-align:left}
+#aula-journal h2{margin:0;font:900 23px/1.2 var(--school-title)}
+#aula-journal h3{margin:20px 0 8px;font-size:18px}
+#aula-journal p{margin:8px 0;font-size:15px}
+#aula-journal button{border:2px solid #d5e5e0;background:white;color:#163b35;min-height:44px;font:700 16px var(--school-title);padding:7px;border-radius:12px;cursor:pointer}
+#aula-journal>button{position:sticky;top:0;display:block;margin-left:auto;z-index:2;background:#165845;color:white}
+#aula-journal .journalHero{display:flex;align-items:center;gap:12px;padding:13px;border-radius:18px;background:#e4f6ed}
+#aula-journal .journalHero span{border:5px solid;border-radius:50%;background:white;font-size:32px;padding:6px;line-height:1.25}
+#aula-journal label{display:block;font-weight:700;margin:10px 0}
+#aula-journal progress{display:block;width:100%;height:13px;accent-color:#14715e}
+#aula-journal .journalBars{display:grid;grid-template-columns:repeat(7,1fr);align-items:end;text-align:center;background:#f1f5ff;padding:10px 0;border-radius:16px}
+#aula-journal .journalBars i{display:block;background:#4467b1;width:50%;margin:3px auto;border-radius:6px}
+#aula-journal .journalBars small{font-size:clamp(10px,2.7vw,13px)}
+#aula-journal .journalChoices{display:grid;grid-template-columns:repeat(auto-fit,minmax(95px,1fr));gap:7px}
+#aula-journal .journalChoices button{border-bottom-width:5px;white-space:normal}
+#aula-journal .journalChoices button[aria-pressed=true]{border-color:#177758;background:#dcf4ea}
+#aula-journal .journalChoices button:disabled{opacity:1;color:#586368;background:#f4f6f7;cursor:default}

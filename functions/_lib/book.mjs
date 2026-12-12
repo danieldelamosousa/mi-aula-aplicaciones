@@ -161,23 +161,55 @@ export async function history(db,save,name){
   return rows.filter(s=>s.tasks.length).map(s=>({...s,plan:s.plan?{topic:s.plan.topic,tables:s.plan.tables,title:s.plan.title,level:s.plan.level,purpose:s.plan.purpose||'Entrenamiento',unit:s.plan.unit||0}:null}));
 }
 
+const madrid=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'});
+const day=86400000;
+const skills=[
+  ['Cálculo',['calculadora','calculo-mental','operaciones-caja','penaltis-tablas','taller-multiplicacion','numero-protagonista']],
+  ['Resolución de problemas',['taller-problemas','mercadito','fracciones-decimales']],
+  ['Espacio, medidas y datos',['reloj-medidas','geometria-robot','graficos-datos']],
+  ['Comunicación',['expresion-oral','taller-escritura','dictados']],
+  ['Lengua y vocabulario',['palabras','ortografia','taller-lengua-u3','clases-palabras']]
+];
 export function rewards(rows,now=Date.now()){
-  const today=new Date(now).toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'});
-  const dates=new Set();
-  let practice=0,independent=0,recovered=0,week=0,daily=0;
+  const today=madrid.format(now),end=Date.parse(today);
+  const monday=end-((new Date(end).getUTCDay()+6)%7)*day;
+  const dates=new Set(),thisWeek=new Set(),apps=new Set();
+  const timeline=Array.from({length:7},(_,i)=>({date:new Date(end-(6-i)*day).toISOString().slice(0,10),count:0}));
+  const stamps=skills.map(([label])=>({label,count:0,goal:5}));
+  let practice=0,independent=0,recovered=0,previous=0,completed=0;
   for(const s of rows){
-    const date=new Date(s.date).toLocaleDateString('sv-SE',{timeZone:'Europe/Madrid'});
-    const n=s.tasks.filter(t=>t.tries).length;
-    if(!n)continue;
-    dates.add(date);practice+=n;
-    if(date===today)daily+=n;
-    if(Date.parse(date)>Date.parse(today)-7*86400000)week+=n;
-    independent+=s.tasks.filter(t=>t.first).length;
-    recovered+=s.tasks.filter(t=>t.correct&&t.tries>1&&!t.reveal).length;
+    if(s.excluded||!Number.isFinite(Date.parse(s.date))||Date.parse(s.date)>now)continue;
+    const date=madrid.format(new Date(s.date)),time=Date.parse(date);
+    const tried=s.tasks.filter(t=>t.tries>0);
+    if(!tried.length)continue;
+    dates.add(date);practice+=tried.length;
+    const bar=timeline.find(t=>t.date===date);
+    if(bar)bar.count+=tried.length;
+    if(time>=monday){
+      thisWeek.add(date);apps.add(s.app);completed+=tried.length;
+    }else if(time>=monday-7*day)previous+=tried.length;
+    independent+=tried.filter(t=>t.first).length;
+    recovered+=tried.filter(t=>t.correct&&t.tries>1&&!t.reveal).length;
+    const index=skills.findIndex(([,ids])=>ids.includes(s.app));
+    if(index>=0)stamps[index].count+=tried.filter(t=>t.correct&&!t.reveal).length;
   }
+  const week=timeline.reduce((sum,t)=>sum+t.count,0),daily=timeline[6].count;
+  const missions=[
+    {label:'Practica a tu ritmo',unit:'retos',count:completed,goal:Math.min(20,Math.max(5,Math.ceil(previous/5)*5))},
+    {label:'Vuelve otro día',unit:'días',count:thisWeek.size,goal:2},
+    {label:'Explora el aula',unit:'apps',count:apps.size,goal:2}
+  ];
   const coins=practice+2*recovered+independent+3*dates.size;
-  const badges=[['Primer paso',practice>=1],['Constancia',dates.size>=3],['Autonomía',independent>=10],['Perseverancia',recovered>=3],['Misión semanal',week>=20]].filter(x=>x[1]).map(x=>x[0]);
-  return {coins,badges,week,daily,days:dates.size,practice,independent,recovered};
+  const badges=[['Primer paso',practice>=1],['Constancia',dates.size>=3],['Autonomía',independent>=10],['Perseverancia',recovered>=3],['Misión semanal',week>=20],['Semana completa',missions.every(m=>m.count>=m.goal)]].filter(x=>x[1]).map(x=>x[0]);
+  return {coins,badges,week,daily,days:dates.size,practice,independent,recovered,timeline,missions,stamps};
+}
+const costs=[0,0,10,25,50,100,150,200];
+const frames=[0,3,7,14];
+export function outfit(saved,input,stats){
+  const valid=(i,prices,value)=>Number.isInteger(i)&&i>=0&&prices[i]<=value;
+  const choose=(i,old,prices,value)=>valid(i,prices,value)?i:valid(old,prices,value)?old:0;
+  return {avatar:choose(input.avatar,saved?.avatar??saved,costs,stats.coins),
+          frame:choose(input.frame,saved?.frame,frames,stats.days)};
 }
 export async function passport(db,save,b){
   const {store}=records(db,save);
@@ -192,6 +224,8 @@ export async function passport(db,save,b){
   const cut=new Date(Date.now()-7*86400000).toISOString();
   const team=save?db.sessions.filter(r=>r.createdAt>=cut&&r.events.some(e=>e.kind==='attempt')&&!store.get('exclude',r.token)).length:
     (await db.prepare("SELECT count(*) AS n FROM sessions s WHERE created_at>=? AND EXISTS (SELECT 1 FROM events e WHERE e.session_token=s.token AND kind='attempt') AND NOT EXISTS(SELECT 1 FROM planning p WHERE p.kind='exclude' AND p.ref=s.token AND p.payload='true')").bind(cut).first()).n;
-  if(integer(b.avatar,0,5)&&[0,0,10,25,50,100][b.avatar]<=stats.coins)await store.set('avatar',name,+b.avatar);
-  return {...stats,team,avatar:await store.get('avatar',name)||0};
+  const saved=await store.get('avatar',name);
+  const look=outfit(saved,b,stats);
+  if(b.avatar!==undefined||b.frame!==undefined)await store.set('avatar',name,look);
+  return {...stats,team,...look,costs,frames};
 }

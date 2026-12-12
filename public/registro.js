@@ -1471,33 +1471,76 @@
               close.textContent='Cerrar';close.onclick=()=>dialog.close();
               dialog.append(close,card);document.body.append(dialog);
               dialog.onclose=()=>dialog.remove();dialog.showModal();
-              const avatars=['🦊','🐸','🦉','🐳','🐯','🐲'];
-              async function show(avatar){
+              dialog.id='aula-journal';
+              dialog.setAttribute('aria-label','Mi pasaporte');
+              close.type='button';
+              const avatars=['🦊','🐸','🦉','🐳','🐯','🐲','🐼','🦄'];
+              const animals=['Zorro','Rana','Búho','Ballena','Tigre','Dragón','Panda','Unicornio'];
+              const frames=['Bosque','Mar','Lavanda','Sol'];
+              const colors=['#188360','#2772b4','#8054b4','#d68719'];
+              async function show(change={}){
                 card.textContent='Consultando tus logros…';
                 try{
                   await flush();
-                  const res=await fetch('/api/passport',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,avatar})});
+                  const res=await fetch('/api/passport',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,...change})});
                   const p=await res.json();
                   if(!res.ok||p.unavailable)throw Error();
                   card.replaceChildren();
-                  function line(tag,txt){const el=document.createElement(tag);el.textContent=txt;card.append(el);}
-                  line('h2',avatars[p.avatar]+' Mi pasaporte');
-                  line('strong','🪙 '+p.coins+' monedas · '+p.days+' días de práctica');
-                  line('p','Ganas una moneda por practicar, otra al acertar a la primera, dos por corregirte y tres por cada día de trabajo.');
-                  for(const [title,n,max] of [['Hoy · ejercicios',p.daily,5],['Últimos 7 días · ejercicios',p.week,20],['En equipo · sesiones en 7 días',p.team,30]]){
-                    line('div',title+' · '+n+' / '+max+(n>=max?' ✓':''));
-                    const progress=document.createElement('progress');progress.max=max;progress.value=n;progress.style.cssText='width:100%;accent-color:#14715e';card.append(progress);
+                  function line(tag,txt,parent=card){
+                    const el=document.createElement(tag);el.textContent=txt;parent.append(el);return el;
                   }
-                  line('h3','Mis insignias');
-                  line('p',p.badges.map(b=>'🏅 '+b).join(' · ')||'Completa un ejercicio para empezar.');
-                  line('h3','Elige tu avatar');
-                  avatars.forEach((icon,i)=>{
-                    const b=document.createElement('button'),cost=[0,0,10,25,50,100][i];
-                    b.type='button';b.disabled=cost>p.coins;b.textContent=icon+(b.disabled?' 🔒 '+cost:'');
-                    b.style.cssText='font-size:20px;padding:8px;margin:3px;border-radius:12px;border:2px solid '+(p.avatar===i?'#107259':'#dceae6');
-                    b.onclick=()=>show(i);card.append(b);
+                  const hero=line('div','');hero.className='journalHero';
+                  const face=line('span',avatars[p.avatar],hero);face.style.borderColor=colors[p.frame];
+                  const intro=line('div','',hero);
+                  line('h2','Mi pasaporte',intro);
+                  line('strong','🪙 '+p.coins+' monedas · '+p.days+' días',intro);
+                  function meter(title,n,max,unit=''){
+                    const label=line('label',(n>=max?'✓ ':'')+title+' · '+n+' / '+max+' '+unit);
+                    const progress=line('progress','',label);
+                    progress.max=max;progress.value=Math.min(n,max);
+                  }
+                  line('h3','Misiones de lunes a domingo');
+                  for(const m of p.missions)meter(m.label,m.count,m.goal,m.unit);
+                  line('p','Tu meta de retos se ajusta cada lunes según lo que practicaste la semana anterior.');
+                  line('h3','Mis últimos 7 días');
+                  const bars=line('div','');bars.className='journalBars';
+                  const peak=Math.max(1,...p.timeline.map(t=>t.count));
+                  p.timeline.forEach((t,i)=>{
+                    const col=line('div','',bars);
+                    line('b',t.count,col);
+                    const bar=line('i','',col);bar.style.height=(3+46*t.count/peak)+'px';
+                    line('small',i===6?'Hoy':t.date.slice(8)+'/'+t.date.slice(5,7),col);
                   });
-                }catch{card.textContent='Pasaporte no disponible. Vuelve a probar durante una tarea individual con conexión.';}
+                  meter('Hoy',p.daily,5,'retos');
+                  meter('En equipo · últimos 7 días',p.team,30,'sesiones');
+                  line('h3','Mis insignias');
+                  line('p',p.badges.map(b=>'🏅 '+b).join(' · ')||'Completa un reto para empezar.');
+                  line('p','Consigue cada insignia con cinco aciertos sin ver la solución. Puedes usar pistas.');
+                  for(const s of p.stamps)meter(s.label,s.count,s.goal);
+                  line('h3','Mi personaje');
+                  line('p','Cada reto suma una moneda. Ganas otra por acertar a la primera sin ayuda, dos por corregirte y tres por cada día de práctica. Puedes cambiar de personaje sin gastar monedas.');
+                  function choices(values,key,limits,score,unit){
+                    const grid=line('div','');grid.className='journalChoices';
+                    values.forEach((label,i)=>{
+                      const locked=score<limits[i],selected=p[key]===i;
+                      const suffix=locked?' 🔒 '+limits[i]+' '+unit:'';
+                      const b=line('button',(selected?'✓ ':'')+label+suffix,grid);
+                      b.type='button';b.disabled=locked;
+                      b.setAttribute('aria-pressed',String(selected));
+                      if(key==='avatar')b.setAttribute('aria-label',animals[i]+suffix);
+                      else b.style.borderBottomColor=colors[i];
+                      b.onclick=()=>show({[key]:i});
+                      if(change[key]===i)b.focus({preventScroll:true});
+                    });
+                  }
+                  choices(avatars,'avatar',p.costs,p.coins,'🪙');
+                  line('h3','Marco del avatar');
+                  choices(frames,'frame',p.frames,p.days,'días');
+                  if(Object.keys(change).length)dialog.scrollTop=0;
+                }catch{
+                  card.textContent='Pasaporte no disponible. Comprueba la conexión y la tarea individual.';
+                  const retry=document.createElement('button');retry.textContent='Reintentar';retry.onclick=()=>show();card.append(retry);
+                }
               }
               show();
             };

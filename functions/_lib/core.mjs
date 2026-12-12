@@ -226,11 +226,39 @@ export const DEFAULT_STUDENTS = [
   { name: 'Daniel V.', course: '4.º' }
 ];
 
+const localDay=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'});
+// Medianoche en Madrid, incluido el cambio de horario de marzo y octubre.
+export function madridStart(now){
+  const midnight=Date.parse(localDay.format(now));
+  const probe=new Date(midnight-3*3600000);
+  const hour=Number(new Intl.DateTimeFormat('es-ES',{timeZone:'Europe/Madrid',hour:'2-digit',hourCycle:'h23'}).format(probe));
+  return new Date(midnight-(hour-21)*3600000).toISOString();
+}
+export function dailyBoard(students,summaries,now){
+  const start=Date.parse(madridStart(now));
+  const group=new Map(students.map(st=>{
+    const name=typeof st==='string'?st:st.name;
+    return [name,{name,course:st.course||'',apps:[],active:0,individual:0,team:0,attempts:0,correct:0,hints:0}];
+  }));
+  for(const s of summaries){
+    const stamp=Date.parse(s.createdAt);
+    if(s.excluded||!(stamp>=start&&stamp<=now))continue;
+    for(const name of new Set(s.students||[])){
+      const row=group.get(name);
+      if(!row)continue;
+      if(s.status==='activa')row.active++;
+      if(s.students.length!==1){row.team++;continue;}
+      row.individual++;
+      if(!row.apps.includes(s.app))row.apps.push(s.app);
+      row.attempts+=s.attempts||0;row.correct+=s.correct||0;row.hints+=s.hints||0;
+    }
+  }
+  return {date:localDay.format(now),rows:[...group.values()]};
+}
 export function resolveDateCutoff(range) {
   const now = new Date();
   if (range === 'today') {
-    const start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    return start.toISOString();
+    return madridStart(now);
   }
   if (range === '7d') return new Date(now.getTime() - 7 * 86400 * 1000).toISOString();
   if (range === '30d') return new Date(now.getTime() - 30 * 86400 * 1000).toISOString();
@@ -406,6 +434,7 @@ export function aggregateDashboard({
   const paged = paginateSessions(filteredSessions, page, pageSize);
 
   return {
+    today: dailyBoard(students,summaries,nowMs),
     metrics: {
       totalSessions: summaries.filter(s=>!s.excluded).length,
       activeSessions,
