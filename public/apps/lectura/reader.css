@@ -68,3 +68,48 @@ html.aula-dark .reader button.major{background:#6845a4}
   .reader .ruled{height:9mm;border-bottom:1px solid #777}
   .reader .item{break-inside:avoid}
 }
+
+/* Portada y talleres */
+.reader .back{margin-bottom:14px}
+.reader .caseHeader{margin:22px 0 28px;text-align:center}
+.reader .caseHeader h1{margin:7px 0 12px}
+.reader .caseHeader p{color:var(--muted)}
+.reader .doors,.reader .rounds{max-width:920px;margin:auto;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+.reader .doors .cover{min-height:185px;background-image:radial-gradient(#fff9 1.6px,transparent 1.8px);background-size:18px 18px}
+.reader .doors .cover svg{width:205px}
+.reader .doors .blurb{padding:22px;gap:12px}
+.reader .doors b{font-size:1.55em}
+.reader .doors strong{align-self:flex-start;border-radius:12px;padding:12px 18px;background:var(--violet);color:white}
+.reader .rounds button{padding:22px;gap:6px;border-left:7px solid #9277cc}
+.reader .rounds button:nth-child(even){border-left-color:#3c9986}
+.reader .rounds span{font-size:1.26em}
+.reader .rounds small{color:var(--muted)}
+.reader .casePanel{max-width:820px;margin:22px auto;padding:clamp(16px,3vw,34px);background:white;border:1px solid var(--line);border-radius:24px;display:grid;gap:15px;box-shadow:0 6px 24px #452b6e0d}
+.reader .casePanel progress{width:100%;height:10px;accent-color:var(--green)}
+.reader .casePanel .scene{font-size:1.2em;line-height:1.65;background:#f8f4ff;padding:18px;border-radius:16px}
+.reader .casePanel h2:focus{outline:none}
+.reader .caseWork,.reader .targets{display:grid;gap:10px}
+.reader .caseWork .alternative{text-align:left;padding:15px 18px}
+.reader .caseWork .right,.reader .caseWork .filled{background:var(--ok);color:var(--green);opacity:1;border-color:#86c7ac}
+.reader .caseWork .miss{background:#ffdfda;text-decoration:line-through}
+.reader .caseMsg{color:var(--violet);font-weight:700}
+.reader .caseMsg:empty{display:none}
+.reader .tray{display:flex;flex-wrap:wrap;gap:9px;padding:8px 0}
+.reader .tile{cursor:grab;background:#fff2ce;border-color:#e4bf62}
+.reader .fragment{font:inherit;padding:3px 6px;margin:3px 0;border-radius:8px}
+.reader .casePanel [aria-pressed=true],.reader .slot.over{background:var(--violet);color:white;box-shadow:0 0 0 2px var(--violet)}
+.reader .slot{display:grid;grid-template-columns:2fr 3fr;gap:12px;align-items:center;text-align:left;border:2px dashed #bbb4ca}
+.reader .slot span{font-weight:500}
+.reader .slot>*{pointer-events:none}
+@media(max-width:640px){
+ .reader .library.doors,.reader .library.rounds{grid-template-columns:1fr;gap:14px}
+ .reader .doors button{display:grid;grid-template-columns:26% minmax(0,1fr)}
+ .reader .doors .blurb{padding:14px;gap:8px}
+ .reader .doors b{font-size:1.18em}
+ .reader .doors strong{padding:10px;font-size:.88em}
+ .reader .rounds button{display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding:15px}
+ .reader .casePanel .scene{font-size:1.08em;padding:12px}
+ .reader .casePanel{grid-template-columns:minmax(0,1fr)}
+ .reader .slot{padding:9px;font-size:.9em}
+}
+

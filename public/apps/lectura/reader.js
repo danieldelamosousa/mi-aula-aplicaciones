@@ -23,6 +23,7 @@
   }
   function shelf(root){
     root.replaceChildren();
+    button(root,'← Club de lectura',()=>window.Club.home(root),'back');
     const banner=node(root,'header','','banner'),intro=node(banner,'div');
     node(intro,'span','Lengua  /  Segundo ciclo','kicker');
     node(intro,'h1','El club de lectura');
@@ -218,5 +219,5 @@
     if(state.reading||state.index)exercise();else start();
     window.scrollTo(0,0);
   }
-  window.Club={shelf,read};
+  window.Club={shelf,read,home:root=>window.openDetectives(root,{node,button,art,colors,shelf})};
 })();

@@ -309,3 +309,22 @@ assert.equal(writtenTest[0].written,'Mi resumen');
 assert.equal(writtenTest[0].attempts.length,0);
 assert.deepEqual(evidence(writtenTest),[]);
 console.log('✓ Lecturas equivalentes y respuestas escritas independientes de la puntuación');
+
+await import('../public/apps/lectura/bank.js');
+const workshops=window.Detectives;
+assert.equal(workshops.length,7);
+assert.equal(new Set(workshops.flatMap(g=>g.items.map(i=>i.text))).size,210);
+for(const g of workshops){
+  assert.equal(g.items.length,30);
+  for(const item of g.items){
+    assert.ok(item.text && item.q && item.answers.every(a=>a.trim()));
+    assert.equal(new Set(item.answers).size,item.answers.length);
+    assert.equal(item.answers.length,item.slots?.length??3);
+    if(item.parts){
+      assert.equal(item.parts.length,5);
+      assert.equal(item.parts.join(''),item.text);
+      assert.ok(item.parts[1].trim() && item.parts[3].trim());
+    }
+  }
+}
+console.log('✓ Detectives · 7 talleres, 42 rondas y 210 situaciones distintas');
