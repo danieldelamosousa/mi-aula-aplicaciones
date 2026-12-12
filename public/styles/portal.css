@@ -1676,3 +1676,108 @@ html.portal-dark .fav-btn {
     grid-template-columns: 1fr;
   }
 }
+
+/* Biblioteca de aula */
+.portal-main{padding-top:20px;--font-sans:var(--heading)}
+.site-header .site-nav{min-height:64px;height:auto;padding-block:9px}
+.site-header #openCodeBtn,.shortcut.active{background:var(--primary);color:var(--primary-ink);border-color:transparent}
+.site-header .btn,.filter-bar-row .btn,#areaFilters button,.fav-btn{min-height:44px}
+#pdiModeBtn[aria-pressed=true],#advanced.has-filter,.filters-bar button[aria-expanded=true]{background:var(--primary-soft);border-color:var(--primary);color:var(--primary)}
+.shelf{display:flex;align-items:center;justify-content:space-between;position:relative;isolation:isolate;border-radius:26px;padding:24px 32px;margin-bottom:16px;background-color:#e2efe6;background-image:radial-gradient(#7fa99040 1px, transparent 1px);background-size:16px 16px}
+.portal-dark .shelf{background-color:#203e34}
+.shelf h1{font:900 clamp(28px,3.35vw,43px)/1.16 var(--heading);letter-spacing:-.04em;margin:0 0 19px}
+.shelf h1 span{position:relative}
+.shelf h1 span:after{content:'';position:absolute;inset:auto 0 1px;height:7px;transform:rotate(-3deg);border-radius:100%;background:#f5c451;z-index:-1}
+.shelf img{position:absolute;right:4%;width:32%;max-height:99%;object-fit:contain;z-index:-1}
+.shortcuts{display:flex;flex-wrap:wrap;gap:10px}
+.shortcut,.library-dialog .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:9px 16px;font:800 16px/1.2 var(--heading);background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:14px;box-shadow:0 3px 0 #183a3320;cursor:pointer}
+.shortcut:hover,.shortcut[aria-expanded=true]{box-shadow:0 0 0 2px var(--primary)}
+.shortcut svg,#advanced svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#passportBtn svg{color:var(--lengua)}
+#pendingNumber:empty{display:none}
+.library-dialog{width:min(410px,92vw);padding:26px;border-radius:22px;border:1px solid var(--border);color:var(--ink);background:var(--surface);line-height:1.5}
+.library-dialog form{float:right}.library-dialog h2{margin:6px 0 18px;font:900 26px var(--heading)}
+.library-dialog::backdrop{background:#102e2bcc}
+.library-dialog .btn{margin-top:5px}
+.library-dialog .btn-primary{background:var(--primary);color:var(--primary-ink)}
+#catalogo{padding:0;background:transparent;border:none;box-shadow:none;margin:0 0 16px;scroll-margin-top:88px}
+.filter-bar-row{gap:8px}
+.filter-bar-row .hero-search-wrap{flex:1;min-width:184px;max-width:330px;margin-left:auto}
+#areaFilters{gap:5px}
+#areaFilters .filter-pill{font:800 15px var(--heading);padding:8px 13px}
+#areaFilters .filter-divider{display:none}
+#areaFilters [data-area="Lengua"][aria-pressed=true]{background:var(--lengua);color:var(--surface)}
+#areaFilters [data-area="Matemáticas"][aria-pressed=true]{background:var(--mates);color:var(--surface)}
+#areaFilters #favFilterPill[aria-pressed=true]{background:#ffdf83;color:#4b3713}
+#extraFilters,#recentStrip{margin:10px 0 0;border-radius:14px;background:var(--surface);padding:10px 14px;flex-wrap:wrap}
+#recentList{display:flex;gap:6px;flex-wrap:wrap}
+#catalogo [hidden],#pendingBox[hidden]{display:none!important}
+#catalogo .result-count:not(.sr-only){display:block;margin-top:12px}
+.area-section .area-section-head{padding-bottom:8px;margin-bottom:14px;border:0}
+.area-section-copy p,.area-section-count{display:none}
+.area-section-copy h2{font:900 24px var(--heading)}
+.app-card{--subject:var(--primary);--wash:var(--primary-soft);border-radius:22px}
+.app-card.area-mates{--subject:var(--mates);--wash:var(--mates-soft)}
+.app-card.area-lengua{--subject:var(--lengua);--wash:var(--lengua-soft)}
+.app-card .card-cover{height:166px}
+.card-link:focus-visible{outline-offset:-4px}
+.fav-btn{width:44px;font-size:23px;line-height:1;color:#465b52;background:#fffffff5}
+.fav-btn[aria-pressed=true]{background:#ffe5a0;color:#745000}
+.card-details{padding:15px 19px}
+.card-details h2{font:900 22px/1.16 var(--heading);margin-bottom:6px}
+.card-details .area-tag{color:var(--subject);background:var(--wash);letter-spacing:.03em}
+.card-details .card-desc{font:16px/1.35 var(--reading);margin-bottom:14px}
+.card-details .card-action{padding:10px 0 0;gap:8px;flex-wrap:wrap}
+.card-action .duration-label{font:700 15px var(--heading);color:var(--ink-secondary);margin:0;opacity:1}
+.play-link{display:inline-flex;align-items:center;gap:12px;padding:8px 17px;border-radius:13px;font:800 16px var(--heading);background:var(--subject);color:var(--surface);min-height:44px}
+.portal-pdi .shortcut,.portal-pdi .play-link,.portal-pdi #areaFilters .filter-pill,.portal-pdi .card-details .card-desc{font-size:20px;min-height:52px}
+@media(max-width:980px){
+ .filter-bar-row .hero-search-wrap{flex:1 1 36%;max-width:none;margin:0}
+ #areaFilters{width:100%}
+ .shelf img{right:1%;width:27%}
+}
+@media(max-width:740px){
+ .shelf img{display:none}
+ .site-header .site-nav{padding:6px 12px;gap:6px;flex-wrap:wrap}
+ .site-header .nav-actions{gap:5px}
+ .site-header .brand{gap:6px}
+ .site-header .nav-actions .btn{min-width:44px;padding:7px}
+ #teacherLink{display:none}
+ #openCodeBtn .btn-label-long{display:inline;font-size:13px}
+ .portal-main{padding:12px 12px 40px}
+ .shelf{padding:16px 12px;border-radius:19px;margin-bottom:12px}
+ .shelf h1{font-size:clamp(22px,6.6vw,30px);margin-bottom:13px;text-align:center}
+ .shelf>div{width:100%;min-width:0}
+ #passportBtn{flex:1.16}
+ .shortcuts{gap:6px;flex-wrap:nowrap}
+ .shortcut{flex:1;gap:4px;padding:8px 3px;font-size:clamp(12px,3.55vw,15px);min-width:0;flex-direction:column;text-align:center;position:relative}
+ #pendingNumber:not(:empty){position:absolute;right:6px;top:3px;font-size:12px}
+ #areaFilters{gap:4px;justify-content:space-between}
+ #areaFilters .filter-pill{padding:5px 7px;font-size:14px;flex:auto;justify-content:center}
+ #areaFilters .pill-count{display:none}
+ .filter-bar-row .btn{padding:7px;font-size:13px}
+ .filter-bar-row .hero-search-wrap{min-width:120px;flex:1 1 120px}
+ .search-box input{min-width:0;font-size:16px}
+ #advanced svg{display:none}
+ .filter-bar-row{gap:6px}
+ .area-section-copy h2{font-size:21px}
+ .area-section .area-section-head{margin:0 0 8px;padding:0}
+ #catalogo{margin-bottom:12px}
+ .apps-grid{gap:14px}
+}
+@media(min-width:580px) and (max-width:920px){html:not(.portal-pdi) .apps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:579px){
+ .app-card .card-cover{height:150px}
+ .card-cover>:not(img){scale:.86}
+ .card-details{padding:13px 15px}
+ .card-details .card-desc{margin-bottom:9px}
+}
+@media(max-width:365px){#openCodeBtn .btn-label-long{display:none}#areaFilters .filter-pill{font-size:13px;padding:5px}}
+
+.app-card .card-cover.illustrated svg {
+  display:block;
+  width:100%;
+  height:100%;
+  scale:1;
+  font-family:'Nunito Sans',system-ui,sans-serif;
+}

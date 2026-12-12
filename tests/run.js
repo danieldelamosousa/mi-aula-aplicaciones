@@ -742,6 +742,17 @@ async function runTests() {
     }
   }));
 
+  suites.push(test('Portal y práctica comparten controles y recursos sin conexión', () => {
+    const read = file => fs.readFileSync(path.join(ROOT, 'public', file), 'utf8');
+    const page = read('index.html');
+    for (const id of ['catalogo', 'tasksBtn', 'passportBtn', 'advanced', 'extraFilters']) {
+      assert(page.includes('id="' + id + '"'), id);
+    }
+    for (const [file, source] of [['assets/cuaderno.svg', page], ['styles/practica.css', read('registro.js')]]) {
+      assert(read(file).trim() && source.includes('/' + file) && read('sw.js').includes('/' + file), file);
+    }
+  }));
+
   for (const s of suites) {
     try {
       await s.fn();

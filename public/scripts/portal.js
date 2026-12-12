@@ -5,12 +5,12 @@
   const FAV_KEY = 'mi-aula:favoritas';
   const RECENT_KEY = 'mi-aula:recientes';
   const PDI_KEY = 'mi-aula:portal-pdi';
-  const DARK_KEY = 'mi-aula:portal-dark';
+  const DARK_KEY = 'mi-aula-dark';
 
   // Restore PDI and dark-comfort preferences immediately
   try {
     if (localStorage.getItem(PDI_KEY) === '1') document.documentElement.classList.add('portal-pdi');
-    if (localStorage.getItem(DARK_KEY) === '1') document.documentElement.classList.add('portal-dark');
+    if ((localStorage.getItem(DARK_KEY)??localStorage.getItem('mi-aula:portal-dark')) === '1') document.documentElement.classList.add('portal-dark');
   } catch {}
 
   let allApps = [];
@@ -59,7 +59,110 @@
     return 'other';
   }
 
+  // Miniaturas vectoriales. El título y el objetivo accesibles están en la tarjeta.
+  function illustratedCover(type) {
+    const ink = '#213954', gold = '#ffbf40', blue = '#3979de', pink = '#ff8170', teal = '#40c5ac', purple = '#8660cf';
+    const group = (transform, body) => `<g transform="${transform}">${body}</g>`;
+    const rect = (x,y,w,h,r,fill,stroke=ink) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${fill}" stroke="${stroke}"/>`;
+    const dot = (x,y,r,fill,stroke=ink) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}"/>`;
+    const path = (d,fill='none',stroke=ink) => `<path d="${d}" fill="${fill}" stroke="${stroke}"/>`;
+    const label = (x,y,t,size=24,color=ink) => `<text x="${x}" y="${y}" text-anchor="middle" stroke="none" fill="${color}" font-size="${size}" font-weight="900">${t}</text>`;
+    const repeat = (n,draw) => Array.from({length:n},(_,i)=>draw(i)).join('');
+    const paper = rect(0,5,111,118,10,'#b4a1ed')+rect(0,0,111,118,10,'#fffdf5')+
+      repeat(5,i=>path('M'+(15+i*20)+' -5v13','none',ink));
+    const pencil = group('translate(203 19) rotate(33)',rect(0,0,21,99,5,gold)+rect(0,0,21,16,4,pink)+
+      path('M0 94h21l-10.5 24Z','#ffdeaf')+path('M8 111h5l-2.5 7Z',ink)+path('M7 25v60','none','#ffed95'));
+    const bubble = (fill,body) => path('M23 0H98Q120 0 120 22V54Q120 76 98 76H52L26 95V76H23Q0 76 0 54V22Q0 0 23 0Z',fill)+body;
+    const wave = (x,y) => [10,23,39,20,30,13].map((h,i)=>rect(x+i*10,y-h/2,4,h,2,ink,'none')).join('');
+    const spark = (x,y) => group('translate('+x+' '+y+')',path('M0 -12Q1 -2 10 0Q1 2 0 12Q-2 2 -10 0Q-2 -2 0 -12Z',gold));
+    let art, bg;
+    switch(type) {
+      case 'writing':
+        bg='#f1e4ff';
+        art=group('translate(74 24) rotate(-8 55 60)',paper+label(37,43,'Aa',28,purple)+path('M19 56h71M19 71h57M19 86h64','none','#99aad3')+
+          path('M19 103q12 -16 13 -5t16 -2t18 2','none',purple))+pencil+spark(227,103);
+        break;
+      case 'dictation':
+        bg='#eae6ff';
+        art=path('M75 100V83a65 65 0 0 1 130 0v17h-13V83a52 52 0 0 0 -104 0v17Z',purple)+
+          rect(62,78,27,48,13,gold)+rect(191,78,27,48,13,gold)+rect(79,70,20,62,9,purple)+rect(181,70,20,62,9,purple)+
+          wave(113,94)+spark(55,51)+path('M226 81l9 -9M227 95h14M226 109l9 9');
+        break;
+      case 'oral':
+        bg='#ffebd4';
+        art=group('translate(45 26) rotate(-6 60 40)',bubble(purple,label(60,52,'¡Hola!',30,'white')))+
+          group('translate(236 68) scale(-.87 .87)',bubble('white',wave(32,38)))+spark(199,37);
+        break;
+      case 'ortho':
+        bg='#ffe4ef';
+        art=group('translate(54 44) rotate(-10)',rect(0,5,82,89,13,purple)+rect(0,0,82,89,13,'#fffaf5')+label(41,64,'á',58,purple))+
+          group('translate(146 34) rotate(9)',rect(0,5,82,89,13,gold)+rect(0,0,82,89,13,'#fffaf5')+label(41,61,'¿?',46))+spark(145,24);
+        break;
+      case 'charts':
+        bg='#d8f3fa';
+        art=repeat(3,i=>path('M50 '+(44+i*31)+'H225','none','#b2d8e6'))+
+          [38,67,48,90].map((h,i)=>rect(61+41*i,132-h,28,h,5,[teal,blue,pink,gold][i])).join('')+
+          path('M46 26V133H234M68 71L116 39L156 57L202 21M185 21h17v16');
+        break;
+      case 'geo-robot':
+        bg='#d9f4ed';
+        art=repeat(4,i=>rect(47+i*46,98,46,43,4,'#fffdf6','#94cfc6'))+
+          path('M110 120h18m-8 -8 8 8-8 8M155 120h18m-8 -8 8 8-8 8')+
+          path('M91 46V27')+dot(91,22,7,pink)+rect(49,44,84,54,17,blue)+rect(58,52,66,34,12,ink)+
+          dot(76,67,4,'white','none')+dot(105,67,4,'white','none')+path('M85 74q6 6 12 0','none',teal)+
+          rect(55,94,72,13,6,gold)+dot(68,109,9,ink)+dot(113,109,9,ink)+
+          path('M207 120V53L174 65L207 78',pink)+spark(161,33);
+        break;
+      case 'mental':
+        bg='#fff0c8';
+        art=group('translate(39 37) rotate(-6 66 40)',bubble('#fffdf5',label(60,48,'38 + 9',28)))+
+          path('M193 18L142 92H176L162 142L231 61H193Z',gold)+spark(114,132)+path('M215 111l12 10m-3 -26 15 3');
+        break;
+      case 'fractions':
+        bg='#d6edf9';
+        art=dot(99,82,57,'#fffdf6')+path('M99 82V25A57 57 0 1 1 42 82Z',blue)+path('M99 82v57M99 82h57')+
+          group('translate(175 39) rotate(6 25 43)',rect(0,0,54,87,11,'white')+label(27,34,'3',31)+path('M11 43H43')+label(27,76,'4',31))+spark(163,28);
+        break;
+      case 'calc':
+        bg='#d4eee7';
+        art=group('rotate(-8 125 82)',rect(72,20,105,131,13,ink)+rect(72,14,105,131,13,teal)+
+          rect(83,25,83,33,5,'#fffdf5')+label(144,51,'42',25)+
+          repeat(9,i=>rect(84+i%3*29,68+Math.floor(i/3)*24,23,18,4,i===8?gold:'white')))+
+          path('M180 87V73a16 16 0 0 1 32 0v14','none',ink)+rect(169,83,54,46,9,gold)+dot(196,101,5,ink)+path('M196 101v13')+spark(205,32);
+        break;
+      case 'clock-measure':
+        bg='#ffe8ce';
+        art=dot(112,84,64,pink)+dot(112,84,54,'#fffdf4')+
+          repeat(12,i=>group('rotate('+i*30+' 112 84)',path('M112 37v5')))+path('M91 68L112 84L142 60')+dot(112,84,5,pink)+
+          group('translate(198 34) rotate(18)',rect(0,0,34,112,4,gold)+repeat(10,i=>path('M0 '+(11+i*10)+'h'+(i%2?9:17))));
+        break;
+      case 'problems':
+        bg='#e2edff';
+        art=group('translate(63 24) rotate(-7 55 60)',paper+path('M18 29H90M18 41H66','none','#94add8')+
+          rect(17,58,39,20,2,teal)+rect(56,58,37,20,2,gold)+path('M18 88v6h75v-6'))+
+          path('M199 101L230 134Q238 148 222 146L188 109Z',blue)+dot(174,77,43,teal)+dot(174,77,35,'#f8ffff')+label(174,94,'?',48)+spark(57,49);
+        break;
+      case 'penalty':
+        bg='#bcebd7';
+        art=rect(46,37,188,89,6,'#fff','none')+rect(55,46,170,80,2,'#88c9bc','none')+
+          repeat(10,i=>path('M'+(63+i*17)+' 46v78','none','#dbfff2'))+repeat(4,i=>path('M55 '+(56+i*18)+'h170','none','#dbfff2'))+
+          rect(88,19,104,42,12,gold)+label(140,49,'6 × 7',28)+
+          dot(140,111,37,'white')+path('M140 96l15 11-6 17h-18l-6-17Z',ink)+
+          repeat(5,i=>group('rotate('+i*72+' 140 111)',path('M140 96V82')+path('M130 76l10 8 10-8Q140 72 130 76',ink)));
+        break;
+      default: return '';
+    }
+    return `<div class="card-cover illustrated" style="background:${bg}" aria-hidden="true">
+      <svg viewBox="0 0 280 166" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" focusable="false">
+        <ellipse cx="140" cy="145" rx="97" ry="7" fill="#213954" opacity=".09"/>
+        ${dot(32,85,5,'white','none')}${dot(245,122,4,'white','none')}${dot(65,23,4,'white','none')}
+        ${art}
+      </svg></div>`;
+  }
+
   function renderCover(app) {
+    const illustration = illustratedCover(app.coverType);
+    if (illustration) return illustration;
     switch (app.coverType) {
       case 'market':
         return `
@@ -76,14 +179,6 @@
             <span class="word-piece suffix">…</span>
             <span class="cover-caption">Descubre · Subraya · Crea</span>
           </div>`;
-      case 'ortho':
-        return `
-          <div class="card-cover cover-ortho" aria-hidden="true">
-            <span class="ortho-tile">á</span>
-            <span class="ortho-tile">A</span>
-            <span class="ortho-tile">¿?</span>
-            <span class="cover-caption">Tildes · Letras · Puntos · Signos</span>
-          </div>`;
       case 'lengua-u3':
         return `
           <div class="card-cover cover-lengua-u3" aria-hidden="true">
@@ -91,22 +186,6 @@
             <span class="ortho-tile">-ito</span>
             <span class="ortho-tile">ue</span>
             <span class="cover-caption">Vocabulario · Gramática · Ortografía</span>
-          </div>`;
-      case 'calc':
-        return `
-          <div class="card-cover cover-calc" aria-hidden="true">
-            <div class="mini-calc">
-              <span class="mini-screen">42</span>
-              <span class="mini-key">7</span>
-              <span class="mini-key locked">8</span>
-              <span class="mini-key">9</span>
-              <span class="mini-key locked">4</span>
-              <span class="mini-key">5</span>
-              <span class="mini-key">6</span>
-              <span class="mini-key">+</span>
-              <span class="mini-key">−</span>
-              <span class="mini-key equal">=</span>
-            </div>
           </div>`;
       case 'number':
         return `
@@ -127,31 +206,6 @@
               <span class="multiply-factor">12</span>
             </div>
           </div>`;
-      case 'penalty':
-        return `
-          <div class="card-cover cover-penalty" aria-hidden="true">
-            <div class="penalty-preview">
-              <span>6 × 7</span>
-              <svg class="cover-svg-ball" width="38" height="38" viewBox="0 0 40 40" fill="none">
-                <circle cx="20" cy="20" r="17" fill="#ffffff" stroke="#143833" stroke-width="2.6"/>
-                <polygon points="20,12 26,16.5 24,23.5 16,23.5 14,16.5" fill="#143833"/>
-                <path d="M20 3v9M34 15l-8 1.5M29 33l-5-9.5M11 33l5-9.5M6 15l8 1.5" stroke="#143833" stroke-width="2"/>
-              </svg>
-            </div>
-            <span class="cover-caption">Tablas del 1 al 10 · Grupos iguales</span>
-          </div>`;
-      case 'problems':
-        return `
-          <div class="card-cover cover-problems" aria-hidden="true">
-            <div class="problems-steps">
-              <span class="prob-step s1">1. Datos</span>
-              <span class="prob-arrow">→</span>
-              <span class="prob-step s2">2. Esquema</span>
-              <span class="prob-arrow">→</span>
-              <span class="prob-step s3">3. Solución</span>
-            </div>
-            <span class="cover-caption">Lee · Dibuja · Calcula</span>
-          </div>`;
       case 'grammar':
         return `
           <div class="card-cover cover-grammar" aria-hidden="true">
@@ -162,38 +216,6 @@
               <span class="gram-chip ver">corre</span>
             </div>
             <span class="cover-caption">Clases · Tiempos · Modalidad</span>
-          </div>`;
-      case 'oral':
-        return `
-          <div class="card-cover cover-oral" aria-hidden="true">
-            <div class="oral-svg-stage">
-              <span class="oral-tile t1">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0f766e" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="9" cy="10" r="1.7"/><path d="m21 16-5-5-6 6"/></svg>
-              </span>
-              <span class="oral-tile t2">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#c2410c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-              </span>
-              <span class="oral-tile t3">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#4338ca" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><circle cx="9" cy="9" r="1.2" fill="#4338ca"/><circle cx="15" cy="9" r="1.2" fill="#4338ca"/><circle cx="12" cy="12" r="1.2" fill="#4338ca"/><circle cx="9" cy="15" r="1.2" fill="#4338ca"/><circle cx="15" cy="15" r="1.2" fill="#4338ca"/></svg>
-              </span>
-              <span class="oral-tile t4">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#be123c" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
-              </span>
-            </div>
-            <span class="cover-caption">Describe · Prohibidas · Dados · Debate</span>
-          </div>`;
-      case 'mental':
-        return `
-          <div class="card-cover cover-mental" aria-hidden="true">
-            <div class="mental-preview">
-              <span class="mental-bolt">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="#fef08a" stroke="#fef08a" stroke-width="1.6" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-              </span>
-              <span class="mental-chip op">38 + 9</span>
-              <span class="mental-arrow">→</span>
-              <span class="mental-chip trick">48 − 1</span>
-            </div>
-            <span class="cover-caption">Trucos · Dobles · Series · Estimación</span>
           </div>`;
       case 'ops-box':
         return `
@@ -206,86 +228,6 @@
               </span>
             </div>
             <span class="cover-caption">Columna · Préstamo · Caja española</span>
-          </div>`;
-      case 'dictation':
-        return `
-          <div class="card-cover cover-dictation" aria-hidden="true">
-            <div class="dict-preview">
-              <span class="dict-badge">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6d28d9" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a9 9 0 0 1 0 14"/></svg>
-              </span>
-              <span class="dict-line">La <del>brujula</del> → <strong>brújula</strong></span>
-            </div>
-            <span class="cover-caption">Audio lento · Huecos DUA · Autocorrección</span>
-          </div>`;
-      case 'clock-measure':
-        return `
-          <div class="card-cover cover-clock" aria-hidden="true">
-            <div class="clock-preview">
-              <span class="mini-clock"><span class="hand-h"></span><span class="hand-m"></span></span>
-              <svg width="96" height="66" viewBox="0 0 96 66" fill="none">
-                <polygon points="8,60 8,12 36,12 36,28 64,28 64,44 92,44 92,60" fill="#ffffff" stroke="#1a6456" stroke-width="2.2" stroke-linejoin="round"/>
-                <text x="22" y="23" font-size="9" font-weight="800" fill="#1d5799" text-anchor="middle">km</text>
-                <text x="50" y="39" font-size="9" font-weight="800" fill="#1a6456" text-anchor="middle">m</text>
-                <text x="78" y="55" font-size="9" font-weight="800" fill="#b44b36" text-anchor="middle">cm</text>
-              </svg>
-            </div>
-            <span class="cover-caption">Reloj arrastrable · Escalera ×10</span>
-          </div>`;
-      case 'fractions':
-        return `
-          <div class="card-cover cover-fractions" aria-hidden="true">
-            <div class="frac-preview">
-              <div class="frac-bar">
-                <span class="fseg on"></span>
-                <span class="fseg on"></span>
-                <span class="fseg on"></span>
-                <span class="fseg"></span>
-              </div>
-              <div class="frac-tags">
-                <span class="ftag">3/4</span>
-                <span class="ftag eq">0,75</span>
-                <span class="ftag pct">75 %</span>
-              </div>
-            </div>
-            <span class="cover-caption">Barras · Decimales · Porcentajes</span>
-          </div>`;
-      case 'geo-robot':
-        return `
-          <div class="card-cover cover-geo" aria-hidden="true">
-            <div class="geo-preview">
-              <span class="geo-cell bot">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#15803d" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="8" width="16" height="12" rx="3"/><line x1="12" y1="3" x2="12" y2="8"/><circle cx="12" cy="2.5" r="1.2" fill="#15803d"/><circle cx="9" cy="13.5" r="1.2" fill="#15803d"/><circle cx="15" cy="13.5" r="1.2" fill="#15803d"/><path d="M9 17h6"/></svg>
-              </span>
-              <span class="geo-cell">→</span>
-              <span class="geo-cell">↑</span>
-              <span class="geo-cell star">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="#f59e0b" stroke="#b45309" stroke-width="1.8" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>
-              </span>
-            </div>
-            <span class="cover-caption">Robot · Simetría · Perímetros · Ángulos</span>
-          </div>`;
-      case 'writing':
-        return `
-          <div class="card-cover cover-ortho" aria-hidden="true">
-            <div class="geo-preview">
-              <span class="geo-cell" style="background:#fbede2;color:#743611;">✍️</span>
-              <span class="geo-cell" style="background:#f3e8ff;color:#6b21a8;">🧩</span>
-              <span class="geo-cell" style="background:#dcfce7;color:#166534;">✓</span>
-            </div>
-            <span class="cover-caption">Conectores · Cuento · Noticia · Carta</span>
-          </div>`;
-      case 'charts':
-        return `
-          <div class="card-cover cover-mental" aria-hidden="true">
-            <svg width="110" height="66" viewBox="0 0 110 66" fill="none" aria-hidden="true">
-              <rect x="14" y="34" width="16" height="24" rx="4" fill="#225ca8"/>
-              <rect x="38" y="18" width="16" height="40" rx="4" fill="#1d8a68"/>
-              <rect x="62" y="26" width="16" height="32" rx="4" fill="#d97706"/>
-              <rect x="86" y="10" width="16" height="48" rx="4" fill="#9b4d8a"/>
-              <line x1="8" y1="59" x2="106" y2="59" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
-            </svg>
-            <span class="cover-caption">Barras · Pictogramas · Tablas · Azar</span>
           </div>`;
       default: {
         const initial = (app.title || 'A').trim().charAt(0).toUpperCase();
@@ -316,7 +258,7 @@
       $('recentStrip').hidden = true;
       return;
     }
-    $('recentStrip').hidden = false;
+    $('recentBtn').hidden = false;
     $('recentList').replaceChildren();
     for (const app of valid) {
       const link = document.createElement('a');
@@ -355,7 +297,7 @@
       container.append(btn);
     }
 
-    if (favorites.size > 0) {
+    {
       const divider = document.createElement('span');
       divider.className = 'filter-divider';
       divider.setAttribute('aria-hidden', 'true');
@@ -469,6 +411,28 @@
     }
   }
 
+  const objectives = {
+    mercadito: 'Paga tu compra y calcula el cambio.',
+    calculadora: 'Llega al número con las teclas disponibles.',
+    'numero-protagonista': 'Lee, descompón y redondea un número.',
+    'taller-multiplicacion': 'Forma grupos iguales y multiplica.',
+    'penaltis-tablas': 'Resuelve la multiplicación y marca gol.',
+    'taller-problemas': 'Elige los datos y resuelve el problema.',
+    'calculo-mental': 'Calcula de cabeza paso a paso.',
+    'operaciones-caja': 'Coloca las cifras y calcula en columna.',
+    'reloj-medidas': 'Lee la hora y compara medidas.',
+    'fracciones-decimales': 'Explora fracciones y números decimales.',
+    'geometria-robot': 'Guía al robot y reconoce figuras.',
+    'graficos-datos': 'Lee gráficos y compara datos.',
+    palabras: 'Crea palabras con prefijos y sufijos.',
+    ortografia: 'Practica tildes, mayúsculas y puntuación.',
+    'taller-lengua-u3': 'Juega con palabras y sus significados.',
+    'clases-palabras': 'Reconoce los tipos de palabras.',
+    'expresion-oral': 'Ordena tus ideas y cuéntalas en voz alta.',
+    dictados: 'Escucha, escribe y revisa.',
+    'taller-escritura': 'Conecta ideas y ordena tus textos.'
+  };
+
   function buildCard(app) {
     const slug = areaSlug(app.area);
     const article = document.createElement('article');
@@ -503,11 +467,11 @@
     }
     link.addEventListener('click', () => recordRecent(app.id));
 
-    const metaParts = [app.cycle, app.unit].filter(Boolean).join(' · ');
+    const metaParts = Array.isArray(app.courses)&&app.courses.length ? app.courses.map(n=>String(n).match(/^[34]$/)?n+'.º':n).join(' y ') : app.cycle;
     const short=['calculo-mental','penaltis-tablas','calculadora','ortografia'].includes(app.id);
     const long=['taller-problemas','expresion-oral','operaciones-caja'].includes(app.id);
-    const suggestion=short?'5–10 min · Nivel variable':long?'15–20 min · Varios pasos':'10–15 min · Nivel variable';
-    const actionLabel = app.builtIn ? 'Abrir aplicación' : 'Abrir recurso externo';
+    const suggestion=short?'5–10 min':long?'15–20 min':'10–15 min';
+    const actionLabel = app.builtIn ? 'Jugar' : 'Abrir recurso externo';
     const actionArrow = app.builtIn ? '→' : '↗';
 
     link.innerHTML = `
@@ -518,11 +482,11 @@
           ${metaParts ? `<span class="meta-sep" aria-hidden="true">·</span><span class="cycle-tag">${escapeHtml(metaParts)}</span>` : ''}
         </div>
         <h2>${escapeHtml(app.title)}</h2>
-        <p class="card-desc">${escapeHtml(app.description)}</p>
-        ${app.builtIn?'<span class="duration-label" title="Duración y dificultad orientativas">'+suggestion+'</span>':''}
+        <p class="card-desc">${escapeHtml((app.builtIn && objectives[app.id]) || app.description)}</p>
         <div class="card-action">
-          <span>${actionLabel}</span>
-          <span class="card-arrow" aria-hidden="true">${actionArrow}</span>
+          ${app.builtIn?'<span class="duration-label" title="Duración aproximada">'+suggestion+'</span>':''}
+          <span class="play-link">${actionLabel}
+          <span class="card-arrow" aria-hidden="true">${actionArrow}</span></span>
         </div>
       </div>
     `;
@@ -641,6 +605,11 @@
     const suffix = parts.length ? ' · ' + parts.join(' · ') : '';
     $('resultCount').textContent = `${n} ${n === 1 ? 'aplicación' : 'aplicaciones'}${suffix}`;
     $('emptyState').hidden = n !== 0;
+    const emptyFav=onlyFavorites&&!favorites.size;
+    $('emptyState').querySelector('h2').textContent=emptyFav?'Tus favoritas aparecerán aquí':'No encontramos esa actividad';
+    $('emptyState').querySelector('p').textContent=emptyFav?'Pulsa la estrella de una actividad para guardarla.':'Prueba con otras palabras o quita los filtros activos.';
+    $('advanced').classList.toggle('has-filter',!!(selectedCourse||selectedUnit));
+    $('resultCount').classList.toggle('sr-only',!suffix&&!$('searchInput').value);
     syncUrlWithFilters();
   }
 
@@ -653,18 +622,30 @@
     $('sessionCodeInput').focus();
   });
 
+  function setPanel(id,open){
+    const button=$(id);
+    $(button.getAttribute('aria-controls')).hidden=!open;
+    button.setAttribute('aria-expanded',String(open));
+  }
+  for(const id of ['advanced','tasksBtn','recentBtn']){
+    $(id).onclick=()=>setPanel(id,$(id).getAttribute('aria-expanded')!=='true');
+  }
+  $('passportBtn').onclick=()=>$('passInfo').showModal();
+  $('passCode').onclick=()=>{$('passInfo').close();$('openCodeBtn').click();};
   function pending(){
     const list=$('pendingItems');list.replaceChildren();
     let tasks=[];
     try{tasks=JSON.parse(sessionStorage.getItem('mis-tareas')||'[]').filter(t=>Date.parse(t.end)>Date.now());}catch{}
     $('pendingNumber').textContent=tasks.length?'· '+tasks.length:'';
     $('clearPending').hidden=!tasks.length;
-    $('pendingBox').open=!!tasks.length;
+    setPanel('tasksBtn',!!tasks.length);
+    $('passTasks').replaceChildren();
     for(const t of tasks){
       const a=document.createElement('a');a.className='btn btn-sm';
       a.href=t.route?'/apps/ruta/#'+encodeURIComponent(t.route):'/codigo/'+encodeURIComponent(t.code);
       a.textContent='Continuar · '+t.title;
       list.append(a);
+      if(t.guided&&t.code&&!t.route)$('passTasks').append(a.cloneNode(true));
     }
   }
   $('newTaskCode').onclick=()=>$('openCodeBtn').click();
@@ -859,6 +840,7 @@
       if (data.subtitle) $('aulaSubtitle').textContent = data.subtitle;
       allApps = Array.isArray(data.apps) ? data.apps : [];
       hydrateFiltersFromUrl();
+      if(selectedCourse||selectedUnit)setPanel('advanced',true);
       renderRecents();
       renderFilters();
       applyFilters();

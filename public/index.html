@@ -39,7 +39,7 @@
       </a>
 
       <div class="nav-actions">
-        <button id="pdiModeBtn" class="btn btn-ghost btn-sm icon-pill-btn" type="button" aria-pressed="false" title="Modo Pizarra Digital (tarjetas y textos más grandes)">
+        <button id="pdiModeBtn" aria-label="Modo pizarra digital" class="btn btn-ghost btn-sm icon-pill-btn" type="button" aria-pressed="false" title="Modo Pizarra Digital (tarjetas y textos más grandes)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <rect x="2" y="3" width="20" height="14" rx="2"/>
             <line x1="8" y1="21" x2="16" y2="21"/>
@@ -50,10 +50,9 @@
         <button id="darkModeBtn" class="btn btn-ghost btn-sm icon-pill-btn" type="button" aria-pressed="false" title="Cambiar entre modo claro y descanso visual" aria-label="Alternar modo descanso visual">
           <span aria-hidden="true">◐</span>
         </button>
-        <button id="openCodeBtn" class="btn btn-sm" type="button" title="Introducir código de sesión o escanear QR">
+        <button id="openCodeBtn" aria-label="Código o QR" class="btn btn-sm" type="button" title="Introducir código de sesión o escanear QR">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect x="3" y="11" width="18" height="11" rx="2"/>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            <path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h-2zM21 15v6h-5"/>
           </svg>
           <span class="btn-label-long">Código / QR</span>
         </button>
@@ -63,44 +62,54 @@
   </header>
 
   <main class="portal-main">
-    <section class="hero hero-compact">
-      <div class="hero-copy">
-        <h1>¿Qué practicamos hoy?</h1>
-        <p>Elige una actividad o continúa una tarea de clase.</p>
+    <section class="shelf" aria-labelledby="welcomeTitle">
+      <div>
+        <h1 id="welcomeTitle">¿Qué practicamos <span>hoy?</span></h1>
+        <div class="shortcuts">
+          <a class="shortcut active" href="#catalogo"><svg viewBox="0 0 24 24"><path d="M7 4v16l13-8z" fill="currentColor"/></svg>Practicar</a>
+          <button class="shortcut" id="tasksBtn" aria-controls="pendingBox" aria-expanded="false"><svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="16" rx="3"/><path d="M9 3h6v4H9zM8 14l3 3 5-6"/></svg>Mis tareas <span id="pendingNumber"></span></button>
+          <button class="shortcut" id="passportBtn" aria-haspopup="dialog"><svg viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="3"/><circle cx="12" cy="10" r="4"/><path d="M9 17h6M8 10h8"/></svg>Mi pasaporte</button>
+        </div>
       </div>
-      <div class="hero-search-wrap">
+      <img src="/assets/cuaderno.svg" width="320" height="144" alt="">
+    </section>
+    <dialog id="passInfo" class="library-dialog">
+      <form method="dialog"><button class="btn" aria-label="Cerrar">×</button></form>
+      <h2>Mi pasaporte</h2><p>Entra en una tarea individual con tu código. Abre <b>Ajustes</b> y pulsa <b>Mi pasaporte</b> para ver tus monedas, insignias y avatares.</p>
+      <div id="passTasks"></div><button id="passCode" class="btn btn-primary">Usar código o QR</button>
+    </dialog>
+
+    <section hidden class="task-strip" id="pendingBox" aria-label="Mis tareas">
+      <strong>Mis tareas</strong>
+      <p>En esta pestaña encontrarás las tareas que ya has abierto. Si compartes el dispositivo, limpia la lista al terminar.</p>
+      <div id="pendingItems"></div>
+      <button class="btn btn-sm" type="button" id="newTaskCode">Introducir código</button>
+      <button class="btn btn-sm" type="button" id="clearPending">Limpiar lista</button>
+    </section>
+    <div id="codeAlert" class="notice warn" style="margin-bottom: 16px;" hidden>
+      El código de sesión introducido no existe o ya ha caducado. Pide uno nuevo o elige una aplicación aquí abajo.
+    </div>
+
+
+
+    <section id="catalogo" class="filters filters-bar" tabindex="-1" aria-label="Buscar y filtrar aplicaciones">
+      <div class="filter-bar-row">
+        <div class="filter-pills" id="areaFilters" role="group" aria-label="Filtrar por área"></div>
+        <div class="hero-search-wrap">
         <div class="search-box">
           <svg aria-hidden="true" viewBox="0 0 24 24">
             <circle cx="10.5" cy="10.5" r="6.5"/>
             <path d="m16 16 5 5"/>
           </svg>
           <label class="sr-only" for="searchInput">Buscar aplicaciones</label>
-          <input id="searchInput" type="search" placeholder="Buscar actividad (reloj, dictados…)" autocomplete="off">
+          <input id="searchInput" type="search" placeholder="Buscar actividad" autocomplete="off">
           <button id="clearSearchBtn" class="search-clear" type="button" aria-label="Borrar búsqueda" hidden>×</button>
         </div>
       </div>
-    </section>
-
-    <details class="task-strip" id="pendingBox">
-      <summary>Mis tareas <span id="pendingNumber"></span></summary>
-      <p>En esta pestaña encontrarás las tareas que ya has abierto. Si compartes el dispositivo, limpia la lista al terminar.</p>
-      <div id="pendingItems"></div>
-      <button class="btn btn-sm" type="button" id="newTaskCode">Introducir código</button>
-      <button class="btn btn-sm" type="button" id="clearPending">Limpiar lista</button>
-    </details>
-    <div id="codeAlert" class="notice warn" style="margin-bottom: 16px;" hidden>
-      El código de sesión introducido no existe o ya ha caducado. Pide uno nuevo o elige una aplicación aquí abajo.
-    </div>
-
-    <section id="recentStrip" class="recent-strip" aria-label="Actividades recientes" hidden>
-      <span class="recent-label">Recientes</span>
-      <div id="recentList" style="display:flex;gap:8px;flex-wrap:wrap;"></div>
-    </section>
-
-    <section class="filters filters-bar" aria-label="Buscar y filtrar aplicaciones">
-      <div class="filter-bar-row">
-        <div class="filter-pills" id="areaFilters" role="group" aria-label="Filtrar por área"></div>
-        <div class="filter-bar-right">
+        <button id="advanced" aria-controls="extraFilters" aria-expanded="false" class="btn"><svg viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></svg>Filtros</button>
+        <button id="recentBtn" class="btn" aria-expanded="false" aria-controls="recentStrip" hidden>Recientes</button>
+      </div>
+      <div class="filter-bar-right" id="extraFilters" hidden>
           <div class="filter-sub-group">
             <span class="filter-sub-label">Curso</span>
             <div class="filter-pills compact" id="courseFilters" role="group" aria-label="Filtrar por curso"></div>
@@ -111,9 +120,9 @@
               <option value="">Todos</option>
             </select>
           </div>
-          <span id="resultCount" class="result-count" role="status" aria-live="polite" aria-atomic="true">Cargando…</span>
-        </div>
       </div>
+      <div id="recentStrip" class="recent-strip" hidden><div id="recentList"></div></div>
+      <span id="resultCount" class="result-count" role="status" aria-live="polite" aria-atomic="true">Cargando…</span>
     </section>
 
     <div class="apps-sections" id="appsGrid"></div>
