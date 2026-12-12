@@ -54,6 +54,8 @@
       <label>Contenido<select name="topic"></select></label>
       <label>Nivel<select name="level"></select></label>
       <label id="tablesRow">Tablas del 1 al 10<input placeholder="2, 3, 5 o vacío según nivel" name="tables" pattern="(10|[1-9])( *, *(10|[1-9]))*"></label>
+      <label>Finalidad<select name="purpose"><option>Entrenamiento</option><option>Refuerzo</option><option>Inicial</option><option>Formativa</option><option>Prueba</option></select></label>
+      <label>Unidad · 0 sin asignar<input type="number" min="0" max="12" value="0" name="unit"></label>
       <label>Ejercicios<input name="count" type="number" min="1" max="50" value="10" required></label>
       <label>Minutos · 0 sin límite<input name="minutes" type="number" min="0" max="120" value="0" required></label>
       <label>Desde · opcional<input name="start" type="datetime-local"></label>
@@ -122,7 +124,7 @@
       form.reset(); f.level.value=3; f.hints.checked=true;
       if(v) f.app.value=v.app;
       topics();
-      if(v) fill(form,v);
+      if(v) fill(form,{purpose:'Entrenamiento',unit:0,...v});
     };
     select.onchange();
     $('duplicatePlan').onclick=()=>{select.value=''; f.title.value=(f.title.value+' · Copia').slice(0,80); f.title.focus();};

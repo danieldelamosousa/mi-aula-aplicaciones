@@ -1175,6 +1175,48 @@
           const info = await res.json();
           currentCode=info.code;
           activePlan=info.plan;
+          if(activePlan&&!info.endedAt){
+            const passport=document.createElement('button');
+            passport.type='button';passport.textContent='Mi pasaporte';
+            bar.querySelector('.aula-group').append(passport);
+            passport.onclick=()=>{
+              const dialog=document.createElement('dialog');
+              dialog.style.cssText='max-width:min(440px,93vw);max-height:85vh;border:0;border-radius:20px;padding:24px;color:#153e37;background:white;font:16px/1.5 system-ui';
+              const close=document.createElement('button'),card=document.createElement('div');
+              close.textContent='Cerrar';close.onclick=()=>dialog.close();
+              dialog.append(close,card);document.body.append(dialog);
+              dialog.onclose=()=>dialog.remove();dialog.showModal();
+              const avatars=['🦊','🐸','🦉','🐳','🐯','🐲'];
+              async function show(avatar){
+                card.textContent='Consultando tus logros…';
+                try{
+                  await flush();
+                  const res=await fetch('/api/passport',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token,avatar})});
+                  const p=await res.json();
+                  if(!res.ok||p.unavailable)throw Error();
+                  card.replaceChildren();
+                  function line(tag,txt){const el=document.createElement(tag);el.textContent=txt;card.append(el);}
+                  line('h2',avatars[p.avatar]+' Mi pasaporte');
+                  line('strong','🪙 '+p.coins+' monedas · '+p.days+' días de práctica');
+                  line('p','Ganas una moneda por practicar, otra al acertar a la primera, dos por corregirte y tres por cada día de trabajo.');
+                  for(const [title,n,max] of [['Hoy · ejercicios',p.daily,5],['Últimos 7 días · ejercicios',p.week,20],['En equipo · sesiones en 7 días',p.team,30]]){
+                    line('div',title+' · '+n+' / '+max+(n>=max?' ✓':''));
+                    const progress=document.createElement('progress');progress.max=max;progress.value=n;progress.style.cssText='width:100%;accent-color:#14715e';card.append(progress);
+                  }
+                  line('h3','Mis insignias');
+                  line('p',p.badges.map(b=>'🏅 '+b).join(' · ')||'Completa un ejercicio para empezar.');
+                  line('h3','Elige tu avatar');
+                  avatars.forEach((icon,i)=>{
+                    const b=document.createElement('button'),cost=[0,0,10,25,50,100][i];
+                    b.type='button';b.disabled=cost>p.coins;b.textContent=icon+(b.disabled?' 🔒 '+cost:'');
+                    b.style.cssText='font-size:20px;padding:8px;margin:3px;border-radius:12px;border:2px solid '+(p.avatar===i?'#107259':'#dceae6');
+                    b.onclick=()=>show(i);card.append(b);
+                  });
+                }catch{card.textContent='Pasaporte no disponible. Vuelve a probar durante una tarea individual con conexión.';}
+              }
+              show();
+            };
+          }
           guideTotal=info.plan?.count||0;
           if(!info.endedAt && !info.plan?.rotation)pending({code:currentCode,title:info.plan?.title||info.appTitle,end:info.expiresAt});
           pulse();

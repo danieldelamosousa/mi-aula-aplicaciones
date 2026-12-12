@@ -24,6 +24,7 @@ export function template(p, apps) {
   return {
     app: app.id, title: p.title.trim().slice(0,80), topic: String(p.topic || '').slice(0,80),
     level: num(p.level,1,4,3), count: num(p.count,1,50,10), minutes: num(p.minutes,0,120),
+    purpose:['Inicial','Formativa','Prueba','Refuerzo'].includes(p.purpose)?p.purpose:'Entrenamiento',unit:num(p.unit,0,12),
     hints: !!p.hints, reveal: !!p.reveal, start, end,
     tables: [...new Set((p.tables || []).map(Number).filter(n => Number.isInteger(n) && n>=1 && n<=10))]
   };

@@ -1,3 +1,4 @@
+import * as learning from '../_lib/book.mjs';
 import * as plans from '../_lib/plans.mjs';
 import {
   ensureDb,
@@ -390,6 +391,9 @@ export async function onRequest(context) {
       });
     }
 
+    if(method==='POST' && pathname==='/api/passport'){
+      return jsonResponse(await learning.passport(db,null,await readJson(request)));
+    }
     if(method==='POST' && (pathname==='/api/pulse'||pathname==='/api/route')){
       const b=await readJson(request);
       const store=plans.cloudStore(db);
@@ -584,6 +588,13 @@ export async function onRequest(context) {
         return jsonResponse({rows});
       }
 
+      if(pathname==='/api/teacher/history'&&method==='GET'){
+        return jsonResponse(await learning.history(db,null,url.searchParams.get('student')));
+      }
+      if(pathname==='/api/teacher/book'&&['GET','PUT'].includes(method)){
+        try{return jsonResponse(await learning.book(db,null,method==='PUT'?await readJson(request):null));}
+        catch(e){return jsonResponse({error:e.message},400);}
+      }
       if (pathname === '/api/teacher/planning' && ['GET','PUT'].includes(method)) {
         try {
           const result = await plans.planner({
