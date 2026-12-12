@@ -484,7 +484,7 @@
     const metaParts = [app.cycle, app.unit].filter(Boolean).join(' · ');
     const short=['calculo-mental','penaltis-tablas','calculadora','ortografia'].includes(app.id);
     const long=['taller-problemas','expresion-oral','operaciones-caja'].includes(app.id);
-    const suggestion=short?'5–10 min · Práctica breve':long?'15–20 min · Reto por pasos':'10–15 min · Práctica guiada';
+    const suggestion=short?'5–10 min · Nivel variable':long?'15–20 min · Varios pasos':'10–15 min · Nivel variable';
     const actionLabel = app.builtIn ? 'Abrir aplicación' : 'Abrir recurso externo';
     const actionArrow = app.builtIn ? '→' : '↗';
 

@@ -53,6 +53,7 @@
       document.getElementById('aula-bar').append(panel);
     }
   }
+  let pausedByStation=false;
   let remote={}, guideTotal=0, consecutive=0, currentCode='', needHelp=false, waitingHelp=false;
   let lastSnapshot='', inFlight=false, activePlan=null;
   function pending(entry){
@@ -79,7 +80,7 @@
     if(free||finished||ending||inFlight||!currentCode||!navigator.onLine)return;
     const t=tasks[mode];
     const snapshot=[t?.id,attemptCount,Math.round(lastAction/15000),guideTotal,!!t?.done].join('/');
-    const update=lastSnapshot!==snapshot||needHelp;
+    const update=lastSnapshot!==snapshot||needHelp; 
     inFlight=true;
     try{
       const res=await fetch('/api/pulse',{method:'POST',headers:{'Content-Type':'application/json'},
@@ -182,7 +183,7 @@
     const now = performance.now();
     const delta = Math.max(0, Math.min(2000, now - last));
     last = now;
-    if (!remote.pause && ready && !document.hidden && !finished && Date.now() - lastAction < 90000) {
+    if (!pausedByStation && !remote.pause && ready && !document.hidden && !finished && Date.now() - lastAction < 90000) {
       activeMs += delta;
       if (tasks[mode] && !tasks[mode].done) tasks[mode].ms += delta;
     }
@@ -1122,7 +1123,10 @@
     if(free && app==='guia') endBtn.remove();
     if(app==='guia' && window.parent!==window && !free) {
       window.addEventListener('message',e=>{
-        if(e.source===window.parent&&e.origin===location.origin&&e.data==='cambio-estacion'&&activePlan?.rotation){
+        if(e.source!==window.parent||e.origin!==location.origin||!activePlan?.rotation)return;
+        if(e.data==='pausa-ronda'){pausedByStation=true;stopSpeech();}
+        if(e.data==='reanudar-ronda')pausedByStation=false;
+        if(e.data==='cambio-estacion'){
           ready=true;window.Aula.finish();
         }
       });

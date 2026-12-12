@@ -69,7 +69,7 @@
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.tab;
-      if(target==='turnos')window.openStations(state).catch(e=>showNotice(e.message,true));
+      if(target==='turnos' && !$('tab-turnos').querySelector('#chooseRoom')?.value)window.openStations(state).catch(e=>showNotice(e.message,true));
       if (target==='planes' && state) window.openPlanner(state,showNotice,loadDashboard);
       document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
       document.querySelectorAll('.tab-panel').forEach(panel => {
@@ -132,6 +132,7 @@
   });
 
   $('logoutBtn').addEventListener('click', async () => {
+    window.stopStations?.();
     $('tab-turnos').replaceChildren();
     $('tab-turnos').hidden=true;
     $('tab-planes').replaceChildren();
@@ -477,7 +478,7 @@
 
   // Individual Student Report Dialog
   async function openStudentReport(studentName) {
-    const fRange = $('filterRange') ? $('filterRange').value : 'all';
+    const fRange = $('reportWindow').value || $('filterRange').value || 'all';
     const url = new URL('/api/teacher/student-report', location.origin);
     url.searchParams.set('student', studentName);
     if (fRange && fRange !== 'all') url.searchParams.set('range', fRange);

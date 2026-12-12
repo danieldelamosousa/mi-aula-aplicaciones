@@ -13,6 +13,7 @@
       tone.frequency.value=740;tone.start();tone.stop(ctx.currentTime+.8);
     }catch{}
   }
+  window.stopStations=()=>{clearInterval(timer);clearInterval(refresh);};
   window.openStations=async(state,request=window.planRequest)=>{
     clearInterval(timer);clearInterval(refresh);
     const root=$('tab-turnos');
@@ -100,18 +101,21 @@
     };
     $('chooseRoom').onchange=()=>open($('chooseRoom').value).catch(e=>msg(e.message));
     function paint(){
-      if(!room||!$('timeLeft'))return;
+      if(!room||!$('timeLeft')||root.hidden)return;
       const len=room.minutes*60000,elapsed=room.started?Math.max(0,(room.pause||Date.now())-room.started):0;
       const n=Math.floor(elapsed/len),finished=room.closed||n>=room.steps.length;
       const tick=finished?-2:n;
-      if(old>=0&&old!==tick&&$('audioOn').checked)bell();
+      if(!root.hidden&&old>=0&&old!==tick&&$('audioOn').checked)bell();
       old=tick;
       $('timeLeft').textContent=finished?'00:00':duration(Math.ceil((len-elapsed%len)/1000));
       $('roundLabel').textContent=finished?'Rotación terminada':!room.started?'Todo preparado':room.pause?'Pausa':'Ronda '+(n+1)+' de '+room.steps.length;
+      if($('groupBoard').dataset.round!==String(tick)){
+      $('groupBoard').dataset.round=tick;
       $('groupBoard').innerHTML=finished?'':room.steps.map((s,i)=>{
         const gs=[...new Set(room.people.filter(p=>(p.group+n)%room.steps.length===i).map(p=>p.group+1))];
         return '<article><small>Estación '+(i+1)+' · '+esc(s.type)+'</small><h3>'+(gs.length?'Grupo '+gs.join(' · '):'Libre')+'</h3><div>'+esc(s.title)+'</div></article>';
       }).join('');
+      }
       for(const id of ['start','pause','resume','next','finish'])$('room-'+id).hidden=!!finished||(id==='start'?!!room.started:!room.started||(id==='pause'&&!!room.pause)||(id==='resume'&&!room.pause));
     }
     async function summary(){
@@ -128,7 +132,7 @@
       $('combined').innerHTML='<table><thead><tr><th>Participante</th>'+room.steps.map((s,i)=>'<th>'+(i+1)+' · '+esc(s.title)+'</th>').join('')+'</tr></thead><tbody>'+
         room.people.map(p=>'<tr><td>'+esc(p.name)+' · G'+(p.group+1)+'</td>'+room.steps.map((s,i)=>{
           const seat=seats[p.id],r=results.get(seat?.codes[i]);
-          return '<td>'+(!s.task?(seat?.checks?.includes(i)?'Hecha ✓':'Pendiente'):r?(r.ended?'Terminada':'En curso')+' · '+r.correct+'/'+r.attempts:'Sin respuestas')+'</td>';
+          return '<td>'+(!s.task?(seat?.checks?.includes(i)?'Hecha ✓':'Pendiente'):r?(r.ended?'Terminada':r.attempts?'En curso':'Sin respuestas')+' · '+r.correct+'/'+r.attempts:'Sin respuestas')+'</td>';
         }).join('')+'</tr>').join('')+'</tbody></table>';
       paint();
     }
@@ -151,7 +155,7 @@
       }
       if(v!==version)return;
       msg('');
-      const board=$('stationBoard');
+      const board =$('stationBoard');
       board.hidden=false;
       board.innerHTML='<div class="st-head"><div><h2>'+esc(room.title)+'</h2><strong id="roundLabel"></strong></div><b id="timeLeft"></b></div><div id="groupBoard"></div><div class="st-buttons">'+
         ['start','pause','resume','next','finish'].map((a,i)=>action('room-'+a,['Empezar','Pausa','Reanudar','Siguiente ronda','Terminar'][i])).join('')+

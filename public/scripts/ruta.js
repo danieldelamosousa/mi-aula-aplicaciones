@@ -19,7 +19,8 @@
    prev.after(frame);setTimeout(()=>prev.remove(),4000);
  }
  async function poll(check){
-   if(busy||ended)return;
+   if(ended)return;
+   if(busy){if(Number.isInteger(check))setTimeout(()=>poll(check),400);return;}
    busy=true;
    try{
     const res=await fetch('/api/route',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id,check})});
@@ -31,7 +32,7 @@
       $('routeTitle').textContent=r.error||'¡Has completado el recorrido!';
       $('routeCard').hidden=false;$('checkStep').hidden=true;$('kind').textContent='';$('routeTime').textContent='';return;
     }
-    if(step===-1)remember(true);
+    if(step===-1)remember(true); 
     if(step!==r.index){endFrame();step=r.index;}
     paused=r.paused||r.waiting;
     deadline=Date.now()+r.remaining;
@@ -43,7 +44,16 @@
     $('checkStep').textContent=r.checked?'Hecha ✓':'He terminado';
     $('checkStep').disabled=r.checked;
     $('checkStep').onclick=()=>poll(r.number-1);
-    if(r.code&&!frame.hasAttribute('src'))frame.src='/codigo/'+encodeURIComponent(r.code);
+    if(r.code&&!frame.hasAttribute('src')){
+      const res=await fetch('/api/sessions/resolve?code='+encodeURIComponent(r.code),{cache:'no-store'});
+      if(res.status===410){
+        $('routeTitle').textContent='Actividad terminada. Espera al cambio de estación.';
+        frame.hidden=true;$('routeCard').hidden=false;tick();return;
+      }
+      if(!res.ok)throw Error();
+      const session=await res.json();frame.src=session.url;
+    }
+    if(frame.hasAttribute('src'))frame.contentWindow?.postMessage(paused?'pausa-ronda':'reanudar-ronda',location.origin);
     frame.hidden=paused||!r.code;
     $('routeCard').hidden=!frame.hidden;
     tick();
