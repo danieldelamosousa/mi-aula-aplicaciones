@@ -384,7 +384,7 @@ export async function onRequest(context) {
         appTitle: session.app_title,
         students,
         plan:await plans.cloudStore(db).get('session',token),
-        comfort:students.length===1 ? await plans.cloudStore(db).get('profile',students[0]) : undefined,
+        comfort:students.length===1 ? plans.reading(await plans.cloudStore(db).get('profile',students[0])) : undefined,
         expiresAt: session.expires_at,
         endedAt: session.ended_at || null
       });
@@ -400,6 +400,11 @@ export async function onRequest(context) {
         return jsonResponse({ error: 'La sesión no existe o ha sido eliminada.' }, 403);
       }
       if (session.ended_at) {
+        const ids=[...new Set(incoming.slice(0,50).filter(e=>e?.id && e.kind!=='heartbeat').map(e=>String(e.id)))];
+        if(ids.length){
+          const row=await db.prepare('SELECT COUNT(*) AS n FROM events WHERE session_token=? AND id IN ('+ids.map(()=>'?').join(',')+')').bind(token,...ids).first();
+          if(row.n===ids.length) return jsonResponse({saved:incoming.slice(0,50).map(e=>e?.id)});
+        }
         return jsonResponse({ error: 'Esta sesión ya se cerró.' }, 403);
       }
       if (new Date(session.expires_at).getTime() < Date.now()) {
@@ -811,6 +816,7 @@ export async function onRequest(context) {
         if (!exists) return jsonResponse({ error: 'Sesión no encontrada.' }, 404);
         await db.batch([
           db.prepare('DELETE FROM events WHERE session_token = ?').bind(token),
+          db.prepare("DELETE FROM planning WHERE kind IN ('exclude','session') AND ref=?").bind(token),
           db.prepare('DELETE FROM sessions WHERE token = ?').bind(token)
         ]);
         return jsonResponse({ ok: true });

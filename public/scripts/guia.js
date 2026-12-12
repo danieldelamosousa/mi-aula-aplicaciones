@@ -20,7 +20,11 @@ window.startGuide=(p,token,ended)=>{
   }
   main.style.fontSize=p.size+'%';
   if(p.spacing) main.style.letterSpacing='.06em';
-  if(p.calm) main.style.scrollBehavior='auto';
+  if(p.calm) {
+    const style=document.createElement('style');
+    style.textContent='*{transition:none!important;animation-duration:0.01ms!important;scroll-behavior:auto!important}';
+    document.head.append(style);
+  }
   main.replaceChildren();
   const heading=document.createElement('h1');heading.textContent=p.title;main.append(heading);
   const start=document.createElement('button');start.className='primary';start.textContent=state.started?'Continuar':'Empezar';
@@ -43,6 +47,9 @@ window.startGuide=(p,token,ended)=>{
   function draw(){
     if(state.index>=p.count || state.done) return finish();
     const item=window.Retos.make(p,state.index,state.seed);
+    if(p.app==='dictados' && !('speechSynthesis' in window)){
+      clearInterval(timer); main.textContent='Este dispositivo no admite lectura en voz alta. Abre el dictado en un dispositivo con voz.';return;
+    }
     main.innerHTML='<h1 id="taskTitle"></h1><div class="meta"><span id="position"></span><strong id="remaining"></strong></div><progress id="progress"></progress><p id="instruction"></p><h2 data-aula-read tabindex="-1" id="question"></h2><aside id="visual" hidden></aside><div class="choices" id="options"></div><div class="tools"><button id="listen">Escuchar</button><button id="hint">Pista</button><button id="solution">Ver solución</button></div><p role="status" id="feedback"></p><button id="nextQ" class="primary" hidden></button>';
     $('taskTitle').textContent=p.title;
     $('position').textContent='Reto '+(state.index+1)+' de '+p.count;
@@ -50,7 +57,35 @@ window.startGuide=(p,token,ended)=>{
     $('instruction').textContent=p.simple?'Elige una respuesta.':'Lee el reto y selecciona la respuesta que te parezca correcta.';
     $('question').textContent=item.q;
     $('question').focus();
-    if(p.visual && item.visual){$('visual').hidden=false;$('visual').textContent=item.visual;}
+    if(p.visual && item.visual){
+      const visual=$('visual');
+      visual.hidden=false;visual.textContent=item.visual;
+      if(['Suma','Resta','Añadir','Quitar','Compra','Cambio'].includes(p.topic)){
+        const counts=item.q.match(/\d+/g).map(Number);
+        visual.replaceChildren();
+        for(const count of counts){
+          const line=document.createElement('div');
+          line.textContent=count+'   ';
+          for(const [unit,value] of [['C',100],['D',10],['U',1]]){
+            const qty=Math.floor(count/value)%10;
+            if(!qty)continue;
+            const tile=document.createElement('button');
+            tile.style.cssText='font-size:.82em;padding:6px;min-height:44px;margin:3px';
+            tile.textContent=unit+' · '+'●'.repeat(qty);
+            tile.setAttribute('aria-pressed','false');
+            tile.onclick=()=>{
+              const pressed=tile.getAttribute('aria-pressed')==='true';
+              tile.setAttribute('aria-pressed',String(!pressed));
+              tile.style.textDecoration=pressed?'none':'line-through';
+              tile.style.opacity=pressed?'1':'.55';
+            };
+            line.append(tile);
+          }
+          visual.append(line);
+        }
+        visual.append('Toca un grupo para tacharlo o recuperarlo.');
+      }
+    }
     const say=()=>speak(item.audio||item.q);
     $('listen').onclick=say;
     if(!('speechSynthesis' in window)){

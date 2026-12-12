@@ -10,6 +10,11 @@ export function profile(p = {}) {
     visual: !!p.visual, gradual: !!p.gradual, calm: !!p.calm
   };
 }
+export function reading(p) {
+  if(!p) return undefined;
+  const {size,spacing,speak,calm}=p;
+  return {size,spacing,speak,calm};
+}
 export function template(p, apps) {
   const app = apps.find(a => a.id === p.app && a.builtIn);
   if (!app || !p.title?.trim()) throw Error('Indica el título y una actividad del catálogo.');
@@ -57,6 +62,19 @@ export async function planner({method,body,store,apps,students,issue,hours}) {
   if (method === 'GET') return {records:await store.list()};
   const {kind,key,value} = body;
   if (!key || typeof key!=='string' || key.length>100) throw Error('Falta la referencia.');
+  if (kind==='restore') {
+    if(!Array.isArray(value) || value.length>500) throw Error('Copia no válida.');
+    const current=await store.list();
+    const rows=[];
+    for(const row of value){
+      if(!['profile','template'].includes(row?.kind) || typeof row.key!=='string' || !row.key || row.key.length>100) continue;
+      if([...current,...rows].some(r=>r.kind===row.kind && r.key===row.key)) continue;
+      if(row.kind==='profile' && !students.some(s=>(s.name||s)===row.key)) continue;
+      rows.push({kind:row.kind,key:row.key,value:row.kind==='profile'?profile(row.value):template(row.value,apps)});
+    }
+    for(const r of rows) await store.set(r.kind,r.key,r.value);
+    return {added:rows.length};
+  }
   if (kind==='profile') {
     if (!students.some(s=>(s.name || s)===key)) throw Error('Selecciona un alumno de la lista.');
     await store.set(kind,key,profile(value));

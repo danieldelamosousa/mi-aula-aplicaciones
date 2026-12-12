@@ -19,6 +19,7 @@
   let finished = false;
   let ending = false;
   let autoEnd = false;
+  let endSaved = false;
   let ready = app !== 'guia';
   let autoSpeak = false;
   let attemptCount = 0;
@@ -187,6 +188,7 @@
         return;
       }
       const ids = new Set(data.saved || []);
+      if(queue.some(e=>e.kind==='end' && ids.has(e.id))) endSaved=true;
       queue = queue.filter(e => !ids.has(e.id));
       retryDelayMs = 1500;
       persist();
@@ -198,6 +200,7 @@
     } finally {
       sending = false;
     }
+    if(!queue.length && endSaved && !ending && !finished) completeSave();
     if (queue.length && !blocked && retryDelayMs === 1500) {
       scheduleFlush(900);
     }
@@ -424,6 +427,21 @@
     } catch {
       stopSpeech();
     }
+  }
+
+  function completeSave(){
+    if(finished) return;
+    finished=true;
+    sessionStorage.removeItem('aula-token:'+app);
+    try {
+      localStorage.removeItem(storeKey);
+      localStorage.removeItem('avance:'+token);
+      localStorage.removeItem('guia:'+token);
+    } catch {}
+    const btn=document.getElementById('aula-end');
+    if(btn){btn.disabled=true;btn.textContent='Sesión terminada';}
+    showSessionSummary();
+    if(app==='guia') document.querySelector('#aula-summary-overlay a[href^="/abrir"]')?.remove();
   }
 
   function showSessionSummary() {
@@ -978,18 +996,18 @@
     }
 
     const endBtn = document.getElementById('aula-end');
-    if(free && app==='guia') endBtn.hidden=true;
+    if(free && app==='guia') endBtn.remove();
     window.Aula.finish = () => { autoEnd=true; endBtn.click(); };
     endBtn.onclick = async () => {
       stopSpeech();
       if (!free) {
-        if (finished || ending) return;
+        if (finished || ending || !ready) return;
         const confirmed = autoEnd || await confirmEndSession();
         if (!confirmed) return;
         endBtn.disabled = true;
         endBtn.textContent = 'Guardando…';
         ending = true;
-        if(!queue.some(e=>e.kind==='end')) enqueue('end',null);
+        if(!endSaved && !queue.some(e=>e.kind==='end')) enqueue('end',null);
         while (sending) await new Promise(resolve => setTimeout(resolve, 100));
         while(queue.length && !blocked){
           const before=queue.length;
@@ -1001,17 +1019,11 @@
           autoEnd=true;
           endBtn.disabled = false;
           endBtn.textContent = 'Reintentar guardado';
-          if(!blocked) window.addEventListener('online',()=>window.Aula.finish(),{once:true});
+          if(!blocked) scheduleFlush(retryDelayMs);
           setStatus('Quedan resultados pendientes. Comprueba la conexión.', 'warn');
           return;
         }
-        finished = true;
-        sessionStorage.removeItem('aula-token:' + app);
-        try { localStorage.removeItem(storeKey); } catch {}
-        endBtn.textContent = 'Sesión terminada';
-        if(app==='guia') { localStorage.removeItem('avance:'+token); localStorage.removeItem('guia:'+token); }
-        showSessionSummary();
-        if(app==='guia') document.querySelector('#aula-summary-overlay a[href^="/abrir"]')?.remove();
+        completeSave();
         return;
       }
       location.href = '/abrir?app=' + encodeURIComponent(app);
@@ -1021,7 +1033,7 @@
       updateHud();
       enqueue('heartbeat', null);
       flush();
-      // Fetch safe session participants & preferences. & short code for the HUD and summary
+      // Load the session and reading preferences.
       try {
         const res = await fetch('/api/sessions/info?token=' + encodeURIComponent(token), { cache: 'no-store' });
         if(!res.ok && app==='guia') throw Error('Tarea no disponible.');

@@ -22,7 +22,7 @@
     const shuffle=arr=>{for(let i=arr.length-1;i>0;i--){const j=rnd(i+1);[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;};
     const l=Number(p.level)||3, t=p.topic, a=2+rnd([0,5,15,48,198][l]), b=1+rnd(a-1), c=2+rnd(2*l+1);
     const table=p.tables?.length?p.tables:Array.from({length:Math.min(10,l*3)},(_,i)=>i+1);
-    const x=table[(index+seed)%table.length], y=1+((index+seed+Math.floor(index/table.length)*3)%10);
+    const x=table[(index+seed)%table.length], y=1+((Math.floor(index/table.length)+seed)%10);
     let q,answer,hint,visual='',audio='',pool=[];
     const row=arr=>arr[(index+seed)%arr.length];
     const nouns=['gato','barco','caballo','perro','pájaro','tren','dragón','coche','conejo','pez'];
@@ -40,7 +40,7 @@
         q=t==='Compra'?'Compras por '+a+' € y por '+b+' €. ¿Cuánto pagas en euros?':'Pagas con '+a+' € algo que cuesta '+b+' €. ¿Cuántos euros te devuelven?';
         answer=t==='Compra'?a+b:a-b;hint=t==='Compra'?'Suma los dos precios.':'Resta el precio al dinero entregado.';break;
       case 'Añadir':case 'Quitar':
-        q='Tienes '+a+' cromos. '+(t==='Añadir'?'Ganas ':'Pierdes ')+b+'. ¿Cuántos quedan?';
+        q='Tienes '+a+' cromos. '+(t==='Añadir'?'Ganas ':'Pierdes ')+b+'. ¿Cuántos tienes ahora?';
         answer=t==='Añadir'?a+b:a-b;hint=t==='Añadir'?'Ahora tienes más.':'Ahora tienes menos.';break;
       case 'Decenas':case 'Unidades':{
         const v=10+rnd([0,90,990,9990,999990][l]);
@@ -61,12 +61,12 @@
       case 'Pasos del robot':q='Avanza '+a+' pasos y retrocede '+b+'. ¿A cuántos pasos está del inicio?';answer=a-b;hint='Retroceder deshace pasos.';visual='→ '+a+'     ← '+b;break;
       case 'Adjetivos':case 'Sustantivos':{
         const noun=row(nouns), adj=row(adjectives);
-        q='El '+noun+' '+adj+' corre. Busca el '+(t==='Adjetivos'?'adjetivo':'sustantivo')+'.';
-        answer=t==='Adjetivos'?adj:noun;pool=['El',noun,adj,'corre','muy'];hint=t==='Adjetivos'?'¿Cómo es?':'¿Quién corre?';break;
+        q='El '+noun+' '+adj+' se mueve. Busca el '+(t==='Adjetivos'?'adjetivo':'sustantivo')+'.';
+        answer=t==='Adjetivos'?adj:noun;pool=['El',noun,adj,'se','mueve'];hint=t==='Adjetivos'?'¿Cómo es?':'¿Quién corre?';break;
       }
       case 'Mayúsculas':{
         answer=row(['Ana','Luis','Marta','Carlos','Julia','Pedro','Sara','Lucas','Inés','Hugo']);
-        q='Nombre de persona bien escrito';pool=[answer.toLowerCase(),...Array.from({length:4},(_,i)=>answer.toLowerCase().split('').map((ch,j)=>j===i+1?ch.toUpperCase():ch).join(''))];hint='Empieza con mayúscula.';break;
+        q='Nombre de persona bien escrito';pool=[answer.toLowerCase(),...Array.from({length:Math.min(answer.length-1,4)},(_,i)=>answer.toLowerCase().split('').map((ch,j)=>j===i+1?ch.toUpperCase():ch).join(''))];hint='Empieza con mayúscula.';break;
       }
       case 'Tildes':{
         answer=row(['árbol','lápiz','camión','ratón','sofá','pájaro','música','teléfono','sábado','plátano']);

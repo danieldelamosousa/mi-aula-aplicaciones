@@ -73,6 +73,8 @@ const token=dest.split('#sesion=')[1];
 const info=await call('sessions/info?token='+token);
 assert.deepEqual([info.plan.level,info.plan.count,info.plan.minutes,info.plan.choices],[2,5,8,3]);
 assert.equal((await plan()).records.length,2);
+assert.equal(info.comfort.math,undefined);
+assert.equal((await plan({kind:'restore',key:'copy',value:[{kind:'template',key:'test',value:t},{kind:'template',key:'extra',value:t}]})).added,1);
 const events=[false,true].map((correct,i)=>({kind:'attempt',taskId:'q',mode:'tablas',id:'a'+i,activeMs:100,correct}));
 for(let i=0;i<2;i++)await call('events',{token,events},'POST');
 const detail=await call('teacher/sessions/'+token);
@@ -84,5 +86,6 @@ assert.equal((await call('teacher/student-report?student=Test%20A')).overview.at
 await call('teacher/export-additio.csv');
 await plan({kind:'exclude',key:token,value:false});
 assert.equal((await call('teacher/dashboard?range=week')).metrics.totalAttempts,2);
+for(let i=0;i<2;i++) await call('events',{token,events:[{kind:'end',id:'closed'}]},'POST');
 mem.close();
 console.log('✓ Pages + SQLite local · perfiles, tareas, enlaces, resultados, deduplicación, exclusión y exportación');

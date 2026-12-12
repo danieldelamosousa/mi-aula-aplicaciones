@@ -757,7 +757,7 @@ const server = http.createServer(async (req, res) => {
         app: session.app,
         appTitle: session.appTitle,
         students: session.students,
-        plan:session.plan, comfort:session.students.length===1 ? plans.localStore(db,saveDb).get('profile',session.students[0]) : undefined,
+        plan:session.plan, comfort:session.students.length===1 ? plans.reading(plans.localStore(db,saveDb).get('profile',session.students[0])) : undefined,
         expiresAt: session.expiresAt,
         endedAt: session.endedAt
       });
@@ -772,6 +772,8 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 403, { error: 'La sesión no existe o ha sido eliminada.' });
       }
       if (session.endedAt) {
+        const ids=incoming.slice(0,50).filter(e=>e?.id && e.kind!=='heartbeat').map(e=>String(e.id));
+        if(ids.length && ids.every(id=>session.events.some(e=>e.id===id))) return sendJson(res,200,{saved:incoming.slice(0,50).map(e=>e?.id)});
         return sendJson(res, 403, { error: 'Esta sesión ya se cerró.' });
       }
       if (new Date(session.expiresAt).getTime() < Date.now()) {
@@ -1037,6 +1039,7 @@ const server = http.createServer(async (req, res) => {
         const token = decodeURIComponent(pathname.slice('/api/teacher/sessions/'.length));
         const before = db.sessions.length;
         db.sessions = db.sessions.filter(s => s.token !== token);
+        if(db.planning) db.planning=db.planning.filter(r=>r.kind!=='exclude'||r.key!==token);
         if (db.sessions.length === before) {
           return sendJson(res, 404, { error: 'Sesión no encontrada.' });
         }

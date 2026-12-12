@@ -53,7 +53,7 @@
       <label>Aplicación<select name="app"></select></label>
       <label>Contenido<select name="topic"></select></label>
       <label>Nivel<select name="level"></select></label>
-      <label id="tablesRow">Tablas del 1 al 10<input placeholder="2, 3, 5 o vacío para todas" name="tables" pattern="(10|[1-9])( *, *(10|[1-9]))*"></label>
+      <label id="tablesRow">Tablas del 1 al 10<input placeholder="2, 3, 5 o vacío según nivel" name="tables" pattern="(10|[1-9])( *, *(10|[1-9]))*"></label>
       <label>Ejercicios<input name="count" type="number" min="1" max="50" value="10" required></label>
       <label>Minutos · 0 sin límite<input name="minutes" type="number" min="0" max="120" value="0" required></label>
       <label>Desde · opcional<input name="start" type="datetime-local"></label>
@@ -76,10 +76,36 @@
       <label>Matemáticas<select name="math"></select></label><label>Lengua<select name="language"></select></label>
       <label>Ejercicios · 0 según tarea<input type="number" name="count" min="0" max="50" value="0"></label>
       <label>Minutos adicionales<input type="number" name="extra" min="0" max="60" value="0"></label>
-      <label>Opciones de respuesta<select name="choices"></select></label><label>Texto<select name="size"></select></label>
+      <label>Máximo de opciones de respuesta<select name="choices"></select></label><label>Texto<select name="size"></select></label>
       ${check('spacing','Mayor espaciado')}${check('speak','Leer automáticamente')}${check('simple','Instrucciones breves')}
       ${check('visual','Apoyo visual')}${check('gradual','Pistas progresivas si están permitidas')}${check('calm','Reducir movimiento')}
       </div><button class="btn btn-primary">Guardar apoyos</button><span id="prefMessage" role="status"></span></form></section>`;
+    if(!state.demo){
+      const backup=document.createElement('section');
+      backup.className='panel';
+      backup.innerHTML='<h2>Copia de tareas y apoyos</h2><p>El archivo incluye nombres y preferencias. Guárdalo en un lugar privado. La recuperación añade plantillas y perfiles ausentes para alumnos de tu lista. Conserva los ya guardados. Las respuestas y sesiones se exportan aparte desde el resumen.</p><button class="btn" type="button">Descargar copia</button><label>Recuperar copia JSON<input type="file" accept=".json,application/json"></label><p role="status"></p>';
+      root.append(backup);
+      backup.querySelector('button').onclick=async()=>{
+        try{
+          const data=(await request()).records.filter(r=>['profile','template'].includes(r.kind));
+          const link=document.createElement('a');
+          link.href=URL.createObjectURL(new Blob([JSON.stringify({format:'mi-aula-v1',data})],{type:'application/json'}));
+          link.download='tareas-apoyos-'+new Date().toISOString().slice(0,10)+'.json';
+          link.click();setTimeout(()=>URL.revokeObjectURL(link.href),3000);
+        }catch(e){backup.lastElementChild.textContent=e.message;}
+      };
+      backup.querySelector('input').onchange=async e=>{
+        const file=e.target.files[0];if(!file)return;
+        try{
+          const data=JSON.parse(await file.text());
+          if(data.format!=='mi-aula-v1')throw Error('Copia no reconocida.');
+          if(!confirm('¿Añadir las plantillas y perfiles que faltan?'))return;
+          const {added}=await request({kind:'restore',key:'backup',value:data.data});
+          await window.openPlanner(state,notice,reload);
+          notice('Registros recuperados · '+added);
+        }catch(err){backup.lastElementChild.textContent=err.message;}
+      };
+    }
     const form=$('planForm'), f=form.elements, prefs=$('prefs'), pp=prefs.elements, select=$('presets');
     const list=()=>options(select,[['','Nueva tarea'],...records.filter(r=>r.kind==='template').map(r=>[r.key,r.value.title])]);
     list();

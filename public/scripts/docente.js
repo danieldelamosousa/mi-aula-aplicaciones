@@ -131,6 +131,10 @@
   });
 
   $('logoutBtn').addEventListener('click', async () => {
+    $('tab-planes').replaceChildren();
+    document.querySelector('.tab-btn[data-tab="sesiones"]').click();
+    state=null;
+    setLiveMode(false);
     await fetch('/api/teacher/logout', { method: 'POST' });
     await checkAuth();
   });
