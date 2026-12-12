@@ -1,0 +1,613 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gráficos, tablas y probabilidad · Mi aula</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --surface: #ffffff;
+      --warm: #eef3fa;
+      --ink: #17283d;
+      --muted: #52657d;
+      --border: #cfdceb;
+      --accent: #225ca8;
+      --accent-soft: #e6f0fc;
+      --accent-dark: #173f75;
+      --ok: #1b7a46;
+      --ok-bg: #e7f6ed;
+      --bad: #b43c2e;
+      --bad-bg: #fdece9;
+      --warn: #8c5a0b;
+      --warn-bg: #fef4dc;
+      --radius: 18px;
+      --shadow: 0 8px 24px rgba(23, 40, 61, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    main {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 20px 18px 52px;
+    }
+    .app-hero {
+      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+      color: #fff;
+      border-radius: 22px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .app-hero h1 { margin: 0 0 4px; font-size: clamp(1.35rem, 2.5vw, 1.85rem); }
+    .app-hero p { margin: 0; opacity: .92; font-size: .95rem; }
+    .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      border: 1.5px solid rgba(255,255,255,.38);
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      font-weight: 700;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: .88rem;
+      min-height: 38px;
+    }
+    .pill-btn[aria-pressed="true"] { background: #fff; color: var(--accent-dark); border-color: #fff; }
+    .mode-bar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .mode-btn {
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      min-height: 42px;
+    }
+    .mode-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 840px) {
+      .workspace { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+    }
+    .visual-box {
+      min-height: 250px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .visual-title { margin: 0 0 10px; font-size: 1.08rem; font-weight: 800; }
+    .key-badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 800;
+      font-size: .84rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .96rem;
+    }
+    table.data-table th, table.data-table td {
+      border: 1.5px solid var(--border);
+      padding: 10px 12px;
+      text-align: center;
+    }
+    table.data-table th { background: var(--warm); font-weight: 800; }
+    table.data-table td:first-child { text-align: left; font-weight: 700; }
+    .picto-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 8px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .picto-label { width: 110px; font-weight: 800; flex-shrink: 0; }
+    .picto-icons { font-size: 1.4rem; letter-spacing: 4px; }
+    .q-prompt { font-size: 1.12rem; font-weight: 800; margin: 0 0 14px; }
+    .options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    @media (max-width: 520px) { .options { grid-template-columns: 1fr; } }
+    .opt-btn {
+      padding: 13px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      min-height: 48px;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-btn.correct { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+    .opt-btn.wrong { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    .feedback.ok { background: var(--ok-bg); color: var(--ok); }
+    .feedback.bad { background: var(--bad-bg); color: var(--bad); }
+    .feedback.hint { background: var(--warn-bg); color: var(--warn); }
+    .actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .btn {
+      border: 1.5px solid var(--border);
+      background: var(--warm);
+      color: var(--ink);
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      min-height: 40px;
+    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn:disabled { opacity: .55; cursor: default; }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="app-hero">
+      <div>
+        <h1>Gráficos, tablas y probabilidad</h1>
+        <p>Interpreta gráficos de barras, pictogramas, tablas de doble entrada y sucesos de probabilidad.</p>
+      </div>
+      <div class="pill-row" role="group" aria-label="Elegir nivel">
+        <button class="pill-btn" type="button" data-lvl="1" aria-pressed="false">Inicial</button>
+        <button class="pill-btn" type="button" data-lvl="2" aria-pressed="true">3.º Primaria</button>
+        <button class="pill-btn" type="button" data-lvl="3" aria-pressed="false">4.º Primaria</button>
+      </div>
+    </section>
+
+    <div class="mode-bar" role="group" aria-label="Tipo de gráfico">
+      <button class="mode-btn" type="button" data-mode="barras" aria-pressed="true">📊 Gráfico de barras</button>
+      <button class="mode-btn" type="button" data-mode="pictograma" aria-pressed="false">🍎 Pictograma</button>
+      <button class="mode-btn" type="button" data-mode="tabla" aria-pressed="false">📋 Tabla de datos</button>
+      <button class="mode-btn" type="button" data-mode="lineas" aria-pressed="false">📈 Líneas y moda</button>
+      <button class="mode-btn" type="button" data-mode="probabilidad" aria-pressed="false">🎲 Probabilidad</button>
+    </div>
+
+    <div class="workspace">
+      <section class="card visual-box" id="visualBox"></section>
+
+      <section class="card" aria-live="polite">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <span class="key-badge" id="modeBadge" style="margin:0;">Gráfico de barras</span>
+          <span id="scoreText" style="font-weight:700;color:var(--muted);">Aciertos: 0 / 0</span>
+        </div>
+        <p class="q-prompt" id="qPrompt" data-aula-read="1"></p>
+        <div class="options" id="optionsBox"></div>
+        <div class="feedback" id="feedbackBox" hidden></div>
+        <div class="actions">
+          <button class="btn" type="button" id="hintBtn">💡 Pista</button>
+          <button class="btn" type="button" id="revealBtn">👀 Ver solución</button>
+          <button class="btn btn-primary" type="button" id="nextBtn" hidden>Nuevo reto →</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="/registro.js" data-app="graficos-datos"></script>
+  <script>
+    const THEMES = [
+      { title: 'Fruta favorita del recreo', unit: 'votos', icon: '🍎', items: ['Manzana', 'Plátano', 'Fresa', 'Naranja'] },
+      { title: 'Libros leídos este mes', unit: 'libros', icon: '📘', items: ['Aventuras', 'Cómics', 'Animales', 'Misterio'] },
+      { title: 'Deporte preferido en clase', unit: 'alumnos', icon: '⚽', items: ['Fútbol', 'Baloncesto', 'Natación', 'Patinaje'] },
+      { title: 'Árboles plantados en el parque', unit: 'árboles', icon: '🌳', items: ['Pinos', 'Chopos', 'Olivos', 'Robles'] }
+    ];
+    const COLORS = ['#225ca8', '#1d8a68', '#d97706', '#9b4d8a'];
+
+    function randInt(a, b) {
+      return Math.floor(Math.random() * (b - a + 1)) + a;
+    }
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+    function uniqueNumericOptions(correct, min = 0) {
+      const set = new Set([correct]);
+      const deltas = [-5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 10, -10];
+      while (set.size < 4) {
+        const cand = correct + pick(deltas);
+        if (cand >= min && !set.has(cand)) set.add(cand);
+      }
+      return [...set].sort(() => Math.random() - 0.5).map(String);
+    }
+
+    function generateDataChallenge(mode, level) {
+      const theme = pick(THEMES);
+      const scale = level === 1 ? 1 : (level === 2 ? 2 : 5);
+
+      if (mode === 'barras') {
+        const vals = [];
+        while (vals.length < 4) {
+          const v = randInt(2, level === 1 ? 8 : 9) * scale;
+          if (!vals.includes(v)) vals.push(v);
+        }
+        const maxIdx = vals.indexOf(Math.max(...vals));
+        const minIdx = vals.indexOf(Math.min(...vals));
+        const qType = level === 1 ? randInt(0, 1) : randInt(0, 3);
+        let prompt, answer, options, hint, explain;
+
+        if (qType === 0) {
+          prompt = `¿Qué opción tiene MÁS ${theme.unit}?`;
+          answer = theme.items[maxIdx];
+          options = [...theme.items];
+          hint = 'Busca la barra más alta del gráfico.';
+          explain = `${answer} tiene la barra más alta (${vals[maxIdx]} ${theme.unit}).`;
+        } else if (qType === 1) {
+          const i = randInt(0, 3);
+          prompt = `¿Cuántos ${theme.unit} tiene «${theme.items[i]}»?`;
+          answer = String(vals[i]);
+          options = uniqueNumericOptions(vals[i], 1);
+          hint = `Sigue la parte superior de la barra de ${theme.items[i]} hasta el eje vertical.`;
+          explain = `La barra de ${theme.items[i]} llega exactamente a ${vals[i]}.`;
+        } else if (qType === 2) {
+          const diff = vals[maxIdx] - vals[minIdx];
+          prompt = `¿Cuántos ${theme.unit} más tiene «${theme.items[maxIdx]}» que «${theme.items[minIdx]}»?`;
+          answer = String(diff);
+          options = uniqueNumericOptions(diff, 1);
+          hint = `Resta el valor mayor (${vals[maxIdx]}) menos el menor (${vals[minIdx]}).`;
+          explain = `${vals[maxIdx]} − ${vals[minIdx]} = ${diff} ${theme.unit}.`;
+        } else {
+          const total = vals.reduce((a, b) => a + b, 0);
+          prompt = `¿Cuántos ${theme.unit} hay en TOTAL sumando las cuatro barras?`;
+          answer = String(total);
+          options = uniqueNumericOptions(total, 4);
+          hint = `Suma los cuatro valores: ${vals.join(' + ')}.`;
+          explain = `${vals.join(' + ')} = ${total} ${theme.unit}.`;
+        }
+        return { mode, level, theme, vals, prompt, answer, options, hint, explain };
+      }
+
+      if (mode === 'pictograma') {
+        const keyVal = level === 1 ? 2 : (level === 2 ? 5 : 10);
+        const counts = theme.items.map(() => randInt(1, 5));
+        const vals = counts.map(c => c * keyVal);
+        const idx = randInt(0, 3);
+        const askTotal = level >= 2 && Math.random() < 0.45;
+        let prompt, answer, options, hint, explain;
+        if (askTotal) {
+          const i2 = (idx + 1) % 4;
+          const sum = vals[idx] + vals[i2];
+          prompt = `¿Cuántos ${theme.unit} suman «${theme.items[idx]}» y «${theme.items[i2]}» juntos?`;
+          answer = String(sum);
+          options = uniqueNumericOptions(sum, keyVal);
+          hint = `Cada ${theme.icon} vale ${keyVal}. Cuenta cuántos iconos hay entre las dos filas y multiplica por ${keyVal}.`;
+          explain = `${vals[idx]} + ${vals[i2]} = ${sum} ${theme.unit}.`;
+        } else {
+          prompt = `Si cada ${theme.icon} vale ${keyVal} ${theme.unit}, ¿cuántos tiene «${theme.items[idx]}»?`;
+          answer = String(vals[idx]);
+          options = uniqueNumericOptions(vals[idx], keyVal);
+          hint = `Cuenta los iconos de ${theme.items[idx]} (${counts[idx]}) y multiplica por ${keyVal}.`;
+          explain = `${counts[idx]} × ${keyVal} = ${vals[idx]} ${theme.unit}.`;
+        }
+        return { mode, level, theme, keyVal, counts, vals, prompt, answer, options, hint, explain };
+      }
+
+      if (mode === 'tabla') {
+        const rows = theme.items.slice(0, 3).map(name => ({
+          name,
+          g3: randInt(2, level === 1 ? 8 : 14),
+          g4: randInt(2, level === 1 ? 8 : 14)
+        }));
+        const r = pick(rows);
+        const askRowTotal = level >= 2 && Math.random() < 0.5;
+        let prompt, answer, options, hint, explain;
+        if (askRowTotal) {
+          const sum = r.g3 + r.g4;
+          prompt = `En total entre 3.º y 4.º, ¿cuántos ${theme.unit} tiene «${r.name}»?`;
+          answer = String(sum);
+          options = uniqueNumericOptions(sum, 2);
+          hint = `Suma los dos números de la fila «${r.name}»: ${r.g3} + ${r.g4}.`;
+          explain = `${r.g3} + ${r.g4} = ${sum} ${theme.unit}.`;
+        } else {
+          const col = Math.random() < 0.5 ? 'g3' : 'g4';
+          const colName = col === 'g3' ? '3.º' : '4.º';
+          prompt = `Según la tabla, ¿cuántos ${theme.unit} tiene «${r.name}» en ${colName}?`;
+          answer = String(r[col]);
+          options = uniqueNumericOptions(r[col], 1);
+          hint = `Busca la fila «${r.name}» y la columna de ${colName}.`;
+          explain = `En la casilla de ${r.name} y ${colName} aparece ${r[col]}.`;
+        }
+        return { mode, level, theme, rows, prompt, answer, options, hint, explain };
+      }
+
+      if (mode === 'lineas') {
+        const days = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'];
+        const base = level === 1 ? 10 : (level === 2 ? 12 : 14);
+        const repeated = base + randInt(2, 6);
+        const vals = [repeated, base + randInt(0, 1), repeated, base + randInt(7, 10), base + randInt(1, 3)];
+        const maxV = Math.max(...vals);
+        const minV = Math.min(...vals);
+        const maxDay = days[vals.indexOf(maxV)];
+        const askMode = level >= 2 && Math.random() < 0.55;
+        let prompt, answer, options, hint, explain;
+        if (askMode) {
+          prompt = '¿Cuál es la MODA (la temperatura que más veces se repite en la semana)?';
+          answer = `${repeated} °C`;
+          const set = new Set([repeated]);
+          for (const v of vals) set.add(v);
+          while (set.size < 4) set.add(repeated + randInt(-3, 5));
+          options = [...set].slice(0, 4).sort((a, b) => a - b).map(v => `${v} °C`);
+          hint = 'Busca qué altura aparece en DOS puntos distintos de la línea.';
+          explain = `La temperatura de ${repeated} °C se repite dos veces, así que es la moda.`;
+        } else {
+          prompt = '¿Qué día se registró la temperatura MÁXIMA de la semana?';
+          answer = maxDay;
+          options = days.slice(0, 4).includes(maxDay) ? days.slice(0, 4) : [days[0], days[1], days[2], maxDay];
+          hint = 'Mira el punto más alto del gráfico de líneas.';
+          explain = `El punto más alto corresponde al ${maxDay} con ${maxV} °C (mínima: ${minV} °C).`;
+        }
+        return { mode, level, days, vals, prompt, answer, options, hint, explain };
+      }
+
+      // Probabilidad
+      const scenarios = [
+        {
+          balls: ['🔴','🔴','🔴','🔴','🔴','🔴'],
+          target: 'roja',
+          answer: 'Seguro',
+          hint: 'Mira si hay alguna bola de otro color en la bolsa.',
+          explain: 'Todas las bolas son rojas, así que sacar una roja es SEGURO.'
+        },
+        {
+          balls: ['🔵','🔵','🔵','🔵','🔵','🔴'],
+          target: 'azul',
+          answer: 'Muy probable',
+          hint: 'Compara cuántas azules hay frente a las rojas.',
+          explain: 'Hay 5 azules y solo 1 roja, por eso sacar azul es MUY PROBABLE.'
+        },
+        {
+          balls: ['🟢','🟢','🟢','🟢','🟢','🟡'],
+          target: 'amarilla',
+          answer: 'Poco probable',
+          hint: 'Hay muy pocas bolas amarillas en comparación con las verdes.',
+          explain: 'Solo 1 de 6 bolas es amarilla: es POCO PROBABLE.'
+        },
+        {
+          balls: ['🔵','🔵','🟢','🟢','🟢','🔵'],
+          target: 'roja',
+          answer: 'Imposible',
+          hint: 'Busca cuántas bolas rojas hay dentro de la bolsa.',
+          explain: 'No hay ninguna bola roja en la bolsa, así que es IMPOSIBLE.'
+        }
+      ];
+      const sc = pick(scenarios);
+      return {
+        mode,
+        level,
+        balls: sc.balls,
+        prompt: `Si sacas una bola sin mirar, ¿cómo es sacar una bola ${sc.target}?`,
+        answer: sc.answer,
+        options: ['Seguro', 'Muy probable', 'Poco probable', 'Imposible'],
+        hint: sc.hint,
+        explain: sc.explain
+      };
+    }
+
+    const $ = id => document.getElementById(id);
+    let currentMode = 'barras';
+    let currentLevel = 2;
+    let challenge = null;
+    let solved = false;
+    let usedHint = false;
+    let score = 0;
+    let attempts = 0;
+
+    function renderVisual(ch) {
+      const box = $('visualBox');
+      if (ch.mode === 'barras') {
+        const maxVal = Math.max(...ch.vals, 10);
+        const step = ch.level === 1 ? 2 : (ch.level === 2 ? 4 : 10);
+        const top = Math.ceil(maxVal / step) * step;
+        const barsSvg = ch.vals.map((v, i) => {
+          const x = 68 + i * 82;
+          const h = Math.round((v / top) * 150);
+          const y = 180 - h;
+          return `<rect x="${x}" y="${y}" width="46" height="${h}" rx="7" fill="${COLORS[i]}" />
+            <text x="${x + 23}" y="${y - 6}" text-anchor="middle" font-size="12" font-weight="800" fill="#17283d">${v}</text>
+            <text x="${x + 23}" y="200" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">${ch.theme.items[i]}</text>`;
+        }).join('');
+        const ticks = [];
+        for (let t = 0; t <= top; t += step) {
+          const y = 180 - Math.round((t / top) * 150);
+          ticks.push(`<line x1="48" y1="${y}" x2="395" y2="${y}" stroke="#e2e8f0" stroke-width="1"/>
+            <text x="42" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b">${t}</text>`);
+        }
+        box.innerHTML = `<h2 class="visual-title">${ch.theme.title}</h2>
+          <svg viewBox="0 0 410 218" style="width:100%;height:auto;" role="img" aria-label="${ch.theme.title}">
+            ${ticks.join('')}
+            <line x1="48" y1="25" x2="48" y2="180" stroke="#64748b" stroke-width="2"/>
+            <line x1="48" y1="180" x2="395" y2="180" stroke="#64748b" stroke-width="2"/>
+            ${barsSvg}
+          </svg>`;
+      } else if (ch.mode === 'pictograma') {
+        const rows = ch.theme.items.map((name, i) => `
+          <div class="picto-row">
+            <span class="picto-label">${name}</span>
+            <span class="picto-icons" aria-label="${ch.counts[i]} iconos">${ch.theme.icon.repeat(ch.counts[i])}</span>
+          </div>`).join('');
+        box.innerHTML = `<h2 class="visual-title">${ch.theme.title}</h2>
+          <div><span class="key-badge">Clave: cada ${ch.theme.icon} = ${ch.keyVal} ${ch.theme.unit}</span></div>
+          ${rows}`;
+      } else if (ch.mode === 'tabla') {
+        const rowsHtml = ch.rows.map(r => `<tr><td>${r.name}</td><td>${r.g3}</td><td>${r.g4}</td></tr>`).join('');
+        box.innerHTML = `<h2 class="visual-title">${ch.theme.title}</h2>
+          <table class="data-table">
+            <thead><tr><th>Categoría</th><th>3.º Primaria</th><th>4.º Primaria</th></tr></thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>`;
+      } else if (ch.mode === 'lineas') {
+        const top = 30;
+        const pts = ch.vals.map((v, i) => {
+          const x = 66 + i * 74;
+          const y = 180 - Math.round((v / top) * 145);
+          return { x, y, v, d: ch.days[i] };
+        });
+        const poly = pts.map(p => `${p.x},${p.y}`).join(' ');
+        const dots = pts.map(p => `
+          <circle cx="${p.x}" cy="${p.y}" r="6" fill="#225ca8" stroke="#fff" stroke-width="2"/>
+          <text x="${p.x}" y="${p.y - 10}" text-anchor="middle" font-size="12" font-weight="800" fill="#17283d">${p.v}°</text>
+          <text x="${p.x}" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#334155">${p.d}</text>`).join('');
+        box.innerHTML = `<h2 class="visual-title">Temperaturas máximas de la semana (°C)</h2>
+          <svg viewBox="0 0 410 218" style="width:100%;height:auto;" role="img" aria-label="Gráfico de líneas de temperaturas">
+            <line x1="48" y1="30" x2="48" y2="180" stroke="#64748b" stroke-width="2"/>
+            <line x1="48" y1="180" x2="395" y2="180" stroke="#64748b" stroke-width="2"/>
+            <polyline points="${poly}" fill="none" stroke="#225ca8" stroke-width="3.5" stroke-linejoin="round"/>
+            ${dots}
+          </svg>`;
+      } else {
+        box.innerHTML = `<h2 class="visual-title">Bolsa de bolas de colores</h2>
+          <div style="background:var(--warm);border:2px dashed var(--border);border-radius:18px;padding:24px;text-align:center;font-size:2.3rem;letter-spacing:10px;">
+            ${ch.balls.join(' ')}
+          </div>
+          <p style="text-align:center;color:var(--muted);font-size:.9rem;margin:10px 0 0;">Total en la bolsa: ${ch.balls.length} bolas.</p>`;
+      }
+    }
+
+    function nextChallenge() {
+      solved = false;
+      usedHint = false;
+      challenge = generateDataChallenge(currentMode, currentLevel);
+      const modeNames = { barras: 'Gráfico de barras', pictograma: 'Pictograma', tabla: 'Tabla de datos', lineas: 'Líneas y moda', probabilidad: 'Probabilidad' };
+      const lvlNames = { 1: 'Inicial', 2: '3.º', 3: '4.º' };
+      $('modeBadge').textContent = modeNames[currentMode];
+      $('qPrompt').textContent = challenge.prompt;
+      $('feedbackBox').hidden = true;
+      $('nextBtn').hidden = true;
+      $('hintBtn').disabled = false;
+      $('revealBtn').disabled = false;
+      renderVisual(challenge);
+
+      const box = $('optionsBox');
+      box.replaceChildren();
+      challenge.options.forEach(opt => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-btn';
+        b.textContent = opt;
+        b.onclick = () => checkAnswer(opt, b);
+        box.append(b);
+      });
+
+      if (window.Aula) {
+        window.Aula.begin({
+          mode: modeNames[currentMode],
+          level: lvlNames[currentLevel],
+          prompt: challenge.prompt
+        });
+      }
+    }
+
+    function checkAnswer(val, btn) {
+      if (solved) return;
+      const ok = String(val) === String(challenge.answer);
+      attempts++;
+      if (window.Aula) {
+        window.Aula.activate();
+        window.Aula.attempt({ answer: String(val), correct: ok, assisted: usedHint });
+      }
+      if (ok) {
+        solved = true;
+        score++;
+        btn.classList.add('correct');
+        $('optionsBox').querySelectorAll('button').forEach(b => b.disabled = true);
+        $('feedbackBox').className = 'feedback ok';
+        $('feedbackBox').textContent = `¡Correcto! ${challenge.explain}`;
+        $('feedbackBox').hidden = false;
+        $('nextBtn').hidden = false;
+        $('hintBtn').disabled = true;
+        $('revealBtn').disabled = true;
+      } else {
+        btn.classList.add('wrong');
+        btn.disabled = true;
+        $('feedbackBox').className = 'feedback bad';
+        $('feedbackBox').textContent = 'No es correcto. Vuelve a mirar los datos o pulsa «Pista».';
+        $('feedbackBox').hidden = false;
+      }
+      $('scoreText').textContent = `Aciertos: ${score} / ${attempts}`;
+    }
+
+    $('hintBtn').onclick = () => {
+      if (solved) return;
+      usedHint = true;
+      $('feedbackBox').className = 'feedback hint';
+      $('feedbackBox').textContent = `Pista: ${challenge.hint}`;
+      $('feedbackBox').hidden = false;
+      if (window.Aula) window.Aula.hint(challenge.hint);
+    };
+
+    $('revealBtn').onclick = () => {
+      if (solved) return;
+      solved = true;
+      $('optionsBox').querySelectorAll('button').forEach(b => {
+        b.disabled = true;
+        if (b.textContent === String(challenge.answer)) b.classList.add('correct');
+      });
+      $('feedbackBox').className = 'feedback hint';
+      $('feedbackBox').textContent = `Solución: ${challenge.answer}. ${challenge.explain}`;
+      $('feedbackBox').hidden = false;
+      $('nextBtn').hidden = false;
+      $('hintBtn').disabled = true;
+      $('revealBtn').disabled = true;
+      if (window.Aula) window.Aula.reveal(String(challenge.answer));
+    };
+
+    $('nextBtn').onclick = nextChallenge;
+
+    document.querySelectorAll('.pill-btn').forEach(btn => {
+      btn.onclick = () => {
+        currentLevel = Number(btn.dataset.lvl);
+        document.querySelectorAll('.pill-btn').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        nextChallenge();
+      };
+    });
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.onclick = () => {
+        currentMode = btn.dataset.mode;
+        document.querySelectorAll('.mode-btn').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        nextChallenge();
+      };
+    });
+
+    nextChallenge();
+  </script>
+</body>
+</html>

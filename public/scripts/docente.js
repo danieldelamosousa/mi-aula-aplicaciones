@@ -79,6 +79,24 @@
     });
   });
 
+  // Dark comfort mode synced with portal
+  const DARK_KEY = 'mi-aula-dark';
+  function applyDarkMode(enabled) {
+    document.documentElement.classList.toggle('portal-dark', enabled);
+    const btn = $('darkModeBtn');
+    if (btn) btn.setAttribute('aria-pressed', String(enabled));
+  }
+  try {
+    applyDarkMode(localStorage.getItem(DARK_KEY) === '1');
+  } catch {}
+  if ($('darkModeBtn')) {
+    $('darkModeBtn').addEventListener('click', () => {
+      const next = !document.documentElement.classList.contains('portal-dark');
+      applyDarkMode(next);
+      try { localStorage.setItem(DARK_KEY, next ? '1' : '0'); } catch {}
+    });
+  }
+
   // Auth check & login
   async function checkAuth() {
     const res = await fetch('/api/teacher/status', { cache: 'no-store' });
@@ -94,6 +112,9 @@
       $('loginView').hidden = true;
       $('dashView').hidden = false;
       $('logoutBtn').hidden = !status.pinEnabled;
+      if ($('defaultPinDashWarn')) {
+        $('defaultPinDashWarn').hidden = !(status.pinEnabled && status.isDefaultPin);
+      }
       await loadDashboard();
     } else {
       $('dashView').hidden = true;

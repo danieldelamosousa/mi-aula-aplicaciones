@@ -20,7 +20,7 @@ export const BUILT_IN_APPS = [
     cycle: '2.º ciclo',
     courses: ['3.º', '4.º'],
     unit: 'U2',
-    description: 'Subraya prefijos y sufijos y forma palabras derivadas a partir de una raíz. Contenidos de 3.º y 4.º.',
+    description: 'Subraya prefijos y sufijos, forma palabras derivadas y practica Léxico Anaya (gentilicios, compuestas, palabra intrusa, superlativos y rimas).',
     coverType: 'words',
     position: 2
   },
@@ -64,7 +64,7 @@ export const BUILT_IN_APPS = [
     cycle: '2.º ciclo',
     courses: ['3.º', '4.º'],
     unit: 'Numeración',
-    description: 'Explora un número de 3, 4 o 6 cifras. Practica el valor posicional, la descomposición, el redondeo y el Número sol.',
+    description: 'Explora un número de 3, 4 o 6 cifras (valor posicional, descomposición, redondeo y Número sol) y practica Números romanos (I–M) de 3.º y 4.º.',
     coverType: 'number',
     position: 6
   },
@@ -188,6 +188,28 @@ export const BUILT_IN_APPS = [
     description: 'Traza y programa rutas con el robot de las flechas, dibuja simetrías en cuadrícula y practica perímetros, rectas, ángulos y figuras.',
     coverType: 'geo-robot',
     position: 17
+  },
+  {
+    id: 'taller-escritura',
+    title: 'Taller de escritura guiada',
+    area: 'Lengua',
+    cycle: '2.º ciclo',
+    courses: ['3.º', '4.º'],
+    unit: 'Expresión escrita',
+    description: 'Entrena conectores y lenguaje figurado (dobles sentidos), y redacta 8 tipologías textuales (cuento, noticia, entrevista, receta, cartel, reseña, carta y descripción).',
+    coverType: 'writing',
+    position: 18
+  },
+  {
+    id: 'graficos-datos',
+    title: 'Gráficos, tablas y probabilidad',
+    area: 'Matemáticas',
+    cycle: '2.º ciclo',
+    courses: ['3.º', '4.º'],
+    unit: 'Estadística',
+    description: 'Interpreta gráficos de barras, pictogramas con clave, tablas de doble entrada, gráficos de líneas y moda, y sucesos de probabilidad.',
+    coverType: 'charts',
+    position: 19
   }
 ];
 

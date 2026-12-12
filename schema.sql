@@ -76,7 +76,15 @@ CREATE TABLE IF NOT EXISTS auth_attempts (
   updated_at INTEGER NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS planning (
+  kind TEXT NOT NULL,
+  ref TEXT NOT NULL,
+  payload TEXT NOT NULL,
+  PRIMARY KEY (kind, ref)
+);
+
 CREATE INDEX IF NOT EXISTS idx_sessions_code ON sessions(code);
 CREATE INDEX IF NOT EXISTS idx_sessions_created ON sessions(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_events_session ON events(session_token);
 CREATE INDEX IF NOT EXISTS idx_events_session_kind ON events(session_token, kind);
+CREATE INDEX IF NOT EXISTS idx_planning_kind ON planning(kind);

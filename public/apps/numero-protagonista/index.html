@@ -185,6 +185,33 @@
       <button class="course" type="button" data-grade="2"><span class="course-icon" aria-hidden="true">3 c.</span><span><strong>Nivel inicial</strong><small>Números de 3 cifras</small></span></button>
       <button class="course" type="button" data-grade="3"><span class="course-icon" aria-hidden="true">3.º</span><span><strong>3.º de Primaria</strong><small>Números de 4 cifras</small></span></button>
       <button class="course" type="button" data-grade="4"><span class="course-icon" aria-hidden="true">4.º</span><span><strong>4.º de Primaria</strong><small>Números de 6 cifras</small></span></button>
+      <button class="course" type="button" id="open-roman"><span class="course-icon" aria-hidden="true">XIV</span><span><strong>Números romanos</strong><small>I, V, X, L, C, D, M · 3.º y 4.º</small></span></button>
+    </div>
+  </section>
+
+  <section id="roman-screen" class="card" hidden aria-labelledby="roman-heading" style="max-width:760px;margin:0 auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+      <h2 id="roman-heading" tabindex="-1" style="margin:0;">Números romanos (I – M)</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;" id="roman-levels">
+        <button type="button" class="secondary" data-rlvl="1" style="min-height:38px;padding:6px 12px;">Básico (I–XX)</button>
+        <button type="button" class="primary" data-rlvl="2" style="min-height:38px;padding:6px 12px;">Medio (I–C)</button>
+        <button type="button" class="secondary" data-rlvl="3" style="min-height:38px;padding:6px 12px;">Avanzado (hasta MM)</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;background:#f0f5ff;border:1px solid #d5e2fb;border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:.9rem;">
+      <span><strong>I</strong>=1</span><span><strong>V</strong>=5</span><span><strong>X</strong>=10</span><span><strong>L</strong>=50</span><span><strong>C</strong>=100</span><span><strong>D</strong>=500</span><span><strong>M</strong>=1000</span>
+      <span style="color:#4b628c;">· Si una letra menor va a la izquierda, resta (IV=4, IX=9, XL=40, XC=90, CD=400, CM=900).</span>
+    </div>
+    <p id="roman-prompt" class="instructions" data-aula-read="1" style="font-weight:800;font-size:1.15rem;"></p>
+    <div id="roman-big" style="font-size:clamp(2rem,5vw,3rem);font-weight:900;letter-spacing:.08em;text-align:center;padding:16px;background:#f8faff;border:2px solid #d5e2fb;border-radius:16px;margin:10px 0 16px;color:#173e92;"></div>
+    <div id="roman-options" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;"></div>
+    <p id="roman-feedback" class="feedback" role="status" hidden></p>
+    <div class="actions" style="margin-top:14px;">
+      <button type="button" class="secondary" id="roman-hint-btn">💡 Pista</button>
+      <div class="actions-right">
+        <button type="button" class="secondary" id="roman-reveal-btn">Ver solución</button>
+        <button type="button" class="primary" id="roman-next-btn" hidden>Siguiente reto →</button>
+      </div>
     </div>
   </section>
 
@@ -815,15 +842,129 @@ $("next").addEventListener("click", () => {
 });
 
 function goHome() {
+  $("roman-screen").hidden = true;
   showScreen("home");
   focusHeading("main-heading");
 }
 
+// --- Números romanos (Anaya 3.º-4.º + tarjetas de aula) ---
+let romanLevel = 2;
+let romanCurrent = null;
+let romanSolved = false;
+function toRoman(num) {
+  const map = [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+  let n = num, out = '';
+  for (const [v, s] of map) { while (n >= v) { out += s; n -= v; } }
+  return out;
+}
+function nextRomanChallenge() {
+  romanSolved = false;
+  const maxN = romanLevel === 1 ? 20 : (romanLevel === 2 ? 99 : 2026);
+  const minN = romanLevel === 1 ? 2 : (romanLevel === 2 ? 12 : 105);
+  const n = Math.floor(Math.random() * (maxN - minN + 1)) + minN;
+  const r = toRoman(n);
+  const toArabic = Math.random() < 0.55;
+  const vals = new Set([n]);
+  const deltas = romanLevel === 1 ? [-3,-2,-1,1,2,3,4,5] : (romanLevel === 2 ? [-10,-5,-2,-1,1,2,5,10,11,-11] : [-100,-50,-10,-1,1,10,50,100,200]);
+  while (vals.size < 4) {
+    const c = n + deltas[Math.floor(Math.random() * deltas.length)];
+    if (c >= 1 && c <= 3999) vals.add(c);
+  }
+  const opts = [...vals].sort(() => Math.random() - 0.5).map(v => toArabic ? String(v) : toRoman(v));
+  romanCurrent = {
+    n, r, toArabic,
+    prompt: toArabic ? '¿Qué número corresponde a este número romano?' : '¿Cómo se escribe este número en números romanos?',
+    shown: toArabic ? r : String(n),
+    answer: toArabic ? String(n) : r,
+    opts
+  };
+  $("roman-prompt").textContent = romanCurrent.prompt;
+  $("roman-big").textContent = romanCurrent.shown;
+  $("roman-feedback").hidden = true;
+  $("roman-next-btn").hidden = true;
+  $("roman-hint-btn").disabled = false;
+  $("roman-reveal-btn").disabled = false;
+  const box = $("roman-options");
+  box.replaceChildren();
+  romanCurrent.opts.forEach(opt => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "secondary";
+    b.style.fontSize = "1.15rem";
+    b.style.fontWeight = "800";
+    b.textContent = opt;
+    b.onclick = () => {
+      if (romanSolved) return;
+      const ok = opt === romanCurrent.answer;
+      window.Aula?.activate?.("romanos");
+      window.Aula?.attempt?.("romanos", ok, opt);
+      if (ok) {
+        romanSolved = true;
+        b.className = "primary";
+        box.querySelectorAll("button").forEach(x => x.disabled = true);
+        $("roman-feedback").className = "feedback good";
+        $("roman-feedback").textContent = `¡Correcto! ${romanCurrent.r} = ${romanCurrent.n}.`;
+        $("roman-feedback").hidden = false;
+        $("roman-next-btn").hidden = false;
+        $("roman-hint-btn").disabled = true;
+        $("roman-reveal-btn").disabled = true;
+      } else {
+        b.disabled = true;
+        $("roman-feedback").className = "feedback bad";
+        $("roman-feedback").textContent = "Revisa la chuleta de valores arriba o pulsa «Pista».";
+        $("roman-feedback").hidden = false;
+      }
+    };
+    box.append(b);
+  });
+  window.Aula?.begin?.("romanos", `${romanCurrent.prompt} ${romanCurrent.shown}`, `Nivel ${romanLevel}`);
+}
+$("open-roman").addEventListener("click", () => {
+  $("home").hidden = true;
+  $("workspace").hidden = true;
+  $("result").hidden = true;
+  $("roman-screen").hidden = false;
+  $("change-grade").hidden = false;
+  nextRomanChallenge();
+  focusHeading("roman-heading");
+});
+$("roman-levels").querySelectorAll("button").forEach(btn => {
+  btn.addEventListener("click", () => {
+    romanLevel = Number(btn.dataset.rlvl);
+    $("roman-levels").querySelectorAll("button").forEach(b => b.className = b === btn ? "primary" : "secondary");
+    nextRomanChallenge();
+  });
+});
+$("roman-hint-btn").addEventListener("click", () => {
+  if (!romanCurrent || romanSolved) return;
+  window.Aula?.hint?.("romanos");
+  $("roman-feedback").className = "feedback";
+  $("roman-feedback").textContent = `Pista: empieza por «${romanCurrent.answer[0]}» (${romanCurrent.toArabic ? 'valor entre ' + Math.max(1, romanCurrent.n - 10) + ' y ' + (romanCurrent.n + 10) : 'recuerda I=1, V=5, X=10, L=50, C=100, D=500, M=1000'}).`;
+  $("roman-feedback").hidden = false;
+});
+$("roman-reveal-btn").addEventListener("click", () => {
+  if (!romanCurrent || romanSolved) return;
+  romanSolved = true;
+  window.Aula?.reveal?.("romanos");
+  $("roman-options").querySelectorAll("button").forEach(b => {
+    b.disabled = true;
+    if (b.textContent === romanCurrent.answer) b.className = "primary";
+  });
+  $("roman-feedback").className = "feedback";
+  $("roman-feedback").textContent = `Solución: ${romanCurrent.r} = ${romanCurrent.n}.`;
+  $("roman-feedback").hidden = false;
+  $("roman-next-btn").hidden = false;
+  $("roman-hint-btn").disabled = true;
+  $("roman-reveal-btn").disabled = true;
+});
+$("roman-next-btn").addEventListener("click", nextRomanChallenge);
+
 document.querySelectorAll("[data-grade]").forEach(button =>
-  button.addEventListener("click", () => start(Number(button.dataset.grade))));
+  button.addEventListener("click", () => { $("roman-screen").hidden = true; start(Number(button.dataset.grade)); }));
 $("new-number").addEventListener("click", () => start(session.grade));
 $("back-home").addEventListener("click", goHome);
 $("change-grade").addEventListener("click", () => {
+  if (!$("roman-screen").hidden) { goHome(); return; }
   const dialog = $("leave-dialog");
   dialog.returnValue = "";
   dialog.showModal();

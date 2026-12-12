@@ -5,9 +5,9 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test": "node tests/run.js"
+    "test": "node tests/run.js && node tests/plans.mjs"
   },
   "engines": {
-    "node": ">=18"
+    "node": ">=22"
   }
 }

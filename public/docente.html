@@ -31,8 +31,11 @@
         </span>
       </a>
       <div class="nav-actions">
-        <a class="btn btn-sm" href="/">← Volver al portal</a>
-        <button id="logoutBtn" class="btn btn-ghost btn-sm" type="button" hidden>Cerrar sesión</button>
+        <button id="darkModeBtn" class="btn btn-ghost btn-sm" type="button" aria-pressed="false" title="Cambiar entre modo claro y descanso visual" aria-label="Alternar modo descanso visual">
+          <span aria-hidden="true">◐</span>
+        </button>
+        <a class="btn btn-sm" href="/">← Portal</a>
+        <button id="logoutBtn" class="btn btn-ghost btn-sm" type="button" hidden>Salir</button>
       </div>
     </nav>
   </header>
@@ -336,65 +339,85 @@
 
       <!-- TAB 4: AJUSTES -->
       <div id="tab-ajustes" class="tab-panel" hidden>
-        <section class="panel" style="max-width:720px;">
-          <div class="panel-head">
-            <h2>Configuración y seguridad del aula</h2>
-          </div>
-          <form id="configForm">
-            <div class="form-grid" style="margin-bottom:16px;">
-              <div class="field">
-                <label for="cfgAulaName">Nombre del portal</label>
-                <input id="cfgAulaName" type="text" maxlength="60" required>
-              </div>
-              <div class="field">
-                <label for="cfgSubtitle">Subtítulo (ciclo o curso)</label>
-                <input id="cfgSubtitle" type="text" maxlength="80">
-              </div>
-              <div class="field">
-                <label for="cfgTtl">Duración de sesiones (horas)</label>
-                <input id="cfgTtl" type="number" min="1" max="24" value="8">
-              </div>
-              <div class="field">
-                <label for="cfgNewPin">Cambiar PIN docente (opcional)</label>
-                <input id="cfgNewPin" type="password" minlength="4" maxlength="32" placeholder="Mínimo 4 caracteres">
-              </div>
-              <div class="field">
-                <label for="cfgNewClassCode">Clave de aula (opcional)</label>
-                <input id="cfgNewClassCode" type="password" minlength="4" maxlength="32" placeholder="Protege la lista de alumnos">
-              </div>
-              <div class="field">
-                <label for="cfgAllowedEmail">Correo Cloudflare Access (opcional)</label>
-                <input id="cfgAllowedEmail" type="email" maxlength="120" placeholder="tu-correo@ejemplo.com">
-              </div>
+        <div class="split-grid">
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Configuración y seguridad del aula</h2>
             </div>
+            <div id="defaultPinDashWarn" class="notice warn" style="margin-bottom:16px;" hidden>
+              Sigues usando el PIN inicial por defecto (<strong>1234</strong>). Te recomendamos cambiarlo aquí abajo para proteger los datos de clase.
+            </div>
+            <form id="configForm">
+              <div class="form-grid" style="margin-bottom:16px;">
+                <div class="field">
+                  <label for="cfgAulaName">Nombre del portal</label>
+                  <input id="cfgAulaName" type="text" maxlength="60" required>
+                </div>
+                <div class="field">
+                  <label for="cfgSubtitle">Subtítulo (ciclo o curso)</label>
+                  <input id="cfgSubtitle" type="text" maxlength="80">
+                </div>
+                <div class="field">
+                  <label for="cfgTtl">Duración de sesiones (horas)</label>
+                  <input id="cfgTtl" type="number" min="1" max="24" value="8">
+                </div>
+                <div class="field">
+                  <label for="cfgNewPin">Cambiar PIN docente (opcional)</label>
+                  <input id="cfgNewPin" type="password" minlength="4" maxlength="32" placeholder="Mínimo 4 caracteres">
+                </div>
+                <div class="field">
+                  <label for="cfgNewClassCode">Clave de aula (opcional)</label>
+                  <input id="cfgNewClassCode" type="password" minlength="4" maxlength="32" placeholder="Protege la lista de alumnos">
+                </div>
+                <div class="field">
+                  <label for="cfgAllowedEmail">Correo Cloudflare Access (opcional)</label>
+                  <input id="cfgAllowedEmail" type="email" maxlength="120" placeholder="tu-correo@ejemplo.com">
+                </div>
+              </div>
 
-            <label class="switch-row">
-              <span>
-                <strong>Proteger el panel docente con PIN</strong><br>
-                <small style="color:var(--ink-muted);">Recomendado siempre (con bloqueo automático tras 5 fallos).</small>
-              </span>
-              <input id="cfgPinEnabled" type="checkbox">
-            </label>
+              <label class="switch-row">
+                <span>
+                  <strong>Proteger el panel docente con PIN</strong><br>
+                  <small style="color:var(--ink-muted);">Recomendado siempre (con bloqueo automático tras 5 fallos).</small>
+                </span>
+                <input id="cfgPinEnabled" type="checkbox">
+              </label>
 
-            <label class="switch-row">
-              <span>
-                <strong>Pedir «Clave de aula» para ver la lista de clase</strong><br>
-                <small style="color:var(--ink-muted);">Oculta los nombres del alumnado a visitantes externos. En tablets del cole se guarda 30 días (los códigos QR siguen entrando directo).</small>
-              </span>
-              <input id="cfgClassCodeEnabled" type="checkbox">
-            </label>
+              <label class="switch-row">
+                <span>
+                  <strong>Pedir «Clave de aula» para ver la lista de clase</strong><br>
+                  <small style="color:var(--ink-muted);">Oculta los nombres del alumnado a visitantes externos. En tablets del cole se guarda 30 días (los códigos QR siguen entrando directo).</small>
+                </span>
+                <input id="cfgClassCodeEnabled" type="checkbox">
+              </label>
 
-            <label class="switch-row">
-              <span>
-                <strong>Permitir participantes invitados fuera de la lista</strong><br>
-                <small style="color:var(--ink-muted);">Desactívalo para que solo se puedan crear sesiones con el alumnado oficial de la clase.</small>
-              </span>
-              <input id="cfgAllowGuests" type="checkbox">
-            </label>
+              <label class="switch-row">
+                <span>
+                  <strong>Permitir participantes invitados fuera de la lista</strong><br>
+                  <small style="color:var(--ink-muted);">Desactívalo para que solo se puedan crear sesiones con el alumnado oficial de la clase.</small>
+                </span>
+                <input id="cfgAllowGuests" type="checkbox">
+              </label>
 
-            <button class="btn btn-primary" type="submit">Guardar configuración</button>
-          </form>
-        </section>
+              <button class="btn btn-primary" type="submit">Guardar configuración</button>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2>Copias de seguridad y utilidades</h2>
+            </div>
+            <p class="dash-sub" style="margin-bottom:16px;">Descarga una copia integral en JSON (alumnado, sesiones, tareas, perfiles, estaciones y cuaderno) sin incluir contraseñas ni hashes.</p>
+            <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:20px;">
+              <a id="downloadBackupBtn" class="btn btn-primary" href="/api/teacher/backup" download>Descargar copia integral (JSON)</a>
+              <a class="btn" href="/api/teacher/export.csv">Exportar histórico completo (CSV)</a>
+              <a class="btn btn-ghost" href="/demostracion" style="justify-content:flex-start;">Probar entorno de demostración (datos ficticios) ↗</a>
+            </div>
+            <div class="notice" style="font-size:13px;">
+              <strong>Consejo de aula:</strong> guarda una copia integral al finalizar cada trimestre o antes de realizar cambios masivos en la lista de clase.
+            </div>
+          </section>
+        </div>
       </div>
     </section>
   </main>
