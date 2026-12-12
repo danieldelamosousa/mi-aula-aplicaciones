@@ -5,12 +5,12 @@
   const FAV_KEY = 'mi-aula:favoritas';
   const RECENT_KEY = 'mi-aula:recientes';
   const PDI_KEY = 'mi-aula:portal-pdi';
-  const DARK_KEY = 'mi-aula:portal-dark';
+  const DARK_KEY = 'mi-aula-dark';
 
   // Restore PDI and dark-comfort preferences immediately
   try {
     if (localStorage.getItem(PDI_KEY) === '1') document.documentElement.classList.add('portal-pdi');
-    if (localStorage.getItem(DARK_KEY) === '1') document.documentElement.classList.add('portal-dark');
+    if ((localStorage.getItem(DARK_KEY)??localStorage.getItem('mi-aula:portal-dark')) === '1') document.documentElement.classList.add('portal-dark');
   } catch {}
 
   let allApps = [];
@@ -316,7 +316,7 @@
       $('recentStrip').hidden = true;
       return;
     }
-    $('recentStrip').hidden = false;
+    $('recentBtn').hidden = false;
     $('recentList').replaceChildren();
     for (const app of valid) {
       const link = document.createElement('a');
@@ -355,7 +355,7 @@
       container.append(btn);
     }
 
-    if (favorites.size > 0) {
+    {
       const divider = document.createElement('span');
       divider.className = 'filter-divider';
       divider.setAttribute('aria-hidden', 'true');
@@ -503,11 +503,11 @@
     }
     link.addEventListener('click', () => recordRecent(app.id));
 
-    const metaParts = [app.cycle, app.unit].filter(Boolean).join(' · ');
+    const metaParts = Array.isArray(app.courses)&&app.courses.length ? app.courses.map(n=>String(n).match(/^[34]$/)?n+'.º':n).join(' y ') : app.cycle;
     const short=['calculo-mental','penaltis-tablas','calculadora','ortografia'].includes(app.id);
     const long=['taller-problemas','expresion-oral','operaciones-caja'].includes(app.id);
-    const suggestion=short?'5–10 min · Nivel variable':long?'15–20 min · Varios pasos':'10–15 min · Nivel variable';
-    const actionLabel = app.builtIn ? 'Abrir aplicación' : 'Abrir recurso externo';
+    const suggestion=short?'5–10 min':long?'15–20 min':'10–15 min';
+    const actionLabel = app.builtIn ? 'Jugar' : 'Abrir recurso externo';
     const actionArrow = app.builtIn ? '→' : '↗';
 
     link.innerHTML = `
@@ -519,10 +519,10 @@
         </div>
         <h2>${escapeHtml(app.title)}</h2>
         <p class="card-desc">${escapeHtml(app.description)}</p>
-        ${app.builtIn?'<span class="duration-label" title="Duración y dificultad orientativas">'+suggestion+'</span>':''}
         <div class="card-action">
-          <span>${actionLabel}</span>
-          <span class="card-arrow" aria-hidden="true">${actionArrow}</span>
+          ${app.builtIn?'<span class="duration-label" title="Duración aproximada">'+suggestion+'</span>':''}
+          <span class="play-link">${actionLabel}
+          <span class="card-arrow" aria-hidden="true">${actionArrow}</span></span>
         </div>
       </div>
     `;
@@ -641,6 +641,11 @@
     const suffix = parts.length ? ' · ' + parts.join(' · ') : '';
     $('resultCount').textContent = `${n} ${n === 1 ? 'aplicación' : 'aplicaciones'}${suffix}`;
     $('emptyState').hidden = n !== 0;
+    const emptyFav=onlyFavorites&&!favorites.size;
+    $('emptyState').querySelector('h2').textContent=emptyFav?'Tus favoritas aparecerán aquí':'No encontramos esa actividad';
+    $('emptyState').querySelector('p').textContent=emptyFav?'Pulsa la estrella de una actividad para guardarla.':'Prueba con otras palabras o quita los filtros activos.';
+    $('advanced').classList.toggle('has-filter',!!(selectedCourse||selectedUnit));
+    $('resultCount').classList.toggle('sr-only',!suffix&&!$('searchInput').value);
     syncUrlWithFilters();
   }
 
@@ -653,18 +658,30 @@
     $('sessionCodeInput').focus();
   });
 
+  function setPanel(id,open){
+    const button=$(id);
+    $(button.getAttribute('aria-controls')).hidden=!open;
+    button.setAttribute('aria-expanded',String(open));
+  }
+  for(const id of ['advanced','tasksBtn','recentBtn']){
+    $(id).onclick=()=>setPanel(id,$(id).getAttribute('aria-expanded')!=='true');
+  }
+  $('passportBtn').onclick=()=>$('passInfo').showModal();
+  $('passCode').onclick=()=>{$('passInfo').close();$('openCodeBtn').click();};
   function pending(){
     const list=$('pendingItems');list.replaceChildren();
     let tasks=[];
     try{tasks=JSON.parse(sessionStorage.getItem('mis-tareas')||'[]').filter(t=>Date.parse(t.end)>Date.now());}catch{}
     $('pendingNumber').textContent=tasks.length?'· '+tasks.length:'';
     $('clearPending').hidden=!tasks.length;
-    $('pendingBox').open=!!tasks.length;
+    setPanel('tasksBtn',!!tasks.length);
+    $('passTasks').replaceChildren();
     for(const t of tasks){
       const a=document.createElement('a');a.className='btn btn-sm';
       a.href=t.route?'/apps/ruta/#'+encodeURIComponent(t.route):'/codigo/'+encodeURIComponent(t.code);
       a.textContent='Continuar · '+t.title;
       list.append(a);
+      if(t.guided&&t.code&&!t.route)$('passTasks').append(a.cloneNode(true));
     }
   }
   $('newTaskCode').onclick=()=>$('openCodeBtn').click();
@@ -859,6 +876,7 @@
       if (data.subtitle) $('aulaSubtitle').textContent = data.subtitle;
       allApps = Array.isArray(data.apps) ? data.apps : [];
       hydrateFiltersFromUrl();
+      if(selectedCourse||selectedUnit)setPanel('advanced',true);
       renderRecents();
       renderFilters();
       applyFilters();

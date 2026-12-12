@@ -1,7 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Nunito+Sans:wght@600;700;800;900&family=Fraunces:opsz,wght@9..144,600;9..144,700&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  --bg: #f7f5ee;
+  --heading: 'Nunito Sans', 'Segoe UI', sans-serif;
+  --reading: 'Atkinson Hyperlegible', 'Segoe UI', sans-serif;
+  --bg: #f8f7f2;
   --bg-subtle: #eff2ea;
   --surface: #ffffff;
   --surface-warm: #fffdf8;
@@ -15,17 +17,17 @@
   --border-subtle: #e7ece3;
   --border-strong: #b9c9bc;
 
-  --primary: #1a6456;
+  --primary: #245b4b;
   --primary-hover: #134d42;
   --primary-soft: #e4f0ea;
   --primary-ink: #ffffff;
 
-  --mates: #175d52;
-  --mates-soft: #e3f2ee;
-  --mates-border: #a7d4c8;
-  --lengua: #b44b36;
-  --lengua-soft: #fbede8;
-  --lengua-border: #e6b8ab;
+  --mates: #315ca4;
+  --mates-soft: #e6effe;
+  --mates-border: #afc9f5;
+  --lengua: #6845a4;
+  --lengua-soft: #f1eaff;
+  --lengua-border: #d3bdf7;
 
   --accent-gold: #f6c968;
   --accent-gold-soft: #fdf3d7;
@@ -75,11 +77,11 @@ html.portal-dark {
   --primary-soft: #1b3b34;
   --primary-ink: #0d211d;
 
-  --mates: #5ec9b2;
-  --mates-soft: #193832;
+  --mates: #abcaff;
+  --mates-soft: #1f324e;
   --mates-border: #2d6257;
-  --lengua: #f0957d;
-  --lengua-soft: #3a241f;
+  --lengua: #d7bcff;
+  --lengua-soft: #38294f;
   --lengua-border: #6e3e33;
 
   --shadow-card: 0 2px 10px rgba(0, 0, 0, 0.28), 0 3px 0 rgba(0, 0, 0, 0.24);

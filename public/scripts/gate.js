@@ -1,5 +1,8 @@
 (() => {
   'use strict';
+  try{
+    if((localStorage.getItem('mi-aula-dark')??localStorage.getItem('mi-aula:portal-dark'))==='1')document.documentElement.classList.add('portal-dark');
+  }catch{}
 
   const $ = id => document.getElementById(id);
   const appId = new URLSearchParams(location.search).get('app');
@@ -119,6 +122,7 @@
       }
       document.title = `${app.title} · ${data.aulaName || 'Mi aula'}`;
       $('appTitle').textContent = app.title;
+      document.querySelector('.gate-main').dataset.subject=/lengua/i.test(app.area)?'lengua':'mates';
       $('appArea').textContent = [app.area, app.cycle, app.unit].filter(Boolean).join(' · ');
       $('appDesc').textContent = app.description;
     } catch {

@@ -2,6 +2,12 @@
   'use strict';
 
   const app = location.pathname.split('/')[2] || '';
+  const skin=document.createElement('link');
+  skin.rel='stylesheet';skin.href='/styles/practica.css';
+  document.head.append(skin);
+  document.documentElement.dataset.activity=app;
+  const language=['palabras','ortografia','taller-lengua-u3','clases-palabras','expresion-oral','dictados','taller-escritura'].includes(app);
+  document.documentElement.dataset.subject=language?'lengua':'mates';
   const params = new URLSearchParams(location.search);
   const free = params.get('libre') === '1';
   const DUA_TEXT_KEY = 'mi-aula:dua-text';
@@ -145,7 +151,7 @@
     if (localStorage.getItem('mi-aula:portal-pdi') === '1') {
       document.documentElement.classList.add('aula-pdi');
     }
-    if (localStorage.getItem(DARK_MODE_KEY) === '1') {
+    if ((localStorage.getItem(DARK_MODE_KEY)??localStorage.getItem('mi-aula:portal-dark')) === '1') {
       document.documentElement.classList.add('aula-dark');
     }
   } catch {
@@ -691,6 +697,13 @@
       consecutive=ok?0:consecutive+1;
       attemptCount++;
       if (ok) correctCount++;
+      const tally=document.getElementById('aula-tally');
+      if(tally&&free){
+        tally.hidden=false;
+        tally.dataset.result=ok?'yes':'retry';
+        tally.textContent=(ok?'✓ Bien':'Revisa')+' · '+correctCount+'/'+attemptCount;
+        tally.title='Aciertos sobre intentos en esta práctica';
+      }
       updateHud();
       enqueue('attempt', t, answer, !!ok);
       if (ok) t.done = true;
@@ -778,7 +791,7 @@
     css.textContent = `
       #aula-pause{max-width:min(90vw,540px);padding:32px;border:0;border-radius:22px;font:700 22px/1.5 system-ui;color:#16483a}
       #aula-pause::backdrop{background:#102f2efa}
-      html.aula-focus #aula-bar :is(.aula-pill:not(#aula-save),a,#aula-fs,#aula-text-size){display:none}
+      html.aula-focus #aula-bar :is(.aula-pill:not(#aula-save),#aula-fs,#aula-symbol){display:none}
       html.aula-focus #aula-bar{position:static;padding:5px 12px}
       html.aula-focus main :is(.confetti,.decorative,.decoration){display:none}
       #aula-support{font-size:16px;max-width:100%;overflow-wrap:anywhere}
@@ -1205,6 +1218,9 @@
         <button type="button" id="aula-end">${free ? 'Cambiar de modo' : 'Terminar sesión'}</button>
       </div>
     `;
+    bar.classList.add(free?'practice':'recording');
+    bar.setAttribute('role','region');
+    bar.setAttribute('aria-label','Herramientas de Mi aula');
     document.body.prepend(bar);
     const focus=document.createElement('button');
     focus.className='focus-btn';focus.type='button';focus.textContent='Concentración';focus.setAttribute('aria-pressed','false');
@@ -1224,6 +1240,89 @@
       setInterval(pulse,9000);window.addEventListener('online',pulse);
     }
 
+    // Retain original controls, keyboard handlers and individual adaptations.
+    const [mainTools,actions]=bar.querySelectorAll('.aula-group');
+    const settings=document.createElement('details');
+    settings.id='aula-settings';
+    settings.innerHTML='<summary title="Ajustes de lectura y pantalla"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7h5m5 0h10M2 17h10m5 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>Ajustes</summary><div class="preferences"><strong>Lectura y pantalla</strong></div>';
+    const prefs=settings.querySelector('.preferences');
+    const control=id=>document.getElementById('aula-'+id);
+    function option(id,label){
+      const button=control(id);
+      if(!button)return;
+      const row=document.createElement('div'),caption=document.createElement('span');
+      caption.textContent=label;
+      row.append(caption,button);prefs.append(row);
+    }
+    option('tts-rate','Velocidad');
+    option('text-size','Texto grande');
+    option('dua-spacing','Más espacio');
+    option('dark','Modo oscuro');
+    prefs.append(focus);
+    focus.addEventListener('click',()=>{settings.open=false;settings.querySelector('summary').focus();});
+    if(free)prefs.append(control('end'));
+    else{
+      prefs.append(control('code-pill'),control('timer'));
+      control('end').textContent='Terminar';
+    }
+    const fs=control('fs');
+    actions.insertBefore(settings,fs);
+    const small=matchMedia('(max-width:600px)');
+    const arrange=()=>{
+      if(small.matches){
+        if(!free)prefs.append(control('score'));
+        prefs.append(fs);
+        fs.textContent='Pantalla completa';
+      }else{
+        if(!free)actions.prepend(control('score'));
+        settings.after(fs);
+        fs.textContent='⛶';
+      }
+    };
+    small.addEventListener('change',arrange);arrange();
+    document.addEventListener('pointerdown',e=>{if(!settings.contains(e.target))settings.open=false;});
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape'&&settings.open){settings.open=false;settings.querySelector('summary').focus();}
+    });
+    settings.addEventListener('focusout',e=>{if(e.relatedTarget&&!settings.contains(e.relatedTarget))settings.open=false;});
+    const tally=document.createElement('span');
+    tally.id='aula-tally';
+    tally.hidden=true;
+    mainTools.append(tally);
+    const artwork=document.createElement('span');
+    artwork.id='aula-symbol';
+    artwork.textContent=language?'Aa':app==='guia'?'★':'±';
+    artwork.setAttribute('aria-hidden','true');
+    mainTools.prepend(artwork);
+    const assist=document.createElement('button');
+    assist.type='button';assist.id='aula-clue';assist.textContent='Pista';
+    const findHint=()=>Array.from(document.querySelectorAll('button[id*="hint" i],button[id*="pista" i]')).find(el=>
+      !el.closest('#aula-bar,dialog,[hidden],[inert]')&&!el.disabled&&el.getAttribute('aria-disabled')!=='true'&&
+      el.getClientRects().length&&getComputedStyle(el).visibility==='visible'&&/pista/i.test(el.textContent+' '+el.title+' '+el.getAttribute('aria-label')));
+    // Keep every hint inside its own exercise and use the app's original action.
+    if(free){
+      actions.prepend(assist);
+      const syncHint=()=>{assist.hidden=!findHint();};
+      assist.onclick=()=>{const hint=findHint();if(hint){hint.click();hint.scrollIntoView({block:'center'});}};
+      syncHint();
+      let frame;
+      const observer=new MutationObserver(changes=>{
+        if(frame||changes.every(c=>bar.contains(c.target)))return;
+        frame=requestAnimationFrame(()=>{frame=null;syncHint();});
+      });
+      observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','disabled','class','aria-disabled']});
+    }
+    // Space-saving controls for the two workshops with separate tool rows.
+    const tools=app==='ortografia'?document.querySelector('header .dua-bar'):app==='expresion-oral'?document.querySelector('header .topbar-tools'):null;
+    if(tools){
+      const drawer=document.createElement('details');
+      drawer.className='aula-extra';
+      drawer.innerHTML='<summary>Más opciones</summary>';
+      tools.before(drawer);drawer.append(tools);
+      const wide=matchMedia('(min-width:881px)');
+      const expandTools=()=>{drawer.open=wide.matches;};
+      wide.addEventListener('change',expandTools);expandTools();
+    }
     if (hasTts) {
       const ttsBtn = document.getElementById('aula-tts');
       if (ttsBtn) ttsBtn.onclick = toggleSpeech;
@@ -1348,7 +1447,7 @@
           if(activePlan&&!info.endedAt){
             const passport=document.createElement('button');
             passport.type='button';passport.textContent='Mi pasaporte';
-            bar.querySelector('.aula-group').append(passport);
+            prefs.prepend(passport);passport.id='aula-passport';
             passport.onclick=()=>{
               const dialog=document.createElement('dialog');
               dialog.style.cssText='max-width:min(440px,93vw);max-height:85vh;border:0;border-radius:20px;padding:24px;color:#153e37;background:white;font:16px/1.5 system-ui';
@@ -1388,7 +1487,7 @@
             };
           }
           guideTotal=info.plan?.count||0;
-          if(!info.endedAt && !info.plan?.rotation)pending({code:currentCode,title:info.plan?.title||info.appTitle,end:info.expiresAt});
+          if(!info.endedAt && !info.plan?.rotation)pending({code:currentCode,guided:!!info.plan,title:info.plan?.title||info.appTitle,end:info.expiresAt});
           pulse();
           if(info.plan && app==='guia') {
             try {localStorage.setItem('guia:'+token,JSON.stringify(info.plan));} catch {}
