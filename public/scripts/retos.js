@@ -9,7 +9,6 @@
     'calculo-mental':['Suma','Resta'],'operaciones-caja':['Multiplicar','Dividir'],
     dictados:['Palabras con b y v','Palabras con h'],'reloj-medidas':['Horas a minutos','Metros a centímetros'],
     'fracciones-decimales':['Mitad','Cuarta parte'],'geometria-robot':['Perímetro','Pasos del robot'],
-    'comprension-lectora':['Idea literal','Vocabulario en contexto'],
     'taller-escritura':['Conectores de orden','Conectores de causa'],
     'graficos-datos':['Leer pictogramas','Sucesos de azar']
   };

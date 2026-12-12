@@ -265,16 +265,6 @@
             </div>
             <span class="cover-caption">Robot · Simetría · Perímetros · Ángulos</span>
           </div>`;
-      case 'reading':
-        return `
-          <div class="card-cover cover-lengua" aria-hidden="true">
-            <div class="geo-preview">
-              <span class="geo-cell" style="background:#e3f2ec;color:#144d3e;">📖</span>
-              <span class="geo-cell" style="background:#fef3c7;color:#92400e;">🔊</span>
-              <span class="geo-cell" style="background:#e0f2fe;color:#0369a1;">💡</span>
-            </div>
-            <span class="cover-caption">Lectura Fácil · 3.º · 4.º · Vocabulario</span>
-          </div>`;
       case 'writing':
         return `
           <div class="card-cover cover-ortho" aria-hidden="true">

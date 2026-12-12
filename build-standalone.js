@@ -29,7 +29,6 @@ const APP_IDS = [
   'reloj-medidas',
   'fracciones-decimales',
   'geometria-robot',
-  'comprension-lectora',
   'taller-escritura',
   'graficos-datos'
 ];
@@ -768,9 +767,8 @@ const finalHtml = `<!doctype html>
       { id: 'reloj-medidas', title: 'Taller de reloj y medidas', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Medida', description: 'Lee y pon la hora en relojes analógicos, calcula duraciones y practica conversiones con escalera visual DUA y forma compleja e incompleja.', cover: 'clock-measure', visible: true, builtIn: true },
       { id: 'fracciones-decimales', title: 'Fracciones, decimales y porcentajes', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Fracciones', description: 'Colorea y compara fracciones con barras y círculos manipulativos, calcula la fracción de una cantidad, opera decimales cotidianos y porcentajes.', cover: 'fractions', visible: true, builtIn: true },
       { id: 'geometria-robot', title: 'Geometría y el robot de las flechas', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Geometría', description: 'Traza y programa rutas con el robot de las flechas, dibuja simetrías en cuadrícula y practica perímetros, rectas, ángulos y figuras.', cover: 'geo-robot', visible: true, builtIn: true },
-      { id: 'comprension-lectora', title: 'Taller de comprensión lectora', area: 'Lengua', cycle: '2.º ciclo', unit: 'Lectura', description: 'Lee o escucha textos variados con nivel Lectura Fácil (ACS), 3.º y 4.º, y responde preguntas literales, inferenciales y de vocabulario.', cover: 'reading', visible: true, builtIn: true },
-      { id: 'taller-escritura', title: 'Taller de escritura guiada', area: 'Lengua', cycle: '2.º ciclo', unit: 'Expresión escrita', description: 'Entrena conectores y estructura textual, y redacta descripciones, cuentos, noticias y cartas paso a paso con lista de revisión DUA.', cover: 'writing', visible: true, builtIn: true },
-      { id: 'graficos-datos', title: 'Gráficos, tablas y probabilidad', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Estadística', description: 'Interpreta gráficos de barras, pictogramas con clave, tablas de doble entrada y sucesos de probabilidad en tres niveles.', cover: 'charts', visible: true, builtIn: true }
+      { id: 'taller-escritura', title: 'Taller de escritura guiada', area: 'Lengua', cycle: '2.º ciclo', unit: 'Expresión escrita', description: 'Entrena conectores y lenguaje figurado (dobles sentidos), y redacta 8 tipologías textuales (cuento, noticia, entrevista, receta, cartel, reseña, carta y descripción).', cover: 'writing', visible: true, builtIn: true },
+      { id: 'graficos-datos', title: 'Gráficos, tablas y probabilidad', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Estadística', description: 'Interpreta gráficos de barras, pictogramas con clave, tablas de doble entrada, gráficos de líneas y moda, y sucesos de probabilidad.', cover: 'charts', visible: true, builtIn: true }
     ];
 
     function defaultState() {
@@ -875,7 +873,6 @@ const finalHtml = `<!doctype html>
         case 'clock-measure': return \`<div class="cover cover-clock"><div class="mental-preview"><span class="mental-chip op">🕒 10:15</span><span class="mental-arrow">·</span><span class="mental-chip trick">km → m → cm</span></div><span class="cover-cap">Reloj · Duración · Escalera ×10</span></div>\`;
         case 'fractions': return \`<div class="cover cover-fractions"><div class="mental-preview"><span class="mental-chip op">3/4</span><span class="mental-arrow">=</span><span class="mental-chip trick">0,75 · 75 %</span></div><span class="cover-cap">Barras · Decimales · Porcentajes</span></div>\`;
         case 'geo-robot': return \`<div class="cover cover-geo"><div class="mental-preview"><span class="mental-chip">🤖</span><span class="mental-chip op">→ ↑</span><span class="mental-chip trick">⭐</span></div><span class="cover-cap">Robot · Simetría · Perímetros · Ángulos</span></div>\`;
-        case 'reading': return \`<div class="cover cover-lengua"><div class="mental-preview"><span class="mental-chip">📖</span><span class="mental-chip op">🔊</span><span class="mental-chip trick">💡</span></div><span class="cover-cap">Lectura Fácil · 3.º · 4.º</span></div>\`;
         case 'writing': return \`<div class="cover cover-ortho"><div class="mental-preview"><span class="mental-chip">✍️</span><span class="mental-chip op">🧩</span><span class="mental-chip trick">✓</span></div><span class="cover-cap">Conectores · Cuento · Noticia · Carta</span></div>\`;
         case 'charts': return \`<div class="cover cover-mental"><div class="mental-preview"><span class="mental-chip">📊</span><span class="mental-chip op">🍎</span><span class="mental-chip trick">🎲</span></div><span class="cover-cap">Barras · Pictogramas · Tablas · Azar</span></div>\`;
         default: return \`<div class="cover cover-custom">\${esc((app.title || 'A').charAt(0).toUpperCase())}</div>\`;

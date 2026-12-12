@@ -57,7 +57,7 @@ async function runTests() {
     const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
     const standaloneText = fs.readFileSync(path.join(ROOT, 'build-standalone.js'), 'utf8');
 
-    assert.ok(core.BUILT_IN_APPS.length >= 20, 'Expected at least 20 built-in apps');
+    assert.ok(core.BUILT_IN_APPS.length >= 19, 'Expected at least 19 built-in apps');
 
     const fullAulaApps = new Set([
       'calculo-mental',
@@ -66,7 +66,6 @@ async function runTests() {
       'reloj-medidas',
       'fracciones-decimales',
       'geometria-robot',
-      'comprension-lectora',
       'taller-escritura',
       'graficos-datos'
     ]);
@@ -637,7 +636,7 @@ async function runTests() {
       const bkpRes = await fetch(base+'/api/teacher/backup', { headers: { Cookie: cookie } });
       assert.equal(bkpRes.status, 200);
       const bkp = await bkpRes.json();
-      assert.ok(Array.isArray(bkp.students) && Array.isArray(bkp.apps) && bkp.apps.length >= 20);
+      assert.ok(Array.isArray(bkp.students) && Array.isArray(bkp.apps) && bkp.apps.length >= 19);
       assert.strictEqual(bkp.config.pinHash, undefined, 'Backup must not expose pinHash');
       assert.strictEqual(bkp.config.pinSalt, undefined, 'Backup must not expose pinSalt');
     } finally {

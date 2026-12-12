@@ -21,7 +21,7 @@ const PRECACHE_URLS = [
   '/scripts/retos.js',
   '/scripts/guia.js',
   '/assets/mercadito-cover.webp',
-  // All 20 built-in interactive apps for resilient offline classroom use
+  // All 19 built-in interactive apps for resilient offline classroom use
   '/apps/mercadito/',
   '/apps/palabras/',
   '/apps/ortografia/',
@@ -48,7 +48,6 @@ const PRECACHE_URLS = [
   '/apps/reloj-medidas/',
   '/apps/fracciones-decimales/',
   '/apps/geometria-robot/',
-  '/apps/comprension-lectora/',
   '/apps/taller-escritura/',
   '/apps/graficos-datos/'
 ];

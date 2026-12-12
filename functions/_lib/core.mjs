@@ -190,17 +190,6 @@ export const BUILT_IN_APPS = [
     position: 17
   },
   {
-    id: 'comprension-lectora',
-    title: 'Taller de comprensión lectora',
-    area: 'Lengua',
-    cycle: '2.º ciclo',
-    courses: ['3.º', '4.º'],
-    unit: 'Lectura',
-    description: 'Incluye Viajes por Aragón (Alhama y Zaragoza) y textos variados en 3 niveles (Lectura Fácil ACS, 3.º y 4.º) con audio y pistas resaltadas.',
-    coverType: 'reading',
-    position: 18
-  },
-  {
     id: 'taller-escritura',
     title: 'Taller de escritura guiada',
     area: 'Lengua',
@@ -209,7 +198,7 @@ export const BUILT_IN_APPS = [
     unit: 'Expresión escrita',
     description: 'Entrena conectores y lenguaje figurado (dobles sentidos), y redacta 8 tipologías textuales (cuento, noticia, entrevista, receta, cartel, reseña, carta y descripción).',
     coverType: 'writing',
-    position: 19
+    position: 18
   },
   {
     id: 'graficos-datos',
@@ -220,7 +209,7 @@ export const BUILT_IN_APPS = [
     unit: 'Estadística',
     description: 'Interpreta gráficos de barras, pictogramas con clave, tablas de doble entrada, gráficos de líneas y moda, y sucesos de probabilidad.',
     coverType: 'charts',
-    position: 20
+    position: 19
   }
 ];
 
