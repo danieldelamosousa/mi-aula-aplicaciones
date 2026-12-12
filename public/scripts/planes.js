@@ -125,10 +125,19 @@
       $('tablesRow').hidden=!['penaltis-tablas','taller-multiplicacion'].includes(f.app.value);
       f.tables.disabled=$('tablesRow').hidden;
     };
-    f.app.onchange=topics;
+    let suggested='';
+    function suggestTitle(){
+      const previous=records.find(r=>r.kind==='template'&&r.key===select.value)?.value;
+      const automatic=!f.title.value.trim()||f.title.value===suggested||f.title.value===previous?.title;
+      if(previous&&previous.app!==f.app.value)select.value='';
+      suggested=f.app.value==='lectura'?f.topic.value:'';
+      if(automatic)f.title.value=suggested;
+    }
+    f.app.onchange=()=>{topics();suggestTitle();};
+    f.topic.onchange=()=>{if(f.app.value==='lectura')suggestTitle();};
     select.onchange=()=>{
       const v=records.find(r=>r.kind==='template'&&r.key===select.value)?.value;
-      form.reset(); f.level.value=3; f.hints.checked=true;
+      suggested=''; form.reset(); f.level.value=3; f.hints.checked=true;
       if(v) f.app.value=v.app;
       topics();
       if(v) fill(form,{purpose:'Entrenamiento',unit:0,...v});
