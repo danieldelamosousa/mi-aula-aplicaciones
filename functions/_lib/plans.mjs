@@ -1,4 +1,5 @@
 // Shared by the Node server and Cloudflare Pages.
+import { BUILT_IN_APP_MAP } from './core.mjs';
 const num = (x, min, max, d = min) => Number.isInteger(+x) && +x >= min && +x <= max ? +x : d;
 const date = x => x && Number.isFinite(Date.parse(x)) ? new Date(x).toISOString() : '';
 export function profile(p = {}) {
@@ -13,7 +14,9 @@ export function profile(p = {}) {
 export function reading(p,app) {
   if(!p) return undefined;
   const {size,spacing,speak,calm}=p;
-  const level=['palabras','ortografia','taller-lengua-u3','expresion-oral','clases-palabras','dictados'].includes(app)?p.language:p.math;
+  const meta = BUILT_IN_APP_MAP.get(app);
+  const isLang = meta ? /lengua/i.test(meta.area) : ['palabras','ortografia','taller-lengua-u3','expresion-oral','clases-palabras','dictados','taller-escritura'].includes(app);
+  const level = isLang ? p.language : p.math;
   return {size,spacing,speak,calm,level,count:p.count,simple:p.simple,gradual:p.gradual,visual:p.visual};
 }
 export function template(p, apps) {
@@ -147,14 +150,23 @@ export async function planner({method,body,store,apps,students,issue,hours,contr
   } else throw Error('Acción desconocida.');
   return {ok:true};
 }
+const memoryPulses = new Map();
 export function localStore(db,save) {
   const rows = db.planning ||= [];
   const find = (kind,key)=>rows.find(r=>r.kind===kind && r.key===key);
   return {
     list:()=>rows.filter(r=>['template','profile','room'].includes(r.kind)),
-    many:(k,ids)=>Object.fromEntries(ids.map(id=>[id,find(k,id)?.value])),
-    get:(k,id)=>find(k,id)?.value,
+    many:(k,ids)=>Object.fromEntries(ids.map(id=>[id, k==='pulse' ? memoryPulses.get(id) : find(k,id)?.value])),
+    get:(k,id)=>k==='pulse' ? memoryPulses.get(id) : find(k,id)?.value,
     set(kind,key,value) {
+      if (kind === 'pulse') {
+        memoryPulses.set(key, value);
+        if (memoryPulses.size > 500) {
+          const oldest = memoryPulses.keys().next().value;
+          memoryPulses.delete(oldest);
+        }
+        return;
+      }
       const row=find(kind,key);
       if(row) row.value=value;
       else rows.push({kind,key,value});

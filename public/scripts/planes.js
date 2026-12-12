@@ -150,7 +150,7 @@
         level:Number(/Lengua/i.test(area)?pref?.language:pref?.math)||Number(v.level),
         minutes:Number(v.minutes)?Number(v.minutes)+Number(pref?.extra||0):0,
         size:Number(pref?.size)||100,speak:!!pref?.speak,gradual:!!pref?.gradual,
-        simple:!!pref?.simple,spacing:!!pref?.spacing,visual:!!pref?.visual};
+        simple:!!pref?.simple,spacing:!!pref?.spacing,visual:!!pref?.visual,calm:!!pref?.calm};
       sessionStorage.setItem('muestra-aula',JSON.stringify(p));
       const dialog=document.createElement('dialog');
       dialog.style.cssText='width:min(920px,94vw);height:88vh;border:0;border-radius:20px;padding:12px';

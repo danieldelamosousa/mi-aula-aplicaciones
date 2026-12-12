@@ -155,7 +155,7 @@ function loadDb() {
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   if (!fs.existsSync(DB_PATH)) {
     const initial = createInitialDb();
-    saveDb(initial);
+    saveDb(initial, true);
     return initial;
   }
   try {
@@ -180,12 +180,64 @@ function loadDb() {
   }
 }
 
-function saveDb(data) {
+let lastBackupAt = 0;
+let saveTimer = null;
+let saveDirty = false;
+let saveChain = Promise.resolve();
+
+function saveDbSync(data) {
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   const tmpPath = `${DB_PATH}.tmp`;
-  fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf8');
-  if (fs.existsSync(DB_PATH) && !process.env.AULA_DB_PATH) fs.copyFileSync(DB_PATH, DB_PATH + '.bak');
+  fs.writeFileSync(tmpPath, JSON.stringify(data), 'utf8');
+  const now = Date.now();
+  if (fs.existsSync(DB_PATH) && !process.env.AULA_DB_PATH && (now - lastBackupAt > 5 * 60 * 1000)) {
+    fs.copyFileSync(DB_PATH, DB_PATH + '.bak');
+    lastBackupAt = now;
+  }
   fs.renameSync(tmpPath, DB_PATH);
+  saveDirty = false;
+}
+
+function flushSaveDbAsync() {
+  if (!saveDirty || !db) return saveChain;
+  saveDirty = false;
+  const serialized = JSON.stringify(db);
+  saveChain = saveChain.then(async () => {
+    await fs.promises.mkdir(path.dirname(DB_PATH), { recursive: true });
+    const tmpPath = `${DB_PATH}.tmp`;
+    await fs.promises.writeFile(tmpPath, serialized, 'utf8');
+    const now = Date.now();
+    if (!process.env.AULA_DB_PATH && (now - lastBackupAt > 5 * 60 * 1000)) {
+      try {
+        await fs.promises.copyFile(DB_PATH, DB_PATH + '.bak');
+        lastBackupAt = now;
+      } catch {}
+    }
+    await fs.promises.rename(tmpPath, DB_PATH);
+  }).catch(err => {
+    console.error('Error guardando base de datos local:', err);
+  });
+  return saveChain;
+}
+
+function saveDb(data, immediate = false) {
+  if (data) db = data;
+  saveDirty = true;
+  if (immediate) {
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }
+    saveDbSync(db);
+    return;
+  }
+  if (!saveTimer) {
+    saveTimer = setTimeout(() => {
+      saveTimer = null;
+      flushSaveDbAsync();
+    }, 350);
+    if (typeof saveTimer.unref === 'function') saveTimer.unref();
+  }
 }
 
 let db = null;
@@ -241,10 +293,28 @@ function parseCookies(req) {
   return cookies;
 }
 
+function isSameOriginMutation(req, parsedUrl) {
+  const method = String(req.method || 'GET').toUpperCase();
+  if (method === 'GET' || method === 'HEAD' || method === 'OPTIONS') return true;
+  const secFetchSite = String(req.headers['sec-fetch-site'] || '').trim().toLowerCase();
+  if (secFetchSite === 'cross-site') return false;
+  const origin = String(req.headers.origin || '').trim();
+  if (origin) {
+    try {
+      const originUrl = new URL(origin);
+      const reqHost = String(req.headers.host || parsedUrl.host || '').toLowerCase();
+      if (originUrl.host.toLowerCase() !== reqHost) return false;
+    } catch {
+      return false;
+    }
+  }
+  return true;
+}
+
 function isTeacherAuthenticated(req) {
   const accessEmail = getAccessEmail(req);
   const allowed = (db.config.allowedTeacherEmail || '').trim().toLowerCase();
-  if (allowed && accessEmail && accessEmail !== allowed) return false;
+  if (allowed && accessEmail !== allowed) return false;
   if (!db.config.pinEnabled) return true;
   const cookies = parseCookies(req);
   const sid = cookies.aula_docente;
@@ -412,7 +482,8 @@ function buildSessionTasks(session) {
 }
 
 function csvEscape(val) {
-  const s = String(val ?? '');
+  let s = String(val ?? '');
+  if (/^[\s\t\r]*[=+@-]/.test(s)) s = `'${s}`;
   if (/[",\r\n;]/.test(s)) return `"${s.replace(/"/g, '""')}"`;
   return s;
 }
@@ -424,8 +495,17 @@ function serveStatic(req, res, pathname) {
   else if (targetPath === '/docente') targetPath = '/docente.html';
   else if (targetPath === '/demostracion') targetPath = '/demostracion.html';
 
-  let filePath = path.normalize(path.join(PUBLIC_DIR, decodeURIComponent(targetPath)));
-  if (!filePath.startsWith(PUBLIC_DIR)) {
+  let decoded;
+  try {
+    decoded = decodeURIComponent(targetPath);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Ruta no válida');
+    return;
+  }
+
+  let filePath = path.resolve(PUBLIC_DIR, '.' + path.posix.normalize('/' + decoded.replace(/\\/g, '/')));
+  if (filePath !== PUBLIC_DIR && !filePath.startsWith(PUBLIC_DIR + path.sep)) {
     res.writeHead(403, { 'Content-Type': 'text/plain; charset=utf-8' });
     res.end('Acceso denegado');
     return;
@@ -469,7 +549,7 @@ function serveStatic(req, res, pathname) {
     'X-Frame-Options': 'SAMEORIGIN',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': permissionsPolicy,
-    'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
+    'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
   });
   fs.createReadStream(filePath).pipe(res);
 }
@@ -479,6 +559,10 @@ const server = http.createServer(async (req, res) => {
     const parsedUrl = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
     const pathname = parsedUrl.pathname;
     const method = req.method.toUpperCase();
+
+    if (!isSameOriginMutation(req, parsedUrl)) {
+      return sendJson(res, 403, { error: 'Solicitud bloqueada por origen no permitido.' });
+    }
 
     // Short code direct redirect: /codigo/ABC-123
     if (method === 'GET' && pathname.startsWith('/codigo/')) {
@@ -856,13 +940,12 @@ const server = http.createServer(async (req, res) => {
     if (method === 'POST' && pathname === '/api/teacher/login') {
       const accessEmail = getAccessEmail(req);
       const allowedEmail = (db.config.allowedTeacherEmail || '').trim().toLowerCase();
-      if (allowedEmail && accessEmail && accessEmail !== allowedEmail) {
+      if (allowedEmail && accessEmail !== allowedEmail) {
         return sendJson(res, 403, { error: 'Tu cuenta de Cloudflare Access no está autorizada para este panel.' });
       }
       const clientHash = getClientHash(req);
       const ipKey = `login:${clientHash}`;
-      const globalKey = 'login:global';
-      const retryAfter = checkAuthLock([ipKey, globalKey]);
+      const retryAfter = checkAuthLock([ipKey]);
       if (retryAfter > 0) {
         return sendJson(res, 429, { error: formatRetryMessage(retryAfter) }, { 'Retry-After': String(retryAfter) });
       }
@@ -873,14 +956,12 @@ const server = http.createServer(async (req, res) => {
         : { ok: true, needsUpgrade: false };
       if (db.config.pinEnabled && !ok) {
         const ipRes = recordAuthFailure(ipKey, { t1: 5, l1: 300, t2: 8, l2: 900, t3: 10, l3: 1800 });
-        const glRes = recordAuthFailure(globalKey, { t1: 15, l1: 600, t2: 25, l2: 1800, t3: 40, l3: 3600 });
-        const lockSec = Math.max(ipRes.lockSec, glRes.lockSec);
-        if (lockSec > 0) {
-          return sendJson(res, 429, { error: formatRetryMessage(lockSec) }, { 'Retry-After': String(lockSec) });
+        if (ipRes.lockSec > 0) {
+          return sendJson(res, 429, { error: formatRetryMessage(ipRes.lockSec) }, { 'Retry-After': String(ipRes.lockSec) });
         }
         return sendJson(res, 401, { error: 'PIN incorrecto. Inténtalo de nuevo.' });
       }
-      clearAuthFailures([ipKey, globalKey]);
+      clearAuthFailures([ipKey]);
       if (needsUpgrade && pin) {
         db.config.pinHash = hashPin(pin, db.config.pinSalt);
         saveDb(db);
@@ -1072,10 +1153,12 @@ const server = http.createServer(async (req, res) => {
         const token = decodeURIComponent(pathname.slice('/api/teacher/sessions/'.length));
         const session = db.sessions.find(s => s.token === token);
         if (!session) return sendJson(res, 404, { error: 'Sesión no encontrada.' });
+        const tasks = buildSessionTasks(session);
         return sendJson(res, 200, {
           summary: summarizeSession(session),
           note:(await plans.localStore(db,saveDb).get('control',token))?.note||'',
-          evidence: plans.evidence(buildSessionTasks(session)), tasks: buildSessionTasks(session)
+          evidence: plans.evidence(tasks),
+          tasks
         });
       }
 
@@ -1110,6 +1193,56 @@ const server = http.createServer(async (req, res) => {
         db.students = cleaned;
         saveDb(db);
         return sendJson(res, 200, { students: db.students });
+      }
+
+      if (method === 'POST' && pathname === '/api/teacher/students/rename') {
+        const body = await readJsonBody(req);
+        const fromRaw = String(body.from || '').trim().slice(0, 60);
+        const to = String(body.to || '').trim().slice(0, 60);
+        const hasCourse = typeof body.course === 'string';
+        const nextCourse = hasCourse ? body.course.trim().slice(0, 20) : undefined;
+        if (!fromRaw || !to) {
+          return sendJson(res, 400, { error: 'Indica el nombre actual y el nuevo nombre.' });
+        }
+
+        const getName = s => (typeof s === 'string' ? s : s.name);
+        const idx = db.students.findIndex(s => getName(s) === fromRaw) >= 0
+          ? db.students.findIndex(s => getName(s) === fromRaw)
+          : db.students.findIndex(s => getName(s).toLocaleLowerCase('es') === fromRaw.toLocaleLowerCase('es'));
+        if (idx < 0) {
+          return sendJson(res, 404, { error: 'Alumno no encontrado en la lista.' });
+        }
+        const from = getName(db.students[idx]);
+        const sameIgnoreCase = from.toLocaleLowerCase('es') === to.toLocaleLowerCase('es');
+        if (!sameIgnoreCase && db.students.some((s, i) => i !== idx && getName(s).toLocaleLowerCase('es') === to.toLocaleLowerCase('es'))) {
+          return sendJson(res, 409, { error: `Ya existe un alumno llamado «${to}» en la lista.` });
+        }
+
+        const curCourse = typeof db.students[idx] === 'string' ? '' : (db.students[idx].course || '');
+        db.students[idx] = { name: to, course: hasCourse ? nextCourse : curCourse };
+
+        let updatedSessions = 0;
+        let updatedPlanning = 0;
+        if (from !== to) {
+          for (const s of db.sessions) {
+            if (Array.isArray(s.students) && s.students.includes(from)) {
+              s.students = [...new Set(s.students.map(n => (n === from ? to : n)))];
+              updatedSessions++;
+            }
+          }
+          if (Array.isArray(db.planning)) {
+            for (const row of db.planning) {
+              const r = core.renameInPlanningRow(row.kind, row.key, row.value, from, to);
+              if (!r.changed) continue;
+              row.key = r.key;
+              row.value = r.value;
+              updatedPlanning++;
+            }
+          }
+        }
+
+        saveDb(db);
+        return sendJson(res, 200, { ok: true, from, to, updated: { sessions: updatedSessions, planning: updatedPlanning } });
       }
 
       if (method === 'POST' && pathname === '/api/teacher/apps') {
@@ -1377,6 +1510,101 @@ const server = http.createServer(async (req, res) => {
         res.end(JSON.stringify(payload, null, 2));
         return;
       }
+
+      if (method === 'POST' && pathname === '/api/teacher/restore') {
+        const body = await readJsonBody(req, 15 * 1024 * 1024);
+        const mode = body.mode === 'replace' ? 'replace' : 'merge';
+        const rawBackup = body.backup && typeof body.backup === 'object' ? body.backup : body;
+        let normalized;
+        try {
+          normalized = core.normalizeBackupPayload(rawBackup);
+        } catch (err) {
+          return sendJson(res, 400, { error: err.message });
+        }
+
+        const counts = { students: 0, apps: 0, sessions: 0, events: 0, planning: 0 };
+        const sessionPlanMap = new Map(
+          normalized.planning.filter(r => r.kind === 'session').map(r => [r.key, r.value])
+        );
+
+        if (mode === 'replace') {
+          if (normalized.config.aulaName) db.config.aulaName = normalized.config.aulaName;
+          if (normalized.config.subtitle !== undefined) db.config.subtitle = normalized.config.subtitle;
+          if (normalized.config.sessionTtlHours !== undefined) db.config.sessionTtlHours = normalized.config.sessionTtlHours;
+          if (normalized.config.allowGuestStudents !== undefined) db.config.allowGuestStudents = normalized.config.allowGuestStudents;
+          db.students = [];
+          db.sessions = [];
+          db.planning = [];
+          db.apps = BUILT_IN_APPS.map(a => ({ ...a, visible: true, builtIn: true }));
+        }
+
+        const existingLower = new Set(db.students.map(s => (typeof s === 'string' ? s : s.name).toLocaleLowerCase('es')));
+        for (const st of normalized.students) {
+          const k = st.name.toLocaleLowerCase('es');
+          if (existingLower.has(k)) continue;
+          existingLower.add(k);
+          db.students.push({ name: st.name, course: st.course });
+          counts.students++;
+        }
+
+        const appById = new Map(db.apps.map(a => [a.id, a]));
+        for (const app of normalized.apps) {
+          if (app.builtIn) {
+            if (mode === 'replace' && appById.has(app.id)) {
+              appById.get(app.id).visible = app.visible;
+              counts.apps++;
+            }
+          } else if (!appById.has(app.id)) {
+            db.apps.push(app);
+            appById.set(app.id, app);
+            counts.apps++;
+          }
+        }
+
+        const existingTokens = new Set(db.sessions.map(s => s.token));
+        const existingCodes = new Set(db.sessions.map(s => s.code));
+        for (const s of normalized.sessions) {
+          if (existingTokens.has(s.token) || existingCodes.has(s.code)) continue;
+          existingTokens.add(s.token);
+          existingCodes.add(s.code);
+          const sessionObj = {
+            token: s.token,
+            code: s.code,
+            app: s.app,
+            appTitle: s.appTitle,
+            students: s.students,
+            createdAt: s.createdAt,
+            expiresAt: s.expiresAt,
+            lastActivityAt: s.lastActivityAt,
+            endedAt: s.endedAt,
+            activeMs: s.activeMs,
+            events: s.events
+          };
+          const plan = s.plan || sessionPlanMap.get(s.token);
+          if (plan) sessionObj.plan = plan;
+          db.sessions.push(sessionObj);
+          counts.sessions++;
+          counts.events += s.events.length;
+        }
+
+        db.planning ||= [];
+        const existingPlanKeys = new Set(db.planning.map(r => `${r.kind}\0${r.key}`));
+        for (const row of normalized.planning) {
+          const pk = `${row.kind}\0${row.key}`;
+          if (mode === 'merge' && existingPlanKeys.has(pk)) continue;
+          if (mode === 'replace' && existingPlanKeys.has(pk)) {
+            const idx = db.planning.findIndex(r => r.kind === row.kind && r.key === row.key);
+            if (idx >= 0) db.planning[idx] = { kind: row.kind, key: row.key, value: row.value };
+          } else {
+            db.planning.push({ kind: row.kind, key: row.key, value: row.value });
+            existingPlanKeys.add(pk);
+          }
+          counts.planning++;
+        }
+
+        saveDb(db, true);
+        return sendJson(res, 200, { ok: true, mode, restored: counts });
+      }
     }
 
     // Static files
@@ -1386,8 +1614,14 @@ const server = http.createServer(async (req, res) => {
 
     sendJson(res, 405, { error: 'Método no permitido' });
   } catch (err) {
+    if (err?.message === 'Cuerpo demasiado grande') {
+      return sendJson(res, 413, { error: 'Cuerpo de solicitud demasiado grande.' });
+    }
+    if (err?.message === 'JSON no válido') {
+      return sendJson(res, 400, { error: 'JSON no válido.' });
+    }
     console.error('Error en servidor:', err);
-    sendJson(res, 500, { error: err.message || 'Error interno del servidor' });
+    sendJson(res, 500, { error: 'Error interno del servidor.' });
   }
 });
 
@@ -1402,6 +1636,20 @@ async function startServer() {
   server.listen(PORT, HOST, () => {
     console.log(`Mi aula escuchando en http://localhost:${PORT}`);
   });
+
+  const shutdown = () => {
+    if (saveTimer) {
+      clearTimeout(saveTimer);
+      saveTimer = null;
+    }
+    if (saveDirty && db) {
+      try { saveDbSync(db); } catch {}
+    }
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 2000).unref();
+  };
+  process.on('SIGTERM', shutdown);
+  process.on('SIGINT', shutdown);
 }
 
 startServer().catch(err => {

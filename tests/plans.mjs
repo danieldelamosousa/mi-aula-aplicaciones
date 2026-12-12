@@ -4,7 +4,7 @@ import {onRequest} from '../functions/api/[[route]].js';
 import {onRequestGet} from '../functions/codigo/[code].js';
 import {BUILT_IN_APPS, aggregateDashboard} from '../functions/_lib/core.mjs';
 import {ensureDb} from '../functions/_lib/db.js';
-import {assignment, evidence} from '../functions/_lib/plans.mjs';
+import {assignment, evidence, reading} from '../functions/_lib/plans.mjs';
 globalThis.window={};
 await import('../public/scripts/retos.js');
 const {topics,make}=window.Retos;
@@ -21,7 +21,15 @@ for(const app of BUILT_IN_APPS) for(const topic of topics[app.id]){
     total++;
   }
 }
-console.log('✓',total,'retos reproducibles de las 17 áreas de práctica');
+// Verify variety on connectors and probability (no single repeated item)
+for(const [appId,topic] of [['taller-escritura','Conectores de orden'],['taller-escritura','Conectores de causa'],['graficos-datos','Sucesos de azar']]){
+  const qs=new Set(Array.from({length:10},(_,i)=>make({app:appId,topic,choices:4,level:4},i,1).q));
+  assert.ok(qs.size>=8, `Expected >=8 distinct questions for ${topic}, got ${qs.size}`);
+}
+// Verify taller-escritura uses language level, not math level
+assert.equal(reading({math:4,language:1,size:100,spacing:false,speak:false,calm:false},'taller-escritura').level,1);
+assert.equal(reading({math:4,language:1,size:100,spacing:false,speak:false,calm:false},'graficos-datos').level,4);
+console.log('✓',total,'retos reproducibles de las',BUILT_IN_APPS.length,'áreas de práctica');
 const sample={mode:'tablas',level:'2',taskMs:2000};
 const [g]=evidence([ {...sample,attempts:[{correct:true}]},
   {...sample,attempts:[{correct:false},{correct:true}]},
@@ -149,5 +157,77 @@ await clock('finish');assert.ok((await route(a)).done);
 assert.equal((await call('teacher/station-report?key=r1')).rows.length,2);
 assert.ok((await call('teacher/student-report?student=Test%20A')).progress.length);
 console.log('✓ Rotaciones, controles, avisos, notas privadas e informes de estaciones');
+
+// Security: CSRF cross-origin & Sec-Fetch-Site rejection
+const csrfRes1 = await onRequest({
+  request: new Request(url + '/api/teacher/students', {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json', origin: 'https://evil.example' },
+    body: JSON.stringify({ students: [] })
+  }),
+  env: { DB }
+});
+assert.equal(csrfRes1.status, 403);
+const csrfRes2 = await onRequest({
+  request: new Request(url + '/api/teacher/students', {
+    method: 'PUT',
+    headers: { 'content-type': 'application/json', 'sec-fetch-site': 'cross-site' },
+    body: JSON.stringify({ students: [] })
+  }),
+  env: { DB }
+});
+assert.equal(csrfRes2.status, 403);
+
+// Security: CSV formula injection protection in export.csv
+const fSess = await call('sessions', { app: 'ortografia', students: ['Test A'] }, 'POST', 201);
+await call('events', {
+  token: fSess.token,
+  events: [{ id: 'csv-f1', kind: 'attempt', taskId: 'f1', mode: 'Tildes', level: '3.º', prompt: 'P', answer: '=SUM(A1:A2)', correct: false, activeMs: 1000 }]
+}, 'POST');
+const exportedCsv = await call('teacher/export.csv');
+assert.ok(exportedCsv.includes("'=SUM(A1:A2)"), 'CSV export must neutralize leading formula characters');
+
+// Cascade student rename: students + sessions + planning (profile, mark) + student-report
+const renameRes = await call('teacher/students/rename', { from: 'Test A', to: 'Test A Renovado' }, 'POST');
+assert.equal(renameRes.ok, true);
+assert.ok(renameRes.updated.sessions >= 1);
+assert.ok(renameRes.updated.planning >= 2);
+const renamedReport = await call('teacher/student-report?student=' + encodeURIComponent('Test A Renovado'));
+assert.ok(renamedReport.overview.sessions >= 1, 'Renamed student must keep session history');
+const renamedBook = await call('teacher/book');
+assert.equal(renamedBook.records[0].value.name, 'Test A Renovado', 'Renamed student must keep book marks');
+assert.ok((await plan()).records.some(r => r.kind === 'profile' && r.key === 'Test A Renovado'), 'Renamed student must keep DUA profile');
+
+// Full JSON backup & restore (replace and merge)
+const backupJson = await call('teacher/backup');
+assert.ok(Array.isArray(backupJson.students) && Array.isArray(backupJson.sessions) && Array.isArray(backupJson.events));
+const restoreReplace = await call('teacher/restore', { mode: 'replace', backup: backupJson }, 'POST');
+assert.equal(restoreReplace.ok, true);
+assert.ok(restoreReplace.restored.students >= 2);
+assert.ok(restoreReplace.restored.sessions >= 1);
+const afterRestoreReport = await call('teacher/student-report?student=' + encodeURIComponent('Test A Renovado'));
+assert.ok(afterRestoreReport.overview.sessions >= 1);
+
+// Strict allowedTeacherEmail enforcement (missing header must be denied when configured)
+mem.exec("UPDATE config SET value='profe@cole.es' WHERE key='allowedTeacherEmail'; UPDATE config SET value='true' WHERE key='pinEnabled'");
+const noEmailRes = await onRequest({
+  request: new Request(url + '/api/teacher/login', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ pin: '1234' })
+  }),
+  env: { DB }
+});
+assert.equal(noEmailRes.status, 403, 'Configured allowedTeacherEmail must reject requests without Access email header');
+const okEmailRes = await onRequest({
+  request: new Request(url + '/api/teacher/login', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json', 'cf-access-authenticated-user-email': 'profe@cole.es' },
+    body: JSON.stringify({ pin: '1234' })
+  }),
+  env: { DB }
+});
+assert.equal(okEmailRes.status, 200);
+console.log('✓ Seguridad (CSRF, CSV, Access estricto), renombrado en cascada y restauración JSON en Pages/D1');
 mem.close();
 console.log('✓ Pages + SQLite local · perfiles, tareas, enlaces, resultados, deduplicación, exclusión y exportación');

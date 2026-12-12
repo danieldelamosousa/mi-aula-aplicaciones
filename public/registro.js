@@ -319,7 +319,12 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ token: otherToken, events: saved.queue.slice(0, 30) })
         });
-        if (!res.ok) continue;
+        if (!res.ok) {
+          if (res.status === 403 || res.status === 404 || res.status === 410) {
+            localStorage.removeItem(k);
+          }
+          continue;
+        }
         const data = await res.json();
         const ids = new Set(data.saved || []);
         const current=JSON.parse(localStorage.getItem(k)||'null');
@@ -664,7 +669,12 @@
       if (!mode) mode = m; // Keep stable identifiers when resuming an exercise.
       if(autoSpeak && app!=='guia' && prompt && 'speechSynthesis' in window) {
         const u=new SpeechSynthesisUtterance(formatForSpeech(String(prompt)));
-        u.lang='es-ES'; speechSynthesis.cancel(); speechSynthesis.speak(u);
+        u.lang='es-ES';
+        u.rate = ttsSlow ? 0.74 : 0.93;
+        const voice = pickSpanishVoice();
+        if (voice) u.voice = voice;
+        speechSynthesis.cancel();
+        speechSynthesis.speak(u);
       }
     },
     activate(m) {
@@ -737,9 +747,11 @@
 
   if(!free) setTimeout(() => { flushOtherStoredQueues(); }, 4000);
 
+  let persistTick = 0;
   setInterval(() => {
     tick();
-    if (!free && !finished) persist();
+    persistTick++;
+    if (!free && !finished && persistTick % 10 === 0) persist();
   }, 1000);
 
   setInterval(() => {
@@ -1266,11 +1278,21 @@
           if(p && app!=='guia'){
             autoSpeak=p.speak;
             adaptGame(p);
-            if(p.size>100) document.documentElement.classList.add('aula-dua-text');
-            const style=document.createElement('style');
-            style.textContent=(p.spacing?'main :is(p,label,button,h1,h2,h3,[data-aula-read]){letter-spacing:.065em!important;line-height:1.55!important}':'')+
-              (p.calm?'*{transition:none!important;animation-duration:0.01ms!important}':'');
-            document.head.append(style);
+            if(p.size>100) {
+              document.documentElement.classList.add('aula-dua-text');
+              const tb = document.getElementById('aula-text-size');
+              if (tb) tb.setAttribute('aria-pressed', 'true');
+            }
+            if(p.spacing) {
+              document.documentElement.classList.add('aula-dua-spacing');
+              const sb = document.getElementById('aula-dua-spacing');
+              if (sb) sb.setAttribute('aria-pressed', 'true');
+            }
+            if(p.calm) {
+              const style=document.createElement('style');
+              style.textContent='*{transition:none!important;animation-duration:0.01ms!important}';
+              document.head.append(style);
+            }
           }
           if (Array.isArray(info.students) && info.students.length) {
             sessionStudents = info.students;

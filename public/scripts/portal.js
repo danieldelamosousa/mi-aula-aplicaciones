@@ -559,14 +559,14 @@
       {
         key: 'mates',
         title: 'Matemáticas',
-        subtitle: 'Cálculo, operaciones en caja, problemas, medidas, fracciones y geometría',
+        subtitle: 'Cálculo, operaciones en caja, problemas, medidas, fracciones, geometría y gráficos',
         icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="13" x2="10" y2="13"/><line x1="14" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="16" y2="17"/></svg>',
         items: filtered.filter(a => areaSlug(a.area) === 'mates')
       },
       {
         key: 'lengua',
         title: 'Lengua Castellana',
-        subtitle: 'Ortografía, dictados con audio, gramática, palabras y expresión oral',
+        subtitle: 'Ortografía, dictados con audio, gramática, palabras, escritura guiada y expresión oral',
         icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
         items: filtered.filter(a => areaSlug(a.area) === 'lengua')
       },
