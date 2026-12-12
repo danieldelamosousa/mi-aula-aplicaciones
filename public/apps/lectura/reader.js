@@ -113,7 +113,7 @@
       text.replaceChildren();nav.replaceChildren();
       texts().forEach((p,i)=>{
         if(state.focus&&i!==paragraph)return;
-        if(state.reading&&state.pause&&!state.paused&&i===2)return;
+        if(state.pause&&!state.paused&&i===2)return;
         const section=node(text,'div','','section'+(highlight===i?' focus':''));
         const row=node(section,'div','','line');
         node(row,'span','Párrafo '+(i+1)+' de 3','minor');
@@ -135,7 +135,7 @@
       if(state.focus){
         const go=d=>{paragraph+=d;display();move(text);};
         button(nav,'← Anterior',()=>go(-1),'mini').disabled=paragraph===0;
-        button(nav,'Siguiente →',()=>go(1),'mini').disabled=paragraph===2||(state.reading&&state.pause&&!state.paused&&paragraph===1);
+        button(nav,'Siguiente →',()=>go(1),'mini').disabled=paragraph===2||(state.pause&&!state.paused&&paragraph===1);
       }
     }
     function start(){
@@ -148,10 +148,17 @@
         for(const [key,title] of [['pause','Pausa de detective tras el segundo párrafo'],['deepen','Reto final de interpretación']]){
           const label=node(panel,'label','','caseToggle');
           const input=node(label,'input');input.type='checkbox';input.checked=state[key];
-          input.onchange=()=>{state[key]=input.checked;};
+          input.onchange=()=>{
+            state[key]=input.checked;
+            if(state.pause)paragraph=Math.min(paragraph,1);
+            display();
+          };
           label.append(' '+title);
         }
-      }else if(state.pause||state.deepen)node(panel,'p','Incluye '+(Number(state.pause)+Number(state.deepen))+' retos de detective.');
+      }else{
+        if(state.pause)node(panel,'p','Lee hasta el segundo párrafo. Resuelve la pausa para descubrir el final.');
+        if(state.deepen)node(panel,'p','Al terminar podrás resolver un reto de interpretación.');
+      }
       button(panel,'Empezar las preguntas →',()=>{state.reading=true;save();exercise();},'major');
     }
     function exercise(){
@@ -186,6 +193,16 @@
       const open=i>=total,j=i-total;
       const title=open?book.write[j][0]:book.questions[i].q;
       const stage=labels[open?5+j:i];
+      if(pref.visual&&!open){
+        const map=node(panel,'div','','caseMap');
+        map.setAttribute('aria-label','Dónde buscar');
+        for(let part=0;part<3;part++){
+          const tag=node(map,'span','¶ '+(part+1));
+          if(part===book.questions[i].at&&(!plan||plan.hints)){
+            tag.classList.add('mapActive');tag.textContent+=' · Busca aquí';
+          }
+        }
+      }
       const progress=node(panel,'progress');progress.max=n;progress.value=i+1;
       progress.setAttribute('aria-label','Actividad '+(i+1)+' de '+n);
       node(panel,'span',(i+1)+' de '+n+' · '+stage,'kicker');
@@ -193,6 +210,8 @@
       const task=mode+' · '+stage;
       const resume=plan?{id:'lectura-'+state.seed+'-'+i,assisted:!!state.step}:null;
       Aula.begin(task,book.title+' · '+title,level(),resume);Aula.activate(task);
+      if(pref.visual&&!open&&(!plan||plan.hints)&&!state.step){Aula.hint(task);state.step=1;save();}
+      plan?.readAloud?.(title);
       function advance(solved){
         if(!open&&solved){
           state.solved++;
@@ -229,7 +248,7 @@
           highlight=paragraph=q.at;display();
           msg.textContent='Párrafo '+(paragraph+1)+' · '+q.hint;
           clue.textContent='Otra pista';
-          if(state.step>=2)msg.textContent+=' Fíjate en las palabras marcadas.';
+          if(state.step>=2&&text.querySelector('mark'))msg.textContent+=' Fíjate en las palabras marcadas.';
           if(state.step>=3){
             const left=[...answers.children].filter(b=>!b.disabled&&!b.hidden);
             if(left.length>2)left.find(b=>b.textContent!==q.answer).hidden=true;
@@ -243,7 +262,7 @@
         function complete(ok){
           for(const b of answers.children)b.disabled=true;
           clue.hidden=solution.hidden=true;next.hidden=false;
-          msg.textContent=ok?'✓ ¡Bien! '+q.answer:'Solución · '+q.answer;
+          msg.textContent=ok?'✓ ¡Bien! '+q.answer:'Solución · '+q.answer+'. Revisa el párrafo '+(q.at+1)+'. '+q.hint;
           msg.classList.toggle('ok',ok);
           advance(ok);next.focus();
         }

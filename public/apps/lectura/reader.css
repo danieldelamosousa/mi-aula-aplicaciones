@@ -148,3 +148,7 @@ html.aula-dark .reader button.major{background:#6845a4}
  .reader .caseSheets .item p{white-space:pre-wrap}
 }
 
+.reader .caseMap,.reader .caseVisual{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.reader .caseMap span{padding:6px 12px;border-radius:12px;background:#eeeaf6;font-size:.88em}
+.reader .caseMap .mapActive{background:#ffedab;font-weight:800}
+.reader .caseVisual svg{width:64px}

@@ -81,6 +81,7 @@ window.Missions.print=(root,node,button)=>{
   group.onchange=()=>{
     mixed.hidden=group.value!=='8';round.disabled=group.value==='0';
     count.options[2].disabled=round.disabled;
+    if(!mixed.hidden)count.value='2';
     if(round.disabled&&count.value==='2')count.value='1';
   };
   group.onchange();
@@ -90,10 +91,13 @@ window.Missions.print=(root,node,button)=>{
     const chosen=group.value==='8'?groups.filter((_,i)=>checks[i].checked):[groups[Number(group.value)-1]];
     if(!chosen.length){status.textContent='Marca al menos un taller.';return;}
     const size=[3,5,10][Number(count.value)];
+    if(chosen.length>size){
+      status.textContent='Has elegido '+chosen.length+' talleres. Aumenta el número de retos o selecciona menos talleres.';return;
+    }
     const items=Array.from({length:size},(_,i)=>group.value==='0'?day.items[i]:
       chosen[i%chosen.length].items[(5*Number(round.value)+Math.floor(i/chosen.length))%30]);
     const pages=node(root,'div','','sheets caseSheets'+(big.checked?' largePrint':''));
-    const title=group.selectedOptions[0].text+(group.value==='0'?' · '+day.key.split('-').reverse().join('/'):'');
+    const title=group.value==='0'?'Reto del día · '+day.key.split('-').reverse().join('/'):group.value==='8'?'Detectives de palabras':group.selectedOptions[0].text+' · Ronda '+(Number(round.value)+1);
     const sheet=node(pages,'section');
     node(sheet,'h2',title);
     node(sheet,'p','Nombre ___________________________________   Fecha ______________');

@@ -760,6 +760,8 @@
       section.className='report-section';
       const map={
         'Justificar con pistas':'Busco pistas',
+        'Localizar información':'Entiendo la pregunta',
+        'Relacionar información':'Desmonto oraciones',
         'Vocabulario en contexto':'Entre líneas',
         'Interpretación global':'Busco pistas'
       };

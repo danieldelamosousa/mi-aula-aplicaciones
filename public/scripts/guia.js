@@ -137,7 +137,8 @@ window.startGuide=(p,token,ended)=>{
     timer=setInterval(clock,1000);
     if(p.app==='lectura'){
       main.classList.add('reader');
-      window.Club.read(main,{plan:p,state,save,finish,recorded:!!token});
+      if(state.done)return finish();
+      window.Club.read(main,{plan:{...p,readAloud:p.speak?speak:null},state,save,finish,recorded:!!token});
       clock();
     }else draw();
   };

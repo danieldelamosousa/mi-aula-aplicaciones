@@ -103,9 +103,15 @@
           const panel=layout();
           node(panel,'span','Reto '+(index+1)+' de '+count+(proof?' · Busca las pruebas':''),'kicker');
           const line=node(panel,'progress');line.max=count;line.value=index+1;line.setAttribute('aria-label','Reto '+(index+1)+' de '+count);
+          if(pref.visual){
+            const aid=node(panel,'div','','caseVisual');
+            aid.insertAdjacentHTML('beforeend',picture(skill));
+            node(aid,'b',proof?'Busca dos pistas distintas':groups[skill].name);
+          }
           const story=node(panel,'p',item.text,'scene');story.dataset.aulaRead='1';
           const q=proof?'Toca una palabra clave de cada una de las dos pistas que justifican «'+item.answers[0]+'».':item.q;
           const h=node(panel,'h2',q);h.dataset.aulaRead='2';h.tabIndex=-1;h.focus({preventScroll:true});
+          plan?.readAloud?.(item.text+' '+q);
           const area=node(panel,'div','','caseWork');
           const msg=node(panel,'p','','caseMsg');msg.setAttribute('role','status');
           const tools=node(panel,'div','','line');
@@ -223,7 +229,7 @@
       if(index>=count)finish();else challenge();
     }
     function board(area,item,msg,check,locked){
-      node(area,'p','Arrastra cada ficha o tócala y luego elige una casilla. Toca una ficha colocada para devolverla.');
+      node(area,'p',pref.simple?'Toca una ficha. Toca su lugar.':'Arrastra cada ficha o tócala y luego elige una casilla. Toca una ficha colocada para devolverla.');
       const tray=node(area,'div','','tray'),targets=node(area,'div','','targets');
       const values=item.answers.map(()=>null);
       let active=null,drag=null;

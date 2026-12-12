@@ -476,7 +476,7 @@ function getIsoWeekKey(isoStr) {
 // nunca genera un segundo ejercicio en el perfil.
 export function readingProfile(events=[]){
   const tasks=new Map(), skills=new Map();
-  const names={Localiza:'Entiendo la pregunta',Deduce:'Busco pistas',Relaciona:'Desmonto oraciones',
+  const names={Localiza:'Localizar información',Deduce:'Busco pistas',Relaciona:'Relacionar información',
     'Palabras en contexto':'Vocabulario en contexto',Interpreta:'Interpretación global'};
   for(const e of events){
     if(!['attempt','hint','reveal'].includes(e.kind)||!e.id)continue;
