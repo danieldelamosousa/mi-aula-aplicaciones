@@ -94,8 +94,8 @@ export async function book(db,save,body){
     await store.set(body.kind,body.key,value);
     return {value};
   }
-  const bank=await store.many('curriculum',Array.from({length:7},(_,i)=>'2627-'+i));
-  const catalog=bank['2627-0']&&bank['2627-1']?{M:bank['2627-0'],L:bank['2627-1'],rubrics:[2,3,4,5,6].flatMap(i=>bank['2627-'+i]||[])}:null;
+  const bank=await store.many('curriculum',['pcc-2627-v1',...Array.from({length:7},(_,i)=>'2627-'+i)]);
+  const catalog=bank['2627-0']&&bank['2627-1']?{pcc:bank['pcc-2627-v1'],M:bank['2627-0'],L:bank['2627-1'],rubrics:[2,3,4,5,6].flatMap(i=>bank['2627-'+i]||[])}:null;
   const entries=await list();
   const linked=entries.filter(r=>r.kind==='mark'&&r.value.source&&!r.value.archived);
   const codes=[...new Set(linked.map(r=>r.value.source))];

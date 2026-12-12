@@ -6,6 +6,15 @@ import {BUILT_IN_APPS, aggregateDashboard} from '../functions/_lib/core.mjs';
 import {ensureDb} from '../functions/_lib/db.js';
 import {assignment, evidence, reading} from '../functions/_lib/plans.mjs';
 globalThis.window={};
+await import('../public/scripts/book.js');
+const fakePcc={groups:{1:15,2:85},items:{'1.1':{weight:7.5},'1.2':{weight:7.5},'2.1':{weight:85}}};
+const first={include:true,weight:1,codes:['1.1','1.2'],score:5,points:{'1.1':0,'1.2':10}};
+const second={include:true,weight:3,codes:['1.1'],score:8};
+const pending=window.pccResult(fakePcc,[first,second,{...first,include:false},{...second,score:1,purpose:'Refuerzo'}]);
+assert.deepEqual([pending.coverage,pending.values['1.1'],pending.groups[1].mean,pending.partial,pending.official],[15,6,8,8,null]);
+assert.equal(window.pccResult(fakePcc,[first,second,{...second,codes:['2.1'],score:4}]).official,4.6);
+assert.equal(window.pccResult(fakePcc,[]).partial,null);
+console.log('✓ PCC · pesos por criterio, rúbrica, ceros, cobertura y exclusión de práctica');
 await import('../public/scripts/retos.js');
 const {topics,make}=window.Retos;
 let total=0;
@@ -219,7 +228,10 @@ const currRes = await call('teacher/book', { kind: 'curriculum', key: 'import', 
 assert.equal(currRes.ok, true);
 assert.equal(currRes.imported.criteriaM, 1);
 assert.equal(currRes.imported.rubrics, 1);
+mem.prepare("INSERT INTO planning(kind,ref,payload) VALUES('curriculum','pcc-2627-v1',?)").run(JSON.stringify({M:fakePcc}));
 const bookWithCurr = await call('teacher/book');
+assert.deepEqual(bookWithCurr.catalog.pcc.M,fakePcc);
+assert.ok(!(await plan()).records.some(r=>r.key==='pcc-2627-v1'));
 assert.ok(bookWithCurr.catalog && bookWithCurr.catalog.M.criteria['1.1'] && bookWithCurr.catalog.rubrics.length === 1);
 
 // Strict allowedTeacherEmail enforcement (missing header must be denied when configured)
