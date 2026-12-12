@@ -2,6 +2,7 @@
   const apps=[
   {"id": "lectura","title":"El club de lectura","area":"Lengua","builtIn":true},
   {"id": "pizarra-aula","title":"Pizarra de aula y estaciones","area":"Aula y PDI","builtIn":true},
+  {"id": "logica-balanzas","title":"Club de lógica y balanzas","area":"Matemáticas","builtIn":true},
   {
     "id": "mercadito",
     "title": "El mercadito",
@@ -21,12 +22,6 @@
     "builtIn": true
   },
   {
-    "id": "taller-lengua-u3",
-    "title": "Taller de Lengua U3",
-    "area": "Lengua",
-    "builtIn": true
-  },
-  {
     "id": "calculadora",
     "title": "Calculadora bloqueada",
     "area": "Matemáticas",
@@ -35,12 +30,6 @@
   {
     "id": "numero-protagonista",
     "title": "El número protagonista",
-    "area": "Matemáticas",
-    "builtIn": true
-  },
-  {
-    "id": "taller-multiplicacion",
-    "title": "Taller de multiplicación U3",
     "area": "Matemáticas",
     "builtIn": true
   },

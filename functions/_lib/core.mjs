@@ -19,8 +19,8 @@ export const BUILT_IN_APPS = [
     area: 'Lengua',
     cycle: '2.º ciclo',
     courses: ['3.º', '4.º'],
-    unit: 'U2',
-    description: 'Subraya prefijos y sufijos, forma palabras derivadas y practica Léxico Anaya (gentilicios, compuestas, palabra intrusa, superlativos y rimas).',
+    unit: 'Léxico y vocabulario',
+    description: 'Subraya prefijos y sufijos, forma palabras derivadas y practica polisémicas, sinónimos, aumentativos, diminutivos, compuestas, gentilicios, palabra intrusa, superlativos y rimas.',
     coverType: 'words',
     position: 2
   },
@@ -30,21 +30,10 @@ export const BUILT_IN_APPS = [
     area: 'Lengua',
     cycle: '2.º ciclo',
     courses: ['3.º', '4.º'],
-    unit: 'U2',
-    description: 'Ruta de acentuación DUA en 6 fases (sílabas, tónica, reglas, diptongos/hiatos y diacríticas) más talleres de tildes, mayúsculas, puntos, letras (b/v, g/j, h, r/rr, ll/y, -d/-z), signos y fichas imprimibles.',
+    unit: 'Ortografía',
+    description: 'Ruta de acentuación DUA en 6 fases (sílabas, tónica, reglas, diptongos/hiatos y diacríticas) más talleres de tildes, mayúsculas, puntos, letras (b/v, g/j, h, r/rr, ll/y, -d/-z), signos (comas y dos puntos en listas) y fichas imprimibles.',
     coverType: 'ortho',
     position: 3
-  },
-  {
-    id: 'taller-lengua-u3',
-    title: 'Taller de Lengua U3',
-    area: 'Lengua',
-    cycle: '3.º y 4.º',
-    courses: ['3.º', '4.º'],
-    unit: 'U3',
-    description: 'En 3.º, practica palabras polisémicas, aumentativos, diminutivos, palabras compuestas y listas. En 4.º, repasa sinónimos, adjetivos, descripciones de animales, diptongos e hiatos.',
-    coverType: 'lengua-u3',
-    position: 4
   },
   {
     id: 'calculadora',
@@ -55,7 +44,7 @@ export const BUILT_IN_APPS = [
     unit: 'Cálculo mental',
     description: 'Alcanza el número objetivo con sumas, restas y multiplicaciones sin usar las teclas bloqueadas. Retos aleatorios de 2 y 3 cifras.',
     coverType: 'calc',
-    position: 5
+    position: 4
   },
   {
     id: 'numero-protagonista',
@@ -66,18 +55,7 @@ export const BUILT_IN_APPS = [
     unit: 'Numeración',
     description: 'Explora un número de 3, 4 o 6 cifras (valor posicional, descomposición, redondeo y Número sol) y practica Números romanos (I–M) de 3.º y 4.º.',
     coverType: 'number',
-    position: 6
-  },
-  {
-    id: 'taller-multiplicacion',
-    title: 'Taller de multiplicación U3',
-    area: 'Matemáticas',
-    cycle: '3.º y 4.º',
-    courses: ['3.º', '4.º'],
-    unit: 'U3',
-    description: 'Elige tu curso y practica grupos iguales, tablas y problemas, con un teclado numérico para responder.',
-    coverType: 'multiply',
-    position: 7
+    position: 5
   },
   {
     id: 'penaltis-tablas',
@@ -88,7 +66,7 @@ export const BUILT_IN_APPS = [
     unit: 'Tablas',
     description: 'Practica las tablas del 1 al 10 chutando el resultado correcto o forma sumas repetidas con pelotas y aros.',
     coverType: 'penalty',
-    position: 8
+    position: 6
   },
   {
     id: 'taller-problemas',
@@ -221,7 +199,18 @@ export const BUILT_IN_APPS = [
     unit: 'PDI y estaciones',
     description: 'Temporizador visual silencioso, semáforo de voz, rotaciones de estaciones multinivel, generador justo de parejas y tríos con roles y pizarra por turnos sin tablets.',
     coverType: 'pdi-board',
-    position: 21
+    position: 19
+  },
+  {
+    id: 'logica-balanzas',
+    title: 'Club de lógica y balanzas',
+    area: 'Matemáticas',
+    cycle: '2.º ciclo',
+    courses: ['3.º', '4.º'],
+    unit: 'Lógica y patrones',
+    description: 'Descubre valores en balanzas visuales equilibradas, ordena vitrinas con pistas de solución única y averigua la regla secreta de patrones y máquinas matemáticas.',
+    coverType: 'logic-scales',
+    position: 20
   }
 ];
 

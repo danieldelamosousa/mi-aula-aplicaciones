@@ -473,6 +473,26 @@ async function runTests() {
         assert.strictEqual(deck.length, 18, `Bad deck length for clases-palabras/${tab}/${lvl}`);
       }
     }
+
+    const logicGen = loadGenerator('logica-balanzas', '({ generateLogicChallenge, countSolutions });');
+    for (const tab of ['scales', 'vitrinas', 'patterns']) {
+      for (const lvl of ['inicial', '3', '4']) {
+        for (let i = 0; i < 30; i++) {
+          const ch = logicGen.generateLogicChallenge(tab, lvl);
+          if (tab === 'vitrinas') {
+            assert.strictEqual(
+              logicGen.countSolutions(ch.solution, ch.clues),
+              1,
+              `Vitrinas challenge for ${lvl} must have exactly 1 unique solution`
+            );
+          } else {
+            assert.ok(Number.isInteger(ch.answer) && ch.answer > 0, `Invalid answer for logica-balanzas/${tab}/${lvl}`);
+            assert.ok(ch.options.includes(ch.answer), `Missing answer in options for logica-balanzas/${tab}/${lvl}`);
+            assert.strictEqual(new Set(ch.options).size, ch.options.length, `Duplicate options in logica-balanzas/${tab}/${lvl}`);
+          }
+        }
+      }
+    }
   }));
 
   // 5. Unit tests for core.mjs analytics, pagination & student report

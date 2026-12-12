@@ -203,6 +203,14 @@
           rect(64,86,44,22,7,'#f1eaff',purple)+rect(116,86,44,22,7,'#e6effe',blue)+rect(168,86,48,22,7,'#fdf3d7',gold)+
           path('M112 126l-10 18M168 126l10 18M92 144h96')+spark(236,30);
         break;
+      case 'logic-scales':
+        bg='#ddeafc';
+        art=rect(96,126,88,12,6,ink)+path('M140 82L122 126H158Z',blue)+
+          path('M58 84H222')+dot(140,84,8,gold)+
+          rect(48,73,66,9,4,teal)+rect(166,73,66,9,4,teal)+
+          dot(68,54,14,gold)+rect(86,40,26,26,6,purple)+
+          rect(178,40,42,28,7,ink)+label(199,60,'14',18,'white')+spark(228,34);
+        break;
       default: return '';
     }
     return `<div class="card-cover illustrated" style="background:${bg}" aria-hidden="true">
@@ -415,7 +423,8 @@
     'expresion-oral': 'Ordena tus ideas y cuéntalas en voz alta.',
     dictados: 'Escucha, escribe y revisa.',
     'taller-escritura': 'Conecta ideas y ordena tus textos.',
-    'pizarra-aula': 'Temporizador, semáforo, equipos y retos en gran grupo.'
+    'pizarra-aula': 'Temporizador, semáforo, equipos y retos en gran grupo.',
+    'logica-balanzas': 'Equilibra balanzas, ordena pistas y descubre reglas.'
   };
 
   function buildCard(app) {

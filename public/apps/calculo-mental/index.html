@@ -1604,8 +1604,45 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       }
 
       if (strategyKey === 'potencias10') {
-        const mult100 = Math.random() < 0.45;
-        if (mult100) {
+        const pickMode = pick(['mul10', 'mul100', 'asoc10', 'decenas']);
+        if (pickMode === 'asoc10') {
+          const n = randInt(3, 9);
+          const ans = n * 10;
+          return {
+            instruction: 'Agrupa para formar 10 (propiedad asociativa)',
+            expr: `2 × ${n} × 5 = ?`,
+            speechText: `Calcula 2 por ${n} por 5 agrupando 2 por 5`,
+            answer: ans,
+            distractors: [ans + 10, Math.max(0, ans - 10), 2 * n + 5, (n + 2) * 5],
+            hintSteps: [
+              `Agrupa primero 2 × 5 = 10`,
+              `Ahora multiplica ${n} × 10`,
+              `2 × ${n} × 5 = ?`
+            ],
+            solutionText: `(2 × 5) × ${n} = 10 × ${n} = ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
+        if (pickMode === 'decenas') {
+          const a = randInt(2, 9);
+          const d = pick([2, 3, 4, 5]);
+          const ans = a * d * 10;
+          return {
+            instruction: 'Multiplica por decenas exactas',
+            expr: `${a} × ${d * 10} = ?`,
+            speechText: `Calcula ${a} por ${d * 10}`,
+            answer: ans,
+            distractors: [a * d, ans + 10, Math.max(0, ans - 10), ans + 100],
+            hintSteps: [
+              `Multiplica primero ${a} × ${d} = ${a * d}`,
+              `Después añade un cero al final (× 10)`,
+              `${a} × ${d * 10} = ?`
+            ],
+            solutionText: `${a} × ${d} = ${a * d}, y por 10 da ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
+        if (pickMode === 'mul100') {
           const a = randInt(2, 10);
           const ans = a * 100;
           return {
@@ -1923,7 +1960,25 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       }
 
       if (strategyKey === 'potencias10') {
-        const variant = pick(['mul10', 'mul100', 'mul1000', 'div10', 'div100']);
+        const variant = pick(['mul10', 'mul100', 'mul1000', 'div10', 'div100', 'asoc100']);
+        if (variant === 'asoc100') {
+          const n = randInt(2, 9);
+          const ans = n * 100;
+          return {
+            instruction: 'Agrupa para formar 100 (propiedad asociativa)',
+            expr: `4 × ${n} × 25 = ?`,
+            speechText: `Calcula 4 por ${n} por 25 agrupando 4 por 25`,
+            answer: ans,
+            distractors: [ans + 100, Math.max(0, ans - 100), n * 10, 4 * n + 25],
+            hintSteps: [
+              `Agrupa primero 4 × 25 = 100`,
+              `Ahora multiplica ${n} × 100`,
+              `4 × ${n} × 25 = ?`
+            ],
+            solutionText: `(4 × 25) × ${n} = 100 × ${n} = ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
         if (variant === 'mul10') {
           const a = randInt(105, 890);
           const ans = a * 10;

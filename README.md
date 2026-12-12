@@ -21,25 +21,24 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   - Control de visibilidad de aplicaciones y alta de recursos externos.
   - Exportación a CSV (compatible con Excel/LibreOffice) e impresión limpia.
 - `public/registro.js` — Puente `window.Aula` compatible con todas las aplicaciones integradas, con barra superior de estado, cronómetro activo, contador de aciertos, pantalla completa y cola offline.
-- `public/apps/` — Las 21 aplicaciones interactivas integradas, limpias de scripts externos:
+- `public/apps/` — Las 20 aplicaciones interactivas integradas, organizadas por bloques de contenido y limpias de scripts externos:
   1. `mercadito` — El mercadito
-  2. `palabras` — Taller de palabras
-  3. `ortografia` — Taller de ortografía (tildes, mayúsculas, puntos, letras dudosas y signos)
-  4. `taller-lengua-u3` — Taller de Lengua U3
-  5. `calculadora` — Calculadora bloqueada
-  6. `numero-protagonista` — El número protagonista
-  7. `taller-multiplicacion` — Taller de multiplicación U3
-  8. `penaltis-tablas` — Penaltis de las tablas
-  9. `taller-problemas` — Taller de problemas paso a paso (con filtro «Datos que sobran»)
-  10. `clases-palabras` — Clases de palabras, verbos y oraciones (con taller unificado de conjugación, tiempos verbales y modalidad)
-  11. `expresion-oral` — Taller de Expresión Oral
-  12. `calculo-mental` — Cálculo mental exprés
-  13. `operaciones-caja` — Operaciones y división en caja
-  14. `dictados` — Taller de dictados con audio
-  15. `reloj-medidas` — Taller de reloj y medidas
-  16. `fracciones-decimales` — Fracciones, decimales y porcentajes
-  17. `geometria-robot` — Geometría y el robot de las flechas
-  18. `taller-escritura` — Taller de escritura guiada (conectores, lenguaje figurado y 8 tipologías)
-  19. `graficos-datos` — Gráficos, tablas y probabilidad (barras, pictogramas, tablas, líneas/moda y azar)
-  20. `lectura` — El club de lectura (8 lecturas, talleres de detectives, perfil lector y fichas)
-  21. `pizarra-aula` — Pizarra de aula y estaciones (temporizador visual, semáforo de voz, equipos cooperativos y pizarra por turnos PDI)
+  2. `palabras` — Taller de palabras (prefijos, sufijos, polisémicas, sinónimos, aumentativos, diminutivos, compuestas y gentilicios)
+  3. `ortografia` — Taller de ortografía (Ruta DUA, tildes, mayúsculas, puntos, letras dudosas y signos en listas)
+  4. `calculadora` — Calculadora bloqueada
+  5. `numero-protagonista` — El número protagonista
+  6. `penaltis-tablas` — Penaltis de las tablas
+  7. `taller-problemas` — Taller de problemas paso a paso (con filtro «Datos que sobran»)
+  8. `clases-palabras` — Clases de palabras, verbos y oraciones (con taller unificado de conjugación, tiempos verbales y modalidad)
+  9. `expresion-oral` — Taller de Expresión Oral
+  10. `calculo-mental` — Cálculo mental exprés (con ×10/×100/×1.000 y propiedades asociativa y conmutativa)
+  11. `operaciones-caja` — Operaciones y división en caja
+  12. `dictados` — Taller de dictados con audio
+  13. `reloj-medidas` — Taller de reloj y medidas
+  14. `fracciones-decimales` — Fracciones, decimales y porcentajes
+  15. `geometria-robot` — Geometría y el robot de las flechas
+  16. `taller-escritura` — Taller de escritura guiada (conectores, lenguaje figurado y 8 tipologías)
+  17. `graficos-datos` — Gráficos, tablas y probabilidad (barras, pictogramas, tablas, líneas/moda y azar)
+  18. `lectura` — El club de lectura (8 lecturas, talleres de detectives, perfil lector y fichas)
+  19. `pizarra-aula` — Pizarra de aula y estaciones (temporizador visual, semáforo de voz, equipos cooperativos y pizarra por turnos PDI)
+  20. `logica-balanzas` — Club de lógica y balanzas (balanzas visuales, vitrinas con solución única y patrones/máquinas de reglas)

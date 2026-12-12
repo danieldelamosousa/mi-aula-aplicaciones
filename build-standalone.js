@@ -32,7 +32,8 @@ const APP_IDS = [
   'taller-escritura',
   'lectura',
   'graficos-datos',
-  'pizarra-aula'
+  'pizarra-aula',
+  'logica-balanzas'
 ];
 
 const INLINE_BRIDGE = `<script>(function(){'use strict';
@@ -760,15 +761,13 @@ const finalHtml = `<!doctype html>
     const STORE_KEY = 'mi-aula-full-v3';
     const DEFAULT_APPS = [
       { id: 'mercadito', title: 'El mercadito', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Dinero y cálculo', description: 'Compra, paga y devuelve el cambio con monedas y billetes. Elige el nivel y practica a tu ritmo.', cover: 'market', visible: true, builtIn: true },
-      { id: 'palabras', title: 'Taller de palabras', area: 'Lengua', cycle: '2.º ciclo', unit: 'U2', description: 'Subraya prefijos y sufijos y forma palabras derivadas a partir de una raíz. Contenidos de 3.º y 4.º.', cover: 'words', visible: true, builtIn: true },
-      { id: 'ortografia', title: 'Taller de ortografía', area: 'Lengua', cycle: '2.º ciclo', unit: 'U2', description: 'Practica las tildes y clasifica palabras. Corrige mayúsculas y coloca los tipos de punto en textos con párrafos.', cover: 'ortho', visible: true, builtIn: true },
-      { id: 'taller-lengua-u3', title: 'Taller de Lengua U3', area: 'Lengua', cycle: '3.º y 4.º', unit: 'U3', description: 'En 3.º, practica palabras polisémicas, aumentativos, diminutivos, compuestas y listas. En 4.º, sinónimos, adjetivos, descripciones de animales, diptongos e hiatos.', cover: 'u3', visible: true, builtIn: true },
+      { id: 'palabras', title: 'Taller de palabras', area: 'Lengua', cycle: '2.º ciclo', unit: 'Léxico y vocabulario', description: 'Subraya prefijos y sufijos, forma palabras derivadas y practica polisémicas, sinónimos, aumentativos, diminutivos, compuestas y gentilicios.', cover: 'words', visible: true, builtIn: true },
+      { id: 'ortografia', title: 'Taller de ortografía', area: 'Lengua', cycle: '2.º ciclo', unit: 'Ortografía', description: 'Ruta de acentuación DUA, tildes, mayúsculas, puntos, letras dudosas y signos (comas y dos puntos en listas).', cover: 'ortho', visible: true, builtIn: true },
       { id: 'calculadora', title: 'Calculadora bloqueada', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Cálculo mental', description: 'Alcanza el número objetivo con sumas, restas y multiplicaciones sin usar las teclas bloqueadas. Retos aleatorios de 2 y 3 cifras.', cover: 'calc', visible: true, builtIn: true },
       { id: 'numero-protagonista', title: 'El número protagonista', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Numeración', description: 'Explora un número de 3, 4 o 6 cifras. Practica el valor posicional, la descomposición, el redondeo y el Número sol.', cover: 'number', visible: true, builtIn: true },
-      { id: 'taller-multiplicacion', title: 'Taller de multiplicación U3', area: 'Matemáticas', cycle: '3.º y 4.º', unit: 'U3', description: 'Elige tu curso y practica grupos iguales, tablas y problemas, con un teclado numérico para responder.', cover: 'multiply', visible: true, builtIn: true },
       { id: 'penaltis-tablas', title: 'Penaltis de las tablas', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Tablas', description: 'Practica las tablas del 1 al 10 chutando el resultado correcto o forma sumas repetidas con pelotas y aros.', cover: 'penalty', visible: true, builtIn: true },
       { id: 'taller-problemas', title: 'Taller de problemas paso a paso', area: 'Matemáticas', cycle: '3.º y 4.º', unit: 'Problemas', description: 'Lee despacio, selecciona los datos clave, elige el esquema visual y resuelve problemas de nivel inicial, 3.º y 4.º paso a paso.', cover: 'problems', visible: true, builtIn: true },
-      { id: 'clases-palabras', title: 'Clases de palabras y oraciones', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Gramática', description: 'Identifica sustantivos, adjetivos, verbos, determinantes y pronombres con código de color DUA, practica concordancia y construye oraciones.', cover: 'grammar', visible: true, builtIn: true },
+      { id: 'clases-palabras', title: 'Clases de palabras, verbos y oraciones', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Gramática', description: 'Identifica clases de palabras con código de color DUA, practica concordancia, conjugación verbal, tiempos y oraciones.', cover: 'grammar', visible: true, builtIn: true },
       { id: 'expresion-oral', title: 'Taller de Expresión Oral', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Expresión oral', description: 'Seis estaciones ilustradas: describe escenas y objetos, palabras prohibidas, dados de historias, ¿qué tengo en la cabeza?, role-play con termómetro, debates y recital.', cover: 'oral', visible: true, builtIn: true },
       { id: 'calculo-mental', title: 'Cálculo mental exprés', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Cálculo mental', description: 'Entrena estrategias de cálculo mental en tres niveles con trucos visuales paso a paso, teclado táctil u opciones y repaso de fallos.', cover: 'mental', visible: true, builtIn: true },
       { id: 'operaciones-caja', title: 'Operaciones y división en caja', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Operaciones', description: 'Sumas y restas con préstamo en columna, multiplicación por 1 y 2 cifras, división española en caja con resto y pruebas de la operación.', cover: 'ops-box', visible: true, builtIn: true },
@@ -779,7 +778,8 @@ const finalHtml = `<!doctype html>
       { id: 'taller-escritura', title: 'Taller de escritura guiada', area: 'Lengua', cycle: '2.º ciclo', unit: 'Expresión escrita', description: 'Entrena conectores y lenguaje figurado (dobles sentidos), y redacta 8 tipologías textuales (cuento, noticia, entrevista, receta, cartel, reseña, carta y descripción).', cover: 'writing', visible: true, builtIn: true },
       { id: 'lectura', title: 'El club de lectura', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Comprensión lectora', description: 'Lee por párrafos, busca pistas, resume y defiende tus ideas en ocho lecturas.', coverType: 'reading', position: 20 },
       { id: 'graficos-datos', title: 'Gráficos, tablas y probabilidad', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Estadística', description: 'Interpreta gráficos de barras, pictogramas con clave, tablas de doble entrada, gráficos de líneas y moda, y sucesos de probabilidad.', cover: 'charts', visible: true, builtIn: true },
-      { id: 'pizarra-aula', title: 'Pizarra de aula y estaciones', area: 'Aula y PDI', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'PDI y estaciones', description: 'Temporizador visual silencioso, semáforo de voz, rotaciones de estaciones multinivel, generador justo de parejas y tríos con roles y pizarra por turnos sin tablets.', cover: 'pdi-board', coverType: 'pdi-board', visible: true, builtIn: true }
+      { id: 'pizarra-aula', title: 'Pizarra de aula y estaciones', area: 'Aula y PDI', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'PDI y estaciones', description: 'Temporizador visual silencioso, semáforo de voz, rotaciones de estaciones multinivel, generador justo de parejas y tríos con roles y pizarra por turnos sin tablets.', cover: 'pdi-board', coverType: 'pdi-board', visible: true, builtIn: true },
+      { id: 'logica-balanzas', title: 'Club de lógica y balanzas', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Lógica y patrones', description: 'Descubre valores en balanzas visuales equilibradas, ordena vitrinas con pistas de solución única y averigua la regla secreta de patrones y máquinas matemáticas.', cover: 'logic-scales', coverType: 'logic-scales', visible: true, builtIn: true }
     ];
 
     function defaultState() {

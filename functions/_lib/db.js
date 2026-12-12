@@ -217,7 +217,7 @@ export async function ensureDb(db) {
     ));
   }
 
-  // Ensure all built-in apps exist and remove any deprecated built-in entries
+  // Ensure all built-in apps exist, sync their catalog metadata, and remove deprecated built-in entries
   const builtInIds = BUILT_IN_APPS.map(a => a.id);
   await db.batch([
     ...BUILT_IN_APPS.map(app =>
@@ -225,6 +225,12 @@ export async function ensureDb(db) {
         `INSERT OR IGNORE INTO apps (id, title, area, cycle, unit, description, cover_type, external_url, visible, built_in, position)
          VALUES (?, ?, ?, ?, ?, ?, ?, NULL, 1, 1, ?)`
       ).bind(app.id, app.title, app.area, app.cycle, app.unit, app.description, app.coverType, app.position)
+    ),
+    ...BUILT_IN_APPS.map(app =>
+      db.prepare(
+        `UPDATE apps SET title = ?, area = ?, cycle = ?, unit = ?, description = ?, cover_type = ?, position = ?
+         WHERE id = ? AND built_in = 1`
+      ).bind(app.title, app.area, app.cycle, app.unit, app.description, app.coverType, app.position, app.id)
     ),
     db.prepare(
       `DELETE FROM apps WHERE built_in = 1 AND id NOT IN (${builtInIds.map(() => '?').join(',')})`

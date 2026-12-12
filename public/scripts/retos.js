@@ -12,7 +12,8 @@
     'fracciones-decimales':['Mitad','Cuarta parte'],'geometria-robot':['Perímetro','Pasos del robot'],
     'taller-escritura':['Conectores de orden','Conectores de causa'],
     'graficos-datos':['Leer pictogramas','Sucesos de azar'],
-    'pizarra-aula':['Reto PDI · Mates','Reto PDI · Lengua']
+    'pizarra-aula':['Reto PDI · Mates','Reto PDI · Lengua'],
+    'logica-balanzas':['Balanzas visuales','Patrones y reglas']
   };
   const words={
     'Familias de palabras':['pan|panadero','flor|florista','mar|marino','libro|librería','jardín|jardinero','papel|papelería','zapato|zapatero','fruta|frutero','pescado|pescadería','reloj|relojero'],
@@ -91,6 +92,14 @@
         const noun=row(nouns), adj=row(adjectives);
         q='Reto PDI: En «El '+noun+' '+adj+'», ¿qué palabra es el adjetivo?';
         answer=adj;pool=['El',noun,adj,'salta'];hint='El adjetivo dice cómo es el sustantivo.';break;
+      }
+      case 'Balanzas visuales':
+        q='En una balanza equilibrada: ★ + '+b+' = '+(a+b)+'. ¿Cuánto vale ★?';
+        answer=a;hint='Quita '+b+' de los dos platillos.';break;
+      case 'Patrones y reglas':{
+        const step=2+(index%5);
+        q='Sigue la serie: '+a+', '+(a+step)+', '+(a+step*2)+', ¿?';
+        answer=a+step*3;hint='Suma +'+step+' cada vez.';break;
       }
       case 'Mayúsculas':{
         answer=row(['Ana','Luis','Marta','Carlos','Julia','Pedro','Sara','Lucas','Inés','Hugo']);
