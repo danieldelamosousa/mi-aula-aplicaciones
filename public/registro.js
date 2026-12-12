@@ -18,6 +18,10 @@
   let blocked = false;
   let finished = false;
   let ending = false;
+  let autoEnd = false;
+  let endSaved = false;
+  let ready = app !== 'guia';
+  let autoSpeak = false;
   let attemptCount = 0;
   let correctCount = 0;
   let sessionStudents = [];
@@ -102,7 +106,7 @@
     const now = performance.now();
     const delta = Math.max(0, Math.min(2000, now - last));
     last = now;
-    if (!document.hidden && !finished && Date.now() - lastAction < 90000) {
+    if (ready && !document.hidden && !finished && Date.now() - lastAction < 90000) {
       activeMs += delta;
       if (tasks[mode] && !tasks[mode].done) tasks[mode].ms += delta;
     }
@@ -124,7 +128,8 @@
   }
 
   function enqueue(kind, t, answer = '', correct = null) {
-    if (free || blocked || finished) return;
+    if (free || blocked || finished || !ready || (kind!=='end' && queue.some(e=>e.kind==='end')) || (ending && kind!=='end')) return;
+    if (kind==='heartbeat' && queue.some(e=>e.kind==='heartbeat')) return;
     tick();
     queue.push({
       id: makeId(),
@@ -183,6 +188,7 @@
         return;
       }
       const ids = new Set(data.saved || []);
+      if(queue.some(e=>e.kind==='end' && ids.has(e.id))) endSaved=true;
       queue = queue.filter(e => !ids.has(e.id));
       retryDelayMs = 1500;
       persist();
@@ -194,6 +200,7 @@
     } finally {
       sending = false;
     }
+    if(!queue.length && endSaved && !ending && !finished) completeSave();
     if (queue.length && !blocked && retryDelayMs === 1500) {
       scheduleFlush(900);
     }
@@ -217,7 +224,6 @@
         let saved;
         try { saved = JSON.parse(raw); } catch { continue; }
         if (!saved || !Array.isArray(saved.queue) || !saved.queue.length) {
-          localStorage.removeItem(k);
           continue;
         }
         const otherToken = k.slice(prefix.length);
@@ -227,19 +233,15 @@
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ token: otherToken, events: saved.queue.slice(0, 30) })
         });
-        if (res.status === 403 || res.status === 404) {
-          localStorage.removeItem(k);
-          continue;
-        }
         if (!res.ok) continue;
         const data = await res.json();
         const ids = new Set(data.saved || []);
-        saved.queue = saved.queue.filter(e => !ids.has(e.id));
-        if (!saved.queue.length) {
-          localStorage.removeItem(k);
-        } else {
-          localStorage.setItem(k, JSON.stringify(saved));
-        }
+        const current=JSON.parse(localStorage.getItem(k)||'null');
+        if(!current?.queue) continue;
+        const closed=current.queue.some(e=>e.kind==='end' && ids.has(e.id));
+        current.queue=current.queue.filter(e=>!ids.has(e.id));
+        if(closed && !current.queue.length) localStorage.removeItem(k);
+        else localStorage.setItem(k, JSON.stringify(current));
       }
     } catch {
       // Offline or storage unavailable
@@ -427,6 +429,21 @@
     }
   }
 
+  function completeSave(){
+    if(finished) return;
+    finished=true;
+    sessionStorage.removeItem('aula-token:'+app);
+    try {
+      localStorage.removeItem(storeKey);
+      localStorage.removeItem('avance:'+token);
+      localStorage.removeItem('guia:'+token);
+    } catch {}
+    const btn=document.getElementById('aula-end');
+    if(btn){btn.disabled=true;btn.textContent='Sesión terminada';}
+    showSessionSummary();
+    if(app==='guia') document.querySelector('#aula-summary-overlay a[href^="/abrir"]')?.remove();
+  }
+
   function showSessionSummary() {
     const existing = document.getElementById('aula-summary-overlay');
     if (existing) existing.remove();
@@ -537,21 +554,26 @@
   }
 
   window.Aula = {
-    begin(m, prompt, level = '') {
+    startGuide(){ready=true;last=performance.now();},
+    begin(m, prompt, level = '', resume = null) {
       tick();
       if (speaking) stopSpeech();
       const old = tasks[m];
       if (old && !old.done) enqueue('skip', old);
       tasks[m] = {
-        id: makeId(),
+        id: resume?.id || makeId(),
         mode: m,
         prompt: String(prompt || ''),
         level: String(level || ''),
         ms: 0,
-        assisted: false,
+        assisted: !!resume?.assisted,
         done: false
       };
-      if (!mode) mode = m;
+      if (!mode) mode = m; // Keep stable identifiers when resuming an exercise.
+      if(autoSpeak && app!=='guia' && prompt && 'speechSynthesis' in window) {
+        const u=new SpeechSynthesisUtterance(formatForSpeech(String(prompt)));
+        u.lang='es-ES'; speechSynthesis.cancel(); speechSynthesis.speak(u);
+      }
     },
     activate(m) {
       tick();
@@ -598,7 +620,7 @@
   window.addEventListener('online', () => {
     retryDelayMs = 1500;
     flush();
-    flushOtherStoredQueues();
+    if(!free) flushOtherStoredQueues();
   });
   window.addEventListener('offline', () => {
     if (!free && !blocked) {
@@ -611,7 +633,7 @@
     persist();
   });
 
-  setTimeout(() => { flushOtherStoredQueues(); }, 4000);
+  if(!free) setTimeout(() => { flushOtherStoredQueues(); }, 4000);
 
   setInterval(() => {
     tick();
@@ -974,30 +996,34 @@
     }
 
     const endBtn = document.getElementById('aula-end');
+    if(free && app==='guia') endBtn.remove();
+    window.Aula.finish = () => { autoEnd=true; endBtn.click(); };
     endBtn.onclick = async () => {
       stopSpeech();
       if (!free) {
-        if (finished || ending) return;
-        const confirmed = await confirmEndSession();
+        if (finished || ending || !ready) return;
+        const confirmed = autoEnd || await confirmEndSession();
         if (!confirmed) return;
         endBtn.disabled = true;
         endBtn.textContent = 'Guardando…';
         ending = true;
-        enqueue('end', null);
+        if(!endSaved && !queue.some(e=>e.kind==='end')) enqueue('end',null);
         while (sending) await new Promise(resolve => setTimeout(resolve, 100));
-        await flush();
-        if (queue.length && !blocked) {
+        while(queue.length && !blocked){
+          const before=queue.length;
+          await flush();
+          if(queue.length>=before) break;
+        }
+        if (queue.length) {
           ending = false;
+          autoEnd=true;
           endBtn.disabled = false;
-          endBtn.textContent = 'Terminar sesión';
+          endBtn.textContent = 'Reintentar guardado';
+          if(!blocked) scheduleFlush(retryDelayMs);
           setStatus('Quedan resultados pendientes. Comprueba la conexión.', 'warn');
           return;
         }
-        finished = true;
-        sessionStorage.removeItem('aula-token:' + app);
-        try { localStorage.removeItem(storeKey); } catch {}
-        endBtn.textContent = 'Sesión terminada';
-        showSessionSummary();
+        completeSave();
         return;
       }
       location.href = '/abrir?app=' + encodeURIComponent(app);
@@ -1007,11 +1033,25 @@
       updateHud();
       enqueue('heartbeat', null);
       flush();
-      // Fetch safe session participants & short code for the HUD and summary
+      // Load the session and reading preferences.
       try {
         const res = await fetch('/api/sessions/info?token=' + encodeURIComponent(token), { cache: 'no-store' });
+        if(!res.ok && app==='guia') throw Error('Tarea no disponible.');
         if (res.ok) {
           const info = await res.json();
+          if(info.plan && app==='guia') {
+            try {localStorage.setItem('guia:'+token,JSON.stringify(info.plan));} catch {}
+            window.startGuide(info.plan,token,info.endedAt);
+          } else if(app==='guia') throw Error('No hay tarea.');
+          const p=info.comfort;
+          if(p && app!=='guia'){
+            autoSpeak=p.speak;
+            if(p.size>100) document.documentElement.classList.add('aula-dua-text');
+            const style=document.createElement('style');
+            style.textContent=(p.spacing?'main :is(p,label,button,h1,h2,h3,[data-aula-read]){letter-spacing:.065em!important;line-height:1.55!important}':'')+
+              (p.calm?'*{transition:none!important;animation-duration:0.01ms!important}':'');
+            document.head.append(style);
+          }
           if (Array.isArray(info.students) && info.students.length) {
             sessionStudents = info.students;
             const pill = document.getElementById('aula-mode-pill');
@@ -1025,7 +1065,12 @@
           }
         }
       } catch {
-        // Non-blocking
+        if(app==='guia'){
+          let p;
+          if(!navigator.onLine) try{p=JSON.parse(localStorage.getItem('guia:'+token));}catch{}
+          if(p) window.startGuide(p,token);
+          else document.getElementById('guide').textContent='No se pudo abrir la tarea. Comprueba la conexión y vuelve a entrar con tu código.';
+        }
       }
     }
 

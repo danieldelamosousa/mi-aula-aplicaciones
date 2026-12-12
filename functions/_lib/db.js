@@ -4,6 +4,7 @@ import { BUILT_IN_APPS, BUILT_IN_APP_MAP, DEFAULT_STUDENTS, resolveDateCutoff } 
 export { BUILT_IN_APPS, DEFAULT_STUDENTS, resolveDateCutoff };
 
 const SCHEMA_STATEMENTS = [
+  "CREATE TABLE IF NOT EXISTS planning (kind TEXT, ref TEXT, payload TEXT NOT NULL, PRIMARY KEY(kind,ref))",
   `CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS students (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE COLLATE NOCASE, course TEXT NOT NULL DEFAULT '', position INTEGER NOT NULL DEFAULT 0)`,
   `CREATE TABLE IF NOT EXISTS apps (id TEXT PRIMARY KEY, title TEXT NOT NULL, area TEXT NOT NULL, cycle TEXT NOT NULL DEFAULT '', unit TEXT NOT NULL DEFAULT '', description TEXT NOT NULL DEFAULT '', cover_type TEXT NOT NULL DEFAULT 'custom', external_url TEXT, visible INTEGER NOT NULL DEFAULT 1, built_in INTEGER NOT NULL DEFAULT 0, position INTEGER NOT NULL DEFAULT 0)`,
@@ -453,7 +454,7 @@ export function buildTasksFromDbEvents(events) {
     if (ev.kind === 'attempt') {
       item.attempts.push({
         answer: ev.answer || '',
-        correct: Boolean(ev.correct),
+        correct: Boolean(ev.correct), assisted: Boolean(ev.assisted),
         at: ev.client_at || ev.received_at,
         taskMs: Number(ev.task_ms) || 0
       });

@@ -75,11 +75,13 @@
 
       <div class="tabs" role="tablist" aria-label="Secciones del panel docente">
         <button class="tab-btn" role="tab" data-tab="sesiones" aria-selected="true" type="button">Resumen y sesiones</button>
+        <button class="tab-btn" role="tab" data-tab="planes" aria-selected="false" type="button">Tareas y apoyos</button>
         <button class="tab-btn" role="tab" data-tab="alumnado" aria-selected="false" type="button">Alumnado e informes</button>
         <button class="tab-btn" role="tab" data-tab="apps" aria-selected="false" type="button">Aplicaciones</button>
         <button class="tab-btn" role="tab" data-tab="ajustes" aria-selected="false" type="button">Ajustes</button>
       </div>
 
+      <div id="tab-planes" class="tab-panel" hidden></div>
       <!-- TAB 1: RESUMEN Y SESIONES -->
       <div id="tab-sesiones" class="tab-panel">
         <div class="metrics">
@@ -94,7 +96,7 @@
             <div class="metric-sub" id="mCorrectSub">0 correctas</div>
           </div>
           <div class="metric-card">
-            <div class="metric-label">Acierto medio</div>
+            <div class="metric-label">Acierto por intento</div>
             <b class="metric-value" id="mAccuracy">—</b>
             <div class="metric-sub">Sobre intentos registrados</div>
           </div>
@@ -257,7 +259,7 @@
         <section class="panel" id="matrixPanel">
           <div class="panel-head">
             <div>
-              <h2>Matriz Alumno × Aplicación</h2>
+              <h2>Matriz individual · Solo sesiones de un participante</h2>
               <p class="dash-sub" id="matrixSubtitle">Pulsa cualquier celda con resultados para ver sus sesiones detalladas.</p>
             </div>
             <div class="matrix-controls no-print">
@@ -412,6 +414,9 @@
     <div id="studentReportBody" class="student-report-sheet"></div>
   </dialog>
 
+  <script src="/scripts/qrcode.js"></script>
+  <script src="/scripts/retos.js"></script>
+  <script src="/scripts/planes.js"></script>
   <script src="/scripts/docente.js"></script>
 </body>
 </html>

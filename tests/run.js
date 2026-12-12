@@ -25,6 +25,7 @@ async function runTests() {
       'build-standalone.js',
       'public/registro.js',
       'public/sw.js',
+      'public/scripts/planes.js','public/scripts/retos.js','public/scripts/guia.js',
       'public/scripts/portal.js',
       'public/scripts/gate.js',
       'public/scripts/docente.js',
@@ -598,6 +599,21 @@ async function runTests() {
       assert.strictEqual(rep.overview.correct, 2);
       assert.strictEqual(rep.toReinforce.length, 1);
       assert.strictEqual(rep.timeline.length, 1);
+      const putPlan=async body=>{
+        const res=await fetch(base+'/api/teacher/planning',{method:'PUT',headers:{Cookie:cookie,'Content-Type':'application/json'},body:JSON.stringify(body)});
+        assert.equal(res.status,200);
+        return res.json();
+      };
+      const name=dash.students[0].name;
+      await putPlan({kind:'profile',key:name,value:{math:1,choices:2}});
+      await putPlan({kind:'template',key:'t',value:{app:'mercadito',title:'Dinero',topic:'Compra',level:4}});
+      const assigned=await putPlan({kind:'assign',key:'t',value:[name]});
+      const resolved=await (await fetch(base+'/api/sessions/resolve?code='+assigned.sessions[0].code)).json();
+      assert.ok(resolved.url.startsWith('/apps/guia/'));
+      const info=await (await fetch(base+'/api/sessions/info?token='+resolved.url.split('#sesion=')[1])).json();
+      assert.equal(info.plan.level,1);
+      assert.equal(info.plan.choices,2);
+      assert.equal((await fetch(base+'/apps/guia/')).status,200);
     } finally {
       child.kill('SIGTERM');
       try { fs.unlinkSync(tmpDb); } catch {}

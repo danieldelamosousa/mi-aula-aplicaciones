@@ -1,5 +1,5 @@
 // Service Worker para Mi aula · Aplicaciones (PWA + modo offline completo en el aula)
-const CACHE_NAME = 'mi-aula-v10';
+const CACHE_NAME = 'mi-aula-v11';
 const PRECACHE_URLS = [
   '/',
   '/abrir',
@@ -14,6 +14,9 @@ const PRECACHE_URLS = [
   '/scripts/gate.js',
   '/scripts/qrcode.js',
   '/registro.js',
+  '/apps/guia/',
+  '/scripts/retos.js',
+  '/scripts/guia.js',
   '/assets/mercadito-cover.webp',
   // All 17 built-in interactive apps for resilient offline classroom use
   '/apps/mercadito/',
@@ -65,7 +68,7 @@ self.addEventListener('install', event => {
 self.addEventListener('activate', event => {
   event.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('mi-aula-') && k !== CACHE_NAME).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

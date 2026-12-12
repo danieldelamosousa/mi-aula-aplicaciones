@@ -1,3 +1,4 @@
+import * as plans from '../_lib/plans.mjs';
 import {
   ensureDb,
   getConfig,
@@ -364,7 +365,7 @@ export async function onRequest(context) {
         app: session.app_id,
         appTitle: session.app_title,
         students,
-        url: `/apps/${encodeURIComponent(session.app_id)}/?aula=1#sesion=${encodeURIComponent(session.token)}`
+        url: `/apps/${encodeURIComponent(await plans.cloudStore(db).get('session',session.token) ? 'guia' : session.app_id)}/?aula=1#sesion=${encodeURIComponent(session.token)}`
       });
     }
 
@@ -382,6 +383,8 @@ export async function onRequest(context) {
         app: session.app_id,
         appTitle: session.app_title,
         students,
+        plan:await plans.cloudStore(db).get('session',token),
+        comfort:students.length===1 ? plans.reading(await plans.cloudStore(db).get('profile',students[0])) : undefined,
         expiresAt: session.expires_at,
         endedAt: session.ended_at || null
       });
@@ -397,6 +400,11 @@ export async function onRequest(context) {
         return jsonResponse({ error: 'La sesión no existe o ha sido eliminada.' }, 403);
       }
       if (session.ended_at) {
+        const ids=[...new Set(incoming.slice(0,50).filter(e=>e?.id && e.kind!=='heartbeat').map(e=>String(e.id)))];
+        if(ids.length){
+          const row=await db.prepare('SELECT COUNT(*) AS n FROM events WHERE session_token=? AND id IN ('+ids.map(()=>'?').join(',')+')').bind(token,...ids).first();
+          if(row.n===ids.length) return jsonResponse({saved:incoming.slice(0,50).map(e=>e?.id)});
+        }
         return jsonResponse({ error: 'Esta sesión ya se cerró.' }, 403);
       }
       if (new Date(session.expires_at).getTime() < Date.now()) {
@@ -404,6 +412,7 @@ export async function onRequest(context) {
       }
 
       const nowIso = new Date().toISOString();
+      if(Date.parse((await plans.cloudStore(db).get('session',token))?.start)>Date.now()) return jsonResponse({error:'La tarea aún no ha comenzado.'},425);
       let maxActiveMs = Number(session.active_ms) || 0;
       let endedAt = null;
       const saved = [];
@@ -448,7 +457,7 @@ export async function onRequest(context) {
       statements.push(
         db.prepare(
           `UPDATE sessions
-           SET active_ms = ?, last_activity_at = ?, ended_at = COALESCE(?, ended_at)
+           SET active_ms = MAX(active_ms, ?), last_activity_at = ?, ended_at = COALESCE(?, ended_at)
            WHERE token = ?`
         ).bind(maxActiveMs, nowIso, endedAt, token)
       );
@@ -556,6 +565,28 @@ export async function onRequest(context) {
         return jsonResponse({ error: 'Inicia sesión con el PIN docente.' }, 401);
       }
 
+      if (pathname === '/api/teacher/planning' && ['GET','PUT'].includes(method)) {
+        try {
+          const result = await plans.planner({
+            method, body: method==='PUT' ? await readJson(request) : {},
+            store: plans.cloudStore(db), apps: await getApps(db,false), students: await getStudents(db), hours: cfg.sessionTtlHours || 8,
+            async issue(name,app,plan) {
+              const now = new Date().toISOString();
+              const token = randomToken(18), code = await generateShortCode(db);
+              await db.batch([
+                db.prepare('INSERT INTO sessions(token,code,app_id,app_title,students_json,created_at,expires_at,last_activity_at,active_ms) VALUES(?,?,?,?,?,?,?,?,0)')
+                  .bind(token,code,app.id,app.title,JSON.stringify([name]),now,plan.end,now),
+                plans.writePlan(db,'session',token,plan)
+              ]);
+              return {name,code,title:plan.title,end:plan.end};
+            }
+          });
+          return jsonResponse(result);
+        } catch (e) {
+          return jsonResponse({error:e.message},400);
+        }
+      }
+
       if (method === 'GET' && pathname === '/api/teacher/dashboard') {
         const range = url.searchParams.get('range') || 'all';
         const cutoffIso = resolveDateCutoff(range);
@@ -601,7 +632,7 @@ export async function onRequest(context) {
                  SUM(CASE WHEN e.correct = 1 THEN 1 ELSE 0 END) AS correct
                FROM events e
                JOIN sessions s ON s.token = e.session_token
-               WHERE e.kind = 'attempt' AND s.created_at >= ?
+               WHERE e.kind = 'attempt' AND s.token NOT IN (SELECT ref FROM planning WHERE kind='exclude' AND payload='true') AND s.created_at >= ?
                GROUP BY s.app_id, s.app_title, e.mode, e.level
                HAVING COUNT(*) >= 3`
             ).bind(cutoffIso)
@@ -615,7 +646,7 @@ export async function onRequest(context) {
                  SUM(CASE WHEN e.correct = 1 THEN 1 ELSE 0 END) AS correct
                FROM events e
                JOIN sessions s ON s.token = e.session_token
-               WHERE e.kind = 'attempt'
+               WHERE e.kind = 'attempt' AND s.token NOT IN (SELECT ref FROM planning WHERE kind='exclude' AND payload='true')
                GROUP BY s.app_id, s.app_title, e.mode, e.level
                HAVING COUNT(*) >= 3`
             );
@@ -633,8 +664,9 @@ export async function onRequest(context) {
           aggByToken.set(row.session_token, row);
         }
 
+        const excluded = new Set((await db.prepare("SELECT ref FROM planning WHERE kind='exclude' AND payload='true'").all()).results.map(r=>r.ref));
         const summaries = (sessionsRes.results || []).map(row =>
-          summarizeSessionFromAgg(row, aggByToken.get(row.token))
+          ({...summarizeSessionFromAgg(row, aggByToken.get(row.token)), excluded:excluded.has(row.token)})
         );
 
         const page = Number(url.searchParams.get('page')) || 1;
@@ -723,11 +755,12 @@ export async function onRequest(context) {
           aggByToken.set(row.session_token, row);
         }
 
+        const excluded = new Set((await db.prepare("SELECT ref FROM planning WHERE kind='exclude' AND payload='true'").all()).results.map(r=>r.ref));
         const summaries = (sessionsRes.results || [])
           .map(row => summarizeSessionFromAgg(row, aggByToken.get(row.token)))
-          .filter(s => s.students.includes(studentName));
+          .filter(s => s.students.length===1 && s.students.includes(studentName) && !excluded.has(s.token));
 
-        const matchingTokens = summaries.map(s => s.token);
+        const matchingTokens = summaries.map(s => s.token); // Individual evidence only
         const attemptEvents = [];
         // Query attempt events in chunks to stay safely below SQLite parameter limits
         for (let i = 0; i < matchingTokens.length; i += 80) {
@@ -773,7 +806,7 @@ export async function onRequest(context) {
         const { results: evs } = await db.prepare('SELECT * FROM events WHERE session_token = ? ORDER BY rowid ASC').bind(token).all();
         return jsonResponse({
           summary: summarizeSessionRow(session, evs || []),
-          tasks: buildTasksFromDbEvents(evs || [])
+          evidence: plans.evidence(buildTasksFromDbEvents(evs || [])), tasks: buildTasksFromDbEvents(evs || [])
         });
       }
 
@@ -783,6 +816,7 @@ export async function onRequest(context) {
         if (!exists) return jsonResponse({ error: 'Sesión no encontrada.' }, 404);
         await db.batch([
           db.prepare('DELETE FROM events WHERE session_token = ?').bind(token),
+          db.prepare("DELETE FROM planning WHERE kind IN ('exclude','session') AND ref=?").bind(token),
           db.prepare('DELETE FROM sessions WHERE token = ?').bind(token)
         ]);
         return jsonResponse({ ok: true });
@@ -1063,7 +1097,9 @@ export async function onRequest(context) {
           byStudent.set(st.name, { name: st.name, course: st.course || '', sessions: 0, attempts: 0, correct: 0, hints: 0, activeMs: 0, apps: {} });
         }
 
+        const ignored = new Set((await db.prepare("SELECT ref FROM planning WHERE kind='exclude' AND payload='true'").all()).results.map(r=>r.ref));
         for (const row of sessionsRes.results || []) {
+          if (ignored.has(row.token)) continue;
           const agg = aggByToken.get(row.token) || {};
           const attempts = Number(agg.attempts) || 0;
           const correct = Number(agg.correct) || 0;
@@ -1072,6 +1108,7 @@ export async function onRequest(context) {
           let stList = [];
           try { stList = JSON.parse(row.students_json || '[]'); } catch {}
 
+          if (stList.length!==1) continue;
           for (const studentName of stList) {
             if (!byStudent.has(studentName)) {
               byStudent.set(studentName, { name: studentName, course: '', sessions: 0, attempts: 0, correct: 0, hints: 0, activeMs: 0, apps: {} });
