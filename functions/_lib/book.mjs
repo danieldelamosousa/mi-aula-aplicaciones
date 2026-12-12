@@ -38,9 +38,57 @@ export function records(db,save){
   }
   return {store,list};
 }
+function parseCurriculumImport(raw){
+  if(!raw||typeof raw!=='object')throw Error('Archivo curricular no válido.');
+  let M=null,L=null;
+  const rubricChunks=[[],[],[],[],[]];
+
+  if(Array.isArray(raw)){
+    for(const row of raw){
+      if(!row||typeof row!=='object')continue;
+      if(row.kind&&row.kind!=='curriculum')continue;
+      const k=String(row.key??row.ref??'').trim();
+      let v=row.value!==undefined?row.value:row.payload;
+      if(typeof v==='string'){try{v=JSON.parse(v);}catch{continue;}}
+      if(k==='2627-0')M=v;
+      else if(k==='2627-1')L=v;
+      else if(/^2627-[2-6]$/.test(k)&&Array.isArray(v))rubricChunks[Number(k.slice(5))-2]=v;
+    }
+  }else if(raw['2627-0']||raw['2627-1']){
+    M=raw['2627-0'];L=raw['2627-1'];
+    for(let i=2;i<=6;i++){
+      if(Array.isArray(raw['2627-'+i]))rubricChunks[i-2]=raw['2627-'+i];
+    }
+  }else if(raw.M&&raw.L){
+    M=raw.M;L=raw.L;
+    const allRubrics=Array.isArray(raw.rubrics)?raw.rubrics:[];
+    const perChunk=Math.max(1,Math.ceil(allRubrics.length/5));
+    for(let i=0;i<5;i++)rubricChunks[i]=allRubrics.slice(i*perChunk,(i+1)*perChunk);
+  }else{
+    throw Error('Formato curricular no reconocido. Usa { M, L, rubrics } o claves 2627-0..2627-6.');
+  }
+
+  const validArea=a=>a&&typeof a==='object'&&!Array.isArray(a)&&a.criteria&&typeof a.criteria==='object'&&Object.keys(a.criteria).length>0&&Array.isArray(a.units);
+  if(!validArea(M)||!validArea(L))throw Error('El banco curricular debe incluir criterios y unidades válidos para Matemáticas (M) y Lengua (L).');
+  const allRubrics=rubricChunks.flat();
+  if(allRubrics.some(r=>!r||typeof r!=='object'||!r.title||!Array.isArray(r.items)||!Array.isArray(r.scale))){
+    throw Error('Revisa el formato de las rúbricas del banco curricular.');
+  }
+  return {M,L,rubricChunks,stats:{criteriaM:Object.keys(M.criteria).length,criteriaL:Object.keys(L.criteria).length,rubrics:allRubrics.length}};
+}
+
 export async function book(db,save,body){
   const {store,list}=records(db,save);
   if(body){
+    if(body.kind==='curriculum'){
+      const rawSize=JSON.stringify(body.value??null).length;
+      if(rawSize>512000)throw Error('El banco curricular supera el límite de 500 KB.');
+      const {M,L,rubricChunks,stats}=parseCurriculumImport(body.value);
+      await store.set('curriculum','2627-0',M);
+      await store.set('curriculum','2627-1',L);
+      for(let i=0;i<5;i++)await store.set('curriculum','2627-'+(i+2),rubricChunks[i]);
+      return {ok:true,imported:stats};
+    }
     if(!types.includes(body.kind)||!body.key||body.key.length>250||JSON.stringify(body.value).length>60000)throw Error('Registro no válido.');
     const value=clean(body.kind,body.value);
     await store.set(body.kind,body.key,value);

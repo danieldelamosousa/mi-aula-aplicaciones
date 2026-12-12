@@ -125,6 +125,16 @@ async function runTests() {
       registroText.includes('function confirmEndSession()'),
       'registro.js must confirm before ending a recorded classroom session'
     );
+    assert.ok(
+      registroText.includes("const DARK_MODE_KEY = 'mi-aula-dark';") && registroText.includes('id="aula-dark"'),
+      'registro.js must sync unified dark mode (mi-aula-dark) across apps'
+    );
+    const docenteHtml = fs.readFileSync(path.join(ROOT, 'public/docente.html'), 'utf8');
+    const docenteJs = fs.readFileSync(path.join(ROOT, 'public/scripts/docente.js'), 'utf8');
+    assert.ok(
+      docenteHtml.includes('id="liveSoundBtn"') && docenteJs.includes('function playHelpChime()'),
+      'docente panel must provide optional live help sound notification'
+    );
 
     const portalText = fs.readFileSync(path.join(ROOT, 'public/scripts/portal.js'), 'utf8');
     assert.ok(

@@ -8,6 +8,53 @@
   let lastLoadedAt = null;
   let currentPage = 1;
   let pageSize = 50;
+  const LIVE_SOUND_KEY = 'mi-aula-live-sound';
+  const BASE_DOC_TITLE = document.title;
+  let liveSoundEnabled = false;
+  let helpAudioCtx = null;
+  let helpTrackerInitialized = false;
+  const seenHelpByToken = new Map();
+
+  function playHelpChime() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      helpAudioCtx ||= new Ctx();
+      if (helpAudioCtx.state === 'suspended') helpAudioCtx.resume();
+      const now = helpAudioCtx.currentTime;
+      for (const [freq, start, dur] of [[587.33, 0, 0.18], [880, 0.16, 0.28]]) {
+        const osc = helpAudioCtx.createOscillator();
+        const gain = helpAudioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + start);
+        gain.gain.setValueAtTime(0.08, now + start);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + start + dur);
+        osc.connect(gain);
+        gain.connect(helpAudioCtx.destination);
+        osc.start(now + start);
+        osc.stop(now + start + dur);
+      }
+    } catch {}
+  }
+
+  function applyLiveSound(enabled) {
+    liveSoundEnabled = Boolean(enabled);
+    const btn = $('liveSoundBtn');
+    const lbl = $('liveSoundLabel');
+    if (btn) btn.setAttribute('aria-pressed', String(liveSoundEnabled));
+    if (lbl) lbl.textContent = liveSoundEnabled ? '🔔 Aviso ayuda' : '🔕 Aviso ayuda';
+  }
+  try {
+    applyLiveSound(localStorage.getItem(LIVE_SOUND_KEY) === '1');
+  } catch {}
+  if ($('liveSoundBtn')) {
+    $('liveSoundBtn').addEventListener('click', () => {
+      const next = !liveSoundEnabled;
+      applyLiveSound(next);
+      try { localStorage.setItem(LIVE_SOUND_KEY, next ? '1' : '0'); } catch {}
+      if (next) playHelpChime();
+    });
+  }
 
   function escapeHtml(text) {
     const div = document.createElement('div');
@@ -209,6 +256,37 @@
     if (!panel || !grid || !state) return;
 
     const live = Array.isArray(state.liveSessions) ? state.liveSessions : [];
+    const helpSessions = live.filter(s => s.help);
+    document.title = helpSessions.length > 0
+      ? `(${helpSessions.length} ayuda) ${BASE_DOC_TITLE}`
+      : BASE_DOC_TITLE;
+
+    const newlyAsking = [];
+    const activeTokens = new Set();
+    for (const s of live) {
+      activeTokens.add(s.token);
+      const helpAt = Number(s.activity?.help || 0);
+      if (s.help && helpAt) {
+        const prev = seenHelpByToken.get(s.token) || 0;
+        if (helpAt > prev) {
+          seenHelpByToken.set(s.token, helpAt);
+          if (helpTrackerInitialized) newlyAsking.push(s);
+        }
+      } else if (!s.help && seenHelpByToken.has(s.token)) {
+        seenHelpByToken.delete(s.token);
+      }
+    }
+    for (const k of [...seenHelpByToken.keys()]) {
+      if (!activeTokens.has(k)) seenHelpByToken.delete(k);
+    }
+    helpTrackerInitialized = true;
+
+    if (newlyAsking.length) {
+      if (liveSoundEnabled) playHelpChime();
+      const who = newlyAsking.map(s => s.students.join(', ')).join(' · ');
+      showNotice(`🔔 Solicitud de ayuda: ${who}`);
+    }
+
     if (!live.length) {
       panel.hidden = true;
       return;
