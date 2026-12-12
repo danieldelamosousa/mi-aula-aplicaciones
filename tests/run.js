@@ -26,7 +26,7 @@ async function runTests() {
       'public/registro.js',
       'public/sw.js',
       'public/scripts/estaciones.js','public/scripts/ruta.js','public/scripts/demo.js',
-      'public/scripts/planes.js','public/scripts/retos.js','public/scripts/guia.js',
+      'public/scripts/book.js','public/scripts/planes.js','public/scripts/retos.js','public/scripts/guia.js',
       'public/scripts/portal.js',
       'public/scripts/gate.js',
       'public/scripts/docente.js',
@@ -614,6 +614,11 @@ async function runTests() {
       const info=await (await fetch(base+'/api/sessions/info?token='+resolved.url.split('#sesion=')[1])).json();
       assert.equal(info.plan.level,1);
       assert.equal(info.plan.choices,2);
+      assert.equal((await fetch(base+'/api/teacher/book')).status,401);
+      const book=await (await fetch(base+'/api/teacher/book',{headers:{Cookie:cookie}})).json();
+      assert.deepStrictEqual(book.records,[]);
+      const pass=await (await fetch(base+'/api/passport',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({token:resolved.url.split('#sesion=')[1]})})).json();
+      assert.deepStrictEqual([pass.practice,pass.independent],[3,2]);
       assert.equal((await fetch(base+'/apps/guia/')).status,200);
       const {room}=await putPlan({kind:'room',key:'r',value:{minutes:5,groups:[[name]],steps:[{type:'Digital',ref:'t'},{type:'Escrita',title:'Texto'}]}});
       const id=room.people[0].id;

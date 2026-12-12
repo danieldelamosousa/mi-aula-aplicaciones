@@ -70,6 +70,7 @@
     btn.addEventListener('click', () => {
       const target = btn.dataset.tab;
       if(target==='turnos' && !$('tab-turnos').querySelector('#chooseRoom')?.value)window.openStations(state).catch(e=>showNotice(e.message,true));
+      if(target==='book' && state) window.openBook(state);
       if (target==='planes' && state) window.openPlanner(state,showNotice,loadDashboard);
       document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
       document.querySelectorAll('.tab-panel').forEach(panel => {
@@ -135,6 +136,7 @@
     window.stopStations?.();
     $('tab-turnos').replaceChildren();
     $('tab-turnos').hidden=true;
+    $('tab-book').replaceChildren();
     $('tab-planes').replaceChildren();
     document.querySelector('.tab-btn[data-tab="sesiones"]').click();
     state=null;

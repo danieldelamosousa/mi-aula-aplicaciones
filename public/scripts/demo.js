@@ -136,10 +136,15 @@
     const select=document.getElementById('presets');
     select.value='ejemplo';select.onchange();
   });
+  const book=document.getElementById('tab-book');
+  document.getElementById('demoBook').onclick=()=>{
+    tasks.hidden=turns.hidden=true;book.hidden=false;
+    if(!book.children.length)window.openBook({apps,demo:true,students:[{name:'Ejemplo A',course:'3.º'},{name:'Ejemplo B',course:'4.º'}]},simulate);
+  };
   const turns=document.getElementById('tab-turnos'),tasks=document.getElementById('tab-planes');
-  document.getElementById('demoTasks').onclick=()=>{turns.hidden=true;tasks.hidden=false;};
+  document.getElementById('demoTasks').onclick=()=>{book.hidden=true;turns.hidden=true;tasks.hidden=false;};
   document.getElementById('demoStations').onclick=()=>{
-    tasks.hidden=true;turns.hidden=false;
+    book.hidden=true;tasks.hidden=true;turns.hidden=false;
     if(!turns.children.length)window.openStations({demo:true,students:Array.from({length:7},(_,i)=>'Ejemplo '+(i+1))},simulate);
   };
 })();

@@ -12,7 +12,7 @@ const DATA_DIR = path.join(__dirname, 'data');
 const DB_PATH = process.env.AULA_DB_PATH ? path.resolve(process.env.AULA_DB_PATH) : path.join(DATA_DIR, 'aula-db.json');
 
 // Populated from ./functions/_lib/core.mjs before the server starts listening
-let core = null, plans;
+let core = null, plans, learning;
 let BUILT_IN_APPS = [];
 let DEFAULT_STUDENTS = [];
 
@@ -763,6 +763,9 @@ const server = http.createServer(async (req, res) => {
       });
     }
 
+    if(method==='POST' && pathname==='/api/passport'){
+      return sendJson(res,200,await learning.passport(db,saveDb,await readJsonBody(req)));
+    }
     if(method==='POST' && (pathname==='/api/pulse'||pathname==='/api/route')){
       const b=await readJsonBody(req);
       const store=plans.localStore(db,saveDb);
@@ -913,6 +916,13 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res,200,{rows});
       }
 
+      if(pathname==='/api/teacher/history'&&method==='GET'){
+        return sendJson(res,200,await learning.history(db,saveDb,parsedUrl.searchParams.get('student')));
+      }
+      if(pathname==='/api/teacher/book'&&['GET','PUT'].includes(method)){
+        try{return sendJson(res,200,await learning.book(db,saveDb,method==='PUT'?await readJsonBody(req):null));}
+        catch(e){return sendJson(res,400,{error:e.message});}
+      }
       if (pathname === '/api/teacher/planning' && ['GET','PUT'].includes(method)) {
         try {
           const result = await plans.planner({
@@ -1350,6 +1360,7 @@ const server = http.createServer(async (req, res) => {
 
 async function startServer() {
   core = await import('./functions/_lib/core.mjs');
+  learning = await import('./functions/_lib/book.mjs');
   plans = await import('./functions/_lib/plans.mjs');
   BUILT_IN_APPS = core.BUILT_IN_APPS;
   DEFAULT_STUDENTS = core.DEFAULT_STUDENTS;
