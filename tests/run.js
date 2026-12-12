@@ -753,6 +753,10 @@ async function runTests() {
     }
   }));
 
+  suites.push(test('Piezas · práctica visual y ritmo adaptativo', () => {
+    require('./taller.cjs');
+  }));
+
   for (const s of suites) {
     try {
       await s.fn();
