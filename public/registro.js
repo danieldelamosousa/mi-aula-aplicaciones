@@ -1270,11 +1270,13 @@
     const small=matchMedia('(max-width:600px)');
     const arrange=()=>{
       if(small.matches){
-        if(!free)prefs.append(control('score'));
+        if(free)prefs.prepend(tally);
+        else prefs.append(control('score'));
         prefs.append(fs);
         fs.textContent='Pantalla completa';
       }else{
-        if(!free)actions.prepend(control('score'));
+        if(free)mainTools.append(tally);
+        else actions.prepend(control('score'));
         settings.after(fs);
         fs.textContent='⛶';
       }

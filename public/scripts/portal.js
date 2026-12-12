@@ -469,6 +469,28 @@
     }
   }
 
+  const objectives = {
+    mercadito: 'Paga tu compra y calcula el cambio.',
+    calculadora: 'Llega al número con las teclas disponibles.',
+    'numero-protagonista': 'Lee, descompón y redondea un número.',
+    'taller-multiplicacion': 'Forma grupos iguales y multiplica.',
+    'penaltis-tablas': 'Resuelve la multiplicación y marca gol.',
+    'taller-problemas': 'Elige los datos y resuelve el problema.',
+    'calculo-mental': 'Calcula de cabeza paso a paso.',
+    'operaciones-caja': 'Coloca las cifras y calcula en columna.',
+    'reloj-medidas': 'Lee la hora y compara medidas.',
+    'fracciones-decimales': 'Explora fracciones y números decimales.',
+    'geometria-robot': 'Guía al robot y reconoce figuras.',
+    'graficos-datos': 'Lee gráficos y compara datos.',
+    palabras: 'Crea palabras con prefijos y sufijos.',
+    ortografia: 'Practica tildes, mayúsculas y puntuación.',
+    'taller-lengua-u3': 'Juega con palabras y sus significados.',
+    'clases-palabras': 'Reconoce los tipos de palabras.',
+    'expresion-oral': 'Ordena tus ideas y cuéntalas en voz alta.',
+    dictados: 'Escucha, escribe y revisa.',
+    'taller-escritura': 'Conecta ideas y ordena tus textos.'
+  };
+
   function buildCard(app) {
     const slug = areaSlug(app.area);
     const article = document.createElement('article');
@@ -518,7 +540,7 @@
           ${metaParts ? `<span class="meta-sep" aria-hidden="true">·</span><span class="cycle-tag">${escapeHtml(metaParts)}</span>` : ''}
         </div>
         <h2>${escapeHtml(app.title)}</h2>
-        <p class="card-desc">${escapeHtml(app.description)}</p>
+        <p class="card-desc">${escapeHtml((app.builtIn && objectives[app.id]) || app.description)}</p>
         <div class="card-action">
           ${app.builtIn?'<span class="duration-label" title="Duración aproximada">'+suggestion+'</span>':''}
           <span class="play-link">${actionLabel}

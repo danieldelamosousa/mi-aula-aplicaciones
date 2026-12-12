@@ -88,7 +88,7 @@ html.aula-focus[data-activity] main :is(.hero-art,.hero-note,.hero-copy>.eyebrow
  html[data-activity] .app-hero{padding:15px;gap:10px}
 }
 @media(max-width:600px){
- html body #aula-bar.practice:has(#aula-tally:not([hidden])) #aula-tally{display:none}
+ html body #aula-bar.practice .preferences #aula-tally:not([hidden]){display:block;text-align:center}
  html body #aula-bar :is(button,a,summary){padding-inline:7px}
  html body #aula-settings summary svg{display:none}
  html body #aula-bar.recording .aula-group{flex:1 0 100%;justify-content:space-between}
