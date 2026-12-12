@@ -460,7 +460,9 @@ function buildSessionTasks(session) {
     if (ev.taskMs > item.taskMs) item.taskMs = ev.taskMs;
     if (ev.assisted) item.assisted = true;
 
-    if (ev.kind === 'attempt') {
+    if (ev.kind === 'written') {
+      item.written = String(ev.answer || '');
+    } else if (ev.kind === 'attempt') {
       item.attempts.push({
         answer: ev.answer || '',
         correct: Boolean(ev.correct), assisted: Boolean(ev.assisted),

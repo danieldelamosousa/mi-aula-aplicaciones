@@ -1,0 +1,222 @@
+(() => {
+  'use strict';
+  const stories=window.Lecturas;
+  const labels=['Localiza','Deduce','Palabras en contexto','Relaciona','Interpreta','Resume','Busca pruebas','Opina y crea'];
+  const colors=['#ffe9b7','#d6f2e5','#f8dfeb','#dce9ff','#fff1bb','#f6dfd3','#d8f1fa','#e9e1ff'];
+  const drawings={
+    book:'<path fill="#9277cc" d="M14 26l66 10 66-10v72l-66 10-66-10Z"/><path fill="#fffdf5" d="M23 15Q52 10 80 28Q107 10 137 15v74Q107 84 80 101Q52 84 23 89Z"/><path d="M80 28v73M36 35l29 6M36 48l29 6M36 61l18 4"/><path fill="#fa8869" d="M98 19v41l10-9 10 5V14Z"/>',
+    bell:'<circle cx="80" cy="21" r="9" fill="#e7914d"/><circle cx="80" cy="87" r="13" fill="#e7914d"/><path fill="#ffc549" d="M35 88Q50 73 50 54a30 30 0 0 1 60 0q0 20 15 34ZM43 79h74"/><path d="M61 49q2-9 11-12M28 34l9 8M19 54l12 2M132 34l-9 8M141 54l-12 2"/>',
+    sun:'<circle fill="#ffc949" cx="70" cy="52" r="28"/><path d="M70 11v-6M70 93v6M29 52h-8M111 52h9M40 22l-5-5M40 82l-5 5M100 22l5-5M100 82l5 5"/><path fill="white" d="M108 45a9 9 0 0 1 18 0v34a16 16 0 1 1-18 0Z"/><path stroke="#e35748" stroke-width="8" d="M117 66v26"/>',
+    radio:'<path d="M49 41l74-32"/><rect x="22" y="34" width="116" height="65" rx="13" fill="#f5896c"/><circle cx="57" cy="67" r="23" fill="white"/><circle cx="57" cy="67" r="13" fill="#945bb2"/><path d="M93 51h31M93 61h31"/><circle cx="100" cy="82" r="7" fill="#ffe185"/><circle cx="121" cy="82" r="7" fill="#ffe185"/>',
+    train:'<path d="M16 99h128"/><path fill="#4884d5" d="M35 81V27h51v25h42v29Z"/><path fill="#f78660" d="M28 28v-9h65v9ZM100 52V33h18v19Z"/><path fill="white" d="M45 37h27v20H45Z"/><circle cx="60" cy="84" r="15" fill="#ffc443"/><circle cx="110" cy="87" r="12" fill="#ffc443"/>',
+    bee:'<path fill="white" d="M78 53C15 32 64-12 78 53C101-15 145 38 78 53Z"/><ellipse fill="#ffbf3a" cx="78" cy="67" rx="42" ry="26"/><path stroke-width="10" d="M60 46v42M80 47v40"/><path d="M36 66l-10 4 11 4M102 43l9-15M112 49l16-9"/><circle cx="103" cy="63" r="3" fill="#213954"/>',
+    theatre:'<path fill="#ffe18b" d="M28 31h104v66H28z"/><path fill="#ea7663" d="M20 17h120v85h-23l-9-33Q86 59 80 27Q74 59 52 69l-9 33H20Z"/><path d="M20 65l32 4M140 65l-32 4M30 30q4 22 17 26M130 30q-4 22-17 26"/><path fill="white" d="M80 48l6 12 13 3-10 9 3 14-12-7-12 7 3-14-10-9 13-3Z"/>',
+    drop:'<ellipse fill="#fff" cx="80" cy="96" rx="53" ry="10"/><path fill="#53b9eb" d="M80 9C64 36 49 47 49 64a31 31 0 0 0 62 0C111 47 96 36 80 9Z"/><path stroke="white" stroke-width="6" d="M62 65q0 10 9 14"/>',
+    bike:'<circle cx="39" cy="76" r="24" fill="white"/><circle cx="123" cy="76" r="24" fill="white"/><path stroke="#236a60" stroke-width="6" d="M39 76l22-33 17 33H39M78 76l30-33H61M123 76l-21-51h15M61 43l-6-13M46 30h18"/><path fill="#ffca55" d="M117 25l19-14v20Z"/>'
+  };
+  const art=id=>'<svg aria-hidden="true" viewBox="0 0 160 116" fill="none" stroke="#24304c" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round">'+drawings[id]+'</svg>';
+  function node(parent,tag,text='',cls=''){
+    const el=document.createElement(tag);el.className=cls;el.textContent=text;parent.append(el);return el;
+  }
+  function button(parent,text,fn,cls=''){
+    const b=node(parent,'button',text,cls);b.type='button';b.onclick=fn;return b;
+  }
+  function shelf(root){
+    root.replaceChildren();
+    const banner=node(root,'header','','banner'),intro=node(banner,'div');
+    node(intro,'span','Lengua  /  Segundo ciclo','kicker');
+    node(intro,'h1','El club de lectura');
+    node(intro,'p','Elige una lectura. ¿Qué pistas vas a descubrir?').dataset.aulaRead='1';
+    banner.insertAdjacentHTML('beforeend',art('book'));
+    const grid=node(root,'div','','library');
+    stories.forEach((s,i)=>{
+      const b=button(grid,'',()=>read(root,{book:s,recorded:location.search.includes('aula=1')}));
+      const cover=node(b,'span','','cover');cover.style.background=colors[i];cover.innerHTML=art(s.id);
+      const box=node(b,'span','','blurb');
+      node(box,'span',s.genre,'kicker');node(box,'b',s.title);node(box,'small',s.before);node(box,'strong','Leer →');
+    });
+    window.scrollTo(0,0);
+  }
+  function sheets(root,book,paragraphs,order){
+    const pages=node(root,'div','','sheets');
+    const page=node(pages,'section');
+    node(page,'h2',book.title);
+    node(page,'p','Nombre ____________________________________    Fecha ______________');
+    node(page,'p','Antes de leer · '+book.before);
+    paragraphs.forEach((p,i)=>node(page,'p',(i+1)+'. '+p));
+    const space=(parent,title,n)=>{
+      const box=node(parent,'div','','item');node(box,'h3',title);
+      for(let i=0;i<n;i++)node(box,'div','','ruled');
+    };
+    space(page,book.write[0][0],5);
+    const second=node(pages,'section');node(second,'h2',book.title+' · Busca pistas');
+    book.questions.forEach((q,i)=>{
+      const box=node(second,'div','','item');node(box,'h3',(i+1)+'. '+q.q);
+      order[i].forEach(a=>node(box,'div','□  '+a));
+    });
+    space(second,book.write[1][0],3);space(second,book.write[2][0],4);
+    window.print();pages.remove();
+  }
+  function read(root,{book,plan,state={},save=()=>{},finish,recorded=false}){
+    book=book||stories.find(s=>s.title===plan.topic)||stories[0];
+    const total=Math.min(5,plan?.count||5);
+    const n=total+3, mode='Lectura · '+book.title;
+    state.index??=0;state.errors??=0;
+    state.easy??=book.full.map(()=>!!plan&&(plan.simple||plan.level<=2));
+    state.seed??=Math.floor(Math.random()*99999);
+    state.first??=0;state.solved??=0;
+    const texts=()=>book.full.map((p,i)=>state.easy[i]?book.short[i]:p);
+    const order=book.questions.map((_,i)=>window.Retos.make({app:'lectura',topic:book.title,choices:plan?.choices||3},i,state.seed).options);
+    const replies=[];
+    const level=()=>state.easy.every(Boolean)?'Frases cortas':state.easy.some(Boolean)?'Lectura combinada':'Segundo ciclo';
+    function exit(){
+      if(finish)return finish();
+      shelf(root);
+    }
+    root.replaceChildren();
+    const tools=node(root,'div','','line');
+    if(!plan){
+      button(tools,'← Lecturas',()=>{
+        if(state.index<n&&(state.index||root.querySelector('textarea')?.value)&&!confirm('¿Volver a la biblioteca? Perderás el avance en pantalla.'))return;
+        exit();
+      });
+      button(tools,'Imprimir ficha',()=>sheets(root,book,texts(),order));
+    }else{
+      node(tools,'b',plan.title);node(tools,'strong').id='remaining';
+    }
+    const split=node(root,'div','','split'),paper=node(split,'article','','paper');
+    node(paper,'span',book.genre,'kicker');node(paper,'h1',book.title);
+    const options=node(paper,'div','','line');options.style.marginBlock='12px';
+    const focus=button(options,'Por párrafos',()=>{state.focus=!state.focus;display();save();},'mini');
+    button(options,'Ir a la actividad ↓',()=>move(panel),'mini jump');
+    const text=node(paper,'div'),nav=node(paper,'div','','line');
+    const panel=node(split,'section','','paper question');
+    panel.setAttribute('aria-label','Actividades');
+    let paragraph=0,highlight=-1;
+    function move(el){el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'start'});}
+    function display(){
+      focus.setAttribute('aria-pressed',String(!!state.focus));
+      focus.textContent=state.focus?'Ver todo':'Por párrafos';
+      text.replaceChildren();nav.replaceChildren();
+      texts().forEach((p,i)=>{
+        if(state.focus&&i!==paragraph)return;
+        const section=node(text,'div','','section'+(highlight===i?' focus':''));
+        const row=node(section,'div','','line');
+        node(row,'span','Párrafo '+(i+1)+' de 3','minor');
+        const b=button(row,state.easy[i]?'Ver original':'Frases cortas',()=>{
+          state.easy[i]=!state.easy[i];save();display();
+          text.querySelector('[data-part="'+i+'"]').focus({preventScroll:true});
+        },'mini');
+        b.dataset.part=i;b.setAttribute('aria-pressed',String(state.easy[i]));
+        b.setAttribute('aria-label',b.textContent+' · párrafo '+(i+1));
+        node(section,'p',p).dataset.aulaRead=String(i+1);
+      });
+      if(state.focus){
+        const go=d=>{paragraph+=d;display();move(text);};
+        button(nav,'← Anterior',()=>go(-1),'mini').disabled=paragraph===0;
+        button(nav,'Siguiente →',()=>go(1),'mini').disabled=paragraph===2;
+      }
+    }
+    function start(){
+      node(panel,'span','Antes de leer','kicker');
+      node(panel,'h2',book.before).dataset.aulaRead='4';
+      node(panel,'p','Piensa en una respuesta. Después lee el texto y comprueba tu idea.');
+      node(panel,'p','Puedes cambiar solo el párrafo que quieras con «Frases cortas».','minor');
+      node(panel,'p',total+' preguntas para comprobar y 3 para escribir. '+(recorded?'Tu docente podrá revisar lo que escribas.':'En práctica libre tus respuestas se quedan en esta pantalla.'),'minor');
+      button(panel,'Empezar las preguntas →',()=>{state.reading=true;save();exercise();},'major');
+    }
+    function exercise(){
+      const i=state.index;
+      panel.replaceChildren();
+      highlight=-1;display();
+      if(i>=n){
+        node(panel,'span','Lectura terminada','kicker');
+        node(panel,'h2',state.solved+' de '+total+' preguntas resueltas');
+        node(panel,'p',state.first+' al primer intento sin pista. Las tres respuestas escritas se revisan aparte.');
+        if(recorded)node(panel,'p','Antes de salir, comprueba el estado del guardado en la barra superior.');
+        const recap=node(panel,'details');
+        node(recap,'summary','Repasar mis respuestas');
+        book.questions.slice(0,total).forEach(q=>{node(recap,'b',q.q);node(recap,'p',q.answer,'reply');});
+        replies.forEach((v,j)=>{node(recap,'b',book.write[j][0]);node(recap,'p',v,'reply');});
+        button(panel,finish?'Terminar tarea':'Elegir otra lectura',exit,'major');
+        move(panel);return;
+      }
+      const open=i>=total,j=i-total;
+      const title=open?book.write[j][0]:book.questions[i].q;
+      const stage=labels[open?5+j:i];
+      const progress=node(panel,'progress');progress.max=n;progress.value=i+1;
+      progress.setAttribute('aria-label','Actividad '+(i+1)+' de '+n);
+      node(panel,'span',(i+1)+' de '+n+' · '+stage,'kicker');
+      node(panel,'h2',title).dataset.aulaRead='4';
+      const task=mode+' · '+stage;
+      const resume=plan?{id:'lectura-'+state.seed+'-'+i,assisted:!!state.step}:null;
+      Aula.begin(task,book.title+' · '+title,level(),resume);Aula.activate(task);
+      function advance(solved){
+        if(!open&&solved){
+          state.solved++;
+          if(!state.errors&&!state.step)state.first++;
+        }
+        state.index++;state.errors=0;state.step=0;save();
+        if(plan)Aula.completed=Math.min(total,state.index);
+      }
+      if(open){
+        const field=node(panel,'textarea');
+        field.maxLength=1000;field.setAttribute('aria-label',title);
+        field.placeholder='Escribe aquí tus ideas…';
+        const help=node(panel,'div','','line');
+        if(!plan||plan.hints)button(help,'Una idea para empezar',()=>{
+          Aula.hint(task);state.step=1;save();
+          msg.textContent=book.write[j][1];field.focus();
+        },'mini');
+        const count=node(help,'span','0 / 1000','minor');
+        field.oninput=()=>count.textContent=field.value.length+' / 1000';
+        const msg=node(panel,'div','','message');msg.setAttribute('role','status');
+        node(panel,'p','Relee tu respuesta antes de continuar. '+(recorded?'La revisará tu docente.':'Podrás repasarla al final.'),'minor');
+        button(panel,recorded?'Enviar y continuar →':'Continuar →',()=>{
+          const answer=field.value.trim();
+          if(!answer){msg.textContent='Escribe tu respuesta para continuar.';field.focus();return;}
+          if(!Aula.written&&recorded){msg.textContent='Actualiza la página para poder enviar la respuesta.';return;}
+          replies[j]=answer;Aula.written?.(task,answer);advance(false);exercise();
+        },'major');
+      }else{
+        const q=book.questions[i],answers=node(panel,'div','','answers');
+        const msg=node(panel,'div','','message');msg.setAttribute('role','status');
+        const tools=node(panel,'div','','line');
+        const clue=button(tools,'Pista',()=>{
+          state.step=1;save();Aula.hint(task);
+          highlight=paragraph=q.at;display();
+          msg.textContent='Párrafo '+(paragraph+1)+' · '+q.hint;
+        },'mini');
+        clue.hidden=!!plan&&!plan.hints;
+        const solution=button(tools,'Ver solución',()=>{Aula.reveal(task);complete(false);},'mini');
+        solution.hidden=true;
+        const next=button(panel,'Continuar →',exercise,'major');next.hidden=true;
+        function complete(ok){
+          for(const b of answers.children)b.disabled=true;
+          clue.hidden=solution.hidden=true;next.hidden=false;
+          msg.textContent=ok?'✓ ¡Bien! '+q.answer:'Solución · '+q.answer;
+          msg.classList.toggle('ok',ok);
+          advance(ok);next.focus();
+        }
+        for(const a of order[i]){
+          const choice=button(answers,a,()=>{
+            const right=a===q.answer;
+            Aula.attempt(task,right,a);
+            if(right){choice.classList.add('correct');complete(true);return;}
+            state.errors++;save();choice.disabled=true;choice.classList.add('tried');
+            msg.textContent='Vuelve al texto y prueba otra opción.';
+            if(plan?.gradual&&plan.hints)clue.click();
+            solution.hidden=!!plan&&!plan.reveal;
+          });
+          choice.dataset.aulaRead='5';
+        }
+      }
+      button(panel,'↑ Volver al texto',()=>move(text),'mini jump');
+      move(panel);
+    }
+    display();
+    if(state.reading||state.index)exercise();else start();
+    window.scrollTo(0,0);
+  }
+  window.Club={shelf,read};
+})();

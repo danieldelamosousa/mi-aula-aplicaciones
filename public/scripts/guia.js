@@ -134,7 +134,12 @@ window.startGuide=(p,token,ended)=>{
   }
   start.onclick=()=>{
     state.started ||= Date.now();save();Aula.startGuide();
-    timer=setInterval(clock,1000);draw();
+    timer=setInterval(clock,1000);
+    if(p.app==='lectura'){
+      main.classList.add('reader');
+      window.Club.read(main,{plan:p,state,save,finish,recorded:!!token});
+      clock();
+    }else draw();
   };
   if(state.started)start.click();
 };

@@ -113,7 +113,14 @@
     list();
     options(f.app,apps.map(a=>[a.id,a.title]));
     options(f.level,level.slice(1));
+    const note=document.createElement('small');
+    note.textContent='Elige la lectura. Hasta 5 preguntas cerradas y 3 escritas para revisión. Los niveles 1 y 2 empiezan con frases cortas. Cada párrafo se puede ajustar.';
+    f.topic.after(note);
     const topics=()=>{
+      const reading=f.app.value==='lectura';
+      note.hidden=!reading;
+      if(reading&&+f.count.value>5)f.count.value=5;
+      f.count.max=reading?5:50;
       options(f.topic,(window.Retos.topics[f.app.value]||[]).map(t=>[t,t]));
       $('tablesRow').hidden=!['penaltis-tablas','taller-multiplicacion'].includes(f.app.value);
       f.tables.disabled=$('tablesRow').hidden;

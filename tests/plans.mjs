@@ -15,6 +15,7 @@ assert.deepEqual([pending.coverage,pending.values['1.1'],pending.groups[1].mean,
 assert.equal(window.pccResult(fakePcc,[first,second,{...second,codes:['2.1'],score:4}]).official,4.6);
 assert.equal(window.pccResult(fakePcc,[]).partial,null);
 console.log('✓ PCC · pesos por criterio, rúbrica, ceros, cobertura y exclusión de práctica');
+await import('../public/scripts/lecturas.js');
 await import('../public/scripts/retos.js');
 const {topics,make}=window.Retos;
 let total=0;
@@ -291,3 +292,20 @@ assert.equal(appTrend([stamp],'calculadora',2).length,0);
 assert.deepEqual([null,0,5].map(x=>band16(x,5)),['Sin evidencia','Revisar','Alcanza']);
 assert.equal(delimited([['=x','—',0,'3,5','a"b']]),'"\'=x";"";"0";"3,5";"a""b"');
 console.log('✓ Pasaporte, misiones, días de Madrid, mapa visual, evolución y exportación');
+
+const books=window.Lecturas;
+assert.ok(books.length>=8);
+assert.equal(new Set(books.map(b=>b.title)).size,books.length);
+assert.equal(new Set(books.flatMap(b=>b.questions.map(q=>q.q))).size,5*books.length);
+for(const b of books){
+  assert.deepEqual([b.full.length,b.short.length,b.questions.length,b.write.length],[3,3,5,3]);
+  b.short.forEach((s,i)=>assert.ok(s && s.length<b.full[i].length,b.title+' '+i));
+  for(const q of b.questions)assert.ok(b.full[q.at] && q.answer && !q.wrong.includes(q.answer) && q.hint);
+  for(const [q,start,guide] of b.write)assert.ok(q && start && guide);
+}
+const {buildTasksFromDbEvents}=await import('../functions/_lib/db.js');
+const writtenTest=buildTasksFromDbEvents([{kind:'written',task_id:'open',answer:'Mi resumen'}]);
+assert.equal(writtenTest[0].written,'Mi resumen');
+assert.equal(writtenTest[0].attempts.length,0);
+assert.deepEqual(evidence(writtenTest),[]);
+console.log('✓ Lecturas equivalentes y respuestas escritas independientes de la puntuación');

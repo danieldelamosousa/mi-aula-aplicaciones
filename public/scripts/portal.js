@@ -115,6 +115,13 @@
         art=group('translate(72 21) rotate(-5 55 60)',paper+label(37,52,'84',27)+
           path('M60 22V61H99')+label(80,52,'2',26)+label(80,87,'42',25,blue)+label(37,87,'0',25))+pencil;
         break;
+      case 'reading':
+        bg='#eee4ff';
+        art=path('M42 43Q96 29 140 52Q189 29 238 43V139Q181 125 140 149Q95 125 42 139Z',purple)+
+          path('M53 29Q99 19 140 43Q181 19 227 29V124Q181 114 140 137Q99 114 53 124Z','#fffdf4')+
+          path('M140 43V137M70 54l48 7M70 73l48 7M70 92l34 5','none',ink)+
+          path('M159 35V91L172 78L185 87V27Z',pink)+spark(213,73)+spark(120,20);
+        break;
       case 'writing':
         bg='#f1e4ff';
         art=group('translate(74 24) rotate(-8 55 60)',paper+label(37,43,'Aa',28,purple)+path('M19 56h71M19 71h57M19 86h64','none','#99aad3')+
@@ -380,6 +387,7 @@
   }
 
   const objectives = {
+    lectura:'Lee, encuentra pistas y explica tus ideas.',
     mercadito: 'Paga tu compra y calcula el cambio.',
     calculadora: 'Llega al número con las teclas disponibles.',
     'numero-protagonista': 'Lee, descompón y redondea un número.',
@@ -437,7 +445,7 @@
 
     const metaParts = Array.isArray(app.courses)&&app.courses.length ? app.courses.map(n=>String(n).match(/^[34]$/)?n+'.º':n).join(' y ') : app.cycle;
     const short=['calculo-mental','penaltis-tablas','calculadora','ortografia'].includes(app.id);
-    const long=['taller-problemas','expresion-oral','operaciones-caja'].includes(app.id);
+    const long=['lectura','taller-problemas','expresion-oral','operaciones-caja'].includes(app.id);
     const suggestion=short?'5–10 min':long?'15–20 min':'10–15 min';
     const actionLabel = app.builtIn ? 'Jugar' : 'Abrir recurso externo';
     const actionArrow = app.builtIn ? '→' : '↗';

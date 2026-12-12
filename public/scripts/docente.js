@@ -568,7 +568,10 @@
         if (t.revealed) flags.push('Solución revelada');
         if (t.skipped && !t.solved) flags.push('Omitida');
 
-        const attemptsHtml = t.attempts.length
+        const guidance = t.written!=null && window.Lecturas?.flatMap(b=>b.write.filter(([q])=>t.prompt===b.title+' · '+q))[0]?.[2];
+        const attemptsHtml = t.written!=null
+          ? '<div style="white-space:pre-wrap;overflow-wrap:anywhere;padding:12px"><strong>Respuesta escrita · revisión docente</strong><p>'+escapeHtml(t.written)+'</p>'+(guidance?'<details><summary>Orientación para revisar</summary>'+escapeHtml(guidance)+'</details>':'')+'</div>'
+          : t.attempts.length
           ? t.attempts.map(a => `
               <div class="attempt-item ${a.correct ? 'ok' : 'ko'}">
                 <span><strong>${a.correct ? '✓ Correcto' : '✗ Error'}</strong> · ${escapeHtml(a.answer || 'Sin texto')}</span>
