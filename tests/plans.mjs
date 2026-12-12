@@ -257,3 +257,28 @@ assert.equal(okEmailRes.status, 200);
 console.log('✓ Seguridad (CSRF, CSV, Access estricto), renombrado en cascada y restauración JSON en Pages/D1');
 mem.close();
 console.log('✓ Pages + SQLite local · perfiles, tareas, enlaces, resultados, deduplicación, exclusión y exportación');
+
+// Fechas y recompensas con datos inventados, sin acceso al aula real.
+const {rewards,outfit}=await import('../functions/_lib/book.mjs');
+const {dailyBoard,madridStart}=await import('../functions/_lib/core.mjs');
+const when=Date.parse('2026-03-30T00:15:00+02:00');
+assert.equal(madridStart(when),'2026-03-29T22:00:00.000Z');
+assert.equal(madridStart(Date.parse('2026-03-29T16:30Z')),'2026-03-28T23:00:00.000Z');
+assert.equal(madridStart(Date.parse('2026-10-25T18:00Z')),'2026-10-24T22:00:00.000Z');
+const stamp={app:'calculadora',date:new Date(when).toISOString(),tasks:[{tries:2,correct:true},{tries:1,correct:true,first:true},{tries:0,reveal:true}]};
+const rewards16=rewards([stamp,{...stamp,excluded:true},{...stamp,date:'2026-03-29T21:59Z',tasks:Array(12).fill({tries:1})}],when);
+assert.deepEqual([rewards16.missions[0].goal,rewards16.daily,rewards16.week,rewards16.days,rewards16.coins],[15,2,14,2,23]);
+assert.deepEqual(rewards16.missions.map(m=>m.count),[2,1,1]);
+assert.equal(rewards16.stamps[0].count,2);
+assert.deepEqual(outfit(1,{avatar:7,frame:1},rewards16),{avatar:1,frame:0});
+assert.deepEqual(outfit(1,{avatar:2,frame:1},{...rewards16,days:3}),{avatar:2,frame:1});
+assert.deepEqual(outfit({avatar:1,frame:2},{avatar:0},{...rewards16,days:7}),{avatar:0,frame:2});
+const session16={...stamp,students:['A'],createdAt:stamp.date,attempts:2,correct:1,status:'activa'};
+const board=dailyBoard(['A','B','C'],[session16,{...session16,excluded:true},{...session16,students:['A','B']},{...session16,createdAt:'2026-03-29T21:59Z'}],when);
+assert.deepEqual(board.rows.map(r=>[r.individual,r.team,r.attempts]),[[1,1,2],[0,1,0],[0,0,0]]);
+const {appTrend,band16,delimited}=window.bookViews;
+assert.deepEqual(appTrend([stamp,{...stamp,app:'otro'},{...stamp,excluded:true}],'calculadora',0),[{day:'2026-03-30',total:3,correct:2,first:1,help:1}]);
+assert.equal(appTrend([stamp],'calculadora',2).length,0);
+assert.deepEqual([null,0,5].map(x=>band16(x,5)),['Sin evidencia','Revisar','Alcanza']);
+assert.equal(delimited([['=x','—',0,'3,5','a"b']]),'"\'=x";"";"0";"3,5";"a""b"');
+console.log('✓ Pasaporte, misiones, días de Madrid, mapa visual, evolución y exportación');

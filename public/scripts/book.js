@@ -37,6 +37,34 @@ function pccResult(plan,rows){
   for(const g of Object.values(groups))g.mean=g.coverage?g.total/g.coverage:null;
   return {values,groups,coverage,partial:coverage?total/coverage:null,official:coverage===100?total/100:null};
 }
+// Cada barra agrupa los ejercicios de una aplicación y un día local.
+function appTrend(history,app,unit){
+  const days=new Map();
+  for(const s of history){
+    if(s.app!==app||s.excluded||(unit&&+s.plan?.unit!==unit))continue;
+    const day=date(s.date);
+    for(const t of s.tasks){
+      if(!t.tries&&!t.reveal)continue;
+      if(!days.has(day))days.set(day,{day,total:0,correct:0,first:0,help:0});
+      const row=days.get(day);
+      row.total++;
+      if(t.correct)row.correct++;
+      if(t.first)row.first++;
+      if(t.help||t.hints||t.reveal)row.help++;
+    }
+  }
+  return [...days.values()].sort((a,b)=>a.day.localeCompare(b.day)).slice(-8);
+}
+function band16(v,cut){
+  return v==null?'Sin evidencia':v<cut?'Revisar':'Alcanza';
+}
+function delimited(rows,separator=';'){
+  return rows.map(row=>row.map(v=>{
+    const value=String(v==='—'?'':v??'').replace(/^[\s]*([=+@-])/,"'$1");
+    return separator==='\t'?value.replace(/[\t\r\n]/g,' '):'"'+value.replaceAll('"','""')+'"';
+  }).join(separator)).join('\r\n');
+}
+window.bookViews={appTrend,band16,delimited};
 window.pccResult=pccResult;
 function sample(){
   function area(ids){
@@ -85,7 +113,11 @@ window.openBook=async(state,planner=window.planRequest)=>{
   }
   async function loadHistory(){
     const seq=++version;
-    const rows=demo?(name===people[0].name?[{app:'penaltis-tablas',code:'DEMO',title:'Tablas',date:new Date(Date.now()-86400000).toISOString(),plan:{purpose:'Formativa',topic:'Tablas',level:3},tasks:Array.from({length:6},(_,i)=>({id:i,mode:'Tablas',level:3,prompt:'3 × '+(i+2),tries:1,correct:i>1,first:i>1,error:i<2?'4':''}))}]:[]):await request('history?student='+encodeURIComponent(name));
+    const rows=demo?['penaltis-tablas','ortografia'].flatMap((app,j)=>[0,1,2,3].map(d=>({
+      app,code:'DEMO'+j+d,title:j?'Ortografía':'Tablas',date:new Date(Date.now()-(d+1)*86400000).toISOString(),
+      plan:{purpose:'Formativa',topic:j?'Tildes':'Tablas',level:course(name),unit:1},
+      tasks:Array.from({length:6},(_,i)=>({id:i,mode:j?'Tildes':'Tablas',level:course(name),prompt:j?'Tilde en pájaro':'3 × '+(i+2),tries:1,correct:i>=d,first:i>=d,error:i<d?(j?'pajaro':'4'):''}))
+    }))):await request('history?student='+encodeURIComponent(name));
     if(seq===version){history=rows;render();}
   }
   const bank=()=>catalog[area],units=()=>bank().units.filter(u=>+u.grade===grade&&(!unit||+u.num===unit));
@@ -113,7 +145,7 @@ window.openBook=async(state,planner=window.planRequest)=>{
   const current=()=>marks().filter(m=>m.name===name&&m.term===term);
   const byCode=(m,k)=>m.points?.[k]??m.score;
   function result(n,t,k){
-    const rows=marks().filter(m=>m.name===n&&m.term===t&&m.include&&(!k||m.codes.includes(k)));
+    const rows=marks().filter(m=>m.name===n&&m.term===t&&m.include&&!m.unavailable&&!['Entrenamiento','Refuerzo'].includes(m.purpose)&&(!k||m.codes.includes(k)));
     const plan=planFor(n);
     if(plan&&k==null){
       const summary=pccResult(plan,rows);
@@ -130,7 +162,7 @@ window.openBook=async(state,planner=window.planRequest)=>{
   }
   function render(msg=''){
     if(demo&&!msg)msg='Ejemplo ficticio con un PCC simplificado. Los porcentajes reales están en el panel privado.';
-    const pages=['Evidencias','Matriz y CSV','Informe individual','Errores y retos','Referentes y rúbricas'];
+    const pages=['Evidencias','Matriz y CSV','Informe individual','Errores y retos','Referentes y rúbricas','Mapa de criterios','Evolución por app'];
     root.innerHTML='<section class="book8"><div class="filters8 grid8">'+select('name','Alumno',people.map(p=>[p.name,p.name]),name)+select('area','Área',Object.entries(areas),area)+select('grade','Programación',[[3,'3.º'],[4,'4.º']],grade)+select('term','Periodo',[1,2,3].map(t=>[t,'Trimestre '+t]),term)+select('unit','Unidad',[[0,'Todas'],...bank().units.filter(u=>u.grade===grade).map(u=>[u.num,'U'+u.num+' · '+u.title])],unit)+'</div><nav>'+pages.map((p,i)=>btn('page'+i,p,i===page)).join('')+'</nav><div id="bmsg" role="status">'+esc(msg)+'</div><div id="bbody"></div></section>';
     pages.forEach((_,i)=>on('page'+i,()=>{page=i;editing='';render();}));
     for(const id of ['name','area','grade','term','unit'])on(id,async()=>{
@@ -138,7 +170,7 @@ window.openBook=async(state,planner=window.planRequest)=>{
       name=val('name');area=val('area');term=+val('term');unit=+val('unit');grade=+val('grade');
       if(id==='name'){grade=course(name);$('body').replaceChildren();history=[];await loadHistory();}else render();
     },'onchange');
-    [evidence,matrix,report,reinforce,settings][page]();
+    [evidence,matrix,report,reinforce,settings,heatmap,evolution][page]();
   }
   function evidence(){
     const plan=planFor(name);
@@ -230,14 +262,99 @@ window.openBook=async(state,planner=window.planRequest)=>{
       await save('mark',editing||crypto.randomUUID(),value);editing='';render('Evidencia guardada.');
     });
   }
+  let threshold=5,chosenApp='';
+  function reference(n){
+    const ref=profile(n).ref;
+    return ref?'Referente individual · '+ref+'.º':planFor(n)?'PCC de ciclo':'Por instrumentos';
+  }
+  function chart(id){
+    const rows=appTrend(history,id,unit);
+    if(!rows.length)return '<p>Sin ejercicios individuales para esta aplicación y unidad.</p>';
+    return '<div class="trend16">'+rows.map(r=>{
+      const pct=Math.round(100*r.first/r.total);
+      return '<div><strong>'+r.day.slice(5).split('-').reverse().join('/')+'</strong><span class="rail16"><i style="width:'+pct+'%"></i></span><b>'+pct+' %</b>'+
+        '<small>'+r.first+' de '+r.total+' a la primera · '+r.correct+' resueltos · '+r.help+' con ayuda o solución</small></div>';
+    }).join('')+'</div>';
+  }
+  function evolution(){
+    const available=state.apps.filter(a=>inArea(a.id)&&appTrend(history,a.id,unit).length);
+    if(!available.some(a=>a.id===chosenApp))chosenApp=available[0]?.id||'';
+    $('body').innerHTML='<h2>Evolución de '+esc(name)+' · '+areas[area]+'</h2>'+
+      '<p>Últimos ocho días con actividad por aplicación, dentro de las 300 sesiones individuales más recientes. Se aplica el filtro de unidad. El trimestre se reserva para las evidencias del cuaderno.</p>'+
+      '<p>Las barras muestran el porcentaje resuelto al primer intento sin ayuda. Incluyen entrenamiento y refuerzo. No son calificaciones.</p>'+
+      (available.length?select('trend','Aplicación',available.map(a=>[a.id,a.title]),chosenApp)+'<div id="bchart">'+chart(chosenApp)+'</div>':'<p>Aún no hay sesiones para esta selección.</p>')+
+      btn('paper','Imprimir evolución');
+    if(available.length)on('trend',()=>{chosenApp=val('trend');$('chart').innerHTML=chart(chosenApp);},'onchange');
+    on('paper',()=>window.print());
+  }
+  function heatmap(){
+    const ids=keys();
+    const rows=people.map(({name:n},i)=>{
+      const r=result(n,term);
+      const cells=ids.map(k=>{
+        const v=r.values?r.values[k]:result(n,term,k).mean;
+        const label=band16(v,threshold);
+        return '<td class="'+(v==null?'empty16':v<threshold?'watch16':'ready16')+'"><b>'+fmt(v)+'</b><br><small>'+label+'</small></td>';
+      });
+      return '<tr><td>'+btn('focus'+i,n)+'<br><small>'+reference(n)+'</small></td><td>'+(r.values?percent(r.coverage):'Por bloques')+'</td>'+cells.join('')+'</tr>';
+    });
+    $('body').innerHTML='<h2>Mapa de criterios · '+areas[area]+' · T'+term+(unit?' · U'+unit:'')+'</h2>'+
+      '<p>Solo evidencias confirmadas. El umbral orienta la revisión y no modifica las calificaciones. Cada fila usa su referente. Elige un nombre para revisar el informe.</p>'+
+      '<div class="grid8">'+input('cut','Umbral visual sobre 10',threshold,'type="number" min="0" max="10" step="0.5"')+'</div>'+
+      '<div class="scroll8"><table><thead><tr><th>Alumno y referente</th><th>Cobertura PCC</th>'+ids.map(k=>'<th>'+esc(k)+'</th>').join('')+'</tr></thead><tbody>'+rows.join('')+'</tbody></table></div>'+
+      '<h3>Referente de '+esc(name)+'</h3><p>'+reference(name)+'</p>'+ids.map(k=>'<div class="criterion8"><b>'+esc(k)+'</b>'+criteria(k)+'</div>').join('');
+    on('cut',()=>{if(!val('cut')||!$('cut').checkValidity())throw Error('Indica un umbral de 0 a 10 en pasos de 0,5.');threshold=+val('cut');heatmap();},'onchange');
+    people.forEach((p,i)=>on('focus'+i,async()=>{
+      name=p.name;grade=course(name);page=2;history=[];editing='';render();await loadHistory();
+    }));
+  }
+  function individual(){
+    const ref=profile(name).ref;
+    const assessed=current().filter(m=>m.include&&!m.unavailable&&!['Entrenamiento','Refuerzo'].includes(m.purpose));
+    const ids=keys().filter(k=>assessed.some(m=>m.codes.includes(k)));
+    const header='<h3>'+reference(name)+'</h3><p>'+ids.length+' criterios con evidencias confirmadas · '+assessed.length+' evidencias evaluables</p>';
+    if(!ref)return header;
+    return header+'<p>Seguimiento individual por instrumentos. Los pesos del PCC ordinario no se aplican a este referente.</p>'+
+      (ids.length?table(['Criterio','Concreción del referente','Evidencias','Media'],ids.map(k=>{
+        const c=bank().criteria[k];
+        const description=Object.values(c.detail||{}).map(v=>v[ref-1]).filter(Boolean).join(' · ')||c.cycles[ref<3?0:1];
+        return [k,description,assessed.filter(m=>m.codes.includes(k)).length,fmt(result(name,term,k).mean)];
+      })):'<p>Sin evidencias evaluables para este periodo.</p>');
+  }
   function matrix(){
     const headers=['Alumno','Referente','Cobertura PCC','Media parcial','Ponderada',...keys()];
     function row(n){
       const r=result(n,term);
-      return [n,r.values?'PCC':'Instrumentos',r.values?percent(r.coverage):'—',r.values&&r.coverage<100?fmt(r.partial):'—',fmt(r.official),...keys().map(k=>fmt(r.values?r.values[k]:result(n,term,k).mean))];
+      return [n,reference(n),r.values?percent(r.coverage):'—',r.values&&r.coverage<100?fmt(r.partial):'—',fmt(r.official),...keys().map(k=>fmt(r.values?r.values[k]:result(n,term,k).mean))];
     }
     $('body').innerHTML='<h2>Matriz de '+esc(areas[area])+' · T'+term+'</h2><p>La cobertura indica qué porcentaje del PCC tiene evidencias. La media parcial usa solo esos criterios. La ponderada se muestra al cubrir el 100 %. Los perfiles por instrumentos conservan sus propios pesos. El guion indica que faltan datos.</p>'+table(headers,people.map(p=>row(p.name)))+
-    '<h3>Exportar para Additio</h3><div class="grid8">'+select('who','Alumnado',[['','Toda la clase'],...people.map(p=>[p.name,p.name])],name)+select('code','Criterio',[['','Todos'],...keys().map(k=>[k,k])])+'</div><p>Solo se incluyen valoraciones confirmadas del periodo y unidad elegidos. El archivo de detalle distingue las ayudas.</p>'+btn('csv','CSV de calificaciones',true)+btn('detail','CSV de evidencias');
+    '<h3>Exportar para Additio</h3><div class="grid8">'+select('who','Alumnado',[['','Toda la clase'],...people.map(p=>[p.name,p.name])],name)+select('code','Criterio',[['','Todos'],...keys().map(k=>[k,k])])+'</div><p>Solo se incluyen valoraciones confirmadas del periodo y unidad elegidos. El archivo de detalle distingue las ayudas.</p>'+btn('csv','CSV de calificaciones',true)+btn('detail','CSV de evidencias')+'<h3>Solo notas por criterio</h3>'+btn('additio','CSV para Additio',true)+btn('copy','Copiar tabla')+'<div id="bpreview"></div>';
+    function transfer(){
+      const k=val('code'),ids=k?[k]:keys();
+      const names=people.map(p=>p.name).filter(n=>!val('who')||val('who')===n);
+      const header=['Alumno',...ids.map(c=>areas[area]+' T'+term+(unit?' U'+unit:'')+' · '+c)];
+      const rows=names.map(n=>[n,...ids.map(c=>fmt(result(n,term,c).mean))]);
+      return [header,...rows];
+    }
+    function preview(){
+      const rows=transfer();
+      $('preview').innerHTML='<p>Comprueba el orden y los nombres antes de trasladar las notas. Las celdas sin evidencia se exportan vacías. Los ceros se conservan.</p>'+table(rows[0],rows.slice(1));
+    }
+    on('who',preview,'onchange');on('code',preview,'onchange');preview();
+    on('additio',()=>{
+      const rows=transfer();
+      if(!rows.slice(1).some(row=>row.slice(1).some(v=>v!=='—')))throw Error('Selecciona criterios con valoraciones confirmadas.');
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob(['\ufeff'+delimited(rows)],{type:'text/csv;charset=utf-8'}));
+      a.download='Additio-'+area+'-T'+term+'-U'+unit+'.csv';
+      a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+    });
+    on('copy',async()=>{
+      const rows=transfer();
+      await navigator.clipboard.writeText(delimited(rows,'\t'));
+      say('Tabla copiada con encabezados y nombres. Revisa las filas en tu hoja de cálculo.');
+    });
+
     function download(detail){
       const k=val('code'),ns=people.map(p=>p.name).filter(n=>!val('who')||val('who')===n);
       const data=marks().filter(m=>m.include&&m.term===term&&ns.includes(m.name)&&(!k||m.codes.includes(k)));
@@ -257,9 +374,11 @@ window.openBook=async(state,planner=window.planRequest)=>{
         table(['Competencia','Peso en el área','Peso evaluado en el área','Media de lo evaluado'],Object.entries(s.groups).map(([g,v])=>[ceName(g),percent(v.weight),percent(v.coverage),fmt(v.mean)]));
     }
     $('body').innerHTML='<h2>'+esc(name)+' · '+areas[area]+' · T'+term+(unit?' · U'+unit:'')+'</h2>'+
-      (plan?summary('PCC del periodo',r)+(unit?'':summary('Curso completo',pccResult(plan,marks().filter(m=>m.name===name)))):'<p>'+blocks.map((b,i)=>b+' ('+p.weights[i]+' %) · '+fmt(r.parts[i])).join(' &nbsp; / &nbsp; ')+'</p><h3>Ponderada · '+(r.official==null?'Pendiente de evidencias':fmt(r.official))+'</h3>')+
+      individual()+(plan?summary('PCC del periodo',r)+(unit?'':summary('Curso completo',pccResult(plan,marks().filter(m=>m.name===name)))):'<p>'+blocks.map((b,i)=>b+' ('+p.weights[i]+' %) · '+fmt(r.parts[i])).join(' &nbsp; / &nbsp; ')+'</p><h3>Ponderada · '+(r.official==null?'Pendiente de evidencias':fmt(r.official))+'</h3>')+
       table(['Criterio','T1','T2','T3','Observaciones de T'+term],keys().filter(k=>plan||marks().some(m=>m.name===name&&m.codes.includes(k))).map(k=>[plan?k+' · '+percent(plan.items[k].weight):k,...[1,2,3].map(t=>fmt(result(name,t,k).mean)),current().filter(m=>m.codes.includes(k)).map(m=>[m.level,m.note].filter(Boolean).join(' · ')).filter(Boolean).join(' / ')]))+
       '<h3>Evidencias</h3>'+table(['Fecha','Actividad','Instrumento','Criterios','Nivel','Nota','Registro'],current().map(m=>[m.date,m.title,instrument(m),m.codes.join(', '),m.level,fmt(m.score),m.unavailable?'Origen excluido o retirado':m.include?'Evaluación':'Seguimiento']))+btn('print','Imprimir o guardar PDF',true);
+    const trend=state.apps.filter(a=>inArea(a.id)&&appTrend(history,a.id,unit).length);
+    if(trend.length)$('body').insertAdjacentHTML('beforeend','<h3>Práctica por aplicación</h3><p>Aciertos a la primera sin ayuda. Últimos ocho días activos de cada app en la unidad seleccionada, sin filtro trimestral ni efecto en la nota.</p>'+trend.map(a=>'<section class="print16"><h4>'+esc(a.title)+'</h4>'+chart(a.id)+'</section>').join(''));
     on('print',()=>window.print());
   }
   function attachCurriculumImporter(box,isUpdate=false){
@@ -384,6 +503,17 @@ window.openBook=async(state,planner=window.planRequest)=>{
   }
   try{
     ({catalog,records}=demo?{catalog:sample(),records:[]}:await request('book'));
+    if(demo){
+      for(const [index,person] of people.entries()){
+        for(const subject of ['M','L']){
+          if(index===1)records.push({kind:'profile8',key:subject+'|'+person.name,value:{ref:2,weights:[40,40,20]}});
+          Object.keys(catalog[subject].criteria).slice(0,3).forEach((code,i)=>{
+            records.push({kind:'mark',key:'sample-'+subject+index+i,value:{area:subject,term:1,unit:1,name:person.name,include:true,
+              date:today(),block:i,weight:1,codes:[code],title:'Ejemplo '+(i+1),score:[8,4,7][(i+index)%3],purpose:'Formativa'}});
+          });
+        }
+      }
+    }
     if(!catalog){
       root.innerHTML='<section class="panel" style="max-width:760px;">'
         +'<div class="panel-head"><div><h2>Cuaderno curricular privado no cargado</h2>'
@@ -394,7 +524,7 @@ window.openBook=async(state,planner=window.planRequest)=>{
         +'<button type="button" class="btn btn-sm" id="bTryDemoHere">Probar ejemplo aquí (sin guardar)</button>'
         +'</div><div id="bCurEmptyBox" style="padding-top:12px;border-top:1px solid var(--border-subtle,#d7dfd4);"></div></section>';
       const tryBtn=root.querySelector('#bTryDemoHere');
-      if(tryBtn)tryBtn.onclick=()=>window.openBook({...state,demo:true},planner);
+      if(tryBtn)tryBtn.onclick=()=>window.openBook({...state,students:['Ejemplo A','Ejemplo B'],demo:true},planner);
       const curBox=root.querySelector('#bCurEmptyBox');
       if(curBox)attachCurriculumImporter(curBox,false);
       return;
