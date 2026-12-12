@@ -20,7 +20,7 @@ export const BUILT_IN_APPS = [
     cycle: '2.º ciclo',
     courses: ['3.º', '4.º'],
     unit: 'U2',
-    description: 'Subraya prefijos y sufijos y forma palabras derivadas a partir de una raíz. Contenidos de 3.º y 4.º.',
+    description: 'Subraya prefijos y sufijos, forma palabras derivadas y practica Léxico Anaya (gentilicios, compuestas, palabra intrusa, superlativos y rimas).',
     coverType: 'words',
     position: 2
   },
@@ -64,7 +64,7 @@ export const BUILT_IN_APPS = [
     cycle: '2.º ciclo',
     courses: ['3.º', '4.º'],
     unit: 'Numeración',
-    description: 'Explora un número de 3, 4 o 6 cifras. Practica el valor posicional, la descomposición, el redondeo y el Número sol.',
+    description: 'Explora un número de 3, 4 o 6 cifras (valor posicional, descomposición, redondeo y Número sol) y practica Números romanos (I–M) de 3.º y 4.º.',
     coverType: 'number',
     position: 6
   },
@@ -196,7 +196,7 @@ export const BUILT_IN_APPS = [
     cycle: '2.º ciclo',
     courses: ['3.º', '4.º'],
     unit: 'Lectura',
-    description: 'Lee o escucha textos variados con nivel Lectura Fácil (ACS), 3.º y 4.º, y responde preguntas literales, inferenciales y de vocabulario.',
+    description: 'Incluye Viajes por Aragón (Alhama y Zaragoza) y textos variados en 3 niveles (Lectura Fácil ACS, 3.º y 4.º) con audio y pistas resaltadas.',
     coverType: 'reading',
     position: 18
   },
@@ -207,7 +207,7 @@ export const BUILT_IN_APPS = [
     cycle: '2.º ciclo',
     courses: ['3.º', '4.º'],
     unit: 'Expresión escrita',
-    description: 'Entrena conectores y estructura textual, y redacta descripciones, cuentos, noticias y cartas paso a paso con lista de revisión DUA.',
+    description: 'Entrena conectores y lenguaje figurado (dobles sentidos), y redacta 8 tipologías textuales (cuento, noticia, entrevista, receta, cartel, reseña, carta y descripción).',
     coverType: 'writing',
     position: 19
   },
@@ -218,7 +218,7 @@ export const BUILT_IN_APPS = [
     cycle: '2.º ciclo',
     courses: ['3.º', '4.º'],
     unit: 'Estadística',
-    description: 'Interpreta gráficos de barras, pictogramas con clave, tablas de doble entrada y sucesos de probabilidad en tres niveles.',
+    description: 'Interpreta gráficos de barras, pictogramas con clave, tablas de doble entrada, gráficos de líneas y moda, y sucesos de probabilidad.',
     coverType: 'charts',
     position: 20
   }

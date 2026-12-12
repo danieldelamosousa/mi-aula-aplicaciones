@@ -298,6 +298,104 @@
     const READINGS = {
       facil: [
         {
+          id: 'facil-alhama',
+          type: 'Viajes por Aragón',
+          title: 'Alhama de Aragón · El lago termal',
+          paragraphs: [
+            'Vera viaja en tren con su abuelo. Llegan a Alhama de Aragón.',
+            'Primero ven una torre. Cerca de la torre hay una fuente. Vera escucha el agua.',
+            'Después caminan hasta un lago. El agua del lago está caliente porque sale de la tierra.',
+            'Vera dibuja el lago en su cuaderno. ¡Ha empezado su viaje!'
+          ],
+          questions: [
+            {
+              skill: 'Literal',
+              prompt: '¿A qué lugar llega Vera con su abuelo?',
+              options: ['Alhama de Aragón', 'Madrid', 'Barcelona'],
+              answer: 0,
+              clueIdx: 0,
+              hint: 'Lee la primera frase del texto.',
+              explain: 'Vera y su abuelo llegan en tren a Alhama de Aragón.'
+            },
+            {
+              skill: 'Literal',
+              prompt: '¿Qué ven cerca de la torre?',
+              options: ['Un barco', 'Una fuente', 'Un avión'],
+              answer: 1,
+              clueIdx: 1,
+              hint: 'Mira la segunda frase.',
+              explain: 'Cerca de la torre hay una fuente donde Vera escucha el agua.'
+            },
+            {
+              skill: 'Literal',
+              prompt: '¿Cómo está el agua del lago?',
+              options: ['Caliente', 'Helada', 'Seca'],
+              answer: 0,
+              clueIdx: 2,
+              hint: 'Relee la tercera frase sobre el lago.',
+              explain: 'El agua del lago está caliente porque sale de la tierra.'
+            },
+            {
+              skill: 'Orden y detalle',
+              prompt: '¿Qué dibuja Vera al final en su cuaderno?',
+              options: ['El lago', 'Un avión', 'Una casa'],
+              answer: 0,
+              clueIdx: 3,
+              hint: 'Mira la última frase de la lectura.',
+              explain: 'Vera dibuja el lago en su cuaderno para recordar su viaje.'
+            }
+          ]
+        },
+        {
+          id: 'facil-zaragoza',
+          type: 'Viajes por Aragón',
+          title: 'Zaragoza · El Pilar y el Ebro',
+          paragraphs: [
+            'Vera viaja con su abuelo a Zaragoza.',
+            'Primero van a la plaza del Pilar. Vera ve una basílica muy grande.',
+            'Después cruzan el Puente de Piedra. Debajo pasa el río Ebro.',
+            'Vera mira el agua y dibuja el puente en su cuaderno.'
+          ],
+          questions: [
+            {
+              skill: 'Literal',
+              prompt: '¿Qué ciudad visita Vera en esta parada?',
+              options: ['Zaragoza', 'Madrid', 'Barcelona'],
+              answer: 0,
+              clueIdx: 0,
+              hint: 'Lee la primera frase.',
+              explain: 'Vera viaja con su abuelo a Zaragoza.'
+            },
+            {
+              skill: 'Literal',
+              prompt: '¿Qué ve Vera en la plaza del Pilar?',
+              options: ['Un lago', 'Una basílica', 'Un castillo'],
+              answer: 1,
+              clueIdx: 1,
+              hint: 'Busca en la segunda frase.',
+              explain: 'En la plaza del Pilar ve una basílica muy grande.'
+            },
+            {
+              skill: 'Literal',
+              prompt: '¿Qué río pasa debajo del Puente de Piedra?',
+              options: ['Tajo', 'Duero', 'Ebro'],
+              answer: 2,
+              clueIdx: 2,
+              hint: 'Lee la tercera frase.',
+              explain: 'Debajo del Puente de Piedra pasa el río Ebro.'
+            },
+            {
+              skill: 'Orden y detalle',
+              prompt: '¿Qué ocurre primero en la historia?',
+              options: ['Vera llega a Zaragoza', 'Vera dibuja el puente', 'Vera cruza el río'],
+              answer: 0,
+              clueIdx: 0,
+              hint: 'Piensa en el orden desde la primera frase hasta la última.',
+              explain: 'Primero llega a Zaragoza, luego visita la plaza, cruza el puente y al final lo dibuja.'
+            }
+          ]
+        },
+        {
           id: 'facil-huerto',
           type: 'Cartel del cole',
           title: 'El huerto de 3.º y 4.º',
@@ -447,6 +545,107 @@
       ],
       '3': [
         {
+          id: 'g3-alhama',
+          type: 'Viajes por Aragón',
+          title: 'Alhama de Aragón · Fuente del Chorrillo y lago termal',
+          paragraphs: [
+            'Vera y su abuelo llegaron en tren a Alhama de Aragón. Vera abrió su cuaderno de viajes y escribió el nombre del lugar.',
+            'Pasearon por las calles hasta ver la torre del castillo. A sus pies encontraron la Fuente del Chorrillo. Vera se detuvo a escuchar el agua y dibujó la fuente.',
+            'Más tarde llegaron a un lago termal. El abuelo le explicó que el agua brota caliente de la tierra. Vera se sorprendió: esperaba que un lago estuviera frío.',
+            'Antes de volver al tren, Vera dibujó el lago y anotó una frase: «En Alhama he descubierto un lago de agua caliente». Guardó el cuaderno para recordar su primera parada.'
+          ],
+          questions: [
+            {
+              skill: 'Literal',
+              prompt: '¿Qué encontraron a los pies de la torre del castillo?',
+              options: ['Un puente de piedra', 'La Fuente del Chorrillo', 'Una estación de autobuses'],
+              answer: 1,
+              clueIdx: 1,
+              hint: 'Relee el segundo párrafo.',
+              explain: 'A los pies de la torre del castillo encontraron la Fuente del Chorrillo.'
+            },
+            {
+              skill: 'Inferencial',
+              prompt: '¿Por qué se sorprendió Vera al llegar al lago?',
+              options: ['Porque esperaba que el agua de un lago estuviera fría', 'Porque el lago estaba completamente seco', 'Porque no había nadie en el pueblo'],
+              answer: 0,
+              clueIdx: 2,
+              hint: 'Mira la última frase del tercer párrafo.',
+              explain: 'Esperaba agua fría y descubrió que en el lago termal el agua brota caliente.'
+            },
+            {
+              skill: 'Vocabulario',
+              prompt: '¿Qué significa que un lago es «termal»?',
+              options: ['Que su agua sale caliente de forma natural de la tierra', 'Que solo aparece en invierno', 'Que tiene olas muy grandes'],
+              answer: 0,
+              clueIdx: 2,
+              hint: 'Fíjate en la explicación que le da el abuelo justo después.',
+              explain: 'El agua termal brota caliente desde el interior de la tierra.'
+            },
+            {
+              skill: 'Orden y detalle',
+              prompt: '¿Cuál es el orden correcto de lo que hizo Vera?',
+              options: [
+                'Llegó en tren → Vio la fuente → Dibujó el lago',
+                'Dibujó el lago → Llegó en tren → Vio la fuente',
+                'Vio la fuente → Dibujó el lago → Llegó en tren'
+              ],
+              answer: 0,
+              clueIdx: 0,
+              hint: 'Repasa el recorrido desde el párrafo 1 hasta el párrafo 4.',
+              explain: 'Primero llegó en tren, luego vio la Fuente del Chorrillo y finalmente dibujó el lago.'
+            }
+          ]
+        },
+        {
+          id: 'g3-zaragoza',
+          type: 'Viajes por Aragón',
+          title: 'Zaragoza · El Pilar desde la plaza y desde el puente',
+          paragraphs: [
+            'Vera y su abuelo llegaron a Zaragoza para continuar su cuaderno de viajes. Pasearon por la amplia plaza del Pilar y contemplaron la basílica. Vera dibujó una de sus torres.',
+            'Después cruzaron el Puente de Piedra sobre el río Ebro. Desde allí vieron la basílica desde otro lugar. Vera se dio cuenta de que el mismo edificio parecía distinto al verlo de lejos.',
+            'Al llegar a la otra orilla, se sentaron cerca del río. Vera escribió: «Hoy he visto el Pilar desde la plaza y desde el puente». Guardó el dibujo para recordar aquella parada.'
+          ],
+          questions: [
+            {
+              skill: 'Literal',
+              prompt: '¿Qué río cruzaron por el Puente de Piedra?',
+              options: ['El río Jalón', 'El río Ebro', 'El río Gállego'],
+              answer: 1,
+              clueIdx: 1,
+              hint: 'Mira la primera frase del segundo párrafo.',
+              explain: 'Cruzaron el Puente de Piedra sobre el río Ebro.'
+            },
+            {
+              skill: 'Inferencial',
+              prompt: '¿Por qué le pareció distinto el Pilar cuando estaba en el puente?',
+              options: ['Porque al verlo desde lejos y desde otro ángulo cambió la vista', 'Porque habían pintado las torres por la tarde', 'Porque era un edificio diferente'],
+              answer: 0,
+              clueIdx: 1,
+              hint: 'Relee la última frase del segundo párrafo.',
+              explain: 'Ver el mismo edificio desde lejos y desde otro punto ofrece una perspectiva diferente.'
+            },
+            {
+              skill: 'Vocabulario',
+              prompt: '¿Qué es la «orilla» mencionada en el tercer párrafo?',
+              options: ['El borde de tierra que está junto al agua del río', 'La torre más alta de la basílica', 'El centro de la plaza'],
+              answer: 0,
+              clueIdx: 2,
+              hint: 'Piensa dónde se sentaron justo al cruzar el puente.',
+              explain: 'La orilla es la franja de tierra que bordea un río, lago o mar.'
+            },
+            {
+              skill: 'Vocabulario',
+              prompt: '¿Cuál es un antónimo (contrario) de la palabra «cerca»?',
+              options: ['Lejos', 'Junto', 'Próximo'],
+              answer: 0,
+              clueIdx: 1,
+              hint: 'En el texto también aparece esta palabra en el segundo párrafo.',
+              explain: '«Lejos» es el antónimo de «cerca».'
+            }
+          ]
+        },
+        {
           id: 'g3-rio',
           type: 'Texto informativo',
           title: 'El viaje de una gota en el río Jalón',
@@ -595,6 +794,104 @@
         }
       ],
       '4': [
+        {
+          id: 'g4-alhama',
+          type: 'Viajes por Aragón',
+          title: 'Alhama de Aragón · Mirar el lago con otros ojos',
+          paragraphs: [
+            'Vera comenzó su cuaderno de viajes durante una excursión con su abuelo a Alhama de Aragón. Al bajar del tren, escribió la fecha y dejó un espacio para contar qué descubriría.',
+            'Caminaron hasta la torre del castillo. A sus pies encontraron la Fuente del Chorrillo. Mientras escuchaba el agua, Vera hizo un pequeño dibujo: quería recordar un detalle de cada parada y no limitarse a escribir el nombre del lugar.',
+            'Después visitaron un lago termal. Vera pensaba que el agua estaría fría, como la de otros lagos que conocía. Su abuelo le explicó que en Alhama brota agua caliente de la tierra. Vera miró el lago con otros ojos y anotó esa explicación.',
+            'De regreso a la estación, comprobó que su página reunía tres recuerdos: la torre, la fuente y el lago. Debajo escribió una frase para su próxima aventura: «Antes de viajar, imagino; cuando llego, observo y aprendo».'
+          ],
+          questions: [
+            {
+              skill: 'Lenguaje figurado',
+              prompt: '¿Qué significa la expresión «Vera miró el lago con otros ojos»?',
+              options: ['Que empezó a verlo de una manera nueva al comprender cómo era', 'Que se puso unas gafas de sol', 'Que cerró los ojos para imaginar el mar'],
+              answer: 0,
+              clueIdx: 2,
+              hint: 'Piensa en qué acababa de explicarle su abuelo justo antes.',
+              explain: '«Mirar con otros ojos» significa cambiar la forma de ver o valorar algo al entenderlo mejor.'
+            },
+            {
+              skill: 'Vocabulario',
+              prompt: 'En el texto, ¿qué significa «brotar» referido al agua?',
+              options: ['Salir o nacer de la tierra de forma natural', 'Congelarse durante la noche', 'Evaporarse con el viento'],
+              answer: 0,
+              clueIdx: 2,
+              hint: 'Relee la frase «en Alhama brota agua caliente de la tierra».',
+              explain: 'Brotar referido al agua significa manar o salir desde el interior de la tierra.'
+            },
+            {
+              skill: 'Inferencial',
+              prompt: '¿Por qué hacía Vera un pequeño dibujo en cada parada?',
+              options: ['Para recordar un detalle concreto y no limitarse a apuntar el nombre', 'Porque no llevaba bolígrafo para escribir', 'Porque el abuelo le pidió un mapa completo'],
+              answer: 0,
+              clueIdx: 1,
+              hint: 'Busca el motivo al final del segundo párrafo.',
+              explain: 'Dibujaba detalles para guardar recuerdos vivos de cada lugar visitado.'
+            },
+            {
+              skill: 'Idea principal',
+              prompt: '¿Qué resume la frase final de Vera: «Antes de viajar, imagino; cuando llego, observo y aprendo»?',
+              options: ['Que observar con atención un lugar nos ayuda a descubrir cosas nuevas', 'Que siempre hay que viajar en tren', 'Que es mejor imaginar que viajar'],
+              answer: 0,
+              clueIdx: 3,
+              hint: 'Relaciona lo que imaginaba sobre el lago con lo que aprendió al llegar.',
+              explain: 'Nos enseña que observar de verdad corrige nuestras suposiciones y nos hace aprender.'
+            }
+          ]
+        },
+        {
+          id: 'g4-zaragoza',
+          type: 'Viajes por Aragón',
+          title: 'Zaragoza · Dos perspectivas del Pilar y el Ebro',
+          paragraphs: [
+            'Vera y su abuelo llegaron a Zaragoza con una nueva página en blanco en su cuaderno de viajes. En la plaza del Pilar, Vera observó la amplia fachada de la basílica y dibujó una torre. Su abuelo le propuso mirar aquel lugar desde otra perspectiva.',
+            'Caminaron hasta el antiguo Puente de Piedra, que cruza el río Ebro. Al detenerse sobre él, Vera vio la basílica a lo lejos. Reconoció sus torres, pero ahora el edificio formaba parte de una vista más grande, junto al río y la ciudad.',
+            'Más tarde descansaron en la ribera. El agua parecía tranquila desde su asiento, aunque Vera sabía que el río seguía avanzando. Escribió dos frases junto al dibujo: «Desde la plaza vi los detalles del Pilar. Desde el puente comprendí cómo se une con el Ebro».',
+            'Antes de cerrar el cuaderno, decidió que en el próximo viaje observaría cada lugar desde más de un sitio. Así podría descubrir detalles que una sola mirada no le enseñaba.'
+          ],
+          questions: [
+            {
+              skill: 'Vocabulario',
+              prompt: '¿Qué quiso decir el abuelo al proponerle mirar desde otra «perspectiva»?',
+              options: ['Cambiar de punto de vista para observar el lugar de otra manera', 'Entrar a comprar una postal', 'Mirar solo el suelo de la plaza'],
+              answer: 0,
+              clueIdx: 0,
+              hint: 'Fíjate en dónde fueron justo después: de la plaza al Puente de Piedra.',
+              explain: 'Cambiar de perspectiva significa observar algo desde otro lugar o punto de vista.'
+            },
+            {
+              skill: 'Vocabulario',
+              prompt: '¿Qué es la «ribera» donde descansaron más tarde?',
+              options: ['La orilla o margen de tierra junto a un río', 'El tejado de una torre', 'Un puente antiguo de madera'],
+              answer: 0,
+              clueIdx: 2,
+              hint: 'Mira el tercer párrafo: desde allí observaban el agua del Ebro.',
+              explain: 'La ribera es la franja de tierra que bordea un río.'
+            },
+            {
+              skill: 'Inferencial',
+              prompt: '¿Qué diferencia descubrió Vera entre ver el Pilar desde la plaza y desde el puente?',
+              options: ['Desde la plaza vio los detalles y desde el puente vio el conjunto con el río y la ciudad', 'Desde el puente no se veían las torres', 'Desde la plaza vio el río más de cerca'],
+              answer: 0,
+              clueIdx: 2,
+              hint: 'Lee las dos frases que escribió Vera junto a su dibujo.',
+              explain: 'De cerca apreció los detalles de la fachada; de lejos entendió cómo se integra con el Ebro.'
+            },
+            {
+              skill: 'Vocabulario',
+              prompt: '¿Qué pareja muestra un sinónimo y un antónimo correctos de «amplia»?',
+              options: ['Grande / estrecha', 'Pequeña / enorme', 'Antigua / moderna'],
+              answer: 0,
+              clueIdx: 0,
+              hint: 'Piensa qué significa «una amplia fachada» y qué sería lo contrario.',
+              explain: '«Grande» o «ancha» son sinónimos de «amplia», y «estrecha» es su antónimo.'
+            }
+          ]
+        },
         {
           id: 'g4-abejas',
           type: 'Texto científico',

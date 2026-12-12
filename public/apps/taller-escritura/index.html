@@ -374,6 +374,60 @@
         answer: 0,
         hint: 'La segunda parte es el resultado de la primera.',
         explain: '«Por eso» introduce una consecuencia lógica.'
+      },
+      {
+        category: 'Lenguaje figurado',
+        prompt: '¿Qué significa la expresión destacada en esta oración?',
+        sentence: 'El examen de matemáticas era _____ para Lucía (muy fácil).',
+        options: ['pan comido', 'un ojo de la cara', 'en las nubes', 'agua al cuello'],
+        answer: 0,
+        hint: 'Se usa cuando algo resulta facilísimo de hacer.',
+        explain: '«Ser pan comido» significa que algo es muy fácil.'
+      },
+      {
+        category: 'Lenguaje figurado',
+        prompt: 'Elige la expresión que significa «hablar muchísimo sin parar»:',
+        sentence: 'María _____ durante todo el recreo.',
+        options: ['habla por los codos', 'se quedó en blanco', 'metió la pata', 'perdió los estribos'],
+        answer: 0,
+        hint: 'Piensa en una frase hecha muy divertida sobre hablar mucho.',
+        explain: '«Hablar por los codos» significa hablar demasiado o sin parar.'
+      },
+      {
+        category: 'Lenguaje figurado',
+        prompt: '¿Qué expresión significa «sospechar o desconfiar de algo»?',
+        sentence: 'Hugo está _____ desde que oyó aquel murmullo.',
+        options: ['con la mosca detrás de la oreja', 'partiéndose de risa', 'en las nubes', 'de color de rosa'],
+        answer: 0,
+        hint: 'Incluye un insecto muy pequeño que te pone en alerta.',
+        explain: '«Estar con la mosca detrás de la oreja» significa sospechar algo.'
+      },
+      {
+        category: 'Lenguaje figurado',
+        prompt: 'Completa con la expresión que significa «esforzarse mucho»:',
+        sentence: 'Para terminar el proyecto a tiempo, Laura tuvo que _____.',
+        options: ['ponerse las pilas', 'meter la pata', 'quedarse en blanco', 'hacer castillos en el aire'],
+        answer: 0,
+        hint: 'Se refiere a recargar energía y trabajar con ganas.',
+        explain: '«Ponerse las pilas» significa activarse y esforzarse al máximo.'
+      },
+      {
+        category: 'Lenguaje figurado',
+        prompt: '¿Qué expresión significa «acertar exactamente»?',
+        sentence: 'Iker _____ con la respuesta correcta al primer intento.',
+        options: ['dio en el clavo', 'metió la pata', 'se ahogó en un vaso de agua', 'estuvo en las nubes'],
+        answer: 0,
+        hint: 'Piensa en un martillo que golpea justo en el punto exacto.',
+        explain: '«Dar en el clavo» significa acertar de lleno.'
+      },
+      {
+        category: 'Lenguaje figurado',
+        prompt: '¿Qué significa «¿Me puedes echar una mano con esta mesa?»?',
+        sentence: '«Echar una mano» en lenguaje figurado significa _____.',
+        options: ['ayudar a alguien', 'pintar una mano', 'aplaudir fuerte', 'esconder algo'],
+        answer: 0,
+        hint: 'Lo decimos cuando necesitamos apoyo para hacer una tarea.',
+        explain: '«Echar una mano» significa ayudar o colaborar.'
       }
     ];
 
@@ -420,14 +474,66 @@
       {
         id: 'carta',
         label: 'Carta o correo',
-        title: 'Escribe una carta bien estructurada',
+        title: 'Escribe una carta o correo bien estructurado',
         tip: 'No olvides el lugar y la fecha, el saludo, el motivo de tu carta y la despedida con tu firma.',
         connectors: ['Querido/a', 'Estimado/a', 'Te escribo para', 'Además,', 'Espero que', 'Un abrazo,'],
         fields: [
           { id: 'f1', label: 'Lugar, fecha y saludo', help: 'Ej. Alhama de Aragón, 12 de diciembre. Querida Laura:', single: true },
-          { id: 'f2', label: '1. Motivo de la carta', help: '¿Para qué escribes esta carta?' },
+          { id: 'f2', label: '1. Motivo de la carta', help: '¿Para qué escribes esta carta o correo?' },
           { id: 'f3', label: '2. Detalles o propuesta', help: 'Explica tu noticia, plan o petición con claridad.' },
           { id: 'f4', label: '3. Despedida y firma', help: 'Ej. Muchas gracias. Un saludo, [tu nombre].' }
+        ]
+      },
+      {
+        id: 'entrevista',
+        label: 'Entrevista',
+        title: 'Prepara una entrevista a alguien interesante',
+        tip: 'Presenta brevemente a la persona entrevistada, formula preguntas abiertas con signos ¿? y cierra dando las gracias.',
+        connectors: ['Hoy entrevistamos a', 'En primer lugar,', '¿Cómo empezó…?', '¿Qué consejo darías…?', 'Además,', 'Muchas gracias por'],
+        fields: [
+          { id: 'f1', label: 'Titular de la entrevista', help: 'Ej. Entrevista a la bibliotecaria del pueblo', single: true },
+          { id: 'f2', label: '1. Presentación de la persona', help: '¿Quién es y por qué la entrevistas?' },
+          { id: 'f3', label: '2. Preguntas y respuestas (3 preguntas)', help: 'Usa guiones o P: / R: para separar pregunta y respuesta.' },
+          { id: 'f4', label: '3. Despedida', help: 'Agradece su tiempo y resume algo que te haya gustado.' }
+        ]
+      },
+      {
+        id: 'instructivo',
+        label: 'Instructivo / Receta',
+        title: 'Aprende a hacerlo: explica pasos claros y ordenados',
+        tip: 'Indica los materiales o ingredientes necesarios y ordena los pasos usando conectores de secuencia.',
+        connectors: ['Ingredientes / Materiales:', 'Primero,', 'Después,', 'A continuación,', 'Con cuidado,', 'Por último,'],
+        fields: [
+          { id: 'f1', label: 'Título (¿Qué vamos a hacer?)', help: 'Ej. Cómo preparar una macedonia / Cómo hacer un marcapáginas', single: true },
+          { id: 'f2', label: '1. Materiales o ingredientes', help: 'Haz una lista corta con cantidades.' },
+          { id: 'f3', label: '2. Pasos ordenados (1, 2, 3…)', help: 'Explica cada paso con verbos claros (lava, corta, dobla, pega).' },
+          { id: 'f4', label: '3. Consejo final o presentación', help: 'Un truco útil para que salga genial.' }
+        ]
+      },
+      {
+        id: 'cartel',
+        label: 'Cartel o anuncio',
+        title: '¡Necesitamos tu ayuda! Diseña un cartel llamativo',
+        tip: 'Un buen cartel tiene un eslogan breve, explica el objetivo y deja muy claros el día, la hora y el lugar.',
+        connectors: ['¡Te esperamos!', '¿Quieres ayudar?', 'Cuándo:', 'Dónde:', 'Recuerda traer', '¡Comparte este aviso!'],
+        fields: [
+          { id: 'f1', label: 'Eslogan o título llamativo', help: 'Ej. ¡Campaña de reciclaje en el cole!', single: true },
+          { id: 'f2', label: '1. ¿Qué organizamos y por qué?', help: 'Explica la actividad en 2 frases claras.' },
+          { id: 'f3', label: '2. Datos clave (día, hora y lugar)', help: 'Indica cuándo y dónde hay que acudir.' },
+          { id: 'f4', label: '3. Llamada a la acción', help: 'Frase final animando a participar.' }
+        ]
+      },
+      {
+        id: 'resena',
+        label: 'Reseña / Opinión',
+        title: 'Te lo recomiendo: reseña de un libro, película o lugar',
+        tip: 'Presenta la obra o lugar sin contar el final, da dos razones de por qué te gustó y ponle una valoración.',
+        connectors: ['Hoy os recomiendo', 'Trata sobre', 'Lo que más me gustó fue', 'Además,', 'Por otro lado,', 'Lo recomiendo porque'],
+        fields: [
+          { id: 'f1', label: 'Título del libro, película o lugar', help: 'Ej. Reseña de «El lago termal de Alhama»', single: true },
+          { id: 'f2', label: '1. Presentación breve (sin spoilers)', help: '¿De qué trata o dónde está?' },
+          { id: 'f3', label: '2. Dos razones por las que merece la pena', help: 'Explica qué te pareció más emocionante o curioso.' },
+          { id: 'f4', label: '3. Valoración final (de 1 a 5 estrellas)', help: '¿A quién se lo recomendarías?' }
         ]
       }
     ];
