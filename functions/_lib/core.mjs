@@ -103,12 +103,12 @@ export const BUILT_IN_APPS = [
   },
   {
     id: 'clases-palabras',
-    title: 'Clases de palabras y oraciones',
+    title: 'Clases de palabras, verbos y oraciones',
     area: 'Lengua',
     cycle: '3.º y 4.º',
     courses: ['3.º', '4.º'],
     unit: 'Gramática',
-    description: 'Identifica clases de palabras con código de color DUA, practica concordancia, sujeto/predicado, tiempos verbales y tipos de oración.',
+    description: 'Identifica clases de palabras con código de color DUA, practica concordancia, sujeto/predicado, tiempos verbales, conjugación (-ar/-er/-ir, persona y número) y tipos de oración.',
     coverType: 'grammar',
     position: 10
   },
@@ -211,7 +211,18 @@ export const BUILT_IN_APPS = [
     coverType: 'charts',
     position: 19
   },
-  { id: 'lectura', title: 'El club de lectura', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Comprensión lectora', description: 'Lee por párrafos, busca pistas, resume y defiende tus ideas en ocho lecturas.', coverType: 'reading', position: 20 }
+  { id: 'lectura', title: 'El club de lectura', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Comprensión lectora', description: 'Lee por párrafos, busca pistas, resume y defiende tus ideas en ocho lecturas.', coverType: 'reading', position: 20 },
+  {
+    id: 'pizarra-aula',
+    title: 'Pizarra de aula y estaciones',
+    area: 'Aula y PDI',
+    cycle: '2.º ciclo',
+    courses: ['3.º', '4.º'],
+    unit: 'PDI y estaciones',
+    description: 'Temporizador visual silencioso, semáforo de voz, rotaciones de estaciones multinivel, generador justo de parejas y tríos con roles y pizarra por turnos sin tablets.',
+    coverType: 'pdi-board',
+    position: 21
+  }
 ];
 
 export const BUILT_IN_APP_MAP = new Map(BUILT_IN_APPS.map(app => [app.id, app]));

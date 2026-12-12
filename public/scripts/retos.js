@@ -5,13 +5,14 @@
     ortografia:['Tildes','Mayúsculas'],'taller-lengua-u3':['Sinónimos','Diminutivos'],
     calculadora:['Sumando oculto','Factor oculto'],'numero-protagonista':['Decenas','Unidades'],
     'taller-multiplicacion':['Grupos iguales','Tablas'],'penaltis-tablas':['Tablas','Sumas repetidas'],
-    'taller-problemas':['Añadir','Quitar'],'clases-palabras':['Sustantivos','Adjetivos'],
+    'taller-problemas':['Añadir','Quitar'],'clases-palabras':['Sustantivos','Adjetivos','Verbos y conjugación'],
     'expresion-oral':['Describir en voz alta','Narrar en voz alta'],
     'calculo-mental':['Suma','Resta'],'operaciones-caja':['Multiplicar','Dividir'],
     dictados:['Palabras con b y v','Palabras con h'],'reloj-medidas':['Horas a minutos','Metros a centímetros'],
     'fracciones-decimales':['Mitad','Cuarta parte'],'geometria-robot':['Perímetro','Pasos del robot'],
     'taller-escritura':['Conectores de orden','Conectores de causa'],
-    'graficos-datos':['Leer pictogramas','Sucesos de azar']
+    'graficos-datos':['Leer pictogramas','Sucesos de azar'],
+    'pizarra-aula':['Reto PDI · Mates','Reto PDI · Lengua']
   };
   const words={
     'Familias de palabras':['pan|panadero','flor|florista','mar|marino','libro|librería','jardín|jardinero','papel|papelería','zapato|zapatero','fruta|frutero','pescado|pescadería','reloj|relojero'],
@@ -71,6 +72,25 @@
         const noun=row(nouns), adj=row(adjectives);
         q='El '+noun+' '+adj+' se mueve. Busca el '+(t==='Adjetivos'?'adjetivo':'sustantivo')+'.';
         answer=t==='Adjetivos'?adj:noun;pool=['El',noun,adj,'se','mueve'];hint=t==='Adjetivos'?'¿Cómo es?':'¿Quién corre?';break;
+      }
+      case 'Verbos y conjugación':{
+        const vPairs=[
+          ['cantar','1.ª (-ar)'],['dibujar','1.ª (-ar)'],['saltar','1.ª (-ar)'],
+          ['comer','2.ª (-er)'],['beber','2.ª (-er)'],['correr','2.ª (-er)'],
+          ['vivir','3.ª (-ir)'],['escribir','3.ª (-ir)'],['subir','3.ª (-ir)']
+        ];
+        const [inf,grp]=row(vPairs);
+        q='¿A qué conjugación pertenece el verbo «'+inf+'»?';
+        answer=grp;pool=['1.ª (-ar)','2.ª (-er)','3.ª (-ir)'];
+        hint='Fíjate en las dos últimas letras del infinitivo «'+inf+'».';break;
+      }
+      case 'Reto PDI · Mates':
+        q='Reto PDI en gran grupo: '+a+' + '+b;
+        answer=a+b;hint='Sumad primero las decenas y luego las unidades.';break;
+      case 'Reto PDI · Lengua':{
+        const noun=row(nouns), adj=row(adjectives);
+        q='Reto PDI: En «El '+noun+' '+adj+'», ¿qué palabra es el adjetivo?';
+        answer=adj;pool=['El',noun,adj,'salta'];hint='El adjetivo dice cómo es el sustantivo.';break;
       }
       case 'Mayúsculas':{
         answer=row(['Ana','Luis','Marta','Carlos','Julia','Pedro','Sara','Lucas','Inés','Hugo']);

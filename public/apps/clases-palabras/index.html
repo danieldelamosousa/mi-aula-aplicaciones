@@ -488,8 +488,153 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 .feedback.try { background: var(--warn-bg); color: var(--warn); }
 .hint { background: var(--hint-bg); color: var(--hint); }
 
+/* Unified Verb & Conjugation Workshop */
+.conj-subbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 14px;
+}
+.conj-subpill {
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--muted);
+  font-weight: 800;
+  font-size: .84rem;
+}
+.conj-subpill[aria-pressed="true"] {
+  background: var(--ver-bg);
+  border-color: var(--ver-bd);
+  color: var(--ver-fg);
+}
+.conj-ref-toggle {
+  margin-left: auto;
+  min-height: 36px;
+  padding: 6px 12px;
+  border-radius: 10px;
+  border: 1.5px solid #cbbcf0;
+  background: #faf7ff;
+  color: var(--accent);
+  font-weight: 800;
+  font-size: .84rem;
+}
+.conj-ref-toggle:hover { background: var(--soft); }
+.conj-ref-box {
+  margin: 0 0 14px;
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: #fcfaff;
+  border: 1.5px solid #d9cdf6;
+  font-size: .9rem;
+}
+.conj-ref-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+.conj-ref-card {
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 9px 11px;
+}
+.conj-ref-card > strong { display: block; margin-bottom: 4px; color: var(--navy); font-size: .88rem; }
+.conj-ref-card p { margin: 0; color: var(--muted); font-size: .84rem; line-height: 1.45; }
+.conj-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 0 0 12px;
+}
+.conj-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: .86rem;
+  font-weight: 800;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+.conj-chip.inf { background: var(--ver-bg); border-color: var(--ver-bd); color: var(--ver-fg); }
+.conj-chip.time { background: #eef4ff; border-color: #93b4f5; color: #1e3a8a; }
+.conj-chip.subj { background: var(--pro-bg); border-color: var(--pro-bd); color: var(--pro-fg); }
+.conj-gap {
+  display: inline-block;
+  min-width: 110px;
+  padding: 2px 12px;
+  margin: 0 4px;
+  border-radius: 10px;
+  border: 2px dashed var(--ver-bd);
+  background: var(--ver-bg);
+  color: var(--ver-fg);
+  font-weight: 800;
+  text-align: center;
+}
+.conj-opt-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.conj-person-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0;
+}
+.conj-person-col {
+  background: #faf8fe;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.conj-person-col h3 {
+  margin: 0 0 2px;
+  font-size: .84rem;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  color: var(--muted);
+  text-align: center;
+}
+.conj-opt {
+  min-height: 62px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font-weight: 800;
+  font-size: 1rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  text-align: center;
+  transition: transform .12s ease, border-color .12s ease, background-color .12s ease;
+}
+.conj-opt:hover:not(:disabled) { background: #f5f1fe; border-color: #b7a4e8; }
+.conj-opt small { font-weight: 600; font-size: .82rem; opacity: .85; }
+.conj-opt[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
 @media (max-width: 780px) {
-  .level-cards, .sp-split { grid-template-columns: 1fr; }
+  .level-cards, .sp-split, .conj-person-cols { grid-template-columns: 1fr; }
 }
 </style>
 </head>
@@ -510,8 +655,8 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 
   <main class="wrap">
     <section id="welcomeView" class="welcome-card">
-      <h1>Clases de palabras y oraciones</h1>
-      <p class="welcome-lead">Aprende a reconocer sustantivos, adjetivos, verbos, determinantes y pronombres con código de color DUA, practica la concordancia y construye oraciones claras.</p>
+      <h1>Clases de palabras, verbos y oraciones</h1>
+      <p class="welcome-lead">Aprende a reconocer sustantivos, adjetivos, verbos, determinantes y pronombres con código de color DUA, practica la concordancia, conjuga verbos (1.ª, 2.ª y 3.ª, persona, número y tiempos) y construye oraciones claras.</p>
 
       <div class="legend" aria-label="Código de colores DUA">
         <span class="legend-title">Código de color:</span>
@@ -526,17 +671,17 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
         <button class="pick-card" type="button" data-level="inicial">
           <span class="pick-tag">3 clases · oraciones cortas</span>
           <strong>Nivel inicial</strong>
-          <span>Sustantivo, adjetivo y verbo con apoyo visual de colores, concordancia sencilla y frases cortas.</span>
+          <span>Sustantivo, adjetivo y verbo con apoyo visual de colores, conjugaciones básicas (-ar/-er/-ir), tiempos y frases cortas.</span>
         </button>
         <button class="pick-card" type="button" data-level="3">
           <span class="pick-tag">3.º de Primaria</span>
           <strong>3.º Primaria</strong>
-          <span>Sustantivos, adjetivos, verbos y determinantes, concordancia género/número y construcción de oraciones.</span>
+          <span>Sustantivos, adjetivos, verbos y determinantes, concordancia, conjugación regular (persona, número y tiempo) y oraciones.</span>
         </button>
         <button class="pick-card" type="button" data-level="4">
           <span class="pick-tag">4.º de Primaria</span>
           <strong>4.º Primaria</strong>
-          <span>Las 5 clases de palabras (incluidos pronombres personales), concordancia completa y sujeto/predicado.</span>
+          <span>Las 5 clases de palabras, conjugación completa con irregulares frecuentes, tiempos verbales y sujeto/predicado.</span>
         </button>
       </div>
     </section>
@@ -551,6 +696,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
           <button class="tab-btn" role="tab" data-tab="agree" aria-selected="false" type="button">⚖️ Concordancia</button>
           <button class="tab-btn" role="tab" data-tab="sentence" aria-selected="false" type="button">🧩 Oraciones</button>
           <button class="tab-btn" role="tab" data-tab="tense" aria-selected="false" type="button">⏳ Tiempos</button>
+          <button class="tab-btn" role="tab" data-tab="conjugate" aria-selected="false" type="button">🔤 Conjugación</button>
           <button class="tab-btn" role="tab" data-tab="modality" aria-selected="false" type="button">💬 Modalidad</button>
         </div>
         <div class="toolbar-right">
@@ -2519,12 +2665,217 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       }
     }
 
+    // ---- TAB 6B GENERATOR: UNIFIED VERB & CONJUGATION WORKSHOP ----
+    const CONJ_PERSONS = [
+      { code: '1s', label: '1.ª singular', pron: 'Yo', subjs: ['Yo'] },
+      { code: '2s', label: '2.ª singular', pron: 'Tú', subjs: ['Tú'] },
+      { code: '3s', label: '3.ª singular', pron: 'Él / Ella', subjs: ['Vera', 'Hugo', 'Nora', 'Ella', 'Él'] },
+      { code: '1p', label: '1.ª plural', pron: 'Nosotros / Nosotras', subjs: ['Nosotros', 'Nosotras'] },
+      { code: '2p', label: '2.ª plural', pron: 'Vosotros / Vosotras', subjs: ['Vosotros', 'Vosotras'] },
+      { code: '3p', label: '3.ª plural', pron: 'Ellos / Ellas', subjs: ['Ellos', 'Ellas', 'Vera y Hugo'] }
+    ];
+
+    function buildRegVerb(inf, group, irregular, comps, overrides = {}) {
+      const stem = inf.slice(0, -2);
+      const isAr = group === '1';
+      const isEr = group === '2';
+      const pres = isAr
+        ? { '1s': stem + 'o', '2s': stem + 'as', '3s': stem + 'a', '1p': stem + 'amos', '2p': stem + 'áis', '3p': stem + 'an' }
+        : isEr
+          ? { '1s': stem + 'o', '2s': stem + 'es', '3s': stem + 'e', '1p': stem + 'emos', '2p': stem + 'éis', '3p': stem + 'en' }
+          : { '1s': stem + 'o', '2s': stem + 'es', '3s': stem + 'e', '1p': stem + 'imos', '2p': stem + 'ís', '3p': stem + 'en' };
+      const past = isAr
+        ? { '1s': stem + 'é', '2s': stem + 'aste', '3s': stem + 'ó', '1p': stem + 'amos', '2p': stem + 'asteis', '3p': stem + 'aron' }
+        : { '1s': stem + 'í', '2s': stem + 'iste', '3s': stem + 'ió', '1p': stem + 'imos', '2p': stem + 'isteis', '3p': stem + 'ieron' };
+      const imp = isAr
+        ? { '1s': stem + 'aba', '2s': stem + 'abas', '3s': stem + 'aba', '1p': stem + 'ábamos', '2p': stem + 'abais', '3p': stem + 'aban' }
+        : { '1s': stem + 'ía', '2s': stem + 'ías', '3s': stem + 'ía', '1p': stem + 'íamos', '2p': stem + 'íais', '3p': stem + 'ían' };
+      const fut = { '1s': inf + 'é', '2s': inf + 'ás', '3s': inf + 'á', '1p': inf + 'emos', '2p': inf + 'éis', '3p': inf + 'án' };
+      return {
+        inf,
+        group,
+        ending: isAr ? '-ar' : (isEr ? '-er' : '-ir'),
+        irregular: !!irregular,
+        comps,
+        pres: { ...pres, ...(overrides.pres || {}) },
+        past: { ...past, ...(overrides.past || {}) },
+        imp: { ...imp, ...(overrides.imp || {}) },
+        fut: { ...fut, ...(overrides.fut || {}) },
+        badTraps: overrides.badTraps || []
+      };
+    }
+
+    const CONJ_VERBS = [
+      buildRegVerb('cantar', '1', false, ['en el festival del colegio', 'una canción en clase', 'con alegría']),
+      buildRegVerb('saltar', '1', false, ['a la comba en el patio', 'en clase de Educación Física', 'por los aros']),
+      buildRegVerb('dibujar', '1', false, ['un mapa de Aragón', 'el patio de la escuela', 'un paisaje del Ebro']),
+      buildRegVerb('caminar', '1', false, ['hasta la biblioteca', 'por el paseo de Alhama', 'con la clase']),
+      buildRegVerb('escuchar', '1', false, ['el cuento en silencio', 'la explicación en clase', 'una historia de radio']),
+      buildRegVerb('jugar', '1', true, ['al ajedrez en el recreo', 'en el patio del colegio', 'con las tarjetas de letras'], {
+        pres: { '1s': 'juego', '2s': 'juegas', '3s': 'juega', '3p': 'juegan' },
+        past: { '1s': 'jugué' },
+        badTraps: ['jugo', 'jugas', 'juga', 'jugé']
+      }),
+      buildRegVerb('comer', '2', false, ['fruta en el recreo', 'pan con aceite', 'una manzana roja']),
+      buildRegVerb('beber', '2', false, ['agua después del recreo', 'zumo de naranja', 'agua fresca']),
+      buildRegVerb('correr', '2', false, ['por la pista del patio', 'en la carrera cooperativa', 'hasta la meta']),
+      buildRegVerb('aprender', '2', false, ['una regla de ortografía', 'un truco de cálculo', 'palabras nuevas']),
+      buildRegVerb('leer', '2', true, ['un cuento en la biblioteca', 'una noticia del aula', 'un libro de aventuras'], {
+        past: { '1s': 'leí', '2s': 'leíste', '3s': 'leyó', '1p': 'leímos', '2p': 'leísteis', '3p': 'leyeron' },
+        badTraps: ['leió', 'leieron']
+      }),
+      buildRegVerb('tener', '2', true, ['una libreta nueva', 'un diccionario en la mesa', 'una idea genial'], {
+        pres: { '1s': 'tengo', '2s': 'tienes', '3s': 'tiene', '3p': 'tienen' },
+        past: { '1s': 'tuve', '2s': 'tuviste', '3s': 'tuvo', '1p': 'tuvimos', '2p': 'tuvisteis', '3p': 'tuvieron' },
+        fut: { '1s': 'tendré', '2s': 'tendrás', '3s': 'tendrá', '1p': 'tendremos', '2p': 'tendréis', '3p': 'tendrán' },
+        badTraps: ['teno', 'tení', 'teneré', 'tenió']
+      }),
+      buildRegVerb('hacer', '2', true, ['un mural del ecosistema', 'el reto de la semana', 'una maqueta en equipo'], {
+        pres: { '1s': 'hago' },
+        past: { '1s': 'hice', '2s': 'hiciste', '3s': 'hizo', '1p': 'hicimos', '2p': 'hicisteis', '3p': 'hicieron' },
+        fut: { '1s': 'haré', '2s': 'harás', '3s': 'hará', '1p': 'haremos', '2p': 'haréis', '3p': 'harán' },
+        badTraps: ['haco', 'hací', 'hació', 'haceré']
+      }),
+      buildRegVerb('vivir', '3', false, ['en un pueblo tranquilo', 'cerca del río Jalón', 'junto a la plaza']),
+      buildRegVerb('escribir', '3', false, ['una carta a la biblioteca', 'un cuento breve', 'una nota clara']),
+      buildRegVerb('subir', '3', false, ['las escaleras despacio', 'al aula de música', 'por el sendero']),
+      buildRegVerb('abrir', '3', false, ['el cuaderno de Lengua', 'las ventanas del aula', 'el libro por la página diez']),
+      buildRegVerb('compartir', '3', false, ['los lápices de colores', 'un cuento con la pareja', 'las ideas en asamblea']),
+      buildRegVerb('ir', '3', true, ['a la biblioteca el viernes', 'de excursión a Zaragoza', 'al patio después de leer'], {
+        pres: { '1s': 'voy', '2s': 'vas', '3s': 'va', '1p': 'vamos', '2p': 'vais', '3p': 'van' },
+        past: { '1s': 'fui', '2s': 'fuiste', '3s': 'fue', '1p': 'fuimos', '2p': 'fuisteis', '3p': 'fueron' },
+        imp: { '1s': 'iba', '2s': 'ibas', '3s': 'iba', '1p': 'íbamos', '2p': 'ibais', '3p': 'iban' },
+        fut: { '1s': 'iré', '2s': 'irás', '3s': 'irá', '1p': 'iremos', '2p': 'iréis', '3p': 'irán' },
+        badTraps: ['iro', 'iría', 'iemos']
+      }),
+      buildRegVerb('venir', '3', true, ['pronto al colegio', 'con los libros preparados', 'al taller de lectura'], {
+        pres: { '1s': 'vengo', '2s': 'vienes', '3s': 'viene', '3p': 'vienen' },
+        past: { '1s': 'vine', '2s': 'viniste', '3s': 'vino', '1p': 'vinimos', '2p': 'vinisteis', '3p': 'vinieron' },
+        fut: { '1s': 'vendré', '2s': 'vendrás', '3s': 'vendrá', '1p': 'vendremos', '2p': 'vendréis', '3p': 'vendrán' },
+        badTraps: ['veno', 'vení', 'veniré', 'venió']
+      })
+    ];
+
+    function genConjugateOne(level, subkind) {
+      const regularPool = CONJ_VERBS.filter(v => !v.irregular);
+      const pool = level === '4' ? CONJ_VERBS : (level === '3' ? CONJ_VERBS.filter(v => !v.irregular || v.inf === 'leer' || v.inf === 'jugar') : regularPool);
+      const v = gPick(pool);
+      const comp = gPick(v.comps);
+      const personPool = level === 'inicial' ? CONJ_PERSONS.filter(p => ['1s', '2s', '3s', '1p', '3p'].includes(p.code)) : CONJ_PERSONS;
+      const person = gPick(personPool);
+      const subj = gPick(person.subjs);
+
+      if (subkind === 'group') {
+        const tenseKey = level === 'inicial' ? 'pres' : gPick(['pres', 'past', 'fut']);
+        const form = v[tenseKey][person.code];
+        const sentence = `${subj} ${form} ${comp}.`;
+        return {
+          subkind: 'group',
+          sentence,
+          verb: form,
+          inf: v.inf,
+          ans: v.group,
+          ending: v.ending,
+          irregular: v.irregular,
+          showInf: level === 'inicial',
+          hint: `El infinitivo de «${form}» es «${v.inf}», que acaba en ${v.ending} → ${v.group}.ª conjugación.`
+        };
+      }
+
+      if (subkind === 'person') {
+        const tenseKey = level === 'inicial' ? 'pres' : gPick(['pres', 'past', 'fut']);
+        const form = v[tenseKey][person.code];
+        // Omit explicit pronoun in 3.º / 4.º for 50% of items so students inspect the verb ending!
+        const hideSubj = level !== 'inicial' && Math.random() < 0.55;
+        const sentence = hideSubj
+          ? `${gCap(form)} ${comp}.`
+          : `${subj} ${form} ${comp}.`;
+        return {
+          subkind: 'person',
+          sentence,
+          verb: form,
+          inf: v.inf,
+          ans: person.code,
+          personLabel: person.label,
+          pron: person.pron,
+          hideSubj,
+          hint: `Prueba a poner un pronombre delante: «${person.pron.split(' / ')[0]} ${form}…» → ${person.label}.`
+        };
+      }
+
+      // subkind === 'form': Conjugate in sentence context
+      const tenseChoices = level === '4'
+        ? [
+            { key: 'pres', label: 'Presente', cue: gPick(['Hoy', 'Ahora', 'Cada día']) },
+            { key: 'past', label: 'Pasado', cue: gPick(['Ayer', 'La semana pasada', 'El lunes pasado']) },
+            { key: 'imp', label: 'Pasado (imperfecto)', cue: gPick(['Antes', 'Cuando llovía', 'De pequeños']) },
+            { key: 'fut', label: 'Futuro', cue: gPick(['Mañana', 'El próximo viernes', 'La semana que viene']) }
+          ]
+        : [
+            { key: 'pres', label: 'Presente', cue: gPick(['Hoy', 'Ahora']) },
+            { key: 'past', label: 'Pasado', cue: gPick(['Ayer', 'El lunes pasado']) },
+            { key: 'fut', label: 'Futuro', cue: gPick(['Mañana', 'El próximo lunes']) }
+          ];
+      const tMeta = gPick(tenseChoices);
+      const correct = v[tMeta.key][person.code];
+
+      const distractorSet = new Set();
+      // Add same tense, different person
+      for (const otherP of gShuffle(CONJ_PERSONS)) {
+        if (otherP.code === person.code) continue;
+        const cand = v[tMeta.key][otherP.code];
+        if (cand && cand !== correct) { distractorSet.add(cand); break; }
+      }
+      // Add same person, different tense
+      for (const otherT of gShuffle(['pres', 'past', 'imp', 'fut'])) {
+        if (otherT === tMeta.key) continue;
+        const cand = v[otherT][person.code];
+        if (cand && cand !== correct) { distractorSet.add(cand); break; }
+      }
+      // Add irregular trap or another person/tense
+      if (level === '4' && v.badTraps.length) {
+        const trap = gPick(v.badTraps);
+        if (trap !== correct) distractorSet.add(trap);
+      }
+      for (const otherP of gShuffle(CONJ_PERSONS)) {
+        if (distractorSet.size >= (level === 'inicial' ? 2 : 3)) break;
+        const cand = v[gPick(['pres', 'past', 'fut'])][otherP.code];
+        if (cand && cand !== correct) distractorSet.add(cand);
+      }
+
+      const maxDistractors = level === 'inicial' ? 2 : 3;
+      const options = gShuffle([correct, ...[...distractorSet].slice(0, maxDistractors)]);
+      const subjDisplay = subj.toLowerCase() === 'yo' || subj.toLowerCase() === 'tú' || subj.toLowerCase().startsWith('nosotr') || subj.toLowerCase().startsWith('vosotr') || subj.toLowerCase().startsWith('ell')
+        ? subj.toLowerCase()
+        : subj;
+      const before = `${tMeta.cue}, ${subjDisplay} `;
+      const after = ` ${comp}.`;
+
+      return {
+        subkind: 'form',
+        before,
+        after,
+        inf: v.inf,
+        group: v.group,
+        ending: v.ending,
+        tenseLabel: tMeta.label,
+        cue: tMeta.cue,
+        personLabel: person.label,
+        pron: person.pron,
+        subj,
+        correct,
+        options,
+        hint: `Con «${subj}» (${person.label}) y «${tMeta.cue}» (${tMeta.label.toLowerCase()}), el verbo «${v.inf}» se escribe «${correct}».`
+      };
+    }
+
     function genItemSignature(tab, item) {
       if (tab === 'detect') return `${item.target}|${item.tokens.map(t => t[0]).join(' ')}`;
       if (tab === 'classify') return item.words.map(w => w[0]).sort().join('|');
       if (tab === 'agree') return `${item.before}|${item.correct}|${item.after}`;
       if (tab === 'sentence') return item.kind === 'sp' ? `sp|${item.words.join(' ')}` : `ord|${item.tokens.map(t => t[0]).join(' ')}`;
       if (tab === 'tense') return `${item.verb}|${item.sentence}`;
+      if (tab === 'conjugate') return `${item.subkind}|${item.inf}|${item.correct || item.verb}|${item.sentence || item.before}`;
       return item.sentence;
     }
 
@@ -2577,6 +2928,12 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
           const t = tenses[i % tenses.length];
           pushUnique(() => genTenseOne(level, t));
         }
+      } else if (tab === 'conjugate') {
+        const kinds = ['group', 'person', 'form'];
+        for (let i = 0; i < size; i++) {
+          const k = kinds[i % kinds.length];
+          pushUnique(() => genConjugateOne(level, k));
+        }
       } else if (tab === 'modality') {
         const mods = ['enunciativa', 'interrogativa', 'exclamativa'];
         for (let i = 0; i < size; i++) {
@@ -2616,6 +2973,11 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
         '3': generateTabDeck('tense', '3', DECK_SIZE),
         '4': generateTabDeck('tense', '4', DECK_SIZE)
       },
+      conjugate: {
+        inicial: generateTabDeck('conjugate', 'inicial', DECK_SIZE),
+        '3': generateTabDeck('conjugate', '3', DECK_SIZE),
+        '4': generateTabDeck('conjugate', '4', DECK_SIZE)
+      },
       modality: {
         inicial: generateTabDeck('modality', 'inicial', DECK_SIZE),
         '3': generateTabDeck('modality', '3', DECK_SIZE),
@@ -2630,7 +2992,9 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 
     let currentLevel = null;
     let currentTab = 'detect';
-    let idxByTab = { detect: 0, classify: 0, agree: 0, sentence: 0, tense: 0, modality: 0 };
+    let idxByTab = { detect: 0, classify: 0, agree: 0, sentence: 0, tense: 0, conjugate: 0, modality: 0 };
+    let conjFilter = 'all';
+    let showConjRef = false;
     let score = 0;
     let solved = false;
     let selectedWordIdx = null;
@@ -2752,7 +3116,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       });
       $('welcomeView').hidden = true;
       $('workView').hidden = false;
-      idxByTab = { detect: 0, classify: 0, agree: 0, sentence: 0, tense: 0, modality: 0 };
+      idxByTab = { detect: 0, classify: 0, agree: 0, sentence: 0, tense: 0, conjugate: 0, modality: 0 };
       renderLegend();
       loadCurrentActivity();
     }
@@ -2819,6 +3183,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       else if (currentTab === 'classify') renderClassify();
       else if (currentTab === 'agree') renderAgree();
       else if (currentTab === 'tense') renderTense();
+      else if (currentTab === 'conjugate') renderConjugate();
       else if (currentTab === 'modality') renderModality();
       else renderSentence();
     }
@@ -3481,6 +3846,256 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
         if (!solved) recordMiss();
         Aula.reveal(modeName);
         setHint(`Solución: el verbo «${item.verb}» está en ${item.ans}. ${item.hint}`);
+        $('nextBtn').hidden = false;
+      });
+
+      $('nextBtn').addEventListener('click', nextItem);
+    }
+
+    // ---- TAB 5B: UNIFIED VERB & CONJUGATION WORKSHOP ----
+    function renderConjugate() {
+      const baseItem = currentItem();
+      let item = baseItem;
+      if (!reviewingMissed && conjFilter !== 'all' && item.subkind !== conjFilter) {
+        item = genConjugateOne(currentLevel, conjFilter);
+      }
+      const modeName = item.subkind === 'group'
+        ? 'Conjugación (-ar, -er, -ir)'
+        : (item.subkind === 'person' ? 'Persona y número del verbo' : 'Conjugar verbos en contexto');
+      let picked = '';
+
+      Aula.activate(modeName);
+      Aula.begin(
+        modeName,
+        item.subkind === 'form'
+          ? `Conjuga (${item.inf}): ${item.before}___${item.after}`
+          : `${modeName} (${item.verb}): ${item.sentence}`,
+        LEVEL_LABELS[currentLevel]
+      );
+
+      const subbarHtml = `
+        <div class="conj-subbar" role="group" aria-label="Tipo de reto verbal">
+          <button type="button" class="conj-subpill" data-cfilter="all" aria-pressed="${conjFilter === 'all'}">✨ Mezclado</button>
+          <button type="button" class="conj-subpill" data-cfilter="group" aria-pressed="${conjFilter === 'group'}">1.ª · 2.ª · 3.ª (-ar/-er/-ir)</button>
+          <button type="button" class="conj-subpill" data-cfilter="person" aria-pressed="${conjFilter === 'person'}">👤 Persona y número</button>
+          <button type="button" class="conj-subpill" data-cfilter="form" aria-pressed="${conjFilter === 'form'}">✍️ Conjuga el verbo</button>
+          <button type="button" class="conj-ref-toggle" id="conjRefBtn" aria-expanded="${showConjRef}">📋 Tabla de apoyo</button>
+        </div>
+        <div class="conj-ref-box" id="conjRefBox" ${showConjRef ? '' : 'hidden'}>
+          <strong>Guía rápida de verbos (DUA)</strong>
+          <div class="conj-ref-grid">
+            <div class="conj-ref-card">
+              <strong>Las 3 conjugaciones</strong>
+              <p><strong>1.ª</strong> acaba en <strong>-ar</strong> (cantar)<br><strong>2.ª</strong> acaba en <strong>-er</strong> (comer)<br><strong>3.ª</strong> acaba en <strong>-ir</strong> (vivir)</p>
+            </div>
+            <div class="conj-ref-card">
+              <strong>Persona y número</strong>
+              <p><strong>Singular:</strong> 1.ª yo · 2.ª tú · 3.ª él/ella<br><strong>Plural:</strong> 1.ª nosotros/as · 2.ª vosotros/as · 3.ª ellos/as</p>
+            </div>
+            <div class="conj-ref-card">
+              <strong>Truco del tiempo</strong>
+              <p><strong>Pasado:</strong> ayer / antes (canté, cantaba)<br><strong>Presente:</strong> hoy / ahora (canto)<br><strong>Futuro:</strong> mañana (cantaré)</p>
+            </div>
+          </div>
+        </div>
+      `;
+
+      let promptTitle = '';
+      let promptSub = '';
+      let mainBoxHtml = '';
+      let choicesHtml = '';
+      let readFullText = '';
+
+      if (item.subkind === 'group') {
+        promptTitle = '¿A qué conjugación pertenece el verbo destacado?';
+        promptSub = item.showInf
+          ? `Piensa en su infinitivo («${item.inf}») y fíjate si termina en -ar, -er o -ir.`
+          : 'Piensa en su infinitivo (la forma que acaba en -ar, -er o -ir) y elige su conjugación.';
+        readFullText = item.sentence;
+        const escV = item.verb.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const hl = escapeHtml(item.sentence).replace(
+          new RegExp(`(^|[^\\p{L}\\p{N}_])(${escV})(?=$|[^\\p{L}\\p{N}_])`, 'iu'),
+          '$1<span class="tag ver" style="padding:2px 9px;font-size:inherit;">$2</span>'
+        );
+        mainBoxHtml = `
+          ${item.showInf ? `<div class="conj-meta-row"><span class="conj-chip inf">Infinitivo: ${escapeHtml(item.inf)}</span></div>` : ''}
+          <div class="sentence-box" style="font-size:clamp(1.15rem,2.4vw,1.45rem);line-height:1.75;font-weight:700;">${hl}</div>
+        `;
+        const grpOpts = [
+          { val: '1', label: '1.ª conjugación', sub: 'Infinitivo en -ar (cantar)' },
+          { val: '2', label: '2.ª conjugación', sub: 'Infinitivo en -er (comer)' },
+          { val: '3', label: '3.ª conjugación', sub: 'Infinitivo en -ir (vivir)' }
+        ];
+        choicesHtml = `
+          <div class="conj-opt-grid">
+            ${grpOpts.map(o => `
+              <button type="button" class="conj-opt" data-conj-opt="${o.val}" aria-pressed="false">
+                <span>${o.label}</span>
+                <small>${o.sub}</small>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      } else if (item.subkind === 'person') {
+        promptTitle = '¿En qué persona y número está el verbo destacado?';
+        promptSub = 'Prueba a colocar un pronombre delante del verbo (yo, tú, él/ella, nosotros, vosotros, ellos).';
+        readFullText = item.sentence;
+        const escV = item.verb.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const hl = escapeHtml(item.sentence).replace(
+          new RegExp(`(^|[^\\p{L}\\p{N}_])(${escV})(?=$|[^\\p{L}\\p{N}_])`, 'iu'),
+          '$1<span class="tag ver" style="padding:2px 9px;font-size:inherit;">$2</span>'
+        );
+        mainBoxHtml = `
+          <div class="conj-meta-row"><span class="conj-chip inf">Verbo: ${escapeHtml(item.inf)}</span></div>
+          <div class="sentence-box" style="font-size:clamp(1.15rem,2.4vw,1.45rem);line-height:1.75;font-weight:700;">${hl}</div>
+        `;
+        const sing = CONJ_PERSONS.slice(0, 3);
+        const plur = CONJ_PERSONS.slice(3, 6);
+        choicesHtml = `
+          <div class="conj-person-cols">
+            <div class="conj-person-col">
+              <h3>Singular (1 persona)</h3>
+              ${sing.map(p => `
+                <button type="button" class="conj-opt" data-conj-opt="${p.code}" aria-pressed="false">
+                  <span>${p.label}</span>
+                  <small>${p.pron}</small>
+                </button>
+              `).join('')}
+            </div>
+            <div class="conj-person-col">
+              <h3>Plural (varias personas)</h3>
+              ${plur.map(p => `
+                <button type="button" class="conj-opt" data-conj-opt="${p.code}" aria-pressed="false">
+                  <span>${p.label}</span>
+                  <small>${p.pron}</small>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        promptTitle = `Conjuga el verbo «${item.inf}» para completar la oración`;
+        promptSub = 'Fíjate en quién realiza la acción y en la pista de tiempo para elegir la forma correcta.';
+        readFullText = `${item.before} ... ${item.after}`;
+        mainBoxHtml = `
+          <div class="conj-meta-row">
+            <span class="conj-chip inf">Verbo: ${escapeHtml(item.inf)} (${item.group}.ª)</span>
+            <span class="conj-chip subj">Persona: ${escapeHtml(item.personLabel)}</span>
+            <span class="conj-chip time">Tiempo: ${escapeHtml(item.tenseLabel)}</span>
+          </div>
+          <div class="sentence-box" style="font-size:clamp(1.15rem,2.4vw,1.45rem);line-height:1.75;font-weight:700;">
+            ${escapeHtml(item.before)}<span class="conj-gap" id="conjGap">___</span>${escapeHtml(item.after)}
+          </div>
+        `;
+        choicesHtml = `
+          <div class="conj-opt-grid">
+            ${item.options.map(opt => `
+              <button type="button" class="conj-opt" data-conj-opt="${escapeHtml(opt)}" aria-pressed="false">
+                <span style="font-size:1.12rem;">${escapeHtml(opt)}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      const area = $('activityArea');
+      area.innerHTML = `
+        ${subbarHtml}
+        <div class="prompt-card" data-aula-read>
+          <div class="prompt-head">
+            <span class="prompt-eyebrow">${eyebrowText(modeName)}</span>
+            <button type="button" class="read-btn" id="readConjBtn">🔊 Escuchar oración</button>
+          </div>
+          <p class="prompt-title">${promptTitle}</p>
+          <p class="prompt-sub">${promptSub}</p>
+        </div>
+        ${mainBoxHtml}
+        ${choicesHtml}
+        <div class="actions">
+          <button type="button" class="btn btn-primary" id="checkBtn">Comprobar</button>
+          <button type="button" class="btn" id="hintBtn">💡 Pista</button>
+          <button type="button" class="btn" id="revealBtn">Ver solución</button>
+          <button type="button" class="btn btn-primary" id="nextBtn" hidden>Siguiente →</button>
+        </div>
+      `;
+
+      area.querySelectorAll('[data-cfilter]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          conjFilter = btn.dataset.cfilter;
+          reviewingMissed = false;
+          loadCurrentActivity();
+        });
+      });
+
+      $('conjRefBtn').addEventListener('click', () => {
+        showConjRef = !showConjRef;
+        $('conjRefBox').hidden = !showConjRef;
+        $('conjRefBtn').setAttribute('aria-expanded', String(showConjRef));
+      });
+
+      $('readConjBtn').addEventListener('click', () => {
+        const spoken = item.subkind === 'form' && picked
+          ? `${item.before}${picked}${item.after}`
+          : readFullText;
+        speakText(spoken);
+      });
+
+      area.querySelectorAll('[data-conj-opt]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (solved) return;
+          picked = btn.dataset.conjOpt;
+          area.querySelectorAll('[data-conj-opt]').forEach(b => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          if (item.subkind === 'form' && $('conjGap')) {
+            $('conjGap').textContent = picked;
+          }
+        });
+      });
+
+      const expected = item.subkind === 'form' ? item.correct : item.ans;
+
+      $('checkBtn').addEventListener('click', () => {
+        if (!picked) {
+          setFeedback('Elige primero una opción antes de comprobar.', 'try');
+          return;
+        }
+        const ok = picked === expected;
+        Aula.attempt(modeName, ok, `${item.inf} (${item.subkind}) -> ${picked}`);
+        if (ok) {
+          addScoreOnce();
+          setFeedback(`¡Genial! ${item.hint}`, 'good');
+          $('nextBtn').hidden = false;
+        } else {
+          recordMiss();
+          const retryMsg = item.subkind === 'group'
+            ? `Prueba a decir el infinitivo de «${item.verb}» (¿acaba en -ar, -er o -ir?).`
+            : (item.subkind === 'person'
+              ? `Prueba a poner un pronombre delante de «${item.verb}» para comprobar quién hace la acción.`
+              : `Lee la frase completa en voz alta con «${picked}». Comprueba si concuerda con «${item.subj}» y «${item.cue}».`);
+          setFeedback(retryMsg, 'try');
+        }
+      });
+
+      $('hintBtn').addEventListener('click', () => {
+        Aula.hint(modeName);
+        if (item.subkind === 'group') {
+          setHint(`Piensa en el nombre del verbo: «${item.verb}» viene de «${item.inf}». ¿En qué dos letras termina?`);
+        } else if (item.subkind === 'person') {
+          const isPlural = item.ans.endsWith('p');
+          setHint(`Pista: es ${isPlural ? 'plural (varias personas)' : 'singular (una sola persona)'}. Prueba con los pronombres de esa columna.`);
+        } else {
+          setHint(`Fíjate en la persona (${item.personLabel}: ${item.pron}) y en «${item.cue}» (${item.tenseLabel.toLowerCase()}).`);
+        }
+      });
+
+      $('revealBtn').addEventListener('click', () => {
+        if (!solved) recordMiss();
+        Aula.reveal(modeName);
+        if (item.subkind === 'form' && $('conjGap')) {
+          $('conjGap').textContent = item.correct;
+        }
+        setHint(`Solución: ${item.hint}`);
         $('nextBtn').hidden = false;
       });
 

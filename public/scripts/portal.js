@@ -195,6 +195,14 @@
           dot(140,111,37,'white')+path('M140 96l15 11-6 17h-18l-6-17Z',ink)+
           repeat(5,i=>group('rotate('+i*72+' 140 111)',path('M140 96V82')+path('M130 76l10 8 10-8Q140 72 130 76',ink)));
         break;
+      case 'pdi-board':
+        bg='#dff2ea';
+        art=rect(44,24,192,102,14,ink)+rect(52,32,176,86,9,'#fffdf6')+
+          rect(64,44,84,32,8,teal)+label(106,67,'12:00',21,'white')+
+          rect(158,44,58,13,6,gold)+rect(158,63,58,13,6,blue)+
+          rect(64,86,44,22,7,'#f1eaff',purple)+rect(116,86,44,22,7,'#e6effe',blue)+rect(168,86,48,22,7,'#fdf3d7',gold)+
+          path('M112 126l-10 18M168 126l10 18M92 144h96')+spark(236,30);
+        break;
       default: return '';
     }
     return `<div class="card-cover illustrated" style="background:${bg}" aria-hidden="true">
@@ -403,10 +411,11 @@
     palabras: 'Crea palabras con prefijos y sufijos.',
     ortografia: 'Practica tildes, mayúsculas y puntuación.',
     'taller-lengua-u3': 'Juega con palabras y sus significados.',
-    'clases-palabras': 'Reconoce los tipos de palabras.',
+    'clases-palabras': 'Reconoce clases de palabras y conjuga verbos.',
     'expresion-oral': 'Ordena tus ideas y cuéntalas en voz alta.',
     dictados: 'Escucha, escribe y revisa.',
-    'taller-escritura': 'Conecta ideas y ordena tus textos.'
+    'taller-escritura': 'Conecta ideas y ordena tus textos.',
+    'pizarra-aula': 'Temporizador, semáforo, equipos y retos en gran grupo.'
   };
 
   function buildCard(app) {
@@ -512,8 +521,8 @@
       },
       {
         key: 'other',
-        title: 'Otros recursos del aula',
-        subtitle: 'Enlaces y actividades complementarias añadidas por el docente',
+        title: 'Pizarra y recursos del aula',
+        subtitle: 'Herramientas de PDI, estaciones multinivel y recursos complementarios del docente',
         icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.1 8.3 22 9.3 17 14.1 18.2 21 12 17.7 5.8 21 7 14.1 2 9.3 8.9 8.3 12 2"/></svg>',
         items: filtered.filter(a => areaSlug(a.area) === 'other')
       }

@@ -31,7 +31,8 @@ const APP_IDS = [
   'geometria-robot',
   'taller-escritura',
   'lectura',
-  'graficos-datos'
+  'graficos-datos',
+  'pizarra-aula'
 ];
 
 const INLINE_BRIDGE = `<script>(function(){'use strict';
@@ -777,7 +778,8 @@ const finalHtml = `<!doctype html>
       { id: 'geometria-robot', title: 'Geometría y el robot de las flechas', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Geometría', description: 'Traza y programa rutas con el robot de las flechas, dibuja simetrías en cuadrícula y practica perímetros, rectas, ángulos y figuras.', cover: 'geo-robot', visible: true, builtIn: true },
       { id: 'taller-escritura', title: 'Taller de escritura guiada', area: 'Lengua', cycle: '2.º ciclo', unit: 'Expresión escrita', description: 'Entrena conectores y lenguaje figurado (dobles sentidos), y redacta 8 tipologías textuales (cuento, noticia, entrevista, receta, cartel, reseña, carta y descripción).', cover: 'writing', visible: true, builtIn: true },
       { id: 'lectura', title: 'El club de lectura', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Comprensión lectora', description: 'Lee por párrafos, busca pistas, resume y defiende tus ideas en ocho lecturas.', coverType: 'reading', position: 20 },
-      { id: 'graficos-datos', title: 'Gráficos, tablas y probabilidad', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Estadística', description: 'Interpreta gráficos de barras, pictogramas con clave, tablas de doble entrada, gráficos de líneas y moda, y sucesos de probabilidad.', cover: 'charts', visible: true, builtIn: true }
+      { id: 'graficos-datos', title: 'Gráficos, tablas y probabilidad', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Estadística', description: 'Interpreta gráficos de barras, pictogramas con clave, tablas de doble entrada, gráficos de líneas y moda, y sucesos de probabilidad.', cover: 'charts', visible: true, builtIn: true },
+      { id: 'pizarra-aula', title: 'Pizarra de aula y estaciones', area: 'Aula y PDI', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'PDI y estaciones', description: 'Temporizador visual silencioso, semáforo de voz, rotaciones de estaciones multinivel, generador justo de parejas y tríos con roles y pizarra por turnos sin tablets.', cover: 'pdi-board', coverType: 'pdi-board', visible: true, builtIn: true }
     ];
 
     function defaultState() {

@@ -1,6 +1,7 @@
 (() => {
   const apps=[
   {"id": "lectura","title":"El club de lectura","area":"Lengua","builtIn":true},
+  {"id": "pizarra-aula","title":"Pizarra de aula y estaciones","area":"Aula y PDI","builtIn":true},
   {
     "id": "mercadito",
     "title": "El mercadito",

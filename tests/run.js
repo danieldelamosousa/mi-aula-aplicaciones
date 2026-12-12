@@ -467,7 +467,7 @@ async function runTests() {
     assert.ok(swText.includes('/apps/ortografia/ruta-dua.js'), 'ruta-dua.js must be precached in public/sw.js');
 
     const clasesGen = loadGenerator('clases-palabras', '({ generateTabDeck });');
-    for (const tab of ['detect', 'classify', 'agree', 'sentence', 'tense', 'modality']) {
+    for (const tab of ['detect', 'classify', 'agree', 'sentence', 'tense', 'conjugate', 'modality']) {
       for (const lvl of ['inicial', '3', '4']) {
         const deck = clasesGen.generateTabDeck(tab, lvl, 18);
         assert.strictEqual(deck.length, 18, `Bad deck length for clases-palabras/${tab}/${lvl}`);

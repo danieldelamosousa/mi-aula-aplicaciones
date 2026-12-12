@@ -1,0 +1,1541 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#245b4b">
+<title>Pizarra de aula y estaciones · Mi aula</title>
+<link rel="stylesheet" href="/styles/tokens.css">
+<style>
+  body {
+    padding-bottom: 48px;
+  }
+  .pdi-header {
+    position: sticky;
+    top: 0;
+    z-index: 25;
+    background: rgba(248, 247, 242, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+  html.portal-dark .pdi-header {
+    background: rgba(17, 28, 26, 0.92);
+  }
+  .pdi-header-inner {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .pdi-brand {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+  }
+  .pdi-badge {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background: var(--primary);
+    color: var(--primary-ink);
+    display: grid;
+    place-items: center;
+    font-family: var(--heading);
+    font-weight: 900;
+    font-size: 1.05rem;
+    box-shadow: var(--shadow-card);
+  }
+  .pdi-brand-copy strong {
+    display: block;
+    font-family: var(--heading);
+    font-weight: 800;
+    font-size: 1.06rem;
+    line-height: 1.15;
+    color: var(--ink);
+  }
+  .pdi-brand-copy span {
+    font-size: 0.82rem;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+  .pdi-tabs {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+    background: var(--surface-muted);
+    padding: 5px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+  }
+  .pdi-tab {
+    min-height: 40px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: var(--ink-secondary);
+    font-weight: 700;
+    font-size: 0.9rem;
+    transition: background-color 0.16s var(--ease), color 0.16s var(--ease);
+  }
+  .pdi-tab:hover {
+    background: var(--bg-subtle);
+    color: var(--ink);
+  }
+  .pdi-tab[aria-selected="true"] {
+    background: var(--primary);
+    color: var(--primary-ink);
+    box-shadow: 0 2px 6px rgba(20, 56, 51, 0.16);
+  }
+  .pdi-tools {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .pdi-tool-btn[aria-pressed="true"] {
+    background: var(--primary-soft);
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .pdi-main {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 22px;
+  }
+  body.pdi-giant {
+    font-size: 19px;
+  }
+  body.pdi-giant .timer-clock {
+    font-size: clamp(3.6rem, 8vw, 6.2rem);
+  }
+  body.pdi-giant .board-prompt {
+    font-size: clamp(1.7rem, 3.6vw, 2.7rem);
+  }
+  body.pdi-giant .board-opt {
+    font-size: 1.35rem;
+    min-height: 82px;
+  }
+
+  .pdi-grid-2 {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 18px;
+    align-items: start;
+  }
+  .pdi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+    box-shadow: var(--shadow-card);
+  }
+  .pdi-card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .pdi-card-title {
+    margin: 0;
+    font-family: var(--heading);
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--ink);
+  }
+  .pdi-card-sub {
+    margin: 2px 0 0;
+    font-size: 0.88rem;
+    color: var(--ink-muted);
+  }
+  .pill-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px;
+    border-radius: var(--radius-pill);
+    font-size: 0.82rem;
+    font-weight: 700;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border: 1px solid var(--border);
+  }
+
+  /* Timer */
+  .timer-box {
+    text-align: center;
+    padding: 18px 16px;
+    border-radius: var(--radius-md);
+    background: var(--surface-warm);
+    border: 1px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .timer-box.is-done {
+    background: var(--accent-gold-soft);
+    border-color: var(--accent-gold);
+  }
+  .timer-clock {
+    font-family: var(--font-mono);
+    font-size: clamp(2.8rem, 6vw, 4.4rem);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    line-height: 1.05;
+  }
+  .timer-status {
+    margin-top: 6px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: var(--ink-secondary);
+  }
+  .timer-bar {
+    height: 12px;
+    border-radius: var(--radius-pill);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    overflow: hidden;
+    margin-top: 14px;
+  }
+  .timer-bar-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--primary);
+    border-radius: var(--radius-pill);
+    transition: width 0.35s linear, background-color 0.25s ease;
+  }
+  .timer-bar-fill.is-low {
+    background: var(--accent-terra);
+  }
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+    margin-bottom: 12px;
+  }
+  .timer-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    justify-content: center;
+  }
+
+  /* Voice Traffic Light */
+  .signal-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .signal-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    text-align: left;
+    padding: 14px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--border);
+    background: var(--surface-warm);
+    transition: transform 0.14s var(--ease), border-color 0.16s var(--ease), background-color 0.16s var(--ease);
+  }
+  .signal-btn:hover {
+    transform: translateY(-1px);
+    border-color: var(--border-strong);
+  }
+  .signal-btn strong {
+    font-size: 1rem;
+    color: var(--ink);
+  }
+  .signal-btn span {
+    font-size: 0.84rem;
+    color: var(--ink-secondary);
+    line-height: 1.35;
+  }
+  .signal-btn[aria-pressed="true"][data-signal="silence"] {
+    background: var(--mates-soft);
+    border-color: var(--mates);
+  }
+  .signal-btn[aria-pressed="true"][data-signal="whisper"] {
+    background: var(--good-bg);
+    border-color: var(--good);
+  }
+  .signal-btn[aria-pressed="true"][data-signal="team"] {
+    background: var(--accent-gold-soft);
+    border-color: var(--warn);
+  }
+  .signal-btn[aria-pressed="true"][data-signal="stop"] {
+    background: var(--bad-bg);
+    border-color: var(--bad);
+  }
+  .signal-banner {
+    margin-top: 12px;
+    padding: 12px 14px;
+    border-radius: var(--radius-md);
+    background: var(--primary-soft);
+    border: 1px solid var(--border);
+    font-weight: 700;
+    color: var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* Stations */
+  .stations-section {
+    margin-top: 18px;
+  }
+  .stations-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .station-card {
+    background: var(--surface-warm);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 15px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .station-card.st-0 { border-top: 5px solid var(--lengua); }
+  .station-card.st-1 { border-top: 5px solid var(--primary); }
+  .station-card.st-2 { border-top: 5px solid var(--mates); }
+  .station-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .station-input {
+    width: 100%;
+    border: 1px solid transparent;
+    background: transparent;
+    font-family: var(--heading);
+    font-weight: 800;
+    font-size: 1.06rem;
+    color: var(--ink);
+    padding: 4px 6px;
+    border-radius: 8px;
+  }
+  .station-input:hover, .station-input:focus {
+    background: var(--surface);
+    border-color: var(--border-strong);
+  }
+  .station-task-input {
+    width: 100%;
+    border: 1px solid var(--border-subtle);
+    background: var(--surface);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 0.9rem;
+    line-height: 1.4;
+    color: var(--ink-secondary);
+    resize: vertical;
+    min-height: 58px;
+  }
+  .station-team-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 11px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 800;
+    font-size: 0.92rem;
+  }
+  .station-members {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .member-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 4px 10px;
+    border-radius: var(--radius-pill);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .member-chip small {
+    font-size: 0.74rem;
+    color: var(--ink-muted);
+    font-weight: 700;
+  }
+
+  /* Roster & Teams */
+  .roster-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 10px 0 14px;
+  }
+  .roster-chip {
+    min-height: 40px;
+    padding: 7px 13px;
+    border-radius: var(--radius-pill);
+    border: 1.5px solid var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .roster-chip[aria-pressed="false"] {
+    background: var(--surface-muted);
+    border-color: var(--border);
+    color: var(--ink-muted);
+    text-decoration: line-through;
+    opacity: 0.75;
+  }
+  .roster-add-row {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .text-input, .select-input {
+    min-height: 42px;
+    padding: 8px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: 0.94rem;
+  }
+  .teams-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 12px;
+    margin-top: 14px;
+  }
+  .team-box {
+    background: var(--surface-warm);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+  .team-box h3 {
+    margin: 0 0 10px;
+    font-family: var(--heading);
+    font-size: 1rem;
+    color: var(--primary);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .team-member-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 9px;
+    border-radius: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border-subtle);
+    margin-bottom: 7px;
+  }
+  .team-member-row:last-child { margin-bottom: 0; }
+  .role-badge {
+    font-size: 0.76rem;
+    font-weight: 800;
+    padding: 3px 8px;
+    border-radius: var(--radius-pill);
+    background: var(--accent-gold-soft);
+    color: var(--warn);
+  }
+
+  /* Picker Wheel / Turn Selector */
+  .picker-stage {
+    text-align: center;
+    padding: 24px 18px;
+    border-radius: var(--radius-md);
+    background: var(--surface-warm);
+    border: 1.5px solid var(--border);
+    margin-bottom: 14px;
+  }
+  .picker-name {
+    font-family: var(--heading);
+    font-size: clamp(2rem, 4.5vw, 3rem);
+    font-weight: 900;
+    color: var(--primary);
+    min-height: 1.3em;
+  }
+  .picker-meta {
+    margin-top: 6px;
+    font-size: 0.9rem;
+    color: var(--ink-muted);
+    font-weight: 600;
+  }
+
+  /* Turn-based Board (Pizarra por turnos) */
+  .board-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .board-stage {
+    background: var(--surface-warm);
+    border: 1.5px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: clamp(20px, 3.5vw, 32px);
+    margin-bottom: 16px;
+  }
+  .board-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.85rem;
+    font-weight: 800;
+    padding: 4px 11px;
+    border-radius: var(--radius-pill);
+    margin-bottom: 12px;
+  }
+  .board-eyebrow.mates { background: var(--mates-soft); color: var(--mates); }
+  .board-eyebrow.lengua { background: var(--lengua-soft); color: var(--lengua); }
+  .board-eyebrow.custom { background: var(--accent-gold-soft); color: var(--warn); }
+  .board-prompt {
+    margin: 0;
+    font-family: var(--heading);
+    font-size: clamp(1.35rem, 2.8vw, 2.05rem);
+    font-weight: 800;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .board-sub {
+    margin: 10px 0 0;
+    font-size: 1rem;
+    color: var(--ink-secondary);
+  }
+  .board-opts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .board-opt {
+    min-height: 68px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    border: 2px solid var(--border);
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--heading);
+    font-weight: 800;
+    font-size: 1.1rem;
+    text-align: center;
+    transition: transform 0.14s var(--ease), border-color 0.16s var(--ease), background-color 0.16s var(--ease);
+  }
+  .board-opt:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .board-opt[aria-pressed="true"] {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+  .board-opt.is-right {
+    background: var(--good-bg);
+    border-color: var(--good);
+    color: var(--good);
+  }
+  .board-opt.is-wrong {
+    background: var(--bad-bg);
+    border-color: var(--bad);
+    color: var(--bad);
+  }
+  .board-reveal {
+    margin-top: 14px;
+    padding: 14px 16px;
+    border-radius: var(--radius-md);
+    font-weight: 700;
+    line-height: 1.45;
+  }
+  .board-reveal.hint {
+    background: var(--mates-soft);
+    border: 1px solid var(--mates-border);
+    color: var(--mates);
+  }
+  .board-reveal.solution {
+    background: var(--good-bg);
+    border: 1px solid var(--good);
+    color: var(--good);
+  }
+  .custom-editor {
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: var(--radius-md);
+    background: var(--surface-muted);
+    border: 1px solid var(--border);
+    display: grid;
+    gap: 10px;
+  }
+  .custom-editor textarea {
+    width: 100%;
+    min-height: 76px;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    resize: vertical;
+  }
+
+  @media (max-width: 860px) {
+    .pdi-grid-2 { grid-template-columns: 1fr; }
+    .signal-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+  <header class="pdi-header">
+    <div class="pdi-header-inner">
+      <div class="pdi-brand">
+        <span class="pdi-badge" aria-hidden="true">PDI</span>
+        <div class="pdi-brand-copy">
+          <strong>Pizarra de aula y estaciones</strong>
+          <span>Aula multinivel · 3.º y 4.º de Primaria</span>
+        </div>
+      </div>
+
+      <nav class="pdi-tabs" role="tablist" aria-label="Herramientas de pizarra">
+        <button type="button" class="pdi-tab" role="tab" data-view="stations" aria-selected="true">🧭 Estaciones y tiempo</button>
+        <button type="button" class="pdi-tab" role="tab" data-view="teams" aria-selected="false">👥 Equipos y turnos</button>
+        <button type="button" class="pdi-tab" role="tab" data-view="board" aria-selected="false">📺 Pizarra por turnos</button>
+      </nav>
+
+      <div class="pdi-tools">
+        <button type="button" class="btn btn-sm pdi-tool-btn" id="giantBtn" aria-pressed="false" title="Aumentar tamaño para proyectar en pizarra">🔍 Modo PDI</button>
+        <button type="button" class="btn btn-sm" id="fullBtn" title="Pantalla completa">⛶ Pantalla completa</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="pdi-main">
+    <!-- VIEW 1: STATIONS & TIMER -->
+    <section id="view-stations" data-panel="stations">
+      <div class="pdi-grid-2">
+        <article class="pdi-card">
+          <div class="pdi-card-head">
+            <div>
+              <h2 class="pdi-card-title" data-aula-read>Temporizador visual de aula</h2>
+              <p class="pdi-card-sub">Barra silenciosa con aviso suave al finalizar</p>
+            </div>
+            <label class="pill-tag" style="cursor:pointer;">
+              <input type="checkbox" id="soundToggle" checked style="margin:0;"> 🔔 Aviso suave
+            </label>
+          </div>
+
+          <div class="timer-box" id="timerBox">
+            <div class="timer-clock" id="timerClock">12:00</div>
+            <div class="timer-status" id="timerStatus">Listo para empezar la rotación</div>
+            <div class="timer-bar" aria-hidden="true">
+              <div class="timer-bar-fill" id="timerFill"></div>
+            </div>
+          </div>
+
+          <div class="preset-row" aria-label="Duraciones rápidas">
+            <button type="button" class="btn btn-sm" data-min="3">3 min</button>
+            <button type="button" class="btn btn-sm" data-min="5">5 min</button>
+            <button type="button" class="btn btn-sm" data-min="10">10 min</button>
+            <button type="button" class="btn btn-sm" data-min="12">12 min</button>
+            <button type="button" class="btn btn-sm" data-min="15">15 min</button>
+            <button type="button" class="btn btn-sm" id="addOneMinBtn">+1 min</button>
+          </div>
+
+          <div class="timer-actions">
+            <button type="button" class="btn btn-primary" id="timerStartBtn">▶ Iniciar</button>
+            <button type="button" class="btn" id="timerPauseBtn" disabled>⏸ Pausar</button>
+            <button type="button" class="btn" id="timerResetBtn">↺ Reiniciar</button>
+          </div>
+        </article>
+
+        <article class="pdi-card">
+          <div class="pdi-card-head">
+            <div>
+              <h2 class="pdi-card-title">Semáforo de voz y trabajo</h2>
+              <p class="pdi-card-sub">Señal visual clara para todo el grupo</p>
+            </div>
+          </div>
+
+          <div class="signal-grid" role="group" aria-label="Nivel de voz">
+            <button type="button" class="signal-btn" data-signal="silence" aria-pressed="false">
+              <strong>🤫 Silencio</strong>
+              <span>Lectura individual o concentración total.</span>
+            </button>
+            <button type="button" class="signal-btn" data-signal="whisper" aria-pressed="true">
+              <strong>🗣️ Voz baja en pareja</strong>
+              <span>Hablamos bajito con nuestra pareja de mesa.</span>
+            </button>
+            <button type="button" class="signal-btn" data-signal="team" aria-pressed="false">
+              <strong>💬 Trabajo en equipo</strong>
+              <span>Debatimos y acordamos en el rincón asignado.</span>
+            </button>
+            <button type="button" class="signal-btn" data-signal="stop" aria-pressed="false">
+              <strong>✋ Parada y atención</strong>
+              <span>Dejamos los lápices y miramos a la pizarra.</span>
+            </button>
+          </div>
+
+          <div class="signal-banner" id="signalBanner" data-aula-read>
+            <span id="signalText">🗣️ Voz baja en pareja: hablamos bajito con nuestra pareja de mesa.</span>
+            <button type="button" class="btn btn-sm" id="speakSignalBtn">🔊 Leer</button>
+          </div>
+        </article>
+      </div>
+
+      <article class="pdi-card stations-section">
+        <div class="pdi-card-head">
+          <div>
+            <h2 class="pdi-card-title">Estaciones de aula · Rotación <span id="rotationNum">1</span> de 3</h2>
+            <p class="pdi-card-sub">Edita los títulos o consignas de cada rincón; el cambio lo confirma el docente</p>
+          </div>
+          <div class="pdi-tools">
+            <select class="select-input" id="stationPreset" aria-label="Plantilla de estaciones">
+              <option value="biblioteca">📚 Biblioteca del viernes (Lectura · AL · Escritura)</option>
+              <option value="mates">🧮 Estaciones de Matemáticas (Cálculo · Problemas · Manipulativo)</option>
+              <option value="lengua">✍️ Estaciones de Lengua (Ortografía · Verbos · Oral)</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="rotateStationsBtn">🔄 Siguiente rotación</button>
+          </div>
+        </div>
+
+        <div class="stations-grid" id="stationsGrid"></div>
+      </article>
+    </section>
+
+    <!-- VIEW 2: TEAMS & TURN PICKER -->
+    <section id="view-teams" data-panel="teams" hidden>
+      <div class="pdi-grid-2">
+        <article class="pdi-card">
+          <div class="pdi-card-head">
+            <div>
+              <h2 class="pdi-card-title">Lista de clase de hoy</h2>
+              <p class="pdi-card-sub">Pulsa sobre un nombre para marcar ausencia sin borrarlo</p>
+            </div>
+            <span class="pill-tag" id="presentCount">7 presentes</span>
+          </div>
+
+          <div class="roster-chips" id="rosterChips"></div>
+
+          <div class="roster-add-row">
+            <input type="text" class="text-input" id="newStudentInput" placeholder="Añadir nombre..." aria-label="Nombre del alumno" style="flex:1;min-width:160px;">
+            <select class="select-input" id="newStudentCourse" aria-label="Curso">
+              <option value="3.º">3.º</option>
+              <option value="4.º">4.º</option>
+            </select>
+            <button type="button" class="btn" id="addStudentBtn">+ Añadir</button>
+          </div>
+        </article>
+
+        <article class="pdi-card">
+          <div class="pdi-card-head">
+            <div>
+              <h2 class="pdi-card-title">Turno de palabra justo</h2>
+              <p class="pdi-card-sub">Sin repetir hasta que participe toda la clase</p>
+            </div>
+            <span class="pill-tag" id="pickerRemaining">7 pendientes</span>
+          </div>
+
+          <div class="picker-stage">
+            <div class="picker-name" id="pickerName">¿A quién le toca?</div>
+            <div class="picker-meta" id="pickerMeta">Pulsa «Elegir turno» para sortear de forma justa.</div>
+          </div>
+
+          <div class="timer-actions">
+            <button type="button" class="btn btn-primary" id="pickTurnBtn">🎲 Elegir turno</button>
+            <button type="button" class="btn" id="resetTurnBtn">↺ Reiniciar ronda</button>
+          </div>
+        </article>
+      </div>
+
+      <article class="pdi-card stations-section">
+        <div class="pdi-card-head">
+          <div>
+            <h2 class="pdi-card-title">Equipos cooperativos (parejas y tríos)</h2>
+            <p class="pdi-card-sub">Ningún alumno queda solo · Roles rotativos: Portavoz, Materiales y Verificador</p>
+          </div>
+          <div class="pdi-tools">
+            <select class="select-input" id="teamModeSelect" aria-label="Criterio de equipos">
+              <option value="mixed">Mezclar 3.º y 4.º (multinivel)</option>
+              <option value="course">Agrupar por curso</option>
+            </select>
+            <button type="button" class="btn btn-primary" id="shuffleTeamsBtn">🔀 Sortear equipos</button>
+            <button type="button" class="btn" id="rotateRolesBtn">🔄 Rotar roles</button>
+          </div>
+        </div>
+
+        <div class="teams-grid" id="teamsGrid"></div>
+      </article>
+    </section>
+
+    <!-- VIEW 3: TURN-BASED BOARD (PIZARRA POR TURNOS) -->
+    <section id="view-board" data-panel="board" hidden>
+      <article class="pdi-card">
+        <div class="board-toolbar">
+          <select class="select-input" id="boardAreaSelect" aria-label="Área del reto">
+            <option value="all">✨ Mezclado (Mates y Lengua)</option>
+            <option value="mates">🧮 Matemáticas (3.º–4.º)</option>
+            <option value="lengua">📖 Lengua y verbos (3.º–4.º)</option>
+          </select>
+          <button type="button" class="btn btn-primary" id="nextChallengeBtn">🎲 Nuevo reto PDI</button>
+          <button type="button" class="btn" id="toggleCustomBtn">✏️ Consigna propia</button>
+          <button type="button" class="btn" id="speakBoardBtn">🔊 Leer consigna</button>
+        </div>
+
+        <div class="custom-editor" id="customEditor" hidden>
+          <strong style="font-size:0.95rem;">Escribir consigna propia para proyectar</strong>
+          <textarea id="customPromptInput" placeholder="Ejemplo: Representad 3 × 4 con fichas en la mesa y explicad por qué da lo mismo que 4 × 3."></textarea>
+          <input type="text" class="text-input" id="customOptionsInput" placeholder="Opciones separadas por punto y coma (opcional): 7 ; 12 ; 15 ; 9">
+          <div class="pdi-tools">
+            <button type="button" class="btn btn-primary btn-sm" id="applyCustomBtn">Proyectar en pizarra</button>
+            <button type="button" class="btn btn-sm" id="cancelCustomBtn">Cerrar</button>
+          </div>
+        </div>
+
+        <div class="board-stage" data-aula-read>
+          <span class="board-eyebrow mates" id="boardEyebrow">Matemáticas · Reto en gran grupo</span>
+          <h2 class="board-prompt" id="boardPrompt">Cargando reto...</h2>
+          <p class="board-sub" id="boardSub">Acordad la respuesta en equipo antes de pulsar «Mostrar solución».</p>
+          <div class="board-opts" id="boardOpts"></div>
+          <div class="board-reveal hint" id="boardHint" hidden></div>
+          <div class="board-reveal solution" id="boardSolution" hidden></div>
+        </div>
+
+        <div class="pdi-tools">
+          <button type="button" class="btn" id="showHintBtn">💡 Mostrar pista</button>
+          <button type="button" class="btn btn-primary" id="showSolutionBtn">👁️ Mostrar solución</button>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <script src="/registro.js"></script>
+  <script>
+  (() => {
+    'use strict';
+
+    const $ = id => document.getElementById(id);
+    const Aula = window.Aula || {
+      begin() {}, activate() {}, attempt() {}, hint() {}, reveal() {}
+    };
+
+    const STORAGE_KEY = 'mi-aula-pdi-v1';
+    const DEFAULT_ROSTER = [
+      { name: 'Lucía G.', course: '3.º', present: true },
+      { name: 'Mateo R.', course: '3.º', present: true },
+      { name: 'Sofía M.', course: '3.º', present: true },
+      { name: 'Valeria C.', course: '4.º', present: true },
+      { name: 'Leo D.', course: '4.º', present: true },
+      { name: 'Martina S.', course: '4.º', present: true },
+      { name: 'Daniel V.', course: '4.º', present: true }
+    ];
+
+    const STATION_TEMPLATES = {
+      biblioteca: [
+        { name: 'Estación 1 · Lectura', task: 'Leemos el texto despacio y localizamos dos pistas clave.' },
+        { name: 'Estación 2 · Conversación con AL', task: 'Explicamos la historia con nuestras palabras y hacemos una pregunta.' },
+        { name: 'Estación 3 · Escritura', task: 'Redactamos un final breve y revisamos mayúsculas y puntos.' }
+      ],
+      mates: [
+        { name: 'Estación 1 · Cálculo mental', task: 'Resolvemos 5 retos de cabeza y explicamos el truco usado.' },
+        { name: 'Estación 2 · Problemas paso a paso', task: 'Subrayamos los datos útiles y elegimos el esquema antes de operar.' },
+        { name: 'Estación 3 · Manipulativo', task: 'Construimos fracciones o multiplicaciones con regletas y fichas.' }
+      ],
+      lengua: [
+        { name: 'Estación 1 · Ortografía', task: 'Revisamos tildes, mayúsculas y letras dudosas en equipo.' },
+        { name: 'Estación 2 · Verbos y conjugación', task: 'Clasificamos 5 verbos por conjugación (-ar, -er, -ir) y tiempo.' },
+        { name: 'Estación 3 · Expresión oral', task: 'Describimos una escena por turnos usando conectores de orden.' }
+      ]
+    };
+
+    const SIGNALS = {
+      silence: '🤫 Silencio: lectura individual o concentración total.',
+      whisper: '🗣️ Voz baja en pareja: hablamos bajito con nuestra pareja de mesa.',
+      team: '💬 Trabajo en equipo: debatimos y acordamos en el rincón asignado.',
+      stop: '✋ Parada y atención: dejamos los lápices y miramos a la pizarra.'
+    };
+
+    const BOARD_CHALLENGES = [
+      {
+        area: 'mates',
+        tag: 'Matemáticas · Multiplicación visual',
+        prompt: 'Representad 3 × 4 con fichas. ¿Qué suma repetida equivale al mismo total?',
+        sub: 'Pensad primero en parejas y luego acordad en gran grupo.',
+        options: ['3 + 3 + 3 + 3 = 12', '4 + 4 = 8', '3 + 4 = 7', '4 + 4 + 4 + 4 = 16'],
+        answer: '3 + 3 + 3 + 3 = 12',
+        hint: 'Son 4 grupos de 3 fichas (o 3 grupos de 4 fichas): en ambos casos el total es 12.',
+        solution: '3 × 4 = 12, igual que 3 + 3 + 3 + 3 (y también 4 + 4 + 4 por la propiedad conmutativa).'
+      },
+      {
+        area: 'mates',
+        tag: 'Matemáticas · Cálculo mental',
+        prompt: '¿Cómo calcularías 48 + 19 de cabeza sin escribir la cuenta?',
+        sub: 'Explica tu truco antes de comprobar la solución.',
+        options: ['67 (sumo 20 y resto 1)', '57 (sumo 10 y resto 1)', '68 (sumo 20)', '59 (sumo 11)'],
+        answer: '67 (sumo 20 y resto 1)',
+        hint: '19 está muy cerca de 20. Prueba a sumar 48 + 20 y luego ajusta 1.',
+        solution: '48 + 20 = 68, y como 19 es 1 menos que 20, restamos 1: 68 − 1 = 67.'
+      },
+      {
+        area: 'mates',
+        tag: 'Matemáticas · Lógica de vitrinas',
+        prompt: 'En fila hay un mapa, una llave y un reloj. El mapa está a la izquierda de la llave, y la llave a la izquierda del reloj. ¿Qué objeto queda en el centro?',
+        sub: 'Podéis probar colocando tres tarjetas sobre la mesa.',
+        options: ['La llave', 'El mapa', 'El reloj', 'No se puede saber'],
+        answer: 'La llave',
+        hint: 'Dibuja tres huecos de izquierda a derecha: [ 1 ] [ 2 ] [ 3 ].',
+        solution: 'De izquierda a derecha quedan: Mapa → Llave → Reloj. La llave ocupa el centro.'
+      },
+      {
+        area: 'mates',
+        tag: 'Matemáticas · Fracciones',
+        prompt: 'Una pizza está cortada en 8 trozos iguales. Vera come 2 trozos y Hugo come otros 2. ¿Qué fracción de pizza se han comido entre los dos?',
+        sub: 'Fíjate en cuántos trozos han comido y si equivale a media pizza.',
+        options: ['4/8 (la mitad)', '2/8 (un cuarto)', '4/16', '6/8'],
+        answer: '4/8 (la mitad)',
+        hint: 'Suma los trozos comidos (2 + 2) y mantén el total de trozos iguales (8).',
+        solution: '2/8 + 2/8 = 4/8, que equivale a 1/2 (exactamente la mitad de la pizza).'
+      },
+      {
+        area: 'lengua',
+        tag: 'Lengua · Verbos y conjugación',
+        prompt: 'En «Mañana nosotros escribiremos una carta», ¿a qué conjugación pertenece el verbo y en qué tiempo está?',
+        sub: 'Busca primero el infinitivo del verbo.',
+        options: ['3.ª conjugación (-ir) · Futuro', '2.ª conjugación (-er) · Futuro', '3.ª conjugación (-ir) · Presente', '1.ª conjugación (-ar) · Pasado'],
+        answer: '3.ª conjugación (-ir) · Futuro',
+        hint: 'El infinitivo es «escribir» y lleva la pista «Mañana».',
+        solution: '«Escribiremos» viene de «escribir» (3.ª conjugación, -ir) y está en futuro.'
+      },
+      {
+        area: 'lengua',
+        tag: 'Lengua · Detectives de ortografía',
+        prompt: '¿Cuántas palabras necesitan corrección en: «el miercoles visitamos zaragoza»?',
+        sub: 'Revisad mayúsculas, nombres propios y tildes.',
+        options: ['3 palabras', '1 palabra', '2 palabras', '4 palabras'],
+        answer: '3 palabras',
+        hint: 'Mira el inicio de la oración, el día de la semana (esdrújula) y el nombre de la ciudad.',
+        solution: 'Cambian 3 palabras: «El miércoles visitamos Zaragoza» (El, miércoles, Zaragoza).'
+      },
+      {
+        area: 'lengua',
+        tag: 'Lengua · Concordancia verbal',
+        prompt: 'Elige la forma correcta para: «Ayer mis compañeros y yo ___ un mural del río Ebro».',
+        sub: 'Piensa qué pronombre sustituye a «mis compañeros y yo».',
+        options: ['hicimos', 'hacieron', 'haremos', 'hacemos'],
+        answer: 'hicimos',
+        hint: '«Mis compañeros y yo» equivale a «nosotros/as» y «Ayer» marca pasado.',
+        solution: 'Con «nosotros/as» en pasado, el verbo «hacer» es «hicimos».'
+      },
+      {
+        area: 'lengua',
+        tag: 'Lengua · Clases de palabras',
+        prompt: 'En «La mochila azul pesa mucho», ¿qué clase de palabra es «azul»?',
+        sub: 'Pregunta cómo es la mochila.',
+        options: ['Adjetivo', 'Sustantivo', 'Verbo', 'Pronombre'],
+        answer: 'Adjetivo',
+        hint: 'Nos dice una cualidad del sustantivo «mochila».',
+        solution: '«Azul» es un adjetivo porque describe cómo es la mochila.'
+      }
+    ];
+
+    function loadSaved() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+      } catch {
+        return {};
+      }
+    }
+    const saved = loadSaved();
+
+    const state = {
+      view: 'stations',
+      giant: false,
+      signal: saved.signal || 'whisper',
+      timerTotal: 12 * 60,
+      timerLeft: 12 * 60,
+      timerRunning: false,
+      timerId: null,
+      preset: saved.preset || 'biblioteca',
+      stations: Array.isArray(saved.stations) && saved.stations.length === 3
+        ? saved.stations
+        : STATION_TEMPLATES.biblioteca.map(s => ({ ...s })),
+      rotation: 0,
+      roster: Array.isArray(saved.roster) && saved.roster.length
+        ? saved.roster
+        : DEFAULT_ROSTER.map(s => ({ ...s })),
+      teams: [],
+      teamMode: 'mixed',
+      roleShift: 0,
+      pickerPool: [],
+      boardArea: 'all',
+      boardIdx: 0,
+      currentChallenge: null,
+      boardPicked: ''
+    };
+
+    function persist() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          signal: state.signal,
+          preset: state.preset,
+          stations: state.stations,
+          roster: state.roster
+        }));
+      } catch {}
+    }
+
+    function speak(text) {
+      if (!('speechSynthesis' in window) || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'es-ES';
+        u.rate = 0.96;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function playSoftChime() {
+      if (!$('soundToggle').checked) return;
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return;
+        const ctx = new Ctx();
+        [523.25, 659.25, 783.99].forEach((freq, i) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = freq;
+          gain.gain.setValueAtTime(0.001, ctx.currentTime + i * 0.16);
+          gain.gain.exponentialRampToValueAtTime(0.11, ctx.currentTime + i * 0.16 + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + i * 0.16 + 0.45);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(ctx.currentTime + i * 0.16);
+          osc.stop(ctx.currentTime + i * 0.16 + 0.48);
+        });
+      } catch {}
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // ---- VIEW NAVIGATION ----
+    function switchView(view) {
+      state.view = view;
+      document.querySelectorAll('.pdi-tab').forEach(b => {
+        b.setAttribute('aria-selected', String(b.dataset.view === view));
+      });
+      document.querySelectorAll('[data-panel]').forEach(p => {
+        p.hidden = p.dataset.panel !== view;
+      });
+      if (view === 'board' && !state.currentChallenge) {
+        loadNextChallenge();
+      }
+    }
+
+    document.querySelectorAll('.pdi-tab').forEach(btn => {
+      btn.addEventListener('click', () => switchView(btn.dataset.view));
+    });
+
+    $('giantBtn').addEventListener('click', () => {
+      state.giant = !state.giant;
+      document.body.classList.toggle('pdi-giant', state.giant);
+      $('giantBtn').setAttribute('aria-pressed', String(state.giant));
+    });
+
+    $('fullBtn').addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    });
+
+    // ---- TIMER ----
+    function renderTimer() {
+      const m = Math.floor(state.timerLeft / 60);
+      const s = state.timerLeft % 60;
+      $('timerClock').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      const pct = state.timerTotal > 0 ? Math.max(0, Math.min(100, (state.timerLeft / state.timerTotal) * 100)) : 0;
+      $('timerFill').style.width = `${pct}%`;
+      $('timerFill').classList.toggle('is-low', pct <= 20 && state.timerLeft > 0);
+      $('timerBox').classList.toggle('is-done', state.timerLeft === 0);
+      $('timerStartBtn').disabled = state.timerRunning || state.timerLeft === 0;
+      $('timerPauseBtn').disabled = !state.timerRunning;
+      if (state.timerLeft === 0) {
+        $('timerStatus').textContent = 'Tiempo completado · Confirma el cambio cuando estéis listos';
+      } else if (state.timerRunning) {
+        $('timerStatus').textContent = 'En marcha · Trabajo en estaciones';
+      } else {
+        $('timerStatus').textContent = 'En pausa · Listo para continuar';
+      }
+    }
+
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+      state.timerRunning = false;
+    }
+
+    function setTimerMinutes(mins) {
+      stopTimer();
+      state.timerTotal = mins * 60;
+      state.timerLeft = mins * 60;
+      renderTimer();
+    }
+
+    document.querySelectorAll('[data-min]').forEach(btn => {
+      btn.addEventListener('click', () => setTimerMinutes(Number(btn.dataset.min)));
+    });
+
+    $('addOneMinBtn').addEventListener('click', () => {
+      state.timerLeft += 60;
+      state.timerTotal = Math.max(state.timerTotal, state.timerLeft);
+      renderTimer();
+    });
+
+    $('timerStartBtn').addEventListener('click', () => {
+      if (state.timerRunning || state.timerLeft <= 0) return;
+      state.timerRunning = true;
+      state.timerId = setInterval(() => {
+        state.timerLeft = Math.max(0, state.timerLeft - 1);
+        if (state.timerLeft === 0) {
+          stopTimer();
+          playSoftChime();
+        }
+        renderTimer();
+      }, 1000);
+      renderTimer();
+    });
+
+    $('timerPauseBtn').addEventListener('click', () => {
+      stopTimer();
+      renderTimer();
+    });
+
+    $('timerResetBtn').addEventListener('click', () => {
+      stopTimer();
+      state.timerLeft = state.timerTotal;
+      renderTimer();
+    });
+
+    // ---- VOICE SIGNAL ----
+    function renderSignal() {
+      document.querySelectorAll('[data-signal]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.signal === state.signal));
+      });
+      $('signalText').textContent = SIGNALS[state.signal] || SIGNALS.whisper;
+    }
+
+    document.querySelectorAll('[data-signal]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.signal = btn.dataset.signal;
+        persist();
+        renderSignal();
+      });
+    });
+
+    $('speakSignalBtn').addEventListener('click', () => speak(SIGNALS[state.signal]));
+
+    // ---- TEAMS & STATIONS ----
+    function buildFairTeams() {
+      const present = state.roster.filter(s => s.present);
+      if (!present.length) {
+        state.teams = [];
+        return;
+      }
+      let ordered;
+      if (state.teamMode === 'course') {
+        const c3 = shuffle(present.filter(s => s.course === '3.º'));
+        const c4 = shuffle(present.filter(s => s.course !== '3.º'));
+        ordered = [...c3, ...c4];
+      } else {
+        // Interleave 3.º and 4.º so pairs/trios are multinivel
+        const c3 = shuffle(present.filter(s => s.course === '3.º'));
+        const c4 = shuffle(present.filter(s => s.course !== '3.º'));
+        ordered = [];
+        const max = Math.max(c3.length, c4.length);
+        for (let i = 0; i < max; i++) {
+          if (c3[i]) ordered.push(c3[i]);
+          if (c4[i]) ordered.push(c4[i]);
+        }
+      }
+
+      // Split into pairs/trios so nobody is left alone (e.g., 7 -> 2, 2, 3)
+      const teams = [];
+      let i = 0;
+      const n = ordered.length;
+      if (n <= 3) {
+        teams.push(ordered);
+      } else {
+        while (i < n) {
+          const rem = n - i;
+          if (rem === 3) {
+            teams.push(ordered.slice(i, i + 3));
+            i += 3;
+          } else if (rem === 4) {
+            teams.push(ordered.slice(i, i + 2));
+            teams.push(ordered.slice(i + 2, i + 4));
+            i += 4;
+          } else {
+            teams.push(ordered.slice(i, i + 2));
+            i += 2;
+          }
+        }
+      }
+
+      const labels = ['Equipo A', 'Equipo B', 'Equipo C', 'Equipo D', 'Equipo E', 'Equipo F'];
+      state.teams = teams.map((members, idx) => ({
+        name: labels[idx] || `Equipo ${idx + 1}`,
+        members
+      }));
+    }
+
+    function roleFor(teamSize, memberIdx) {
+      const roles = teamSize >= 3
+        ? ['Portavoz', 'Materiales', 'Verificador']
+        : ['Portavoz', 'Materiales'];
+      return roles[(memberIdx + state.roleShift) % roles.length];
+    }
+
+    function renderStations() {
+      $('rotationNum').textContent = String((state.rotation % state.stations.length) + 1);
+      $('stationPreset').value = state.preset;
+      const grid = $('stationsGrid');
+      grid.replaceChildren();
+
+      state.stations.forEach((st, idx) => {
+        const card = document.createElement('div');
+        card.className = `station-card st-${idx % 3}`;
+
+        const team = state.teams.length
+          ? state.teams[(idx + state.rotation) % state.teams.length]
+          : null;
+
+        const nameInput = document.createElement('input');
+        nameInput.type = 'text';
+        nameInput.className = 'station-input';
+        nameInput.value = st.name;
+        nameInput.setAttribute('aria-label', `Nombre de la estación ${idx + 1}`);
+        nameInput.addEventListener('change', () => {
+          state.stations[idx].name = nameInput.value.trim() || `Estación ${idx + 1}`;
+          persist();
+        });
+
+        const taskInput = document.createElement('textarea');
+        taskInput.rows = 2;
+        taskInput.className = 'station-task-input';
+        taskInput.value = st.task;
+        taskInput.setAttribute('aria-label', `Consigna de la estación ${idx + 1}`);
+        taskInput.addEventListener('change', () => {
+          state.stations[idx].task = taskInput.value.trim();
+          persist();
+        });
+
+        const teamBox = document.createElement('div');
+        if (team) {
+          const pill = document.createElement('div');
+          pill.className = 'station-team-pill';
+          pill.textContent = `👥 ${team.name} (${team.members.length})`;
+          const membersDiv = document.createElement('div');
+          membersDiv.className = 'station-members';
+          membersDiv.style.marginTop = '8px';
+          team.members.forEach((m, mi) => {
+            const chip = document.createElement('span');
+            chip.className = 'member-chip';
+            chip.innerHTML = `${m.name} <small>${roleFor(team.members.length, mi)}</small>`;
+            membersDiv.append(chip);
+          });
+          teamBox.append(pill, membersDiv);
+        } else {
+          teamBox.textContent = 'Sin alumnado presente en la lista.';
+        }
+
+        card.append(nameInput, taskInput, teamBox);
+        grid.append(card);
+      });
+    }
+
+    $('stationPreset').addEventListener('change', () => {
+      state.preset = $('stationPreset').value;
+      state.stations = (STATION_TEMPLATES[state.preset] || STATION_TEMPLATES.biblioteca).map(s => ({ ...s }));
+      state.rotation = 0;
+      persist();
+      renderStations();
+    });
+
+    $('rotateStationsBtn').addEventListener('click', () => {
+      state.rotation = (state.rotation + 1) % state.stations.length;
+      state.roleShift += 1;
+      Aula.activate('Estaciones de aula');
+      renderStations();
+      renderTeams();
+    });
+
+    // ---- ROSTER & TEAMS RENDER ----
+    function resetPickerPool() {
+      state.pickerPool = shuffle(state.roster.filter(s => s.present).map(s => s.name));
+      $('pickerRemaining').textContent = `${state.pickerPool.length} pendientes`;
+    }
+
+    function renderRoster() {
+      const present = state.roster.filter(s => s.present);
+      $('presentCount').textContent = `${present.length} ${present.length === 1 ? 'presente' : 'presentes'}`;
+      const box = $('rosterChips');
+      box.replaceChildren();
+      state.roster.forEach((st, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'roster-chip';
+        btn.setAttribute('aria-pressed', String(st.present));
+        btn.textContent = `${st.present ? '✓' : '✕'} ${st.name} (${st.course})`;
+        btn.addEventListener('click', () => {
+          state.roster[idx].present = !state.roster[idx].present;
+          persist();
+          buildFairTeams();
+          resetPickerPool();
+          renderRoster();
+          renderTeams();
+          renderStations();
+        });
+        box.append(btn);
+      });
+    }
+
+    function renderTeams() {
+      const grid = $('teamsGrid');
+      grid.replaceChildren();
+      if (!state.teams.length) {
+        grid.textContent = 'Marca al menos un alumno presente para crear equipos.';
+        return;
+      }
+      state.teams.forEach(team => {
+        const box = document.createElement('div');
+        box.className = 'team-box';
+        const h3 = document.createElement('h3');
+        h3.innerHTML = `<span>${team.name}</span><span class="pill-tag">${team.members.length} personas</span>`;
+        box.append(h3);
+        team.members.forEach((m, mi) => {
+          const row = document.createElement('div');
+          row.className = 'team-member-row';
+          const left = document.createElement('strong');
+          left.textContent = `${m.name} (${m.course})`;
+          const badge = document.createElement('span');
+          badge.className = 'role-badge';
+          badge.textContent = roleFor(team.members.length, mi);
+          row.append(left, badge);
+          box.append(row);
+        });
+        grid.append(box);
+      });
+    }
+
+    $('addStudentBtn').addEventListener('click', () => {
+      const raw = $('newStudentInput').value.trim();
+      if (!raw) return;
+      state.roster.push({ name: raw, course: $('newStudentCourse').value, present: true });
+      $('newStudentInput').value = '';
+      persist();
+      buildFairTeams();
+      resetPickerPool();
+      renderRoster();
+      renderTeams();
+      renderStations();
+    });
+
+    $('teamModeSelect').addEventListener('change', () => {
+      state.teamMode = $('teamModeSelect').value;
+      buildFairTeams();
+      renderTeams();
+      renderStations();
+    });
+
+    $('shuffleTeamsBtn').addEventListener('click', () => {
+      buildFairTeams();
+      renderTeams();
+      renderStations();
+    });
+
+    $('rotateRolesBtn').addEventListener('click', () => {
+      state.roleShift += 1;
+      renderTeams();
+      renderStations();
+    });
+
+    $('pickTurnBtn').addEventListener('click', () => {
+      if (!state.pickerPool.length) resetPickerPool();
+      if (!state.pickerPool.length) {
+        $('pickerName').textContent = 'Sin alumnado presente';
+        return;
+      }
+      const chosen = state.pickerPool.pop();
+      $('pickerName').textContent = chosen;
+      $('pickerMeta').textContent = state.pickerPool.length
+        ? `Quedan ${state.pickerPool.length} por participar en esta ronda.`
+        : '¡Ronda completa! En el siguiente clic empieza una ronda nueva.';
+      $('pickerRemaining').textContent = `${state.pickerPool.length} pendientes`;
+      speak(`Turno de ${chosen}`);
+    });
+
+    $('resetTurnBtn').addEventListener('click', () => {
+      resetPickerPool();
+      $('pickerName').textContent = '¿A quién le toca?';
+      $('pickerMeta').textContent = 'Ronda reiniciada con toda la clase presente.';
+    });
+
+    // ---- TURN-BASED BOARD (PIZARRA POR TURNOS) ----
+    function getFilteredChallenges() {
+      return state.boardArea === 'all'
+        ? BOARD_CHALLENGES
+        : BOARD_CHALLENGES.filter(c => c.area === state.boardArea);
+    }
+
+    function renderChallenge(ch) {
+      state.currentChallenge = ch;
+      state.boardPicked = '';
+      const modeName = 'Pizarra por turnos';
+      Aula.activate(modeName);
+      Aula.begin(modeName, ch.prompt, 'PDI');
+
+      const eye = $('boardEyebrow');
+      eye.className = `board-eyebrow ${ch.area || 'custom'}`;
+      eye.textContent = ch.tag || 'Consigna del docente';
+      $('boardPrompt').textContent = ch.prompt;
+      $('boardSub').textContent = ch.sub || 'Debatid en parejas o en equipo antes de revelar la solución.';
+
+      const optsBox = $('boardOpts');
+      optsBox.replaceChildren();
+      (ch.options || []).forEach(opt => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'board-opt';
+        btn.textContent = opt;
+        btn.setAttribute('aria-pressed', 'false');
+        btn.addEventListener('click', () => {
+          state.boardPicked = opt;
+          optsBox.querySelectorAll('.board-opt').forEach(b => {
+            b.setAttribute('aria-pressed', String(b === btn));
+          });
+          if (ch.answer) {
+            Aula.attempt(modeName, opt === ch.answer, opt);
+          }
+        });
+        optsBox.append(btn);
+      });
+
+      $('boardHint').hidden = true;
+      $('boardHint').textContent = ch.hint ? `💡 Pista: ${ch.hint}` : '';
+      $('showHintBtn').hidden = !ch.hint;
+
+      $('boardSolution').hidden = true;
+      $('boardSolution').textContent = ch.solution ? `✓ Solución: ${ch.solution}` : '';
+      $('showSolutionBtn').hidden = !ch.solution && !ch.answer;
+    }
+
+    function loadNextChallenge() {
+      const pool = getFilteredChallenges();
+      const ch = pool[state.boardIdx % pool.length];
+      state.boardIdx += 1;
+      renderChallenge(ch);
+    }
+
+    $('boardAreaSelect').addEventListener('change', () => {
+      state.boardArea = $('boardAreaSelect').value;
+      state.boardIdx = 0;
+      loadNextChallenge();
+    });
+
+    $('nextChallengeBtn').addEventListener('click', loadNextChallenge);
+
+    $('showHintBtn').addEventListener('click', () => {
+      if (!state.currentChallenge?.hint) return;
+      $('boardHint').hidden = false;
+      Aula.hint('Pizarra por turnos');
+    });
+
+    $('showSolutionBtn').addEventListener('click', () => {
+      const ch = state.currentChallenge;
+      if (!ch) return;
+      if (ch.solution) $('boardSolution').hidden = false;
+      if (ch.answer) {
+        $('boardOpts').querySelectorAll('.board-opt').forEach(btn => {
+          if (btn.textContent === ch.answer) btn.classList.add('is-right');
+          else if (btn.getAttribute('aria-pressed') === 'true') btn.classList.add('is-wrong');
+        });
+      }
+      Aula.reveal('Pizarra por turnos');
+    });
+
+    $('speakBoardBtn').addEventListener('click', () => {
+      if (state.currentChallenge?.prompt) speak(state.currentChallenge.prompt);
+    });
+
+    $('toggleCustomBtn').addEventListener('click', () => {
+      $('customEditor').hidden = !$('customEditor').hidden;
+    });
+
+    $('cancelCustomBtn').addEventListener('click', () => {
+      $('customEditor').hidden = true;
+    });
+
+    $('applyCustomBtn').addEventListener('click', () => {
+      const prompt = $('customPromptInput').value.trim();
+      if (!prompt) return;
+      const options = $('customOptionsInput').value
+        .split(';')
+        .map(s => s.trim())
+        .filter(Boolean);
+      renderChallenge({
+        area: 'custom',
+        tag: 'Consigna del docente · PDI',
+        prompt,
+        sub: options.length ? 'Elegid una opción entre todo el grupo y explicad vuestro razonamiento.' : 'Trabajad la consigna en parejas o equipo y ponedlo en común.',
+        options,
+        answer: '',
+        hint: '',
+        solution: ''
+      });
+      $('customEditor').hidden = true;
+    });
+
+    // Initial render (local-first & privacy-preserving roster)
+    buildFairTeams();
+    resetPickerPool();
+    renderTimer();
+    renderSignal();
+    renderRoster();
+    renderTeams();
+    renderStations();
+  })();
+  </script>
+</body>
+</html>
