@@ -32,7 +32,7 @@ export function clean(kind,v){
 export function records(db,save){
   const store=save?localStore(db,save):cloudStore(db);
   async function list(){
-    if(save)return (db.planning||[]).filter(r=>types.includes(r.kind));
+    if(save)return (db.planning||[]).filter(r=>types.includes(r.kind)).map(r=>({...r}));
     const q=await db.prepare("SELECT kind,ref,payload FROM planning WHERE kind IN ('profile8','mark','rubric','rules','links')").all();
     return q.results.map(r=>({kind:r.kind,key:r.ref,value:JSON.parse(r.payload)}));
   }
@@ -48,7 +48,26 @@ export async function book(db,save,body){
   }
   const bank=await store.many('curriculum',Array.from({length:7},(_,i)=>'2627-'+i));
   const catalog=bank['2627-0']&&bank['2627-1']?{M:bank['2627-0'],L:bank['2627-1'],rubrics:[2,3,4,5,6].flatMap(i=>bank['2627-'+i]||[])}:null;
-  return {catalog,records:await list()};
+  const entries=await list();
+  const linked=entries.filter(r=>r.kind==='mark'&&r.value.source&&!r.value.archived);
+  const codes=[...new Set(linked.map(r=>r.value.source))];
+  const available=new Map();
+  if(save){
+    for(const s of db.sessions){
+      if(s.students.length===1&&!store.get('exclude',s.token))available.set(s.code,{name:s.students[0],purpose:s.plan?.purpose});
+    }
+  }else for(let i=0;i<codes.length;i+=75){
+    const chunk=codes.slice(i,i+75);
+    const rows=await db.prepare("SELECT s.code,json_extract(s.students_json,'$[0]') AS name,json_extract(p.payload,'$.purpose') AS purpose FROM sessions s LEFT JOIN planning p ON p.ref=s.token AND p.kind='session' WHERE json_array_length(s.students_json)=1 AND s.code IN ("+chunk.map(()=>'?').join(',')+") AND NOT EXISTS (SELECT 1 FROM planning x WHERE x.kind='exclude' AND x.ref=s.token AND x.payload='true')").bind(...chunk).all();
+    for(const s of rows.results)available.set(s.code,s);
+  }
+  for(const entry of linked){
+    const s=available.get(entry.value.source);
+    if(!s||s.name!==entry.value.name||['Entrenamiento','Refuerzo'].includes(s.purpose)){
+      entry.value={...entry.value,include:false,unavailable:!s||s.name!==entry.value.name};
+    }
+  }
+  return {catalog,records:entries};
 }
 export function exercises(events){
   const map=new Map();

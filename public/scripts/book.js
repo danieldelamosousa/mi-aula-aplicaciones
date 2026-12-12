@@ -98,7 +98,7 @@ window.openBook=async(state,planner=window.planRequest)=>{
       '<h3>Valoración docente</h3><div class="grid8">'+select('rub','Escala',[['','Numérica o cualitativa'],...rubrics.map((r,i)=>[i,r.title+' · '+(r.stage===1?'Adaptada':r.stage===2?'2.º ciclo':'Personal')])],old?.rubric?rubrics.findIndex(r=>r.title===old.rubric&&r.stage===old.stage):'')+input('score','Puntuación sobre 10',old?.score,'type="number" min="0" max="10" step=".01"')+select('level','Seguimiento',[['','Sin nivel'],['NC','NC · No conseguido'],['EP','EP · En proceso'],['C','C · Conseguido']],old?.level)+'</div><div id="bitems"></div>'+
       '<h3>Criterios de evaluación</h3><p>Revisa la propuesta de la aplicación. ★ indica un criterio programado para la unidad. Abre cada descripción para consultar sus concreciones.</p><div id="bchecks"></div>'+btn('link','Recordar criterios para esta actividad')+
       '<label>Observaciones sobre los criterios seleccionados<textarea id="bnote" maxlength="1500">'+esc(old?.note)+'</textarea></label><label><input id="binclude" type="checkbox" '+(old?.include?'checked':'')+'> Incluir en la evaluación del trimestre</label><p id="bwhere"></p>'+btn('save',old?'Actualizar evidencia':'Guardar evidencia',true)+(old?btn('cancel','Cancelar edición')+btn('archive','Retirar evidencia'):'')+
-      '<h3>Registro del trimestre</h3>'+table(['Fecha','Evidencia','Criterios','Valor','Computa'],current().map(m=>[m.date,m.title,m.codes.join(', '),[fmt(m.score),m.level].join(' '),m.include?'Sí':'No']))+current().map((m,i)=>btn('edit'+i,'Editar · '+m.title)).join('');
+      '<h3>Registro del trimestre</h3>'+table(['Fecha','Evidencia','Criterios','Valor','Computa'],current().map(m=>[m.date,m.title,m.codes.join(', '),[fmt(m.score),m.level].join(' '),m.unavailable?'Origen excluido o retirado':m.include?'Sí':'No']))+current().map((m,i)=>btn('edit'+i,'Editar · '+m.title)).join('');
     const session=()=>rows.find(s=>s.code===val('source'));
     const tasks=()=>session()?.tasks.filter((_,i)=>val('task')===''||i===+val('task'))||[];
     const linkKey=()=>[area,grade,unit,val('app'),session()?.plan?.topic||tasks()[0]?.mode||''].join('|');
@@ -113,7 +113,8 @@ window.openBook=async(state,planner=window.planRequest)=>{
       $('include').disabled=locked;
       if(locked)$('include').checked=false;
       $('purpose').disabled=!!session()?.plan;
-      $('where').textContent='T'+term+' · '+(unit?'Unidad '+unit:'Sin unidad')+' · '+blocks[+val('block')]+' · '+profile(name).weights[+val('block')]+' % del trimestre'+(locked?' · Solo práctica':'');
+      const targetUnit=unit||session()?.plan?.unit||old?.unit;
+      $('where').textContent='T'+term+' · '+(targetUnit?'Unidad '+targetUnit:'Sin unidad')+' · '+blocks[+val('block')]+' · '+profile(name).weights[+val('block')]+' % del trimestre'+(locked?' · Solo práctica':'');
     }
     function summary(init=false){
       const ts=tasks(),s=session();
@@ -122,11 +123,11 @@ window.openBook=async(state,planner=window.planRequest)=>{
       checks(init?old?.codes:null);
     }
     function source(init=false){
-      const s=session();
+      const s = session();
       $('task').innerHTML=options([['','Toda la sesión'],...(s?.tasks||[]).map((t,i)=>[i,(i+1)+' · '+(t.prompt||t.mode)])],init?old?.task:'');
       $('app').disabled=!!s;
       if(s){$('app').value=s.app;$('date').value=date(s.date);$('purpose').value=s.plan?.purpose||old?.purpose||'Formativa';}
-      if(!init){$('include').checked=false;if(!s){$('purpose').value='Formativa';$('title').value='';}}
+      if(!init){$('include').checked=false;if(s)$('block').value=s.plan?.purpose==='Prueba'?'0':'1';if(!s){$('purpose').value='Formativa';$('title').value='';}}
       purpose();summary(init);
     }
     function levels(init=false){
@@ -155,6 +156,7 @@ window.openBook=async(state,planner=window.planRequest)=>{
       const score=r?avg(values):val('score')===''?null:+val('score');
       if(old?.source&&!s)throw Error('La sesión de origen no está disponible. Retira la evidencia si ya no procede.');
       const include=$('include').checked&&!$('include').disabled;
+      if(s&&s.plan?.purpose==='Prueba'&&val('purpose')!=='Prueba')throw Error('Revisa la finalidad de la tarea.');
       if(!codes.length||!val('title').trim()||!val('date')||(include&&score==null)||score>10||score<0)throw Error('Revisa título, fecha, criterios y puntuación.');
       const ids=tasks().map(t=>t.id);
       if(include&&s&&marks(true).some(m=>m.key!==editing&&m.include&&m.source===s.code&&m.name===name&&m.ids?.some(id=>ids.includes(id))&&m.codes.some(k=>codes.includes(k))))throw Error('Ya se está evaluando este ejercicio para uno de esos criterios.');
@@ -186,7 +188,7 @@ window.openBook=async(state,planner=window.planRequest)=>{
     $('body').innerHTML='<h2>'+esc(name)+' · '+areas[area]+' · T'+term+(unit?' · U'+unit:'')+'</h2>'+
       '<p>'+blocks.map((b,i)=>b+' ('+p.weights[i]+' %) · '+fmt(r.parts[i])).join(' &nbsp; / &nbsp; ')+'</p><h3>Ponderada · '+(r.official==null?'Pendiente de evidencias':fmt(r.official))+'</h3>'+
       table(['Criterio','T1','T2','T3','Observaciones de T'+term],keys().filter(k=>marks().some(m=>m.name===name&&m.codes.includes(k))).map(k=>[k,...[1,2,3].map(t=>fmt(result(name,t,k).mean)),current().filter(m=>m.codes.includes(k)).map(m=>[m.level,m.note].filter(Boolean).join(' · ')).filter(Boolean).join(' / ')]))+
-      '<h3>Evidencias</h3>'+table(['Fecha','Actividad','Criterios','Nivel','Nota','Registro'],current().map(m=>[m.date,m.title,m.codes.join(', '),m.level,fmt(m.score),m.include?'Evaluación':'Seguimiento']))+btn('print','Imprimir o guardar PDF',true);
+      '<h3>Evidencias</h3>'+table(['Fecha','Actividad','Criterios','Nivel','Nota','Registro'],current().map(m=>[m.date,m.title,m.codes.join(', '),m.level,fmt(m.score),m.unavailable?'Origen excluido o retirado':m.include?'Evaluación':'Seguimiento']))+btn('print','Imprimir o guardar PDF',true);
     on('print',()=>window.print());
   }
   function settings(){
