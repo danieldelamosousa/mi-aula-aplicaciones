@@ -7,7 +7,7 @@ const fmt=n=>n==null?'—':Number(n).toLocaleString('es-ES',{maximumFractionDigi
 const avg=xs=>xs.reduce((a,b)=>a+b,0)/xs.length;
 const blocks=['Pruebas','Trabajo diario','Actitud'],purposes=['Prueba','Inicial','Formativa','Entrenamiento','Refuerzo'];
 const areas={M:'Matemáticas',L:'Lengua'};
-const suggestions={mercadito:'1.1 2.2',calculadora:'2.1 4.1','numero-protagonista':'5.1 6.1','taller-multiplicacion':'2.2 5.1','penaltis-tablas':'2.2','taller-problemas':'1.1 2.1 2.2','calculo-mental':'2.1 2.2','operaciones-caja':'2.2','reloj-medidas':'5.1 5.2','fracciones-decimales':'5.1 6.1','geometria-robot':'4.1 4.2',palabras:'9.1',ortografia:'5.1 9.2','taller-lengua-u3':'9.1','clases-palabras':'9.1','expresion-oral':'3.1',dictados:'5.1 9.2'};
+const suggestions={mercadito:'1.1 2.2',calculadora:'2.1 4.1','numero-protagonista':'5.1 6.1','taller-multiplicacion':'2.2 5.1','penaltis-tablas':'2.2','taller-problemas':'1.1 2.1 2.2','calculo-mental':'2.1 2.2','operaciones-caja':'2.2','reloj-medidas':'5.1 5.2','fracciones-decimales':'5.1 6.1','geometria-robot':'4.1 4.2','graficos-datos':'3.1 6.1',palabras:'9.1',ortografia:'5.1 9.2','taller-lengua-u3':'9.1','clases-palabras':'9.1','expresion-oral':'3.1',dictados:'5.1 9.2','comprension-lectora':'4.1 4.2','taller-escritura':'5.1 5.2'};
 const options=(pairs,v)=>pairs.map(([k,t])=>'<option value="'+esc(k)+'" '+(String(k)===String(v)?'selected':'')+'>'+esc(t)+'</option>').join('');
 const list=xs=>xs.map((s,i)=>[i,s]);
 const select=(id,label,pairs,v)=>'<label>'+esc(label)+'<select id="b'+id+'">'+options(pairs,v)+'</select></label>';
@@ -263,7 +263,19 @@ window.openBook=async(state,planner=window.planRequest)=>{
   }
   try{
     ({catalog,records}=demo?{catalog:sample(),records:[]}:await request('book'));
-    if(!catalog)throw Error('Falta el banco curricular privado. La demostración usa ejemplos ficticios.');
+    if(!catalog){
+      root.innerHTML='<section class="panel" style="max-width:760px;">'
+        +'<div class="panel-head"><div><h2>Cuaderno curricular privado no cargado</h2>'
+        +'<p class="dash-sub">El banco de criterios y rúbricas privado no se incluye en el repositorio público por privacidad.</p></div></div>'
+        +'<p style="margin:0 0 14px;line-height:1.6;">Puedes explorar todas las pantallas de <strong>Evaluación, refuerzo espaciado y pasaporte</strong> con datos ficticios en el modo demostración, o cargar el banco curricular en la tabla <code>planning</code> (claves <code>curriculum</code>).</p>'
+        +'<div style="display:flex;gap:10px;flex-wrap:wrap;">'
+        +'<a class="btn btn-primary btn-sm" href="/demostracion">Abrir modo demostración ↗</a>'
+        +'<button type="button" class="btn btn-sm" id="bTryDemoHere">Probar ejemplo aquí (sin guardar)</button>'
+        +'</div></section>';
+      const tryBtn=root.querySelector('#bTryDemoHere');
+      if(tryBtn)tryBtn.onclick=()=>window.openBook({...state,demo:true},planner);
+      return;
+    }
     await loadHistory();
   }catch(err){say(err.message);}
 };

@@ -8,7 +8,10 @@
     'expresion-oral':['Describir en voz alta','Narrar en voz alta'],
     'calculo-mental':['Suma','Resta'],'operaciones-caja':['Multiplicar','Dividir'],
     dictados:['Palabras con b y v','Palabras con h'],'reloj-medidas':['Horas a minutos','Metros a centímetros'],
-    'fracciones-decimales':['Mitad','Cuarta parte'],'geometria-robot':['Perímetro','Pasos del robot']
+    'fracciones-decimales':['Mitad','Cuarta parte'],'geometria-robot':['Perímetro','Pasos del robot'],
+    'comprension-lectora':['Idea literal','Vocabulario en contexto'],
+    'taller-escritura':['Conectores de orden','Conectores de causa'],
+    'graficos-datos':['Leer pictogramas','Sucesos de azar']
   };
   const words={
     'Familias de palabras':['pan|panadero','flor|florista','mar|marino','libro|librería','jardín|jardinero','papel|papelería','zapato|zapatero','fruta|frutero','pescado|pescadería','reloj|relojero'],
@@ -86,6 +89,48 @@
         q=(tell?'Inventa una historia sobre un ':'Describe en voz alta un ')+row(nouns)+'. ¿Cómo empezarías?';
         answer=tell?'Una mañana…':'Tiene…';pool=tell?['Al final…','Y así terminó.','Fin.','Por último…']:['Hasta mañana.','¿Qué hora es?','Muchas gracias.','Adiós.'];
         hint=tell?'Piensa en el comienzo, el problema y el final.':'Habla de la forma y el color.';break;
+      }
+      case 'Idea literal':{
+        const items=[
+          ['El martes regamos las lechugas del huerto. ¿Qué día regamos?','El martes',['El lunes','El jueves','El sábado']],
+          ['En la biblioteca podemos llevar dos libros. ¿Cuántos libros?','Dos',['Uno','Cinco','Diez']],
+          ['La ardilla guardó avellanas en tres huecos. ¿Cuántos huecos?','Tres',['Uno','Seis','Nueve']]
+        ];
+        const [text,ans,wr]=row(items);
+        q=text;answer=ans;pool=wr;hint='Vuelve a leer el dato exacto en la frase.';break;
+      }
+      case 'Vocabulario en contexto':{
+        const items=[
+          ['Si las familias donaron libros, ¿qué hicieron?','Los regalaron',['Los escondieron','Los rompieron','Los pintaron']],
+          ['Una persona previsora es quien…','Se prepara con tiempo',['Llega siempre tarde','Olvida todo','No comparte']],
+          ['Las acequias sirven para…','Llevar agua a las huertas',['Guardar lápices','Medir la hora','Contar cuentos']]
+        ];
+        const [text,ans,wr]=row(items);
+        q=text;answer=ans;pool=wr;hint='Piensa en el sentido de la palabra dentro de la frase.';break;
+      }
+      case 'Conectores de orden':{
+        q='_____, lava bien las fresas antes de cortarlas.';
+        answer='Primero';pool=['Por último','Sin embargo','Aunque','Porque'];
+        hint='Es el primer paso de una secuencia.';break;
+      }
+      case 'Conectores de causa':{
+        q='Nos pusimos el chubasquero _____ empezó a llover.';
+        answer='porque';pool=['pero','primero','después','aunque'];
+        hint='Responde a la pregunta ¿por qué?.';break;
+      }
+      case 'Leer pictogramas':{
+        const k=l<=2?2:5, nIcons=1+rnd(5);
+        q='Si cada 🍎 vale '+k+' votos y hay '+nIcons+' iconos, ¿cuántos votos son?';
+        answer=k*nIcons;hint='Multiplica el número de iconos por '+k+'.';visual='🍎 '.repeat(nIcons).trim();break;
+      }
+      case 'Sucesos de azar':{
+        const items=[
+          ['En una bolsa solo hay bolas rojas. Sacar una roja es…','Seguro',['Imposible','Poco probable','Nunca']],
+          ['En una bolsa hay 5 azules y 0 verdes. Sacar una verde es…','Imposible',['Seguro','Muy probable','Siempre']],
+          ['En una bolsa hay 5 azules y 1 roja. Sacar una azul es…','Muy probable',['Imposible','Poco probable','Nunca']]
+        ];
+        const [text,ans,wr]=row(items);
+        q=text;answer=ans;pool=wr;hint='Fíjate en cuántas bolas hay de cada color.';break;
       }
       default:throw Error('Contenido no disponible');
     }

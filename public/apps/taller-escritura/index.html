@@ -1,0 +1,641 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Taller de escritura guiada · Mi aula</title>
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <style>
+    :root {
+      --bg: #f9f6f1;
+      --surface: #ffffff;
+      --warm: #f5efe6;
+      --ink: #24211e;
+      --muted: #665d55;
+      --border: #dfd5c8;
+      --accent: #9b4d1d;
+      --accent-soft: #fbede2;
+      --accent-dark: #743611;
+      --ok: #1b7a46;
+      --ok-bg: #e7f6ed;
+      --bad: #b43c2e;
+      --bad-bg: #fdece9;
+      --warn: #8c5a0b;
+      --warn-bg: #fef4dc;
+      --radius: 18px;
+      --shadow: 0 8px 24px rgba(56, 36, 20, 0.07);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.55;
+    }
+    main {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 20px 18px 52px;
+    }
+    .app-hero {
+      background: linear-gradient(135deg, var(--accent-dark), var(--accent));
+      color: #fff;
+      border-radius: 22px;
+      padding: 20px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .app-hero h1 { margin: 0 0 4px; font-size: clamp(1.35rem, 2.5vw, 1.85rem); }
+    .app-hero p { margin: 0; opacity: .92; font-size: .95rem; }
+    .mode-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+    .pill-btn {
+      border: 1.5px solid rgba(255,255,255,.38);
+      background: rgba(255,255,255,.12);
+      color: #fff;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: .9rem;
+      min-height: 40px;
+    }
+    .pill-btn[aria-pressed="true"] {
+      background: #fff;
+      color: var(--accent-dark);
+      border-color: #fff;
+    }
+    .card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .tag {
+      display: inline-flex;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-weight: 800;
+      font-size: .78rem;
+    }
+    .btn {
+      border: 1.5px solid var(--border);
+      background: var(--warm);
+      color: var(--ink);
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-size: .9rem;
+      min-height: 40px;
+    }
+    .btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-dark); }
+    .btn:disabled { opacity: .55; cursor: default; }
+    .sentence-box {
+      background: var(--warm);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      font-size: 1.12rem;
+      font-weight: 600;
+      margin: 12px 0 16px;
+    }
+    .blank {
+      display: inline-block;
+      min-width: 96px;
+      text-align: center;
+      border-bottom: 3px solid var(--accent);
+      color: var(--accent-dark);
+      font-weight: 800;
+      padding: 0 6px;
+    }
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 10px;
+    }
+    .opt-btn {
+      text-align: left;
+      padding: 13px 15px;
+      border-radius: 14px;
+      border: 2px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: .96rem;
+      cursor: pointer;
+      min-height: 48px;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--accent-soft); }
+    .opt-btn.correct { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); }
+    .opt-btn.wrong { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); }
+    .feedback {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      font-weight: 600;
+    }
+    .feedback.ok { background: var(--ok-bg); color: var(--ok); }
+    .feedback.bad { background: var(--bad-bg); color: var(--bad); }
+    .feedback.hint { background: var(--warn-bg); color: var(--warn); }
+    .actions-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .writer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, .85fr);
+      gap: 18px;
+    }
+    @media (max-width: 820px) {
+      .writer-grid { grid-template-columns: 1fr; }
+    }
+    .genre-tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .genre-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--warm);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .genre-btn[aria-pressed="true"] {
+      background: var(--accent);
+      color: #fff;
+      border-color: var(--accent);
+    }
+    .block-field { margin-bottom: 14px; }
+    .block-field label { display: block; font-weight: 800; margin-bottom: 4px; font-size: .95rem; }
+    .block-field small { display: block; color: var(--muted); margin-bottom: 6px; font-size: .84rem; }
+    .block-field textarea, .block-field input {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border);
+      font: inherit;
+      background: #fffdf9;
+      resize: vertical;
+    }
+    .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+    .chip {
+      border: 1px solid var(--border);
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-weight: 700;
+      font-size: .84rem;
+      cursor: pointer;
+    }
+    .chip:hover { background: var(--accent); color: #fff; }
+    .checklist label {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 8px;
+      font-size: .92rem;
+      cursor: pointer;
+    }
+    .preview-box {
+      background: #fffdf9;
+      border: 1.5px dashed var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      white-space: pre-wrap;
+      margin-top: 12px;
+    }
+    @media print {
+      .app-hero, .genre-tabs, .actions-row, .no-print { display: none !important; }
+      body { background: #fff; }
+      .card { box-shadow: none; border: 0; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="app-hero">
+      <div>
+        <h1>Taller de escritura guiada</h1>
+        <p>Entrena conectores y estructura de textos, y redacta descripciones, cuentos, noticias o cartas paso a paso.</p>
+      </div>
+      <div class="mode-pills" role="group" aria-label="Elegir modo">
+        <button class="pill-btn" type="button" id="modeRetosBtn" aria-pressed="true">1. Retos de escritura</button>
+        <button class="pill-btn" type="button" id="modeRedactorBtn" aria-pressed="false">2. Redactor guiado</button>
+      </div>
+    </section>
+
+    <!-- MODO 1: RETOS EVALUABLES -->
+    <section id="retosView" class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
+        <span class="tag" id="retoTag">Conectores</span>
+        <span id="retoCounter" style="font-weight:700;color:var(--muted);">Reto 1 · Aciertos: 0 / 0</span>
+      </div>
+      <h2 id="retoPrompt" style="margin:10px 0 4px;font-size:1.15rem;" data-aula-read="1"></h2>
+      <div class="sentence-box" id="retoSentence" data-aula-read="2"></div>
+      <div class="options-grid" id="retoOptions"></div>
+      <div class="feedback" id="retoFeedback" hidden></div>
+      <div class="actions-row">
+        <button class="btn" type="button" id="hintBtn">💡 Pista</button>
+        <button class="btn" type="button" id="revealBtn">👀 Ver solución</button>
+        <button class="btn btn-primary" type="button" id="nextBtn" hidden>Siguiente reto →</button>
+      </div>
+    </section>
+
+    <!-- MODO 2: REDACTOR GUIADO -->
+    <section id="redactorView" hidden>
+      <div class="genre-tabs" id="genreTabs" role="group" aria-label="Elegir tipo de texto"></div>
+      <div class="writer-grid">
+        <div class="card">
+          <h2 id="genreTitle" style="margin-top:0;"></h2>
+          <p id="genreTip" style="color:var(--muted);margin-top:0;" data-aula-read="3"></p>
+          <div id="writerFields"></div>
+          <div class="actions-row no-print">
+            <button class="btn btn-primary" type="button" id="previewBtn">📄 Ver texto completo</button>
+            <button class="btn" type="button" id="printTextBtn">🖨️ Imprimir texto</button>
+            <button class="btn" type="button" id="clearTextBtn">Limpiar</button>
+          </div>
+          <div id="previewBox" class="preview-box" hidden></div>
+        </div>
+
+        <aside class="card no-print">
+          <h3 style="margin-top:0;">Banco de conectores</h3>
+          <p style="font-size:.86rem;color:var(--muted);margin-top:0;">Pulsa un conector para insertarlo en el cuadro donde estás escribiendo.</p>
+          <div class="chips" id="connectorChips"></div>
+
+          <h3>Lista de revisión DUA</h3>
+          <div class="checklist" id="reviewChecklist">
+            <label><input type="checkbox"> He puesto un título claro y con mayúscula inicial.</label>
+            <label><input type="checkbox"> Cada frase empieza con mayúscula y termina con punto.</label>
+            <label><input type="checkbox"> He usado al menos dos conectores para unir las ideas.</label>
+            <label><input type="checkbox"> He releído mi texto despacio para comprobar que se entiende.</label>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <script src="/registro.js" data-app="taller-escritura"></script>
+  <script>
+    const CHALLENGES = [
+      {
+        category: 'Conectores de orden',
+        prompt: 'Elige el conector adecuado para empezar una receta o instrucciones:',
+        sentence: '_____, lava bien las fresas con agua fría.',
+        options: ['Primero', 'Por último', 'Sin embargo', 'Aunque'],
+        answer: 0,
+        hint: 'Es el primer paso de todos los que vas a explicar.',
+        explain: '«Primero» sirve para indicar el inicio de una secuencia.'
+      },
+      {
+        category: 'Conectores de orden',
+        prompt: 'Completa el último paso de la historia:',
+        sentence: 'Preparamos los disfraces, ensayamos la canción y, _____, salimos al escenario.',
+        options: ['antes', 'por último', 'porque', 'además'],
+        answer: 1,
+        hint: 'Indica que es la acción final del proceso.',
+        explain: '«Por último» cierra una serie de acciones ordenadas.'
+      },
+      {
+        category: 'Conectores de causa',
+        prompt: 'Elige el conector que explica el motivo:',
+        sentence: 'Nos pusimos el chubasquero _____ empezó a llover fuerte.',
+        options: ['porque', 'pero', 'primero', 'después'],
+        answer: 0,
+        hint: 'Responde a la pregunta «¿por qué nos pusimos el chubasquero?».',
+        explain: '«Porque» introduce la causa o motivo de una acción.'
+      },
+      {
+        category: 'Conectores de contraste',
+        prompt: 'Une estas dos ideas opuestas con el conector correcto:',
+        sentence: 'El camino era muy largo, _____ llegamos antes de anochecer.',
+        options: ['pero', 'porque', 'primero', 'por ejemplo'],
+        answer: 0,
+        hint: 'La segunda parte sorprende respecto a la primera.',
+        explain: '«Pero» expresa oposición o contraste entre dos ideas.'
+      },
+      {
+        category: 'Conectores de suma',
+        prompt: 'Añade una segunda cualidad en esta descripción:',
+        sentence: 'Mi perro es muy cariñoso; _____, aprende trucos con rapidez.',
+        options: ['además', 'sin embargo', 'en cambio', 'aunque'],
+        answer: 0,
+        hint: 'Queremos sumar información positiva sobre el perro.',
+        explain: '«Además» sirve para añadir una idea nueva que suma información.'
+      },
+      {
+        category: 'Estructura de cuento',
+        prompt: '¿Qué frase funciona mejor como inicio de un cuento?',
+        sentence: '_____ en un pequeño valle rodeado de montañas azules.',
+        options: ['Érase una vez una inventora curiosa', 'Y colorín colorado este cuento se ha acabado', 'Finalmente todos regresaron a casa', 'Por eso ganó la carrera'],
+        answer: 0,
+        hint: 'El inicio presenta al personaje y el lugar.',
+        explain: '«Érase una vez...» presenta al protagonista y abre la narración.'
+      },
+      {
+        category: 'Estructura de noticia',
+        prompt: '¿Qué elemento debe resumir la noticia en una frase corta y llamativa?',
+        sentence: 'En una noticia escolar, la frase grande que va arriba se llama _____.',
+        options: ['titular', 'despedida', 'moraleja', 'firma'],
+        answer: 0,
+        hint: 'Es el título principal que aparece en negrita arriba.',
+        explain: 'El titular resume el hecho principal y capta la atención del lector.'
+      },
+      {
+        category: 'Estructura de carta',
+        prompt: 'Elige el saludo adecuado para escribir a la directora del colegio:',
+        sentence: '_____, le escribimos para proponer un club de ajedrez en el recreo.',
+        options: ['Estimada directora', '¡Qué pasa!', 'Hasta luego', 'Atentamente'],
+        answer: 0,
+        hint: 'Es una carta formal y va al principio del texto.',
+        explain: '«Estimada directora» es un saludo formal correcto; «Atentamente» es una despedida.'
+      },
+      {
+        category: 'Evitar repeticiones',
+        prompt: 'Mejora esta frase evitando repetir «y luego»:',
+        sentence: 'Desayuné tostadas, me lavé los dientes y _____ salí hacia el cole.',
+        options: ['después', 'y luego además', 'pero aunque', 'porque'],
+        answer: 0,
+        hint: 'Buscamos un solo conector claro de tiempo.',
+        explain: '«Después» ordena el tiempo de forma clara sin repetir palabras.'
+      },
+      {
+        category: 'Conectores de consecuencia',
+        prompt: 'Completa la consecuencia de estudiar con atención:',
+        sentence: 'Repasó los problemas paso a paso; _____, los resolvió sin errores.',
+        options: ['por eso', 'antes', 'aunque', 'mientras tanto'],
+        answer: 0,
+        hint: 'La segunda parte es el resultado de la primera.',
+        explain: '«Por eso» introduce una consecuencia lógica.'
+      }
+    ];
+
+    const GENRES = [
+      {
+        id: 'descripcion',
+        label: 'Descripción',
+        title: 'Describe un animal, lugar u objeto',
+        tip: 'Empieza presentando qué es, continúa con cómo es por fuera y termina explicando qué te gusta de él.',
+        connectors: ['En primer lugar,', 'Además,', 'Por fuera es', 'También tiene', 'Por último,', 'Me gusta porque'],
+        fields: [
+          { id: 'f1', label: 'Título', help: 'Ej. Mi mascota favorita / El parque de mi pueblo', single: true },
+          { id: 'f2', label: '1. Presentación', help: '¿Qué o quién es? ¿Dónde vive o dónde está?' },
+          { id: 'f3', label: '2. Cómo es (detalles)', help: 'Tamaño, colores, forma, carácter o partes importantes.' },
+          { id: 'f4', label: '3. Opinión final', help: '¿Qué es lo que más te llama la atención o por qué lo elegiste?' }
+        ]
+      },
+      {
+        id: 'cuento',
+        label: 'Cuento breve',
+        title: 'Escribe un cuento con inicio, nudo y desenlace',
+        tip: 'Presenta al personaje, inventa un pequeño problema y cuenta cómo logra resolverlo.',
+        connectors: ['Había una vez', 'Un día,', 'De repente,', 'Entonces,', 'Sin embargo,', 'Al final,'],
+        fields: [
+          { id: 'f1', label: 'Título del cuento', help: 'Un título breve que despierte curiosidad', single: true },
+          { id: 'f2', label: '1. Inicio (personajes y lugar)', help: '¿Quién protagoniza la historia y dónde empieza?' },
+          { id: 'f3', label: '2. Nudo (qué problema ocurre)', help: '¿Qué pasa de repente y qué hace el personaje?' },
+          { id: 'f4', label: '3. Desenlace (cómo se soluciona)', help: '¿Cómo termina la aventura y qué aprenden?' }
+        ]
+      },
+      {
+        id: 'noticia',
+        label: 'Noticia del cole',
+        title: 'Redacta una noticia real o inventada del colegio',
+        tip: 'Responde a qué pasó, quién participó, dónde y cuándo ocurrió.',
+        connectors: ['El pasado', 'Durante la jornada,', 'Además,', 'Según explicó', 'Por último,', 'En conclusión,'],
+        fields: [
+          { id: 'f1', label: 'Titular', help: 'Frase corta y clara con la idea principal', single: true },
+          { id: 'f2', label: '1. Entradilla (qué, quién, cuándo y dónde)', help: 'Resume la noticia en 2 o 3 líneas.' },
+          { id: 'f3', label: '2. Desarrollo (cómo sucedió)', help: 'Cuenta los detalles más interesantes de la actividad.' },
+          { id: 'f4', label: '3. Cierre o frase de un protagonista', help: 'Añade una opinión entre comillas («…»).' }
+        ]
+      },
+      {
+        id: 'carta',
+        label: 'Carta o correo',
+        title: 'Escribe una carta bien estructurada',
+        tip: 'No olvides el lugar y la fecha, el saludo, el motivo de tu carta y la despedida con tu firma.',
+        connectors: ['Querido/a', 'Estimado/a', 'Te escribo para', 'Además,', 'Espero que', 'Un abrazo,'],
+        fields: [
+          { id: 'f1', label: 'Lugar, fecha y saludo', help: 'Ej. Alhama de Aragón, 12 de diciembre. Querida Laura:', single: true },
+          { id: 'f2', label: '1. Motivo de la carta', help: '¿Para qué escribes esta carta?' },
+          { id: 'f3', label: '2. Detalles o propuesta', help: 'Explica tu noticia, plan o petición con claridad.' },
+          { id: 'f4', label: '3. Despedida y firma', help: 'Ej. Muchas gracias. Un saludo, [tu nombre].' }
+        ]
+      }
+    ];
+
+    const $ = id => document.getElementById(id);
+    let retoIdx = 0;
+    let solved = false;
+    let usedHint = false;
+    let score = 0;
+    let attempts = 0;
+    let activeGenre = GENRES[0];
+    let lastFocusedInput = null;
+
+    function renderReto() {
+      solved = false;
+      usedHint = false;
+      const c = CHALLENGES[retoIdx];
+      $('retoTag').textContent = c.category;
+      $('retoCounter').textContent = `Reto ${retoIdx + 1} de ${CHALLENGES.length} · Aciertos: ${score} / ${attempts}`;
+      $('retoPrompt').textContent = c.prompt;
+      $('retoSentence').innerHTML = c.sentence.replace('_____', '<span class="blank" id="blankSlot">_____</span>');
+      $('retoFeedback').hidden = true;
+      $('nextBtn').hidden = true;
+      $('hintBtn').disabled = false;
+      $('revealBtn').disabled = false;
+
+      const box = $('retoOptions');
+      box.replaceChildren();
+      c.options.forEach((opt, i) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-btn';
+        b.textContent = opt;
+        b.onclick = () => checkReto(i, b);
+        box.append(b);
+      });
+
+      if (window.Aula) {
+        window.Aula.begin({
+          mode: c.category,
+          level: '3.º-4.º',
+          prompt: `${c.prompt} ${c.sentence}`
+        });
+      }
+    }
+
+    function checkReto(idx, btn) {
+      if (solved) return;
+      const c = CHALLENGES[retoIdx];
+      const ok = idx === c.answer;
+      attempts++;
+      if (window.Aula) {
+        window.Aula.activate();
+        window.Aula.attempt({
+          answer: c.options[idx],
+          correct: ok,
+          assisted: usedHint
+        });
+      }
+      if (ok) {
+        solved = true;
+        score++;
+        btn.classList.add('correct');
+        const slot = $('blankSlot');
+        if (slot) slot.textContent = c.options[idx];
+        $('retoOptions').querySelectorAll('button').forEach(b => b.disabled = true);
+        $('retoFeedback').className = 'feedback ok';
+        $('retoFeedback').textContent = `¡Genial! ${c.explain}`;
+        $('retoFeedback').hidden = false;
+        $('nextBtn').hidden = false;
+        $('hintBtn').disabled = true;
+        $('revealBtn').disabled = true;
+      } else {
+        btn.classList.add('wrong');
+        btn.disabled = true;
+        $('retoFeedback').className = 'feedback bad';
+        $('retoFeedback').textContent = 'Prueba con otra opción o pulsa «Pista» para pensar la relación entre las frases.';
+        $('retoFeedback').hidden = false;
+      }
+      $('retoCounter').textContent = `Reto ${retoIdx + 1} de ${CHALLENGES.length} · Aciertos: ${score} / ${attempts}`;
+    }
+
+    $('hintBtn').onclick = () => {
+      if (solved) return;
+      usedHint = true;
+      const c = CHALLENGES[retoIdx];
+      $('retoFeedback').className = 'feedback hint';
+      $('retoFeedback').textContent = `Pista: ${c.hint}`;
+      $('retoFeedback').hidden = false;
+      if (window.Aula) window.Aula.hint(c.hint);
+    };
+
+    $('revealBtn').onclick = () => {
+      if (solved) return;
+      solved = true;
+      const c = CHALLENGES[retoIdx];
+      const slot = $('blankSlot');
+      if (slot) slot.textContent = c.options[c.answer];
+      $('retoOptions').querySelectorAll('button').forEach((b, i) => {
+        b.disabled = true;
+        if (i === c.answer) b.classList.add('correct');
+      });
+      $('retoFeedback').className = 'feedback hint';
+      $('retoFeedback').textContent = `Solución: «${c.options[c.answer]}». ${c.explain}`;
+      $('retoFeedback').hidden = false;
+      $('nextBtn').hidden = false;
+      $('hintBtn').disabled = true;
+      $('revealBtn').disabled = true;
+      if (window.Aula) window.Aula.reveal(c.options[c.answer]);
+    };
+
+    $('nextBtn').onclick = () => {
+      retoIdx = (retoIdx + 1) % CHALLENGES.length;
+      renderReto();
+    };
+
+    function renderGenreTabs() {
+      const box = $('genreTabs');
+      box.replaceChildren();
+      GENRES.forEach(g => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'genre-btn';
+        b.textContent = g.label;
+        b.setAttribute('aria-pressed', String(g.id === activeGenre.id));
+        b.onclick = () => {
+          activeGenre = g;
+          renderWriter();
+        };
+        box.append(b);
+      });
+    }
+
+    function renderWriter() {
+      renderGenreTabs();
+      $('genreTitle').textContent = activeGenre.title;
+      $('genreTip').textContent = activeGenre.tip;
+      const fields = $('writerFields');
+      fields.replaceChildren();
+      activeGenre.fields.forEach((f, idx) => {
+        const wrap = document.createElement('div');
+        wrap.className = 'block-field';
+        const lbl = document.createElement('label');
+        lbl.setAttribute('for', f.id);
+        lbl.textContent = f.label;
+        const sm = document.createElement('small');
+        sm.textContent = f.help;
+        const el = document.createElement(f.single ? 'input' : 'textarea');
+        el.id = f.id;
+        if (!f.single) el.rows = 3;
+        el.addEventListener('focus', () => { lastFocusedInput = el; });
+        if (idx === 1) lastFocusedInput = el;
+        wrap.append(lbl, sm, el);
+        fields.append(wrap);
+      });
+
+      const chips = $('connectorChips');
+      chips.replaceChildren();
+      activeGenre.connectors.forEach(conn => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'chip';
+        b.textContent = conn;
+        b.onclick = () => {
+          const target = lastFocusedInput || fields.querySelector('textarea') || fields.querySelector('input');
+          if (!target) return;
+          const prefix = target.value && !target.value.endsWith(' ') && !target.value.endsWith('\n') ? ' ' : '';
+          target.value += `${prefix}${conn} `;
+          target.focus();
+        };
+        chips.append(b);
+      });
+      $('previewBox').hidden = true;
+    }
+
+    $('previewBtn').onclick = () => {
+      const parts = activeGenre.fields.map(f => ($(f.id)?.value || '').trim()).filter(Boolean);
+      if (!parts.length) {
+        $('previewBox').textContent = 'Escribe primero en los cuadros de arriba para ver tu texto completo.';
+      } else {
+        $('previewBox').textContent = parts.join('\n\n');
+      }
+      $('previewBox').hidden = false;
+    };
+    $('printTextBtn').onclick = () => {
+      $('previewBtn').click();
+      window.print();
+    };
+    $('clearTextBtn').onclick = () => {
+      activeGenre.fields.forEach(f => { if ($(f.id)) $(f.id).value = ''; });
+      $('previewBox').hidden = true;
+    };
+
+    $('modeRetosBtn').onclick = () => {
+      $('modeRetosBtn').setAttribute('aria-pressed', 'true');
+      $('modeRedactorBtn').setAttribute('aria-pressed', 'false');
+      $('retosView').hidden = false;
+      $('redactorView').hidden = true;
+    };
+    $('modeRedactorBtn').onclick = () => {
+      $('modeRetosBtn').setAttribute('aria-pressed', 'false');
+      $('modeRedactorBtn').setAttribute('aria-pressed', 'true');
+      $('retosView').hidden = true;
+      $('redactorView').hidden = false;
+    };
+
+    renderReto();
+    renderWriter();
+  </script>
+</body>
+</html>

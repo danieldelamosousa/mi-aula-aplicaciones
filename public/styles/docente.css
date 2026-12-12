@@ -1035,6 +1035,46 @@ dialog.report-dialog {
   }
 }
 
+/* Warm Dark-Comfort mode for Teacher Dashboard */
+html.portal-dark .site-header {
+  background: rgba(19, 32, 29, 0.9);
+}
+html.portal-dark .panel,
+html.portal-dark .metric-card,
+html.portal-dark .login-wrap,
+html.portal-dark .live-card,
+html.portal-dark .weak-card,
+html.portal-dark .detail-item,
+html.portal-dark .report-section,
+html.portal-dark .report-kpi,
+html.portal-dark .report-header-card {
+  background: var(--surface);
+  border-color: var(--border);
+  color: var(--ink);
+}
+html.portal-dark .tabs {
+  border-bottom-color: var(--border);
+}
+html.portal-dark .tab-btn[aria-selected="true"] {
+  background: var(--primary-soft);
+  color: var(--ink);
+}
+html.portal-dark table th {
+  background: var(--surface-warm);
+  color: var(--ink-secondary);
+}
+html.portal-dark table td,
+html.portal-dark table th {
+  border-bottom-color: var(--border-subtle);
+}
+html.portal-dark input,
+html.portal-dark select,
+html.portal-dark textarea {
+  background: var(--surface-warm);
+  color: var(--ink);
+  border-color: var(--border-strong);
+}
+
 @media print {
   .site-header, .tabs, .dash-actions, .filter-bar, .no-print {
     display: none !important;

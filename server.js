@@ -421,6 +421,7 @@ function serveStatic(req, res, pathname) {
   if (targetPath === '/' || targetPath === '') targetPath = '/index.html';
   else if (targetPath === '/abrir') targetPath = '/abrir.html';
   else if (targetPath === '/docente') targetPath = '/docente.html';
+  else if (targetPath === '/demostracion') targetPath = '/demostracion.html';
 
   let filePath = path.normalize(path.join(PUBLIC_DIR, decodeURIComponent(targetPath)));
   if (!filePath.startsWith(PUBLIC_DIR)) {
@@ -453,6 +454,12 @@ function serveStatic(req, res, pathname) {
   const ext = path.extname(filePath).toLowerCase();
   const contentType = MIME_TYPES[ext] || 'application/octet-stream';
   const allowMic = String(pathname || '').startsWith('/apps/expresion-oral/');
+  const allowCamera = targetPath === '/index.html';
+  const permissionsPolicy = allowMic
+    ? 'camera=(), microphone=(self), geolocation=(), payment=(), usb=()'
+    : allowCamera
+      ? 'camera=(self), microphone=(), geolocation=(), payment=(), usb=()'
+      : 'camera=(), microphone=(), geolocation=(), payment=(), usb=()';
   res.writeHead(200, {
     'Content-Type': contentType,
     'Cache-Control': ext === '.webp' || ext === '.png' || ext === '.svg' ? 'public, max-age=86400' : 'no-cache',
@@ -460,9 +467,7 @@ function serveStatic(req, res, pathname) {
     'X-Content-Type-Options': 'nosniff',
     'X-Frame-Options': 'SAMEORIGIN',
     'Referrer-Policy': 'strict-origin-when-cross-origin',
-    'Permissions-Policy': allowMic
-      ? 'camera=(), microphone=(self), geolocation=(), payment=(), usb=()'
-      : 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+    'Permissions-Policy': permissionsPolicy,
     'Content-Security-Policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob:; media-src 'self' blob:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
   });
   fs.createReadStream(filePath).pipe(res);
@@ -1342,6 +1347,33 @@ const server = http.createServer(async (req, res) => {
           'X-Robots-Tag': 'noindex, nofollow'
         });
         res.end(csv);
+        return;
+      }
+
+      if (method === 'GET' && pathname === '/api/teacher/backup') {
+        const safeConfig = { ...db.config };
+        delete safeConfig.pinHash;
+        delete safeConfig.pinSalt;
+        delete safeConfig.classCodeHash;
+        delete safeConfig.classCodeSalt;
+        const payload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          source: 'mi-aula-local',
+          config: safeConfig,
+          students: db.students,
+          apps: db.apps,
+          sessions: db.sessions,
+          planning: db.planning || []
+        };
+        const filename = `mi-aula-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        res.writeHead(200, {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Content-Disposition': `attachment; filename="${filename}"`,
+          'Cache-Control': 'no-store',
+          'X-Robots-Tag': 'noindex, nofollow'
+        });
+        res.end(JSON.stringify(payload, null, 2));
         return;
       }
     }

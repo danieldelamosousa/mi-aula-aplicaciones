@@ -188,6 +188,39 @@ export const BUILT_IN_APPS = [
     description: 'Traza y programa rutas con el robot de las flechas, dibuja simetrías en cuadrícula y practica perímetros, rectas, ángulos y figuras.',
     coverType: 'geo-robot',
     position: 17
+  },
+  {
+    id: 'comprension-lectora',
+    title: 'Taller de comprensión lectora',
+    area: 'Lengua',
+    cycle: '2.º ciclo',
+    courses: ['3.º', '4.º'],
+    unit: 'Lectura',
+    description: 'Lee o escucha textos variados con nivel Lectura Fácil (ACS), 3.º y 4.º, y responde preguntas literales, inferenciales y de vocabulario.',
+    coverType: 'reading',
+    position: 18
+  },
+  {
+    id: 'taller-escritura',
+    title: 'Taller de escritura guiada',
+    area: 'Lengua',
+    cycle: '2.º ciclo',
+    courses: ['3.º', '4.º'],
+    unit: 'Expresión escrita',
+    description: 'Entrena conectores y estructura textual, y redacta descripciones, cuentos, noticias y cartas paso a paso con lista de revisión DUA.',
+    coverType: 'writing',
+    position: 19
+  },
+  {
+    id: 'graficos-datos',
+    title: 'Gráficos, tablas y probabilidad',
+    area: 'Matemáticas',
+    cycle: '2.º ciclo',
+    courses: ['3.º', '4.º'],
+    unit: 'Estadística',
+    description: 'Interpreta gráficos de barras, pictogramas con clave, tablas de doble entrada y sucesos de probabilidad en tres niveles.',
+    coverType: 'charts',
+    position: 20
   }
 ];
 

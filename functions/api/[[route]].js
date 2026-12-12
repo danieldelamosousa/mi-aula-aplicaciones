@@ -1220,6 +1220,46 @@ export async function onRequest(context) {
           }
         });
       }
+
+      if (method === 'GET' && pathname === '/api/teacher/backup') {
+        const safeConfig = { ...cfg };
+        delete safeConfig.pinHash;
+        delete safeConfig.pinSalt;
+        delete safeConfig.classCodeHash;
+        delete safeConfig.classCodeSalt;
+        const [studentsRes, appsRes, sessionsRes, eventsRes, planningRes] = await Promise.all([
+          db.prepare('SELECT id, name, course, position FROM students ORDER BY position ASC, id ASC').all(),
+          db.prepare('SELECT * FROM apps ORDER BY position ASC, id ASC').all(),
+          db.prepare('SELECT * FROM sessions ORDER BY created_at DESC').all(),
+          db.prepare('SELECT * FROM events ORDER BY received_at ASC').all(),
+          db.prepare('SELECT kind, ref, payload FROM planning').all().catch(() => ({ results: [] }))
+        ]);
+        const payload = {
+          version: 1,
+          exportedAt: new Date().toISOString(),
+          source: 'mi-aula-cloudflare',
+          config: safeConfig,
+          students: studentsRes.results || [],
+          apps: appsRes.results || [],
+          sessions: sessionsRes.results || [],
+          events: eventsRes.results || [],
+          planning: (planningRes.results || []).map(r => {
+            let parsed = r.payload;
+            try { parsed = JSON.parse(r.payload); } catch {}
+            return { kind: r.kind, ref: r.ref, payload: parsed };
+          })
+        };
+        const filename = `mi-aula-backup-${new Date().toISOString().slice(0, 10)}.json`;
+        return new Response(JSON.stringify(payload, null, 2), {
+          status: 200,
+          headers: {
+            'Content-Type': 'application/json; charset=utf-8',
+            'Content-Disposition': `attachment; filename="${filename}"`,
+            'Cache-Control': 'no-store',
+            'X-Robots-Tag': 'noindex, nofollow'
+          }
+        });
+      }
     }
 
     return jsonResponse({ error: 'Ruta de API no encontrada.' }, 404);

@@ -5,6 +5,9 @@
   const params = new URLSearchParams(location.search);
   const free = params.get('libre') === '1';
   const DUA_TEXT_KEY = 'mi-aula:dua-text';
+  const DUA_SPACING_KEY = 'mi-aula:dua-spacing';
+  const TTS_RATE_KEY = 'mi-aula:tts-rate';
+  let ttsSlow = false;
 
   let token = '';
   let storeKey = '';
@@ -131,6 +134,12 @@
   try {
     if (localStorage.getItem(DUA_TEXT_KEY) === '1') {
       document.documentElement.classList.add('aula-dua-text');
+    }
+    if (localStorage.getItem(DUA_SPACING_KEY) === '1') {
+      document.documentElement.classList.add('aula-dua-spacing');
+    }
+    if (localStorage.getItem(TTS_RATE_KEY) === 'slow') {
+      ttsSlow = true;
     }
     if (localStorage.getItem('mi-aula:portal-pdi') === '1') {
       document.documentElement.classList.add('aula-pdi');
@@ -480,7 +489,7 @@
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'es-ES';
-      utter.rate = 0.93;
+      utter.rate = ttsSlow ? 0.74 : 0.93;
       const voice = pickSpanishVoice();
       if (voice) utter.voice = voice;
 
@@ -893,6 +902,13 @@
         line-height: 1.6 !important;
       }
 
+      /* DUA dyslexia-friendly letter & word spacing */
+      html.aula-dua-spacing main :is(p, li, label, button, h1, h2, h3, [data-aula-read], .prompt, .question, .reading, .option, .feedback, .hint) {
+        letter-spacing: 0.06em !important;
+        word-spacing: 0.14em !important;
+        line-height: 1.72 !important;
+      }
+
       /* End-of-session motivating summary & confirmation overlays */
       #aula-summary-overlay,
       #aula-confirm-overlay {
@@ -1049,6 +1065,7 @@
 
     const hasTts = 'speechSynthesis' in window;
     const isDuaText = document.documentElement.classList.contains('aula-dua-text');
+    const isDuaSpacing = document.documentElement.classList.contains('aula-dua-spacing');
 
     const bar = document.createElement('div');
     bar.id = 'aula-bar';
@@ -1065,7 +1082,9 @@
         ${free ? '' : '<span id="aula-timer" class="aula-pill mono">00:00</span>'}
         ${free ? '' : '<span id="aula-save" class="aula-pill" role="status" data-tone="ok">Preparado</span>'}
         ${hasTts ? '<button type="button" id="aula-tts" aria-pressed="false" title="Leer enunciado en voz alta (o texto seleccionado)">🔊 Leer</button>' : ''}
+        ${hasTts ? `<button type="button" id="aula-tts-rate" aria-pressed="${ttsSlow ? 'true' : 'false'}" title="Alternar velocidad de lectura (normal / despacio)">${ttsSlow ? '0.75×' : '1×'}</button>` : ''}
         <button type="button" id="aula-text-size" aria-pressed="${isDuaText ? 'true' : 'false'}" title="Texto más amplio y fácil de leer" aria-label="Aumentar tamaño e interlineado del texto">Aa</button>
+        <button type="button" id="aula-dua-spacing" aria-pressed="${isDuaSpacing ? 'true' : 'false'}" title="Espaciado amplio de letras y líneas (apoyo lectura / dislexia)" aria-label="Alternar espaciado amplio de lectura">A·a</button>
         <button type="button" id="aula-fs" title="Pantalla completa" aria-label="Pantalla completa">⛶</button>
         <button type="button" id="aula-end">${free ? 'Cambiar de modo' : 'Terminar sesión'}</button>
       </div>
@@ -1092,6 +1111,15 @@
     if (hasTts) {
       const ttsBtn = document.getElementById('aula-tts');
       if (ttsBtn) ttsBtn.onclick = toggleSpeech;
+      const rateBtn = document.getElementById('aula-tts-rate');
+      if (rateBtn) {
+        rateBtn.onclick = () => {
+          ttsSlow = !ttsSlow;
+          rateBtn.textContent = ttsSlow ? '0.75×' : '1×';
+          rateBtn.setAttribute('aria-pressed', String(ttsSlow));
+          try { localStorage.setItem(TTS_RATE_KEY, ttsSlow ? 'slow' : 'normal'); } catch {}
+        };
+      }
       // Warm up voices list asynchronously on Chromium/Android
       try { window.speechSynthesis.getVoices(); } catch {}
     }
@@ -1103,6 +1131,16 @@
         document.documentElement.classList.toggle('aula-dua-text', next);
         textBtn.setAttribute('aria-pressed', String(next));
         try { localStorage.setItem(DUA_TEXT_KEY, next ? '1' : '0'); } catch {}
+      };
+    }
+
+    const spacingBtn = document.getElementById('aula-dua-spacing');
+    if (spacingBtn) {
+      spacingBtn.onclick = () => {
+        const next = !document.documentElement.classList.contains('aula-dua-spacing');
+        document.documentElement.classList.toggle('aula-dua-spacing', next);
+        spacingBtn.setAttribute('aria-pressed', String(next));
+        try { localStorage.setItem(DUA_SPACING_KEY, next ? '1' : '0'); } catch {}
       };
     }
 

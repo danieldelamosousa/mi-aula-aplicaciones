@@ -265,6 +265,38 @@
             </div>
             <span class="cover-caption">Robot · Simetría · Perímetros · Ángulos</span>
           </div>`;
+      case 'reading':
+        return `
+          <div class="card-cover cover-lengua" aria-hidden="true">
+            <div class="geo-preview">
+              <span class="geo-cell" style="background:#e3f2ec;color:#144d3e;">📖</span>
+              <span class="geo-cell" style="background:#fef3c7;color:#92400e;">🔊</span>
+              <span class="geo-cell" style="background:#e0f2fe;color:#0369a1;">💡</span>
+            </div>
+            <span class="cover-caption">Lectura Fácil · 3.º · 4.º · Vocabulario</span>
+          </div>`;
+      case 'writing':
+        return `
+          <div class="card-cover cover-ortho" aria-hidden="true">
+            <div class="geo-preview">
+              <span class="geo-cell" style="background:#fbede2;color:#743611;">✍️</span>
+              <span class="geo-cell" style="background:#f3e8ff;color:#6b21a8;">🧩</span>
+              <span class="geo-cell" style="background:#dcfce7;color:#166534;">✓</span>
+            </div>
+            <span class="cover-caption">Conectores · Cuento · Noticia · Carta</span>
+          </div>`;
+      case 'charts':
+        return `
+          <div class="card-cover cover-mental" aria-hidden="true">
+            <svg width="110" height="66" viewBox="0 0 110 66" fill="none" aria-hidden="true">
+              <rect x="14" y="34" width="16" height="24" rx="4" fill="#225ca8"/>
+              <rect x="38" y="18" width="16" height="40" rx="4" fill="#1d8a68"/>
+              <rect x="62" y="26" width="16" height="32" rx="4" fill="#d97706"/>
+              <rect x="86" y="10" width="16" height="48" rx="4" fill="#9b4d8a"/>
+              <line x1="8" y1="59" x2="106" y2="59" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+            <span class="cover-caption">Barras · Pictogramas · Tablas · Azar</span>
+          </div>`;
       default: {
         const initial = (app.title || 'A').trim().charAt(0).toUpperCase();
         return `
@@ -653,9 +685,92 @@
   };
   window.addEventListener('pageshow',pending);pending();
 
-  $('closeCodeDialog').addEventListener('click', () => codeDialog.close());
+  let qrStream = null;
+  let qrRaf = 0;
+
+  function stopQrScanner() {
+    if (qrRaf) {
+      cancelAnimationFrame(qrRaf);
+      qrRaf = 0;
+    }
+    if (qrStream) {
+      qrStream.getTracks().forEach(t => t.stop());
+      qrStream = null;
+    }
+    const video = $('qrVideo');
+    if (video) video.srcObject = null;
+    if ($('qrScanWrap')) $('qrScanWrap').hidden = true;
+    if ($('scanQrBtn')) $('scanQrBtn').textContent = '📷 Escanear QR';
+  }
+
+  function handleScannedPayload(raw) {
+    const text = String(raw || '').trim();
+    if (!text) return false;
+    try {
+      const parsed = new URL(text, location.origin);
+      if (parsed.origin === location.origin && (parsed.pathname.startsWith('/codigo/') || parsed.pathname.startsWith('/apps/'))) {
+        stopQrScanner();
+        codeDialog.close();
+        location.href = parsed.pathname + parsed.search + parsed.hash;
+        return true;
+      }
+    } catch {}
+    const cleaned = text.toUpperCase().replace(/[^A-Z0-9-]/g, '');
+    const match = cleaned.match(/([A-Z0-9]{3})-?([A-Z0-9]{3})/);
+    if (match) {
+      stopQrScanner();
+      $('sessionCodeInput').value = `${match[1]}-${match[2]}`;
+      $('codeForm').requestSubmit();
+      return true;
+    }
+    return false;
+  }
+
+  if ($('scanQrBtn')) {
+    $('scanQrBtn').addEventListener('click', async () => {
+      if (qrStream) {
+        stopQrScanner();
+        return;
+      }
+      $('codeError').hidden = true;
+      if (!('BarcodeDetector' in window) || !navigator.mediaDevices?.getUserMedia) {
+        $('codeError').textContent = 'Este navegador no admite escáner QR integrado. Puedes escanear con la cámara de la tablet o escribir el código arriba.';
+        $('codeError').hidden = false;
+        return;
+      }
+      try {
+        const detector = new window.BarcodeDetector({ formats: ['qr_code'] });
+        qrStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false });
+        const video = $('qrVideo');
+        video.srcObject = qrStream;
+        await video.play();
+        $('qrScanWrap').hidden = false;
+        $('scanQrBtn').textContent = '⏹ Detener cámara';
+        const tick = async () => {
+          if (!qrStream) return;
+          try {
+            if (video.readyState >= 2) {
+              const codes = await detector.detect(video);
+              for (const c of codes) {
+                if (handleScannedPayload(c.rawValue)) return;
+              }
+            }
+          } catch {}
+          qrRaf = requestAnimationFrame(tick);
+        };
+        qrRaf = requestAnimationFrame(tick);
+      } catch {
+        stopQrScanner();
+        $('codeError').textContent = 'No se pudo abrir la cámara. Comprueba los permisos o escribe el código manualmente.';
+        $('codeError').hidden = false;
+      }
+    });
+  }
+
+  codeDialog.addEventListener('close', stopQrScanner);
+  $('closeCodeDialog').addEventListener('click', () => { stopQrScanner(); codeDialog.close(); });
   codeDialog.addEventListener('click', e => {
-    if (e.target === codeDialog) codeDialog.close();
+    if (e.target === codeDialog) { stopQrScanner(); codeDialog.close(); }
   });
 
   $('sessionCodeInput').addEventListener('input', e => {
