@@ -6,7 +6,7 @@
   skin.rel='stylesheet';skin.href='/styles/practica.css';
   document.head.append(skin);
   document.documentElement.dataset.activity=app;
-  const language=['palabras','ortografia','taller-lengua-u3','clases-palabras','expresion-oral','dictados','taller-escritura'].includes(app);
+  const language=['lectura','palabras','ortografia','taller-lengua-u3','clases-palabras','expresion-oral','dictados','taller-escritura'].includes(app);
   document.documentElement.dataset.subject=language?'lengua':'mates';
   const params = new URLSearchParams(location.search);
   const free = params.get('libre') === '1';
@@ -33,6 +33,7 @@
   let ready = app !== 'guia';
   let autoSpeak = false, preferences=null;
   function adaptGame(p){
+    if(app==='lectura')window.Aula.readingSupport=p;
     preferences=p;guideTotal=p.count||0;
     const lvl=p.level;
     if(lvl && !attemptCount){
@@ -48,7 +49,7 @@
       if(app==='calculadora')document.querySelector('input[name="level"][value="'+(lvl<3?'two':'three')+'"]')?.click();
     }
     if(p.simple)document.querySelector('#aula-bar .focus-btn')?.click();
-    if(p.visual||p.simple){
+    if((p.visual||p.simple)&&app!=='lectura'){
       const panel=document.createElement('details');panel.id='aula-support';
       panel.innerHTML='<summary>Apoyo</summary><p>1. Lee o escucha.  2. Responde.  3. Comprueba.</p>';
       if(p.visual){
@@ -691,6 +692,12 @@
       tick();
       mode = m;
     },
+    written(m,answer){
+      const task=tasks[m];
+      if(!task||task.done||!answer.trim())return;
+      enqueue('written',task,answer);
+      task.done=true;
+    },
     attempt(m, ok, answer) {
       const t = tasks[m];
       if (!t || t.done) return;
@@ -717,7 +724,7 @@
           hint.classList.add('help-glow');setTimeout(()=>hint.classList.remove('help-glow'),5000);
         }
       }
-      if(ok&&preferences?.count&&correctCount>=preferences.count&&!free){
+      if(ok&&activePlan?.app!=='lectura'&&app!=='lectura'&&preferences?.count&&correctCount>=preferences.count&&!free){
         setTimeout(()=>window.Aula.finish(),1200);
       }
     },
@@ -1246,7 +1253,7 @@
 
     // Retain original controls, keyboard handlers and individual adaptations.
     const [mainTools,actions]=bar.querySelectorAll('.aula-group');
-    if(free && !['guia','ruta'].includes(app)){
+    if(free && !['guia','ruta','lectura'].includes(app)){
       const pieces=document.createElement('button');
       pieces.type='button';pieces.id='aula-pieces';pieces.hidden=true;
       pieces.textContent='Piezas';pieces.title='Practicar con piezas sin registro';

@@ -1,5 +1,6 @@
 (() => {
   const topics={
+    lectura:(window.Lecturas||[]).map(b=>b.title),
     mercadito:['Compra','Cambio'],palabras:['Familias de palabras','Prefijos'],
     ortografia:['Tildes','Mayúsculas'],'taller-lengua-u3':['Sinónimos','Diminutivos'],
     calculadora:['Sumando oculto','Factor oculto'],'numero-protagonista':['Decenas','Unidades'],
@@ -29,6 +30,11 @@
     const row=arr=>arr[(index+seed)%arr.length];
     const nouns=['gato','barco','caballo','perro','pájaro','tren','dragón','coche','conejo','pez'];
     const adjectives=['negro','rojo','alto','alegre','pequeño','rápido','enorme','nuevo','blanco','azul'];
+    if(p.app==='lectura'){
+      const book=window.Lecturas.find(b=>b.title===t)||window.Lecturas[0];
+      const entry=book.questions[index%book.questions.length];
+      return {q:entry.q,correct:entry.answer,hint:entry.hint,options:shuffle([entry.answer,...shuffle([...entry.wrong]).slice(0,p.choices-1)])};
+    }
     if(words[t]){
       const pairs=words[t].slice(0,4+Math.min(6,l*2)).map(v=>v.split('|'));
       const [word,result]=row(pairs);

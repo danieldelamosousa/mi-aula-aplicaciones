@@ -460,7 +460,9 @@ function buildSessionTasks(session) {
     if (ev.taskMs > item.taskMs) item.taskMs = ev.taskMs;
     if (ev.assisted) item.assisted = true;
 
-    if (ev.kind === 'attempt') {
+    if (ev.kind === 'written') {
+      item.written = String(ev.answer || '');
+    } else if (ev.kind === 'attempt') {
       item.attempts.push({
         answer: ev.answer || '',
         correct: Boolean(ev.correct), assisted: Boolean(ev.assisted),
@@ -1118,9 +1120,11 @@ const server = http.createServer(async (req, res) => {
         ).filter(s => s.students.length===1 && s.students.includes(studentName) && !plans.localStore(db,saveDb).get('exclude',s.token));
 
         const summaries = scopedSessions.map(summarizeSession);
-        const attemptEvents = [];
+        const attemptEvents = [], readingEvents=[];
         for (const rawSession of scopedSessions) {
           for (const ev of rawSession.events || []) {
+            if(rawSession.app==='lectura')readingEvents.push({session:rawSession.token,id:ev.taskId,at:rawSession.createdAt,
+              mode:ev.mode,kind:ev.kind,correct:ev.correct,assisted:ev.assisted});
             if (ev.kind !== 'attempt') continue;
             attemptEvents.push({
               at:rawSession.createdAt,
@@ -1138,7 +1142,7 @@ const server = http.createServer(async (req, res) => {
           studentName,
           studentCourse: typeof studentRec === 'string' ? '' : (studentRec?.course || ''),
           summaries,
-          attemptEvents,
+          attemptEvents,readingEvents,
           apps: db.apps,
           range
         });

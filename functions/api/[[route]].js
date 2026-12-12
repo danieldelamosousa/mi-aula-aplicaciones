@@ -783,7 +783,7 @@ export async function onRequest(context) {
         const matchingRows = sessionsRes.results || [];
         const matchingTokens = matchingRows.map(r => r.token);
         const aggByToken = new Map();
-        const attemptEvents = [];
+        const attemptEvents = [], readingEvents=[];
 
         // Query session aggregates and attempt events only for this student's sessions
         for (let i = 0; i < matchingTokens.length; i += 80) {
@@ -803,16 +803,20 @@ export async function onRequest(context) {
                GROUP BY session_token`
             ).bind(...chunk).all(),
             db.prepare(
-              `SELECT s.created_at AS session_date, s.app_id, s.app_title, e.mode, e.level, e.correct
+              `SELECT s.created_at AS session_date, s.app_id, s.app_title, e.mode, e.level, e.correct, e.kind, e.assisted, e.session_token, e.task_id
                FROM events e
                JOIN sessions s ON s.token = e.session_token
-               WHERE e.kind = 'attempt' AND e.session_token IN (${placeholders})`
+               WHERE (e.kind = 'attempt' OR (s.app_id='lectura' AND e.kind IN ('hint','reveal')))
+                 AND e.session_token IN (${placeholders}) ORDER BY e.client_at, e.rowid`
             ).bind(...chunk).all()
           ]);
           for (const row of aggChunk.results || []) {
             aggByToken.set(row.session_token, row);
           }
           for (const ev of evChunk.results || []) {
+            if(ev.app_id==='lectura')readingEvents.push({session:ev.session_token,id:ev.task_id,at:ev.session_date,
+              mode:ev.mode,kind:ev.kind,correct:!!ev.correct,assisted:!!ev.assisted});
+            if(ev.kind!=='attempt')continue;
             attemptEvents.push({
               at: ev.session_date,
               app: ev.app_id,
@@ -830,7 +834,7 @@ export async function onRequest(context) {
           studentName,
           studentCourse: studentRec?.course || '',
           summaries,
-          attemptEvents,
+          attemptEvents,readingEvents,
           apps,
           range
         });

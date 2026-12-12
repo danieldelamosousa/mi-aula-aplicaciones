@@ -479,7 +479,9 @@ export function buildTasksFromDbEvents(events) {
     if (Number(ev.task_ms) > item.taskMs) item.taskMs = Number(ev.task_ms);
     if (ev.assisted) item.assisted = true;
 
-    if (ev.kind === 'attempt') {
+    if (ev.kind === 'written') {
+      item.written = String(ev.answer || '');
+    } else if (ev.kind === 'attempt') {
       item.attempts.push({
         answer: ev.answer || '',
         correct: Boolean(ev.correct), assisted: Boolean(ev.assisted),

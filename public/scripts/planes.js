@@ -23,6 +23,10 @@
   function read(form) {
     const v=Object.fromEntries(new FormData(form));
     for(const k of dates) if(v[k]) v[k]=new Date(v[k]).toISOString();
+    if(v.app==='lectura'){
+      v.workshop=Number(v.workshop)||0;v.round=Number(v.round)||1;
+      if(v.workshop)v.topic=window.Detectives[v.workshop-1].name;
+    }
     return v;
   }
   window.openPlanner=async (state,notice,reload,request=window.planRequest)=>{
@@ -34,6 +38,7 @@
     const apps=state.apps.filter(a=>a.builtIn && window.Retos.topics[a.id]);
     root.innerHTML=`
       <style>
+      #tab-planes [hidden]{display:none!important}
       #tab-planes .gridP{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:16px;margin:18px 0}
       #tab-planes label{display:block;font-weight:600;line-height:1.55}
       #tab-planes :is(select,input:not([type=checkbox])){display:block;width:100%;padding:11px;border:1px solid #aebdbc;border-radius:10px;font:inherit;background:white;color:#163834}
@@ -51,7 +56,10 @@
       <div class="gridP">
       <label>Título<input name="title" maxlength="80" required placeholder="Tablas del viernes"></label>
       <label>Aplicación<select name="app"></select></label>
-      <label>Contenido<select name="topic"></select></label>
+      <label id="typeReading">Modalidad de lectura<select name="workshop"></select></label>
+      <label id="roundReading">Ronda<select name="round"></select></label>
+      <div id="stopsReading">${check('pause','Pausa tras el segundo párrafo')}${check('deepen','Reto final de interpretación')}</div>
+      <label id="topicP">Contenido<select name="topic"></select></label>
       <label>Nivel<select name="level"></select></label>
       <label id="tablesRow">Tablas del 1 al 10<input placeholder="2, 3, 5 o vacío según nivel" name="tables" pattern="(10|[1-9])( *, *(10|[1-9]))*"></label>
       <label>Finalidad<select name="purpose"><option>Entrenamiento</option><option>Refuerzo</option><option>Inicial</option><option>Formativa</option><option>Prueba</option></select></label>
@@ -113,18 +121,48 @@
     list();
     options(f.app,apps.map(a=>[a.id,a.title]));
     options(f.level,level.slice(1));
+    const note=document.createElement('small');
+    note.textContent='Elige la lectura. Hasta 5 preguntas cerradas y 3 escritas para revisión. Los niveles 1 y 2 empiezan con frases cortas. Cada párrafo se puede ajustar.';
+    f.topic.after(note);
+    options(f.workshop,[[0,'Biblioteca'],...window.Detectives.map((g,i)=>[i+1,g.name])]);
+    options(f.round,Array.from({length:6},(_,i)=>[i+1,'Ronda '+(i+1)]));
+    function setReading(){
+      const reading=f.app.value==='lectura', workshop=reading&&Number(f.workshop.value)>0;
+      if(!f.round.value)f.round.value='1';
+      if(!f.workshop.value)f.workshop.value='0';
+      $('typeReading').hidden=f.workshop.disabled=!reading;
+      $('roundReading').hidden=f.round.disabled=!workshop;
+      $('stopsReading').hidden=f.pause.disabled=f.deepen.disabled=!reading||workshop;
+      $('topicP').hidden=f.topic.disabled=workshop;
+    }
     const topics=()=>{
+      const reading=f.app.value==='lectura';
+      note.hidden=!reading;setReading();
+      if(reading&&+f.count.value>5)f.count.value=5;
+      f.count.max=reading?5:50;
       options(f.topic,(window.Retos.topics[f.app.value]||[]).map(t=>[t,t]));
       $('tablesRow').hidden=!['penaltis-tablas','taller-multiplicacion'].includes(f.app.value);
       f.tables.disabled=$('tablesRow').hidden;
     };
-    f.app.onchange=topics;
+    let suggested='';
+    function suggestTitle(){
+      const previous=records.find(r=>r.kind==='template'&&r.key===select.value)?.value;
+      const automatic=!f.title.value.trim()||f.title.value===suggested||f.title.value===previous?.title;
+      if(previous&&previous.app!==f.app.value)select.value='';
+      suggested=f.app.value==='lectura'?(Number(f.workshop.value)?window.Detectives[f.workshop.value-1].name+' · Ronda '+f.round.value:f.topic.value):'';
+      if(automatic)f.title.value=suggested;
+    }
+    f.workshop.onchange=f.round.onchange=()=>{setReading();suggestTitle();};
+    f.app.onchange=()=>{topics();suggestTitle();};
+    f.topic.onchange=()=>{if(f.app.value==='lectura')suggestTitle();};
     select.onchange=()=>{
       const v=records.find(r=>r.kind==='template'&&r.key===select.value)?.value;
-      form.reset(); f.level.value=3; f.hints.checked=true;
+      suggested=''; form.reset(); f.level.value=3; f.hints.checked=true;
       if(v) f.app.value=v.app;
       topics();
       if(v) fill(form,{purpose:'Entrenamiento',unit:0,...v});
+      if(!f.topic.value)f.topic.selectedIndex=0;
+      setReading();
     };
     select.onchange();
     $('duplicatePlan').onclick=()=>{select.value=''; f.title.value=(f.title.value+' · Copia').slice(0,80); f.title.focus();};
@@ -151,6 +189,7 @@
         minutes:Number(v.minutes)?Number(v.minutes)+Number(pref?.extra||0):0,
         size:Number(pref?.size)||100,speak:!!pref?.speak,gradual:!!pref?.gradual,
         simple:!!pref?.simple,spacing:!!pref?.spacing,visual:!!pref?.visual,calm:!!pref?.calm};
+      if(v.app==='lectura')p.count=Math.min(5,Number(v.count),p.count);
       sessionStorage.setItem('muestra-aula',JSON.stringify(p));
       const dialog=document.createElement('dialog');
       dialog.style.cssText='width:min(920px,94vw);height:88vh;border:0;border-radius:20px;padding:12px';

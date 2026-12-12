@@ -30,6 +30,7 @@ const APP_IDS = [
   'fracciones-decimales',
   'geometria-robot',
   'taller-escritura',
+  'lectura',
   'graficos-datos'
 ];
 
@@ -72,6 +73,7 @@ window.Aula={
     if(!mode)mode=m;
   },
   activate(m){tick();mode=m;},
+  written(m,answer){const t=tasks[m];if(t&&!t.done){emit('written',t,answer);t.done=true;}},
   attempt(m,ok,answer){
     const t=tasks[m];
     if(!t||t.done)return;
@@ -102,6 +104,12 @@ function bundleApp(appId) {
   const dir = path.join(APPS_DIR, appId);
   let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
 
+  if(appId==='lectura'){
+    html=html.replace('<link rel="stylesheet" href="reader.css">',()=>'<style>'+fs.readFileSync(path.join(dir,'reader.css'),'utf8')+'</style>');
+    for(const src of ['/scripts/lecturas.js','/scripts/retos.js','bank.js','missions.js','detectives.js','reader.js']){
+      html=html.replace('<script src="'+src+'"></script>',()=>'<script>'+fs.readFileSync(path.join(src.startsWith('/')?PUBLIC:dir,src),'utf8')+'</script>');
+    }
+  }
   // Inline ortografia external assets
   if (appId === 'ortografia') {
     const css = fs.readFileSync(path.join(dir, 'style.css'), 'utf8');
@@ -768,6 +776,7 @@ const finalHtml = `<!doctype html>
       { id: 'fracciones-decimales', title: 'Fracciones, decimales y porcentajes', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Fracciones', description: 'Colorea y compara fracciones con barras y círculos manipulativos, calcula la fracción de una cantidad, opera decimales cotidianos y porcentajes.', cover: 'fractions', visible: true, builtIn: true },
       { id: 'geometria-robot', title: 'Geometría y el robot de las flechas', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Geometría', description: 'Traza y programa rutas con el robot de las flechas, dibuja simetrías en cuadrícula y practica perímetros, rectas, ángulos y figuras.', cover: 'geo-robot', visible: true, builtIn: true },
       { id: 'taller-escritura', title: 'Taller de escritura guiada', area: 'Lengua', cycle: '2.º ciclo', unit: 'Expresión escrita', description: 'Entrena conectores y lenguaje figurado (dobles sentidos), y redacta 8 tipologías textuales (cuento, noticia, entrevista, receta, cartel, reseña, carta y descripción).', cover: 'writing', visible: true, builtIn: true },
+      { id: 'lectura', title: 'El club de lectura', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Comprensión lectora', description: 'Lee por párrafos, busca pistas, resume y defiende tus ideas en ocho lecturas.', coverType: 'reading', position: 20 },
       { id: 'graficos-datos', title: 'Gráficos, tablas y probabilidad', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Estadística', description: 'Interpreta gráficos de barras, pictogramas con clave, tablas de doble entrada, gráficos de líneas y moda, y sucesos de probabilidad.', cover: 'charts', visible: true, builtIn: true }
     ];
 

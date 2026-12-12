@@ -757,6 +757,18 @@ async function runTests() {
     require('./taller.cjs');
   }));
 
+  suites.push(test('El club de lectura · scripts, integración y caché',()=>{
+  execFileSync(process.execPath,[path.join(ROOT,'tests','lectura-print.cjs')]);
+  const read=file=>fs.readFileSync(path.join(ROOT,'public',file),'utf8');
+  for(const file of ['scripts/lecturas.js','apps/lectura/reader.js','apps/lectura/bank.js','apps/lectura/missions.js','apps/lectura/detectives.js']){
+    new vm.Script(read(file));
+    assert.ok(read('sw.js').includes('/'+file));
+  }
+  for(const file of ['apps/lectura/index.html','apps/guia/index.html','demostracion.html','docente.html']){
+    assert.match(read(file),/lecturas\.js"><\/script>\s*<script[^>]+retos\.js"><\/script>/);
+  }
+}));
+
   for (const s of suites) {
     try {
       await s.fn();

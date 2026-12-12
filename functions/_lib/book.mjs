@@ -168,6 +168,7 @@ const skills=[
   ['Resolución de problemas',['taller-problemas','mercadito','fracciones-decimales']],
   ['Espacio, medidas y datos',['reloj-medidas','geometria-robot','graficos-datos']],
   ['Comunicación',['expresion-oral','taller-escritura','dictados']],
+  ['Comprensión lectora',['lectura']],
   ['Lengua y vocabulario',['palabras','ortografia','taller-lengua-u3','clases-palabras']]
 ];
 export function rewards(rows,now=Date.now()){

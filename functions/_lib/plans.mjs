@@ -17,7 +17,7 @@ export function reading(p,app) {
   const meta = BUILT_IN_APP_MAP.get(app);
   const isLang = meta ? /lengua/i.test(meta.area) : ['palabras','ortografia','taller-lengua-u3','expresion-oral','clases-palabras','dictados','taller-escritura'].includes(app);
   const level = isLang ? p.language : p.math;
-  return {size,spacing,speak,calm,level,count:p.count,simple:p.simple,gradual:p.gradual,visual:p.visual};
+  return {size,spacing,speak,calm,level,count:p.count,simple:p.simple,gradual:p.gradual,visual:p.visual,...(app==='lectura'?{choices:p.choices}:{})};
 }
 export function template(p, apps) {
   const app = apps.find(a => a.id === p.app && a.builtIn);
@@ -25,8 +25,9 @@ export function template(p, apps) {
   const start = date(p.start), end = date(p.end);
   if (end && start && end <= start) throw Error('Elige un final posterior al inicio.');
   return {
+    ...(app.id==='lectura'?{workshop:num(p.workshop,0,7),round:num(p.round,1,6),pause:!!p.pause,deepen:!!p.deepen}:{}),
     app: app.id, title: p.title.trim().slice(0,80), topic: String(p.topic || '').slice(0,80),
-    level: num(p.level,1,4,3), count: num(p.count,1,50,10), minutes: num(p.minutes,0,120),
+    level: num(p.level,1,4,3), count: app.id==='lectura'?Math.min(5,num(p.count,1,50,5)):num(p.count,1,50,10), minutes: num(p.minutes,0,120),
     purpose:['Inicial','Formativa','Prueba','Refuerzo'].includes(p.purpose)?p.purpose:'Entrenamiento',unit:num(p.unit,0,12),
     hints: !!p.hints, reveal: !!p.reveal, start, end,
     tables: [...new Set((p.tables || []).map(Number).filter(n => Number.isInteger(n) && n>=1 && n<=10))]
@@ -39,7 +40,7 @@ export function assignment(t, app, pref, hours, now = Date.now()) {
   if (end <= start) throw Error('La fecha de entrega ya ha pasado.');
   const level = (/lengua/i.test(app.area) ? p.language : p.math) || t.level;
   const {math,language,extra,...comfort} = p;
-  return {...t, ...comfort, level, count: p.count || t.count,
+  return {...t, ...comfort, level, count: app.id==='lectura'?Math.min(t.count,p.count||5):p.count || t.count,
     minutes: t.minutes ? t.minutes + extra : 0,
     start:new Date(start).toISOString(), end:new Date(end).toISOString()};
 }
@@ -47,6 +48,7 @@ export function assignment(t, app, pref, hours, now = Date.now()) {
 export function evidence(tasks) {
   const groups = new Map();
   for (const t of tasks) {
+    if(t.written!=null)continue;
     const key = JSON.stringify([t.mode,t.level]);
     if (!groups.has(key)) groups.set(key,{mode:t.mode,level:t.level,exercises:0,attempts:0,first:0,recovered:0,helped:0,revealed:0,ms:0});
     const g = groups.get(key);

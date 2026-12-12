@@ -28,7 +28,7 @@ window.startGuide=(p,token,ended)=>{
   main.replaceChildren();
   const heading=document.createElement('h1');heading.textContent=p.title;main.append(heading);
   const start=document.createElement('button');start.className='primary';start.textContent=state.started?'Continuar':'Empezar';
-  const desc=document.createElement('p');desc.textContent=p.count+' ejercicios · '+(p.minutes?p.minutes+' min':'A tu ritmo');
+  const desc=document.createElement('p');desc.textContent=(p.app==='lectura'?Math.min(5,p.count)+(p.workshop?' retos de detective':' de opción múltiple y 3 para escribir'):p.count+' ejercicios')+' · '+(p.minutes?p.minutes+' min':'A tu ritmo');
   main.append(desc,start);
   const finish=()=>{
     if(done)return;
@@ -134,7 +134,13 @@ window.startGuide=(p,token,ended)=>{
   }
   start.onclick=()=>{
     state.started ||= Date.now();save();Aula.startGuide();
-    timer=setInterval(clock,1000);draw();
+    timer=setInterval(clock,1000);
+    if(p.app==='lectura'){
+      main.classList.add('reader');
+      if(state.done)return finish();
+      window.Club.read(main,{plan:{...p,readAloud:p.speak?speak:null},state,save,finish,recorded:!!token});
+      clock();
+    }else draw();
   };
   if(state.started)start.click();
 };
