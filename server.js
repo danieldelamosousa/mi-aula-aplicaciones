@@ -12,7 +12,7 @@ const DATA_DIR = path.join(__dirname, 'data');
 const DB_PATH = process.env.AULA_DB_PATH ? path.resolve(process.env.AULA_DB_PATH) : path.join(DATA_DIR, 'aula-db.json');
 
 // Populated from ./functions/_lib/core.mjs before the server starts listening
-let core = null;
+let core = null, plans;
 let BUILT_IN_APPS = [];
 let DEFAULT_STUDENTS = [];
 
@@ -175,10 +175,7 @@ function loadDb() {
     raw.sessions = Array.isArray(raw.sessions) ? raw.sessions : [];
     return raw;
   } catch (err) {
-    console.error('Error leyendo la base de datos, creando una nueva:', err.message);
-    const fresh = createInitialDb();
-    saveDb(fresh);
-    return fresh;
+    throw new Error('No se pudo leer la base. Se conserva el original. ' + err.message);
   }
 }
 
@@ -186,6 +183,7 @@ function saveDb(data) {
   fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
   const tmpPath = `${DB_PATH}.tmp`;
   fs.writeFileSync(tmpPath, JSON.stringify(data, null, 2), 'utf8');
+  if (fs.existsSync(DB_PATH) && !process.env.AULA_DB_PATH) fs.copyFileSync(DB_PATH, DB_PATH + '.bak');
   fs.renameSync(tmpPath, DB_PATH);
 }
 
@@ -394,7 +392,7 @@ function buildSessionTasks(session) {
     if (ev.kind === 'attempt') {
       item.attempts.push({
         answer: ev.answer || '',
-        correct: Boolean(ev.correct),
+        correct: Boolean(ev.correct), assisted: Boolean(ev.assisted),
         at: ev.clientAt || ev.receivedAt,
         taskMs: ev.taskMs || 0
       });
@@ -486,7 +484,7 @@ const server = http.createServer(async (req, res) => {
         res.end();
         return;
       }
-      const dest = `/apps/${encodeURIComponent(session.app)}/?aula=1#sesion=${encodeURIComponent(session.token)}`;
+      const dest = `/apps/${encodeURIComponent(session.plan ? 'guia' : session.app)}/?aula=1#sesion=${encodeURIComponent(session.token)}`;
       res.writeHead(302, { Location: dest });
       res.end();
       return;
@@ -744,7 +742,7 @@ const server = http.createServer(async (req, res) => {
         app: session.app,
         appTitle: session.appTitle,
         students: session.students,
-        url: `/apps/${encodeURIComponent(session.app)}/?aula=1#sesion=${encodeURIComponent(session.token)}`
+        url: `/apps/${encodeURIComponent(session.plan ? 'guia' : session.app)}/?aula=1#sesion=${encodeURIComponent(session.token)}`
       });
     }
 
@@ -759,6 +757,7 @@ const server = http.createServer(async (req, res) => {
         app: session.app,
         appTitle: session.appTitle,
         students: session.students,
+        plan:session.plan, comfort:session.students.length===1 ? plans.localStore(db,saveDb).get('profile',session.students[0]) : undefined,
         expiresAt: session.expiresAt,
         endedAt: session.endedAt
       });
@@ -779,6 +778,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 403, { error: 'El tiempo de la sesión ha expirado.' });
       }
 
+      if (Date.parse(session.plan?.start)>Date.now()) return sendJson(res,425,{error:'La tarea aún no ha comenzado.'});
       const existingIds = new Set(session.events.map(e => e.id));
       const saved = [];
       const nowIso = new Date().toISOString();
@@ -894,16 +894,37 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 401, { error: 'Inicia sesión con el PIN docente.' });
       }
 
+      if (pathname === '/api/teacher/planning' && ['GET','PUT'].includes(method)) {
+        try {
+          const result = await plans.planner({
+            method, body: method==='PUT' ? await readJsonBody(req) : {},
+            store: plans.localStore(db,saveDb), apps: db.apps, students: db.students, hours: db.config.sessionTtlHours || 8,
+            async issue(name,app,plan) {
+              const now = new Date().toISOString();
+              const token = crypto.randomBytes(18).toString('base64url'), code = generateShortCode();
+              db.sessions.unshift({token,code,plan,app:app.id,appTitle:app.title,students:[name],createdAt:now,
+                expiresAt:plan.end,lastActivityAt:now,endedAt:null,activeMs:0,events:[]});
+              saveDb(db);
+              return {name,code,title:plan.title,end:plan.end};
+            }
+          });
+          return sendJson(res,200,result);
+        } catch (e) {
+          return sendJson(res,400,{error:e.message});
+        }
+      }
+
       if (method === 'GET' && pathname === '/api/teacher/dashboard') {
         const range = parsedUrl.searchParams.get('range') || 'all';
         const cutoffIso = resolveDateCutoff(range);
         const scopedSessions = cutoffIso
           ? db.sessions.filter(s => (s.createdAt || '') >= cutoffIso)
           : db.sessions;
-        const summaries = scopedSessions.map(summarizeSession);
+        const summaries = scopedSessions.map(s=>({...summarizeSession(s),excluded:!!plans.localStore(db,saveDb).get('exclude',s.token)}));
 
         const weakMap = new Map();
         for (const rawSession of scopedSessions) {
+          if (plans.localStore(db,saveDb).get('exclude',rawSession.token)) continue;
           for (const ev of rawSession.events || []) {
             if (ev.kind !== 'attempt') continue;
             const key = `${rawSession.app}\0${ev.mode || ''}\0${ev.level || ''}`;
@@ -969,7 +990,7 @@ const server = http.createServer(async (req, res) => {
         const scopedSessions = (cutoffIso
           ? db.sessions.filter(s => (s.createdAt || '') >= cutoffIso)
           : db.sessions
-        ).filter(s => Array.isArray(s.students) && s.students.includes(studentName));
+        ).filter(s => s.students.length===1 && s.students.includes(studentName) && !plans.localStore(db,saveDb).get('exclude',s.token));
 
         const summaries = scopedSessions.map(summarizeSession);
         const attemptEvents = [];
@@ -1008,7 +1029,7 @@ const server = http.createServer(async (req, res) => {
         if (!session) return sendJson(res, 404, { error: 'Sesión no encontrada.' });
         return sendJson(res, 200, {
           summary: summarizeSession(session),
-          tasks: buildSessionTasks(session)
+          evidence: plans.evidence(buildSessionTasks(session)), tasks: buildSessionTasks(session)
         });
       }
 
@@ -1211,6 +1232,7 @@ const server = http.createServer(async (req, res) => {
         for (const rawSession of db.sessions) {
           if (cutoffIso && (rawSession.createdAt || '') < cutoffIso) continue;
           const s = summarizeSession(rawSession);
+          if (s.students.length!==1 || plans.localStore(db,saveDb).get('exclude',s.token)) continue;
           for (const studentName of s.students) {
             if (!byStudent.has(studentName)) {
               byStudent.set(studentName, { name: studentName, course: '', sessions: 0, attempts: 0, correct: 0, hints: 0, activeMs: 0, apps: {} });
@@ -1297,6 +1319,7 @@ const server = http.createServer(async (req, res) => {
 
 async function startServer() {
   core = await import('./functions/_lib/core.mjs');
+  plans = await import('./functions/_lib/plans.mjs');
   BUILT_IN_APPS = core.BUILT_IN_APPS;
   DEFAULT_STUDENTS = core.DEFAULT_STUDENTS;
   db = loadDb();

@@ -57,7 +57,7 @@
     if (!attempts || acc === null || acc === undefined) {
       return '<span style="color:var(--ink-muted)">Sin intentos</span>';
     }
-    const cls = acc >= 75 ? '' : (acc >= 50 ? 'mid' : 'low');
+    const cls = acc >= 80 ? '' : (acc >= 50 ? 'mid' : 'low');
     return `
       <div class="acc-wrap">
         <div class="acc-bar"><div class="acc-fill ${cls}" style="width:${acc}%"></div></div>
@@ -69,6 +69,7 @@
   document.querySelectorAll('.tab-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const target = btn.dataset.tab;
+      if (target==='planes' && state) window.openPlanner(state,showNotice,loadDashboard);
       document.querySelectorAll('.tab-btn').forEach(b => b.setAttribute('aria-selected', String(b === btn)));
       document.querySelectorAll('.tab-panel').forEach(panel => {
         panel.hidden = panel.id !== `tab-${target}`;
@@ -354,7 +355,7 @@
       tr.innerHTML = `
         <td>${escapeHtml(formatDate(s.createdAt))}</td>
         <td><span class="code-chip">${escapeHtml(s.code)}</span></td>
-        <td><strong>${escapeHtml(s.students.join(', '))}</strong></td>
+        <td><strong>${escapeHtml(s.students.join(', '))}</strong><br><small>${s.students.length>1?'Cooperativa':'Individual'}${s.excluded?' · Excluida':''}</small></td>
         <td>${escapeHtml(s.appTitle)}</td>
         <td><span class="status-badge status-${escapeHtml(s.status)}">${escapeHtml(s.status)}</span></td>
         <td>
@@ -364,10 +365,17 @@
         <td style="white-space:nowrap;">${escapeHtml(formatDuration(s.activeMs))}</td>
         <td class="no-print" style="white-space:nowrap;">
           <button class="btn btn-sm detail-btn" type="button">Ver detalle</button>
+          <button type="button" class="btn btn-sm stats-toggle">${s.excluded?'Incluir':'Excluir'}</button>
           <button class="btn btn-danger btn-sm del-session-btn" type="button" title="Eliminar sesión">×</button>
         </td>
       `;
 
+      tr.querySelector('.stats-toggle').onclick=async()=>{
+        try {
+          await window.planRequest({kind:'exclude',key:s.token,value:!s.excluded});
+          await loadDashboard();
+        } catch(e) { showNotice(e.message,true); }
+      };
       tr.querySelector('.detail-btn').addEventListener('click', () => openSessionDetail(s.token));
       tr.querySelector('.del-session-btn').addEventListener('click', async () => {
         if (!confirm(`¿Eliminar la sesión ${s.code} de ${s.students.join(', ')}?`)) return;
@@ -384,7 +392,7 @@
   async function openSessionDetail(token) {
     const res = await fetch(`/api/teacher/sessions/${encodeURIComponent(token)}`, { cache: 'no-store' });
     if (!res.ok) return showNotice('No se pudo abrir el detalle de la sesión.', true);
-    const { summary, tasks } = await res.json();
+    const { summary, tasks, evidence=[] } = await res.json();
 
     $('detailTitle').textContent = `${summary.appTitle} · ${summary.code}`;
     $('detailSubtitle').textContent = `${summary.students.join(', ')} · ${formatDate(summary.createdAt)} · ${formatDuration(summary.activeMs)}`;
@@ -420,6 +428,10 @@
           </div>`;
       }).join('');
     }
+    if(evidence.length) body.insertAdjacentHTML('afterbegin',evidence.map(g=>
+      `<section class="task-card"><strong>${escapeHtml([g.mode,g.level].filter(Boolean).join(' · '))}</strong>
+       <p>${g.exercises} ejercicios · ${g.attempts} intentos · ${g.meanSeconds} s por ejercicio</p>
+       <p>A la primera sin ayuda ${g.first} · Autocorrecciones ${g.recovered} · Resueltos con pista ${g.helped} · Soluciones vistas ${g.revealed}</p></section>`).join(''));
     $('detailDialog').showModal();
   }
 
@@ -464,7 +476,7 @@
     const timelineHtml = (r.timeline && r.timeline.length)
       ? `<div class="timeline-chart">${r.timeline.map(w => {
           const pct = w.accuracy === null ? 0 : w.accuracy;
-          const tone = pct >= 75 ? '' : (pct >= 50 ? 'mid' : 'low');
+          const tone = pct >= 80 ? '' : (pct >= 50 ? 'mid' : 'low');
           return `
             <div class="timeline-col">
               <div class="timeline-pct">${w.accuracy === null ? '—' : `${pct}%`}</div>
@@ -489,7 +501,7 @@
           const lbl = [b.mode, b.level].filter(Boolean).join(' · ') || 'General';
           return `<li class="report-pill-item warn"><span><strong>${escapeHtml(b.appTitle)}</strong> · ${escapeHtml(lbl)}</span><strong>${b.accuracy}% (${b.correct}/${b.attempts})</strong></li>`;
         }).join('')}</ul>`
-      : '<p class="report-empty">No se detectan bloques por debajo del 75 % de acierto en este periodo.</p>';
+      : '<p class="report-empty">No se detectan bloques por debajo del 80 % de acierto en este periodo.</p>';
 
     const appsTableHtml = (r.byApp && r.byApp.length)
       ? `<div class="table-wrap"><table><thead><tr><th>Aplicación</th><th>Área</th><th>Sesiones</th><th>Acierto</th><th>Pistas</th><th>Tiempo</th></tr></thead><tbody>${r.byApp.map(a => `
@@ -562,7 +574,7 @@
           ${strengthsHtml}
         </div>
         <div class="report-section">
-          <div class="report-section-head"><h3>Contenidos para reforzar (&lt; 75 %)</h3></div>
+          <div class="report-section-head"><h3>Contenidos para reforzar (&lt; 80 %)</h3></div>
           ${reinforceHtml}
         </div>
       </div>
@@ -720,7 +732,7 @@
       if (!attempts) return null;
       const pct = Math.round((correct / attempts) * 100);
       const grade = ((correct / attempts) * 10).toFixed(1).replace('.', ',');
-      const tone = pct >= 75 ? 'high' : (pct >= 50 ? 'mid' : 'low');
+      const tone = pct >= 80 ? 'high' : (pct >= 50 ? 'mid' : 'low');
       return {
         label: scale === '100' ? `${pct}%` : grade,
         sub: `${correct}/${attempts}`,

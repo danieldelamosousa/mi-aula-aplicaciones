@@ -293,6 +293,7 @@ export function aggregateDashboard({
   }
 
   for (const s of summaries) {
+    if (s.excluded) continue;
     totalAttempts += s.attempts;
     totalCorrect += s.correct;
     totalActiveMs += s.activeMs;
@@ -326,6 +327,7 @@ export function aggregateDashboard({
     byApp[s.app].correct += s.correct;
     byApp[s.app].activeMs += s.activeMs;
 
+    if (s.students?.length !== 1) continue;
     for (const studentName of s.students || []) {
       if (!byStudent[studentName]) {
         byStudent[studentName] = {
@@ -383,7 +385,7 @@ export function aggregateDashboard({
 
   return {
     metrics: {
-      totalSessions: summaries.length,
+      totalSessions: summaries.filter(s=>!s.excluded).length,
       activeSessions,
       totalAttempts,
       totalCorrect,
@@ -551,7 +553,7 @@ export function buildStudentReport({
     .slice(0, 5);
 
   const toReinforce = blocks
-    .filter(b => b.accuracy < 75)
+    .filter(b => b.accuracy < 80)
     .sort((a, b) => a.accuracy - b.accuracy || b.attempts - a.attempts)
     .slice(0, 5);
 
