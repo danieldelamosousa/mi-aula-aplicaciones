@@ -247,5 +247,131 @@ function generateSignsDynamic(group='all', count=18){
   return out;
 }
 
+// ---- RUTA DE ACENTUACIÓN DUA (etapas progresivas, diptongos/hiatos y tildes diacríticas) ----
+const WORD_ICONS={
+  'canción':'🎵','camión':'🚚','balón':'⚽','ratón':'🐭','limón':'🍋','jardín':'🌷','compás':'🧭','café':'☕','sofá':'🛋️','bebé':'👶','menú':'📋','colibrí':'🐦',
+  'reloj':'⌚','papel':'📄','animal':'🐾','color':'🎨','pared':'🧱','cantar':'🎤','ciudad':'🏙️','azul':'🔵','doctor':'🩺','amistad':'🤝','nariz':'👃','pincel':'🖌️',
+  'casa':'🏠','mesa':'🪑','libro':'📖','ventana':'🪟','zapato':'👟','camino':'🛤️','bosque':'🌲','lunes':'📅','origen':'🌱','joven':'🧑','nubes':'☁️','cuaderno':'📓',
+  'árbol':'🌳','lápiz':'✏️','fácil':'👍','difícil':'🧩','útil':'🛠️','césped':'🌿','mármol':'🏛️','álbum':'🖼️','ángel':'👼','túnel':'🚇','móvil':'📱','azúcar':'🧂',
+  'música':'🎼','pájaro':'🐤','sábado':'🗓️','teléfono':'☎️','médico':'👨‍⚕️','rápido':'⚡','mágico':'✨','brújula':'🧭','cámara':'📷','número':'🔢','plástico':'♻️','lágrima':'💧',
+  'murciélago':'🦇','película':'🎬','príncipe':'👑','cáscara':'🥜','máquina':'⚙️','público':'👏','tímido':'🙈','círculo':'⭕','último':'🏁','fantástico':'🌟','océano':'🌊','semáforo':'🚦'
+};
+
+const DIPTONGOS_HIATOS=[
+  {word:'cielo',syllables:['cie','lo'],type:'llana',vocalKind:'diptongo',emoji:'🌤️',why:'«ie» (cerrada + abierta) van juntas en la misma sílaba: diptongo. Es llana acabada en vocal, sin tilde.'},
+  {word:'puerta',syllables:['puer','ta'],type:'llana',vocalKind:'diptongo',emoji:'🚪',why:'«ue» (cerrada + abierta) forman diptongo en una sola sílaba. Llana acabada en vocal, sin tilde.'},
+  {word:'rueda',syllables:['rue','da'],type:'llana',vocalKind:'diptongo',emoji:'🛞',why:'«ue» van unidas en la sílaba «rue»: diptongo. Llana acabada en vocal, sin tilde.'},
+  {word:'ciudad',syllables:['ciu','dad'],type:'aguda',vocalKind:'diptongo',emoji:'🏙️',why:'«iu» (dos vocales cerradas distintas) siempre forman diptongo. Aguda acabada en d, sin tilde.'},
+  {word:'cuidado',syllables:['cui','da','do'],type:'llana',vocalKind:'diptongo',emoji:'⚠️',why:'«ui» (dos vocales cerradas) van juntas en «cui»: diptongo. Llana acabada en vocal, sin tilde.'},
+  {word:'peine',syllables:['pei','ne'],type:'llana',vocalKind:'diptongo',emoji:'🪮',why:'«ei» (abierta + cerrada átona) forman diptongo. Llana acabada en vocal, sin tilde.'},
+  {word:'jaula',syllables:['jau','la'],type:'llana',vocalKind:'diptongo',emoji:'🐦',why:'«au» (abierta + cerrada átona) van juntas en «jau»: diptongo.'},
+  {word:'agua',syllables:['a','gua'],type:'llana',vocalKind:'diptongo',emoji:'💧',why:'«ua» (cerrada + abierta) van juntas en «gua»: diptongo.'},
+  {word:'suave',syllables:['sua','ve'],type:'llana',vocalKind:'diptongo',emoji:'☁️',why:'«ua» forman diptongo en la sílaba «sua».'},
+  {word:'bailar',syllables:['bai','lar'],type:'aguda',vocalKind:'diptongo',emoji:'💃',why:'«ai» (abierta + cerrada átona) forman diptongo. Aguda acabada en r, sin tilde.'},
+  {word:'camión',syllables:['ca','mión'],type:'aguda',vocalKind:'diptongo',emoji:'🚚',why:'«ió» es diptongo; es aguda acabada en n, así que lleva tilde en la vocal abierta (o).'},
+  {word:'canción',syllables:['can','ción'],type:'aguda',vocalKind:'diptongo',emoji:'🎵',why:'«ió» es diptongo; al ser aguda acabada en n, la tilde va en la vocal abierta (o).'},
+  {word:'murciélago',syllables:['mur','cié','la','go'],type:'esdrújula',vocalKind:'diptongo',emoji:'🦇',why:'«ié» es diptongo; como es esdrújula, siempre lleva tilde sobre la vocal abierta (e).'},
+  {word:'acuático',syllables:['a','cuá','ti','co'],type:'esdrújula',vocalKind:'diptongo',emoji:'🏊',why:'«uá» es diptongo; al ser esdrújula lleva tilde en la vocal abierta (a).'},
+  {word:'país',syllables:['pa','ís'],type:'aguda',vocalKind:'hiato',emoji:'🗺️',why:'La vocal cerrada «í» suena fuerte junto a «a»: se separan (hiato) y ¡siempre lleva tilde en la í!'},
+  {word:'baúl',syllables:['ba','úl'],type:'aguda',vocalKind:'hiato',emoji:'🧳',why:'La cerrada «ú» suena fuerte junto a «a»: hiato, se separan y lleva tilde en la ú.'},
+  {word:'maíz',syllables:['ma','íz'],type:'aguda',vocalKind:'hiato',emoji:'🌽',why:'La cerrada «í» es tónica junto a «a»: hiato con tilde obligatoria en la í.'},
+  {word:'raíz',syllables:['ra','íz'],type:'aguda',vocalKind:'hiato',emoji:'🌱',why:'La cerrada «í» suena fuerte junto a «a»: hiato, siempre con tilde en la í.'},
+  {word:'río',syllables:['rí','o'],type:'llana',vocalKind:'hiato',emoji:'🏞️',why:'La cerrada «í» suena fuerte junto a «o»: hiato (rí-o), siempre con tilde en la í.'},
+  {word:'frío',syllables:['frí','o'],type:'llana',vocalKind:'hiato',emoji:'❄️',why:'La cerrada «í» es tónica junto a «o»: hiato (frí-o), lleva tilde obligatoria.'},
+  {word:'día',syllables:['dí','a'],type:'llana',vocalKind:'hiato',emoji:'☀️',why:'La cerrada «í» suena fuerte junto a «a»: hiato (dí-a), siempre con tilde.'},
+  {word:'grúa',syllables:['grú','a'],type:'llana',vocalKind:'hiato',emoji:'🏗️',why:'La cerrada «ú» suena fuerte junto a «a»: hiato (grú-a), siempre con tilde.'},
+  {word:'búho',syllables:['bú','ho'],type:'llana',vocalKind:'hiato',emoji:'🦉',why:'La h intercalada no impide el hiato: la «ú» suena fuerte junto a «o» y lleva tilde.'},
+  {word:'poeta',syllables:['po','e','ta'],type:'llana',vocalKind:'hiato',emoji:'🪶',why:'Dos vocales abiertas (o + e) siempre se separan en hiato (po-e-ta). Llana acabada en vocal, sin tilde.'},
+  {word:'teatro',syllables:['te','a','tro'],type:'llana',vocalKind:'hiato',emoji:'🎭',why:'Dos vocales abiertas (e + a) forman hiato (te-a-tro). Llana acabada en vocal, sin tilde.'},
+  {word:'toalla',syllables:['to','a','lla'],type:'llana',vocalKind:'hiato',emoji:'🏖️',why:'Dos vocales abiertas (o + a) forman hiato (to-a-lla). Llana acabada en vocal, sin tilde.'},
+  {word:'león',syllables:['le','ón'],type:'aguda',vocalKind:'hiato',emoji:'🦁',why:'Dos vocales abiertas (e + o) forman hiato (le-ón). Como es aguda acabada en n, lleva tilde.'},
+  {word:'océano',syllables:['o','cé','a','no'],type:'esdrújula',vocalKind:'hiato',emoji:'🌊',why:'Dos vocales abiertas (e + a) forman hiato (o-cé-a-no). Al ser esdrújula siempre lleva tilde.'}
+];
+
+const DIACRITICAS=[
+  {before:'',after:' hermano llegó temprano al colegio.',ans:'Tu',opts:['Tu','Tú'],full:'Tu hermano llegó temprano al colegio.',emoji:'👦',rule:'«Tu» sin tilde acompaña al sustantivo (posesivo: tu hermano).'},
+  {before:'',after:' sabes resolver muy bien los problemas.',ans:'Tú',opts:['Tu','Tú'],full:'Tú sabes resolver muy bien los problemas.',emoji:'🙋',rule:'«Tú» con tilde es pronombre personal (se refiere a una persona).'},
+  {before:'Guarda ',after:' cuaderno dentro de la mochila.',ans:'tu',opts:['tu','tú'],full:'Guarda tu cuaderno dentro de la mochila.',emoji:'📓',rule:'«tu» sin tilde acompaña a «cuaderno» (posesivo).'},
+  {before:'Si ',after:' quieres, podemos repasar juntos.',ans:'tú',opts:['tu','tú'],full:'Si tú quieres, podemos repasar juntos.',emoji:'🤝',rule:'«tú» con tilde sustituye a la persona que escucha.'},
+  {before:'',after:' perro corre feliz por el parque.',ans:'El',opts:['El','Él'],full:'El perro corre feliz por el parque.',emoji:'🐶',rule:'«El» sin tilde es artículo: acompaña al sustantivo «perro».'},
+  {before:'',after:' trajo los lápices de colores para el mural.',ans:'Él',opts:['El','Él'],full:'Él trajo los lápices de colores para el mural.',emoji:'🖍️',rule:'«Él» con tilde es pronombre personal (nombra a una persona).'},
+  {before:'A ',after:' me encanta leer cuentos de aventuras.',ans:'mí',opts:['mi','mí'],full:'A mí me encanta leer cuentos de aventuras.',emoji:'📖',rule:'«mí» con tilde es pronombre personal (va detrás de preposición: a mí, para mí).'},
+  {before:'Esta es ',after:' bicicleta nueva de color verde.',ans:'mi',opts:['mi','mí'],full:'Esta es mi bicicleta nueva de color verde.',emoji:'🚲',rule:'«mi» sin tilde es posesivo y acompaña a «bicicleta».'},
+  {before:'¿Quieres venir al huerto? —',after:', claro que voy.',ans:'Sí',opts:['Si','Sí'],full:'¿Quieres venir al huerto? —Sí, claro que voy.',emoji:'✅',rule:'«Sí» con tilde indica afirmación.'},
+  {before:'',after:' llueve esta tarde, jugaremos en el gimnasio.',ans:'Si',opts:['Si','Sí'],full:'Si llueve esta tarde, jugaremos en el gimnasio.',emoji:'🌧️',rule:'«Si» sin tilde expresa una condición.'},
+  {before:'Mi abuela prepara un ',after:' calentito con limón.',ans:'té',opts:['te','té'],full:'Mi abuela prepara un té calentito con limón.',emoji:'🍵',rule:'«té» con tilde es el sustantivo (la bebida).'},
+  {before:'Mañana ',after:' prestaré mi libro favorito.',ans:'te',opts:['te','té'],full:'Mañana te prestaré mi libro favorito.',emoji:'📚',rule:'«te» sin tilde es pronombre personal (te prestaré).'},
+  {before:'Yo ya ',after:' todas las tablas de multiplicar.',ans:'sé',opts:['se','sé'],full:'Yo ya sé todas las tablas de multiplicar.',emoji:'💡',rule:'«sé» con tilde viene del verbo saber.'},
+  {before:'La puerta ',after:' abrió con el viento.',ans:'se',opts:['se','sé'],full:'La puerta se abrió con el viento.',emoji:'🚪',rule:'«se» sin tilde es pronombre (se abrió).'},
+  {before:'Necesitamos ',after:' tiempo para terminar el dibujo.',ans:'más',opts:['mas','más'],full:'Necesitamos más tiempo para terminar el dibujo.',emoji:'➕',rule:'«más» con tilde indica cantidad.'},
+  {before:'Estudié mucho, ',after:' olvidé repasar el último tema.',ans:'mas',opts:['mas','más'],full:'Estudié mucho, mas olvidé repasar el último tema.',emoji:'📝',rule:'«mas» sin tilde equivale a «pero».'},
+  {before:'¿',after:' libro has elegido en la biblioteca?',ans:'Qué',opts:['Que','Qué'],full:'¿Qué libro has elegido en la biblioteca?',emoji:'❓',rule:'«Qué» con tilde se usa en preguntas y exclamaciones.'},
+  {before:'El cuento ',after:' leímos ayer era muy divertido.',ans:'que',opts:['que','qué'],full:'El cuento que leímos ayer era muy divertido.',emoji:'📘',rule:'«que» sin tilde une dos partes de la oración (no pregunta ni exclama).'},
+  {before:'¿',after:' se llega hasta el museo del pueblo?',ans:'Cómo',opts:['Como','Cómo'],full:'¿Cómo se llega hasta el museo del pueblo?',emoji:'🧭',rule:'«Cómo» con tilde se usa para preguntar el modo.'},
+  {before:'Corría rápido ',after:' una gacela.',ans:'como',opts:['como','cómo'],full:'Corría rápido como una gacela.',emoji:'🦌',rule:'«como» sin tilde sirve para comparar.'},
+  {before:'¿',after:' dejaste el estuche rojo?',ans:'Dónde',opts:['Donde','Dónde'],full:'¿Dónde dejaste el estuche rojo?',emoji:'📍',rule:'«Dónde» con tilde pregunta por un lugar.'},
+  {before:'El parque ',after:' jugamos está cerca del río.',ans:'donde',opts:['donde','dónde'],full:'El parque donde jugamos está cerca del río.',emoji:'🌳',rule:'«donde» sin tilde indica lugar sin preguntar.'}
+];
+
+const RUTA_STAGES=[
+  {
+    id:'silabas',num:1,title:'1. Separar sílabas',short:'Sílabas',
+    theoryTitle:'¿Qué es una sílaba?',
+    theoryPoints:[
+      'Cada golpe de voz de una palabra es una <b>sílaba</b> (ej. <b>man · za · na</b>).',
+      'Arrastra sobre las letras (o tócalas una a una y pulsa <b>Cortar sílaba</b>) para formar cada sílaba.'
+    ],
+    theorySpeech:'Cada golpe de voz de una palabra es una sílaba, como man, za, na. Arrastra o toca las letras para agrupar cada sílaba.'
+  },
+  {
+    id:'tonica',num:2,title:'2. Sílaba tónica',short:'Tónica',
+    theoryTitle:'Encontrar la sílaba fuerte',
+    theoryPoints:[
+      'En cada palabra hay una sílaba que suena <b>más fuerte</b>: la <b>sílaba tónica</b>.',
+      'Paso 1: separa la palabra en sílabas. Paso 2: escúchala y toca la sílaba fuerte.'
+    ],
+    theorySpeech:'En cada palabra hay una sílaba que suena más fuerte, llamada sílaba tónica. Primero separa en sílabas y luego toca la que suena más fuerte.'
+  },
+  {
+    id:'clasificar',num:3,title:'3. Clasificar palabras',short:'Clasificar',
+    theoryTitle:'Esdrújula · Llana · Aguda',
+    theoryPoints:[
+      '<span class="r-chip r-esd">Esdrújula</span> antepenúltima sílaba · <span class="r-chip r-lla">Llana</span> penúltima · <span class="r-chip r-agu">Aguda</span> última.',
+      'Fíjate en que los botones siguen el mismo orden que las sílabas de izquierda a derecha.'
+    ],
+    theorySpeech:'Si la sílaba tónica es la última, la palabra es aguda. Si es la penúltima, es llana. Si es la antepenúltima, es esdrújula.'
+  },
+  {
+    id:'reglas',num:4,title:'4. Ruta completa (5 pasos)',short:'Reglas',
+    theoryTitle:'Reglas generales paso a paso',
+    theoryPoints:[
+      '<span class="r-chip r-agu">Agudas</span> llevan tilde si terminan en <b>n, s o vocal</b>.',
+      '<span class="r-chip r-lla">Llanas</span> llevan tilde si <b>no</b> terminan en n, s ni vocal.',
+      '<span class="r-chip r-esd">Esdrújulas</span> llevan tilde <b>siempre</b>.'
+    ],
+    theorySpeech:'Las agudas llevan tilde si terminan en ene, ese o vocal. Las llanas llevan tilde si no terminan en ene, ese ni vocal. Las esdrújulas siempre llevan tilde.'
+  },
+  {
+    id:'diptongos',num:5,title:'5. Diptongos e hiatos',short:'Diptongos',
+    theoryTitle:'Vocales juntas o separadas (4.º)',
+    theoryPoints:[
+      '<b>Vocales abiertas:</b> a, e, o · <b>Vocales cerradas:</b> i, u.',
+      '<b>Diptongo:</b> dos vocales en la <b>misma sílaba</b> (cie-lo, ciu-dad, ca-mión).',
+      '<b>Hiato:</b> dos vocales en <b>sílabas distintas</b>: dos abiertas (po-e-ta, le-ón) o <b>í / ú fuerte ¡tilde siempre!</b> (pa-ís, rí-o, ba-úl).'
+    ],
+    theorySpeech:'Las vocales abiertas son a, e, o y las cerradas son i, u. En un diptongo van juntas en la misma sílaba. En un hiato se separan. Cuando i o u suenan fuerte junto a una abierta, siempre llevan tilde.'
+  },
+  {
+    id:'diacriticas',num:6,title:'6. Tildes diacríticas',short:'Diacríticas',
+    theoryTitle:'Palabras que se diferencian por la tilde (4.º)',
+    theoryPoints:[
+      '🔴 <b>Sin tilde</b> suelen acompañar a otra palabra (<b>tu</b> libro, <b>el</b> perro, <b>mi</b> casa) o unir frases (<b>si</b> llueve, <b>que</b> leímos).',
+      '🟢 <b>Con tilde</b> nombran a una persona (<b>tú, él, mí</b>), afirman (<b>sí</b>), indican cantidad (<b>más</b>), verbo saber (<b>sé</b>), bebida (<b>té</b>) o pregunta (<b>qué, cómo, dónde</b>).'
+    ],
+    theorySpeech:'La tilde diacrítica distingue palabras que se escriben igual. Sin tilde suelen acompañar a un sustantivo, como tu libro o el perro. Con tilde nombran a una persona, afirman o preguntan, como tú, él, sí o qué.'
+  }
+];
+
+
 
 

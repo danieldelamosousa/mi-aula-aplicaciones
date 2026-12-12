@@ -33,6 +33,7 @@ async function runTests() {
       'public/scripts/qrcode.js',
       'public/apps/ortografia/app.js',
       'public/apps/ortografia/data.js',
+      'public/apps/ortografia/ruta-dua.js',
       'public/apps/expresion-oral/data/bancos.js',
       'public/apps/expresion-oral/data/bancos_fase2.js',
       'public/apps/expresion-oral/fase4_docente.js',
@@ -315,20 +316,49 @@ async function runTests() {
   }
 
   suites.push(test('Operaciones y división en caja generator (3 levels × 6 modes × 30 runs = 540 challenges)', () => {
-    const gen = loadGenerator('operaciones-caja', '({ LEVELS, PRACTICE_MODES, generateChallenge });');
+    const gen = loadGenerator('operaciones-caja', '({ LEVELS, PRACTICE_MODES, generateChallenge, makeCustomChallenge });');
+    const html = fs.readFileSync(path.join(ROOT, 'public/apps/operaciones-caja/index.html'), 'utf8');
+    assert.ok(html.includes("cls: 'carry-d'") && html.includes("cls: 'carry-u'"), '2-digit multiplication must always render 2 carry rows (units and tens)');
+    assert.ok(html.includes('helper-cell carry-s'), '2-digit multiplication must include optional sum carry row');
+    assert.ok(html.includes('id="customOpDialog"'), 'Missing custom operation dialog in operaciones-caja');
     assert.deepStrictEqual(Object.values(gen.LEVELS).map(l => l.name), ['Fácil', 'Medio', 'Difícil']);
     assert.strictEqual(gen.PRACTICE_MODES.length, 6);
     let count = 0;
+    let twoDigitCount = 0;
     for (const lvl of Object.keys(gen.LEVELS)) {
       for (const m of gen.PRACTICE_MODES) {
         for (let i = 0; i < 30; i++) {
           const c = gen.generateChallenge(lvl, m.key);
           assert.ok(c && typeof c === 'object' && !JSON.stringify(c).includes('NaN'), `Invalid challenge in ${lvl}/${m.key}`);
+          if (c.opType === 'multiplicar' && c.isTwoDigit) {
+            twoDigitCount++;
+            assert.ok(Array.isArray(c.carriesUnits) && c.carriesUnits.length === c.cols, 'Missing carriesUnits in 2-digit mul');
+            assert.ok(Array.isArray(c.carriesTens) && c.carriesTens.length === c.cols, 'Missing carriesTens in 2-digit mul');
+          }
           count++;
         }
       }
     }
     assert.strictEqual(count, 540);
+    assert.ok(twoDigitCount > 0, 'Expected 2-digit multiplication challenges in dificil');
+
+    // Verify sub-filters and custom operation builder
+    for (let i = 0; i < 10; i++) {
+      const m2 = gen.generateChallenge('dificil', 'multiplicar', 'mul2');
+      assert.strictEqual(m2.isTwoDigit, true, 'subFilter mul2 must force 2-digit multiplication');
+      const m1 = gen.generateChallenge('dificil', 'multiplicar', 'mul1');
+      assert.strictEqual(m1.isTwoDigit, false, 'subFilter mul1 must force 1-digit multiplication');
+      const dEx = gen.generateChallenge('medio', 'division', 'exacta');
+      assert.strictEqual(dEx.remainder, 0, 'subFilter exacta must force remainder 0');
+      const dRe = gen.generateChallenge('medio', 'division', 'resto');
+      assert.ok(dRe.remainder > 0, 'subFilter resto must force remainder > 0');
+    }
+    const custMul = gen.makeCustomChallenge('x', 348, 26);
+    assert.strictEqual(custMul.product, 9048);
+    assert.strictEqual(custMul.isTwoDigit, true);
+    const custDiv = gen.makeCustomChallenge(':', 857, 6);
+    assert.strictEqual(custDiv.quotient, 142);
+    assert.strictEqual(custDiv.remainder, 5);
   }));
 
   suites.push(test('Taller de dictados con audio procedural generator & grading engine (25 rules, 150 static + 750 procedural)', () => {
@@ -420,15 +450,21 @@ async function runTests() {
     assert.strictEqual(count, 600);
   }));
 
-  suites.push(test('Upgraded ortografia & clases-palabras procedural generators (6 tabs × 3 levels)', () => {
+  suites.push(test('Upgraded ortografia (with Ruta DUA) & clases-palabras procedural generators', () => {
     const orthoData = fs.readFileSync(path.join(ROOT, 'public/apps/ortografia/data.js'), 'utf8');
-    const orthoCtx = vm.runInNewContext(orthoData + '\n({ LETTERS, SIGNS, generateCapsDynamic, generateSignsDynamic });');
+    const orthoCtx = vm.runInNewContext(orthoData + '\n({ LETTERS, SIGNS, RUTA_STAGES, DIPTONGOS_HIATOS, DIACRITICAS, generateCapsDynamic, generateSignsDynamic });');
     assert.ok(orthoCtx.LETTERS.length >= 70, 'Expected at least 70 LETTERS items in ortografia');
     assert.ok(orthoCtx.LETTERS.some(x => x.group === 'lly'), 'Missing ll/y items in ortografia');
     assert.ok(orthoCtx.LETTERS.some(x => x.group === 'dz'), 'Missing -d/-z items in ortografia');
     assert.ok(orthoCtx.SIGNS.length >= 16, 'Expected at least 16 SIGNS items in ortografia');
+    assert.strictEqual(orthoCtx.RUTA_STAGES.length, 6, 'Expected 6 progressive stages in Ruta DUA');
+    assert.ok(orthoCtx.DIPTONGOS_HIATOS.length >= 24, 'Expected at least 24 diptongo/hiato items');
+    assert.ok(orthoCtx.DIACRITICAS.length >= 20, 'Expected at least 20 tilde diacrítica items');
     assert.strictEqual(orthoCtx.generateCapsDynamic(12).length, 12);
     assert.strictEqual(orthoCtx.generateSignsDynamic('all', 18).length, 18);
+
+    const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
+    assert.ok(swText.includes('/apps/ortografia/ruta-dua.js'), 'ruta-dua.js must be precached in public/sw.js');
 
     const clasesGen = loadGenerator('clases-palabras', '({ generateTabDeck });');
     for (const tab of ['detect', 'classify', 'agree', 'sentence', 'tense', 'modality']) {

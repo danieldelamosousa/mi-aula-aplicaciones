@@ -3,7 +3,7 @@
 .session strong::before{content:'★';font-family:Arial,sans-serif;font-size:15px;color:#b38c4c;margin-right:7px;vertical-align:middle}
 
 .point-reading .point-paragraph{display:block;margin:0 0 25px;line-height:2.5}.point-reading .point-paragraph:last-child{margin-bottom:0}.gap.none{font-size:16px;color:#8c987f}
-.tabs{grid-template-columns:repeat(5,1fr)}
+.tabs{grid-template-columns:repeat(3,1fr)}
 .tonic-syl{display:inline-block;padding:1px 6px;border-radius:6px;background:#f6e3d9;color:var(--accent);font-weight:bold}
 .speak-mini{margin-left:auto;border:1px solid #d4ddcb;background:#fff;border-radius:99px;padding:6px 12px;min-height:36px;font-size:12px;font-weight:bold;color:var(--green)}
 .speak-mini:hover{background:#edf5e8;border-color:var(--green)}
@@ -20,7 +20,83 @@
 .letter-choice[aria-pressed=true]{background:#e5f0e3;border-color:var(--green);color:var(--green);box-shadow:0 0 0 1px var(--green)}
 .review-btn{border-color:#e0b67d;background:#fff6e8;color:#7d4910}
 .review-btn:hover{background:#ffebd0}
-@media(max-width:920px){.tabs{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:600px){.tabs{grid-template-columns:repeat(2,1fr)}}
-@media(max-width:480px){.letters-board{margin-left:13px;margin-right:13px;padding:18px 10px}}
+
+/* DUA Adaptation Bar (min/MAYÚS, Imprenta/Escolar, Fichas imprimibles) */
+.dua-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.dua-btn{border:1px solid #cfd9c9;background:#fff;border-radius:10px;padding:7px 12px;min-height:38px;font-size:12px;font-weight:700;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.dua-btn:hover{border-color:var(--green);background:#f0f6ec}
+.dua-btn[aria-pressed=true]{background:#e5f0e3;border-color:var(--green);color:var(--green);box-shadow:0 0 0 1px var(--green)}
+body.dua-school,body.dua-school button,body.dua-school select{font-family:'Comic Sans MS','Chalkboard SE','Segoe Print',cursive,sans-serif}
+body.dua-upper #panel-ruta .ruta-transform,body.dua-upper #panel-accents .accent-word,body.dua-upper #panel-letters .letters-word,body.dua-upper #panel-letters .letter-choice{text-transform:uppercase}
+
+/* Ruta de Acentuación DUA */
+.ruta-stages{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;padding:14px 25px 0}
+.ruta-stage-btn{border:1.5px solid #d8e0d1;background:#f8faf5;border-radius:11px;padding:8px 6px;min-height:54px;text-align:center;font-size:12px;font-weight:700;color:#526158;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.ruta-stage-btn:hover{border-color:var(--green);background:#eef6ec}
+.ruta-stage-btn[aria-pressed=true]{background:var(--green);border-color:var(--green);color:#fff}
+.ruta-stage-pct{font-size:10px;font-weight:800;opacity:.85;padding:1px 6px;border-radius:99px;background:rgba(0,0,0,.07)}
+.ruta-stage-btn[aria-pressed=true] .ruta-stage-pct{background:rgba(255,255,255,.22);color:#fff}
+.ruta-theory{margin:14px 25px 0;background:#f4f8f1;border:1px solid #d6e3cf;border-radius:13px;padding:10px 14px;font-size:13px;line-height:1.6}
+.ruta-theory summary{cursor:pointer;font-weight:800;color:var(--green);display:flex;align-items:center;gap:8px}
+.ruta-theory ul{margin:8px 0 6px;padding-left:18px}
+.ruta-theory li{margin:4px 0}
+.r-chip{display:inline-block;padding:1px 8px;border-radius:99px;font-weight:800;font-size:12px}
+.r-agu{background:#e3effd;color:var(--blue)}
+.r-lla{background:#fdf0df;color:var(--orange)}
+.r-esd{background:#e3f3e8;color:var(--green)}
+.ruta-steps{display:flex;gap:6px;flex-wrap:wrap;padding:14px 25px 0}
+.ruta-step-pill{font-size:11px;font-weight:800;padding:4px 10px;border-radius:99px;background:#eef2eb;color:#6e7a72;border:1px solid #dbe2d6}
+.ruta-step-pill.active{background:var(--green);color:#fff;border-color:var(--green)}
+.ruta-step-pill.done{background:#e3f3e8;color:var(--green);border-color:#b7d9c2}
+.ruta-board{margin:16px 25px 12px;border-radius:16px;background:#f7f8f2;border:1px solid #e6ebdf;padding:20px 16px;text-align:center}
+.ruta-word-head{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.ruta-emoji{font-size:44px;line-height:1;background:#fff;border:1px solid #dfe6d8;border-radius:14px;width:64px;height:64px;display:grid;place-items:center}
+.ruta-formed{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;min-height:42px;margin-bottom:12px;align-items:center}
+.ruta-syl-chip{padding:6px 14px;border-radius:10px;background:#fff3e0;border:2px solid #e69c3c;color:#9b5006;font-size:22px;font-weight:800;letter-spacing:.4px}
+.ruta-syl-chip.tonic{background:#fbe3d8;border-color:var(--accent);color:var(--accent)}
+.ruta-tiles{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;margin:10px 0 14px;touch-action:none;user-select:none}
+.ruta-tile{width:clamp(42px,8vw,56px);height:clamp(48px,9vw,62px);border:2px solid #bcc9ba;border-radius:12px;background:#fff;font-size:clamp(22px,4vw,30px);font-weight:800;color:var(--ink);display:grid;place-items:center;cursor:pointer;transition:transform .1s,background .1s,border-color .1s}
+.ruta-tile.selecting{background:#ffe9c7;border-color:#d9841e;color:#8a4500;transform:translateY(-3px)}
+.ruta-tile.used{opacity:.38;background:#e9ede6;border-style:dashed;cursor:default}
+.ruta-tile.vowel{border-bottom:4px solid #a8bc9c}
+.ruta-tile.accented{background:#f6e3d9;border-color:var(--accent);color:var(--accent)}
+.ruta-sub-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:8px}
+.ruta-syl-btn{min-width:74px;padding:12px 18px;border:2px solid #cbd7c6;border-radius:13px;background:#fff;font-size:24px;font-weight:800;color:var(--ink)}
+.ruta-syl-btn:hover:not(:disabled){border-color:var(--green);background:#eef6ec}
+.ruta-syl-btn.err{border-color:#c93b2b;background:#fdebe8;color:#9e2418}
+.ruta-syl-btn.ok{border-color:var(--green);background:#e3f3e8;color:var(--green)}
+.ruta-pos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;max-width:520px;margin:14px auto 0}
+.ruta-pos-btn{padding:14px 10px;border:2px solid #cfd9c9;border-radius:13px;background:#fff;font-size:17px;font-weight:800;color:var(--ink)}
+.ruta-pos-btn small{display:block;font-size:11px;font-weight:600;color:var(--muted);margin-top:4px}
+.ruta-pos-btn:hover:not(:disabled){border-color:var(--green);background:#eef6ec}
+.ruta-pos-btn.err{border-color:#c93b2b;background:#fdebe8;color:#9e2418}
+.ruta-pos-btn.ok{border-color:var(--green);background:#e3f3e8;color:var(--green)}
+.ruta-yn-row{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.ruta-yes{border:2px solid var(--green);background:#eaf5ed;color:var(--green);border-radius:13px;padding:13px 22px;font-size:17px;font-weight:800}
+.ruta-no{border:2px solid var(--accent);background:#fdf0ec;color:var(--accent);border-radius:13px;padding:13px 22px;font-size:17px;font-weight:800}
+.ruta-rule-prompt{font-size:17px;line-height:1.5;max-width:44ch;margin:6px auto 0;color:var(--ink)}
+.ruta-diac-sentence{font-size:clamp(20px,3vw,26px);font-weight:700;line-height:1.6;max-width:34ch;margin:8px auto 14px;color:var(--ink)}
+.ruta-diac-btn{min-width:120px;padding:14px 22px;border-radius:13px;font-size:22px;font-weight:800;background:#fff;border:2px solid #cfd9c9}
+.ruta-diac-btn.no-t{border-color:#d88d82;color:#8e2a1f}
+.ruta-diac-btn.with-t{border-color:#68a782;color:#1b623f}
+.ruta-diac-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.07)}
+
+/* Printable worksheet (Con apoyo / Sin apoyo) */
+#print-sheet{display:none}
+@media print{
+  body.printing-sheet > *:not(#print-sheet){display:none!important}
+  body.printing-sheet #print-sheet{display:block!important;padding:14mm;font-family:Arial,sans-serif;color:#111;background:#fff}
+  #print-sheet h1{font-size:18pt;margin:0 0 6px;letter-spacing:0}
+  #print-sheet .ps-meta{display:flex;justify-content:space-between;border-bottom:1.5px solid #333;padding-bottom:8px;margin-bottom:14px;font-size:10.5pt}
+  #print-sheet .ps-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  #print-sheet .ps-card{border:1px solid #888;border-radius:8px;padding:10px;break-inside:avoid}
+  #print-sheet .ps-word{font-size:14pt;font-weight:bold;margin-bottom:6px;display:flex;align-items:center;gap:8px}
+  #print-sheet .ps-boxes{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
+  #print-sheet .ps-box{width:24px;height:24px;border:1px solid #666;border-radius:4px;display:inline-grid;place-items:center;font-size:11pt}
+  #print-sheet .ps-line{border-bottom:1px dashed #666;height:22px;margin-top:6px}
+}
+
+@media(max-width:920px){.tabs{grid-template-columns:repeat(3,1fr)}.ruta-stages{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:600px){.tabs{grid-template-columns:repeat(2,1fr)}.ruta-stages{grid-template-columns:repeat(2,1fr)}.ruta-pos-grid{grid-template-columns:1fr}}
+@media(max-width:480px){.letters-board,.ruta-board{margin-left:13px;margin-right:13px;padding:18px 10px}.ruta-stages,.ruta-theory,.ruta-steps{padding-left:13px;padding-right:13px;margin-left:13px;margin-right:13px}}
 

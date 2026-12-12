@@ -685,6 +685,186 @@ body.pv-colors .op-digit[data-pv="cm"] { color: var(--pv-c); }
   border-color: var(--accent);
   background: var(--soft);
 }
+.digit-cell.helper-cell.carry-u {
+  border-color: #84b4ea;
+  background: #f3f9ff;
+  color: var(--pv-u);
+}
+.digit-cell.helper-cell.carry-d {
+  border-color: #eca0a0;
+  background: #fff6f6;
+  color: var(--pv-d);
+}
+.carry-row-tag {
+  width: 34px;
+  height: var(--cell-sm);
+  display: grid;
+  place-items: center;
+  font-size: .74rem;
+  font-weight: 900;
+  border-radius: 8px;
+  user-select: none;
+  letter-spacing: -.01em;
+}
+.carry-row-tag.carry-u {
+  color: var(--pv-u);
+  background: var(--pv-u-bg);
+  border: 1px solid #bfd7f5;
+}
+.carry-row-tag.carry-d {
+  color: var(--pv-d);
+  background: var(--pv-d-bg);
+  border: 1px solid #f6bcbc;
+}
+.digit-cell.helper-cell.carry-s {
+  border-color: #8cc9a5;
+  background: #f3fbf6;
+  color: var(--pv-c);
+  width: calc(var(--cell-sm) - 4px);
+  height: calc(var(--cell-sm) - 6px);
+  font-size: .92rem;
+}
+.carry-row-tag.carry-s {
+  color: var(--pv-c);
+  background: var(--pv-c-bg);
+  border: 1px solid #b4e6c7;
+  height: calc(var(--cell-sm) - 6px);
+}
+.op-digit.step-active {
+  background: var(--soft);
+  box-shadow: 0 0 0 3px var(--glow);
+  transform: scale(1.06);
+  transition: transform .12s, box-shadow .12s;
+}
+.carry-row-tag.step-active {
+  box-shadow: 0 0 0 3px var(--glow);
+  transform: scale(1.06);
+}
+.digit-cell.helper-cell.step-active {
+  border-style: solid;
+  box-shadow: 0 0 0 3px var(--glow);
+}
+.subfilter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.subfilter-label {
+  font-size: .82rem;
+  font-weight: 800;
+  color: var(--muted);
+}
+.subfilter-btn {
+  border: 1.5px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: .82rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.subfilter-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.div-tools-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: flex-start;
+  margin-top: 12px;
+  width: 100%;
+}
+.div-table-box {
+  background: #fff;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  padding: 6px 12px;
+  font-size: .86rem;
+}
+.div-table-box summary {
+  cursor: pointer;
+  font-weight: 800;
+  color: var(--navy);
+  user-select: none;
+}
+.div-table-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(76px, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+.div-table-chip {
+  background: var(--soft);
+  border: 1px solid var(--glow);
+  border-radius: 8px;
+  padding: 4px 8px;
+  text-align: center;
+  font-weight: 800;
+  font-size: .84rem;
+  color: var(--ink);
+}
+.div-sub-val {
+  width: var(--cell);
+  height: var(--cell-sm);
+  display: grid;
+  place-items: center;
+  font-size: 1.05rem;
+  font-weight: 800;
+  color: #b42318;
+  border-bottom: 2px solid #b42318;
+  user-select: none;
+}
+.div-sub-sign {
+  font-size: .95rem;
+  font-weight: 900;
+  color: #b42318;
+  justify-self: end;
+  padding-right: 4px;
+  user-select: none;
+}
+dialog.custom-op-dialog {
+  max-width: min(460px, 94vw);
+  width: 100%;
+  border: 1.5px solid var(--line);
+  border-radius: 20px;
+  padding: 22px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 24px 60px rgba(15, 36, 48, .25);
+}
+dialog.custom-op-dialog::backdrop {
+  background: rgba(15, 36, 48, .55);
+  backdrop-filter: blur(3px);
+}
+.custom-op-row {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+  align-items: center;
+  margin: 14px 0;
+}
+.custom-op-row input, .custom-op-row select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--line);
+  border-radius: 12px;
+  font: 800 1.1rem/1.2 inherit;
+  text-align: center;
+  background: #f8fbfb;
+  color: var(--ink);
+}
+.custom-op-err {
+  color: #b42318;
+  font-size: .88rem;
+  font-weight: 700;
+  margin: 0 0 10px;
+}
 .digit-cell.partial-cell {
   border: 2px dashed #7f9fb8;
   background: #f9fcff;
@@ -1139,6 +1319,7 @@ html.aula-dua-text body {
 
       <p class="section-label">2. Elige qué practicar</p>
       <div id="welcomeModeGrid" class="mode-grid" role="group" aria-label="Modos de práctica"></div>
+      <div id="welcomeSubFilter" class="subfilter-bar" hidden></div>
 
       <div class="setup-footer">
         <div class="setup-options">
@@ -1154,7 +1335,10 @@ html.aula-dua-text body {
             <button id="setupPvToggle" class="btn btn-toggle" type="button" aria-pressed="true">🎨 Colores UM·C·D·U: Sí</button>
           </div>
         </div>
-        <button id="startBtn" class="btn btn-primary btn-lg" type="button">Empezar a practicar →</button>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <button id="openCustomBtn" class="btn" type="button">✏️ Mi propia operación</button>
+          <button id="startBtn" class="btn btn-primary btn-lg" type="button">Empezar a practicar →</button>
+        </div>
       </div>
     </section>
 
@@ -1162,12 +1346,14 @@ html.aula-dua-text body {
     <section id="practiceScreen" hidden>
       <div class="practice-modes">
         <div id="practiceModeGrid" class="mode-grid" role="group" aria-label="Cambiar modo de práctica"></div>
+        <div id="practiceSubFilter" class="subfilter-bar" hidden></div>
       </div>
 
       <div class="status-bar">
         <div class="status-left">
           <button id="pvToggleBtn" class="btn btn-toggle" type="button" aria-pressed="true" style="min-height:40px;padding:6px 12px;font-size:.86rem;">🎨 Colores UM·C·D·U</button>
           <button id="speakBtn" class="btn" type="button" style="min-height:40px;padding:6px 12px;font-size:.86rem;">🔊 Escuchar</button>
+          <button id="practiceCustomBtn" class="btn" type="button" style="min-height:40px;padding:6px 12px;font-size:.86rem;">✏️ Mi operación</button>
         </div>
         <div class="status-right">
           <span id="reviewBadge" class="stat-pill review-pill" hidden>Repaso de fallos</span>
@@ -1275,6 +1461,29 @@ html.aula-dua-text body {
         <button id="backSetupBtn" class="btn btn-lg" type="button">Cambiar nivel o modo</button>
       </div>
     </section>
+
+    <dialog id="customOpDialog" class="custom-op-dialog" aria-labelledby="customOpTitle">
+      <h2 id="customOpTitle" style="margin:0 0 6px;font-size:1.2rem;">✏️ Mi propia operación</h2>
+      <p style="margin:0;font-size:.9rem;color:var(--muted);">Escribe una operación del libro o de la pizarra para resolverla paso a paso en el cuaderno interactivo.</p>
+      <form id="customOpForm">
+        <div class="custom-op-row">
+          <input id="customNumA" type="number" min="1" max="9999" value="348" aria-label="Primer número" required>
+          <select id="customOpType" aria-label="Operación">
+            <option value="+">+</option>
+            <option value="-">−</option>
+            <option value="x" selected>×</option>
+            <option value=":">:</option>
+          </select>
+          <input id="customNumB" type="number" min="1" max="9999" value="26" aria-label="Segundo número" required>
+        </div>
+        <p id="customOpHint" style="margin:0 0 10px;font-size:.82rem;color:var(--muted);">Multiplicación: hasta 3 cifras arriba y 1 o 2 cifras abajo. División: divisor de 1 cifra (2–9).</p>
+        <p id="customOpErr" class="custom-op-err" hidden></p>
+        <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+          <button id="cancelCustomBtn" class="btn" type="button">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Abrir en el cuaderno →</button>
+        </div>
+      </form>
+    </dialog>
   </main>
 
   <script src="/registro.js"></script>
@@ -1661,11 +1870,17 @@ html.aula-dua-text body {
       };
     }
 
-    function makeMulChallenge(levelKey) {
+    function makeMulChallenge(levelKey, subFilter = 'all') {
       let factorA = 0;
       let factorB = 0;
 
-      if (levelKey === 'facil') {
+      if (subFilter === 'mul2') {
+        const use3 = levelKey === 'dificil' ? Math.random() < 0.6 : Math.random() < 0.35;
+        factorA = use3 ? randInt(114, 486) : randInt(24, 96);
+        const tensB = randInt(1, levelKey === 'facil' ? 3 : 6);
+        const unitsB = randInt(2, 9);
+        factorB = tensB * 10 + unitsB;
+      } else if (levelKey === 'facil') {
         // 2-digit × 1-digit without carrying (×2, ×3, ×4, ×5)
         const pool = [];
         for (const b of [2, 3, 4, 5]) {
@@ -1693,7 +1908,7 @@ html.aula-dua-text body {
         }
         if (!factorA) { factorA = 247; factorB = 4; }
       } else {
-        const isTwoDigit = Math.random() < 0.68;
+        const isTwoDigit = subFilter === 'mul1' ? false : (Math.random() < 0.68);
         if (isTwoDigit) {
           const use3 = Math.random() < 0.55;
           factorA = use3 ? randInt(114, 486) : randInt(24, 96);
@@ -1778,10 +1993,13 @@ html.aula-dua-text body {
         String(partial1).length,
         String(factorA).length
       );
+      const carriesUnits = computeMul1Carries(factorA, unitsB, cols);
+      const carriesTens = computeMul1Carries(factorA, tensB, cols);
+      const carriesSum = computeAdditionCarries([partial1, partial2 * 10], cols);
 
       const hints = [
-        `Paso 1: multiplica ${formatNum(factorA)} por las Unidades (${unitsB}) y rellena la 1.ª fila parcial empezando por la derecha.`,
-        `Paso 2: multiplica ${formatNum(factorA)} por las Decenas (${tensB}) y rellena la 2.ª fila parcial desplazada un lugar a la izquierda.`,
+        `Paso 1: multiplica ${formatNum(factorA)} por las Unidades (${unitsB}) y rellena la 1.ª fila parcial empezando por la derecha. Si llevas, anótalo en la fila azul (×${unitsB}) de arriba.`,
+        `Paso 2: multiplica ${formatNum(factorA)} por las Decenas (${tensB}) y rellena la 2.ª fila parcial desplazada un lugar a la izquierda. Anota sus llevadas en la fila roja (×${tensB}) sin borrar las anteriores.`,
         `Paso 3: suma en columna las dos filas parciales de derecha a izquierda (U → D → C → UM) para obtener el producto final.`
       ];
 
@@ -1793,7 +2011,7 @@ html.aula-dua-text body {
         categoryKey: 'multiplicar',
         categoryLabel: getModeLabel('multiplicar', levelKey),
         title: 'Multiplica por 2 cifras en columna',
-        promptSub: 'Completa las dos filas parciales y súmalas en columna para hallar el producto final.',
+        promptSub: 'Usa los dos huecos de llevadas arriba (×U en azul y ×D en rojo), completa las filas parciales y súmalas.',
         prompt: expr,
         speechText: `Multiplica en columna por dos cifras: ${factorA} por ${factorB}.`,
         factorA,
@@ -1806,18 +2024,37 @@ html.aula-dua-text body {
         partial1,
         partial2,
         cols,
-        carries: Array(cols).fill(0),
+        carries: carriesUnits,
+        carriesUnits,
+        carriesTens,
+        carriesSum,
         hasCarry: true,
         hints,
         solutionText: `${expr} = ${formatNum(product)} (parciales: ${formatNum(partial1)} + ${formatNum(partial2 * 10)})`
       };
     }
 
-    function makeDivChallenge(levelKey) {
+    function makeDivChallenge(levelKey, subFilter = 'all') {
       let dividend = 0;
       let divisor = 0;
 
-      if (levelKey === 'facil') {
+      if (subFilter === 'exacta') {
+        divisor = randInt(2, levelKey === 'facil' ? 6 : 9);
+        const q = levelKey === 'facil' ? randInt(2, 9) : (levelKey === 'medio' ? randInt(12, 98) : randInt(112, 489));
+        dividend = divisor * q;
+      } else if (subFilter === 'resto') {
+        divisor = randInt(3, 9);
+        const minDiv = levelKey === 'facil' ? 14 : (levelKey === 'medio' ? 52 : 215);
+        const maxDiv = levelKey === 'facil' ? 58 : (levelKey === 'medio' ? 495 : 2950);
+        for (let guard = 0; guard < 100; guard++) {
+          const cand = randInt(minDiv, maxDiv);
+          if (cand % divisor > 0) {
+            dividend = cand;
+            break;
+          }
+        }
+        if (!dividend) dividend = divisor * 14 + 1;
+      } else if (levelKey === 'facil') {
         divisor = pick([2, 3, 4, 5, 6]);
         const q = randInt(2, 9);
         dividend = divisor * q;
@@ -1980,15 +2217,182 @@ html.aula-dua-text body {
       };
     }
 
-    function generateChallenge(levelKey, modeKey) {
+    function makeCustomChallenge(op, rawA, rawB) {
+      const a = Math.trunc(Number(rawA));
+      const b = Math.trunc(Number(rawB));
+      if (!Number.isFinite(a) || !Number.isFinite(b) || a < 1 || b < 1) {
+        throw new Error('Escribe dos números enteros positivos.');
+      }
+      if (op === '+') {
+        if (a > 9999 || b > 9999) throw new Error('En sumas usa números de hasta 4 cifras (máx. 9999).');
+        const addends = [a, b];
+        const total = a + b;
+        const cols = String(total).length;
+        const carries = computeAdditionCarries(addends, cols);
+        return {
+          id: `op-${++challengeSeq}`,
+          levelKey: 'medio',
+          levelName: 'Mi operación',
+          opType: 'suma',
+          categoryKey: 'suma',
+          categoryLabel: 'Suma personalizada',
+          title: 'Calcula tu suma en columna',
+          promptSub: 'Empieza por las Unidades (U). Puedes anotar las llevadas en las casillas de arriba.',
+          prompt: `${formatNum(a)} + ${formatNum(b)}`,
+          speechText: `Suma en columna: ${a} más ${b}.`,
+          addends,
+          total,
+          answer: total,
+          cols,
+          carries,
+          hasCarry: carries.some(c => c > 0),
+          hints: [`Suma columna a columna de derecha a izquierda (U → D → C → UM).`],
+          solutionText: `${formatNum(a)} + ${formatNum(b)} = ${formatNum(total)}`
+        };
+      }
+      if (op === '-') {
+        if (a > 9999 || b > 9999) throw new Error('En restas usa números de hasta 4 cifras (máx. 9999).');
+        if (a < b) throw new Error('En la resta, el primer número debe ser mayor o igual que el segundo.');
+        const difference = a - b;
+        const cols = String(a).length;
+        const regroup = computeSubtractionRegroup(a, b, cols);
+        return {
+          id: `op-${++challengeSeq}`,
+          levelKey: 'medio',
+          levelName: 'Mi operación',
+          opType: 'resta',
+          categoryKey: 'resta',
+          categoryLabel: 'Resta personalizada',
+          title: 'Calcula tu resta en columna',
+          promptSub: regroup.borrowCount > 0 ? 'Toca una cifra de arriba para tacharla si necesitas préstamo.' : 'Resta columna a columna empezando por las Unidades (U).',
+          prompt: `${formatNum(a)} − ${formatNum(b)}`,
+          speechText: `Resta en columna: ${a} menos ${b}.`,
+          minuend: a,
+          subtrahend: b,
+          difference,
+          answer: difference,
+          cols,
+          regroup,
+          hasBorrow: regroup.borrowCount > 0,
+          hints: [`Empieza por las Unidades (U). Si la cifra de arriba es menor, pide una decena a la columna de la izquierda.`],
+          solutionText: `${formatNum(a)} − ${formatNum(b)} = ${formatNum(difference)}`
+        };
+      }
+      if (op === 'x') {
+        if (a > 999) throw new Error('En multiplicación usa hasta 3 cifras en el primer número (máx. 999).');
+        if (b > 99) throw new Error('En multiplicación usa 1 o 2 cifras en el segundo número (máx. 99).');
+        const product = a * b;
+        const expr = `${formatNum(a)} × ${formatNum(b)}`;
+        if (b < 10) {
+          const cols = String(product).length;
+          const carries = computeMul1Carries(a, b, cols);
+          return {
+            id: `op-${++challengeSeq}`,
+            levelKey: 'medio',
+            levelName: 'Mi operación',
+            opType: 'multiplicar',
+            categoryKey: 'multiplicar',
+            categoryLabel: 'Multiplicación personalizada',
+            title: 'Calcula tu multiplicación en columna',
+            promptSub: 'Multiplica cada cifra empezando por las Unidades (U). Puedes anotar las llevadas arriba.',
+            prompt: expr,
+            speechText: `Multiplica en columna: ${a} por ${b}.`,
+            factorA: a,
+            factorB: b,
+            product,
+            answer: product,
+            isTwoDigit: false,
+            cols,
+            carries,
+            hasCarry: carries.some(c => c > 0),
+            hints: [`Multiplica cada cifra de ${formatNum(a)} por ${b} de derecha a izquierda.`],
+            solutionText: `${expr} = ${formatNum(product)}`
+          };
+        }
+        const unitsB = b % 10;
+        const tensB = Math.floor(b / 10);
+        const partial1 = a * unitsB;
+        const partial2 = a * tensB;
+        const cols = Math.max(String(product).length, String(partial2).length + 1, String(partial1).length, String(a).length);
+        const carriesUnits = computeMul1Carries(a, unitsB, cols);
+        const carriesTens = computeMul1Carries(a, tensB, cols);
+        const carriesSum = computeAdditionCarries([partial1, partial2 * 10], cols);
+        return {
+          id: `op-${++challengeSeq}`,
+          levelKey: 'dificil',
+          levelName: 'Mi operación',
+          opType: 'multiplicar',
+          categoryKey: 'multiplicar',
+          categoryLabel: 'Multiplicación personalizada',
+          title: 'Multiplica por 2 cifras en columna',
+          promptSub: 'Usa los dos huecos de llevadas arriba (×U en azul y ×D en rojo), completa las filas parciales y súmalas.',
+          prompt: expr,
+          speechText: `Multiplica en columna por dos cifras: ${a} por ${b}.`,
+          factorA: a,
+          factorB: b,
+          product,
+          answer: product,
+          isTwoDigit: true,
+          unitsB,
+          tensB,
+          partial1,
+          partial2,
+          cols,
+          carries: carriesUnits,
+          carriesUnits,
+          carriesTens,
+          carriesSum,
+          hasCarry: true,
+          hints: [
+            `Paso 1: multiplica ${formatNum(a)} × ${unitsB} y anota sus llevadas en la fila azul.`,
+            `Paso 2: multiplica ${formatNum(a)} × ${tensB} desplazado un lugar a la izquierda y anota sus llevadas en la fila roja.`,
+            `Paso 3: suma las dos filas parciales de derecha a izquierda.`
+          ],
+          solutionText: `${expr} = ${formatNum(product)} (parciales: ${formatNum(partial1)} + ${formatNum(partial2 * 10)})`
+        };
+      }
+      if (op === ':') {
+        if (a > 9999) throw new Error('En división usa un dividendo de hasta 4 cifras (máx. 9999).');
+        if (b < 2 || b > 9) throw new Error('Usa un divisor de 1 cifra entre 2 y 9.');
+        if (a < b) throw new Error('El dividendo debe ser mayor o igual que el divisor.');
+        const data = computeDivisionSteps(a, b);
+        const expr = `${formatNum(a)} : ${b}`;
+        return {
+          id: `op-${++challengeSeq}`,
+          levelKey: 'dificil',
+          levelName: 'Mi operación',
+          opType: 'division',
+          categoryKey: 'division',
+          categoryLabel: 'División personalizada',
+          title: 'Calcula tu división en caja',
+          promptSub: 'Calcula cada cifra del cociente y anota el resto final.',
+          prompt: expr,
+          speechText: `Divide en caja: ${a} entre ${b}.`,
+          dividend: a,
+          divisor: b,
+          quotient: data.quotient,
+          remainder: data.remainder,
+          answer: data.quotient,
+          dividendDigits: data.dividendDigits,
+          quotientDigits: data.quotientDigits,
+          initialSpan: data.initialSpan,
+          steps: data.steps,
+          hints: [`Busca en la tabla del ${b} el número que más se acerque sin pasarse en cada paso.`],
+          solutionText: `${expr} → cociente = ${formatNum(data.quotient)}, resto = ${data.remainder}`
+        };
+      }
+      throw new Error('Operación no reconocida.');
+    }
+
+    function generateChallenge(levelKey, modeKey, subFilter = 'all') {
       const lvl = LEVELS[levelKey] ? levelKey : 'facil';
       const chosenMode = modeKey === 'mixto' ? pick(CATEGORY_KEYS) : (CATEGORY_KEYS.includes(modeKey) ? modeKey : 'suma');
 
       let ch;
       if (chosenMode === 'suma') ch = makeSumChallenge(lvl);
       else if (chosenMode === 'resta') ch = makeSubChallenge(lvl);
-      else if (chosenMode === 'multiplicar') ch = makeMulChallenge(lvl);
-      else if (chosenMode === 'division') ch = makeDivChallenge(lvl);
+      else if (chosenMode === 'multiplicar') ch = makeMulChallenge(lvl, chosenMode === modeKey ? subFilter : 'all');
+      else if (chosenMode === 'division') ch = makeDivChallenge(lvl, chosenMode === modeKey ? subFilter : 'all');
       else ch = makeProofChallenge(lvl);
 
       ch.modeKey = modeKey;
@@ -2000,6 +2404,8 @@ html.aula-dua-text body {
     const ROUND_SIZE = 8;
     let levelKey = 'facil';
     let modeKey = 'mixto';
+    let subFilter = 'all'; // 'all' | 'mul1' | 'mul2' | 'exacta' | 'resto'
+    let showDivSub = false;
     let sessionFormat = 'round'; // 'round' | 'free'
     let showPvColors = true;
 
@@ -2021,9 +2427,9 @@ html.aula-dua-text body {
     let recentPrompts = [];
 
     // Interactive cell registry for the current grid
-    // Each entry: { el, kind: 'answer'|'partial'|'helper'|'quotient'|'partRem'|'finalRem'|'p1'|'p2'|'proofMul'|'proofSum', expected, maxLen, leadingZeroOk, label, group, nextIdx }
     let cells = [];
     let activeCellIdx = -1;
+    let lastMainCellIdx = -1;
 
     // ---------------- HELPERS ----------------
     function stopSpeech() {
@@ -2070,6 +2476,44 @@ html.aula-dua-text body {
       renderModeGrids();
     }
 
+    function renderSubFilters() {
+      const opts = modeKey === 'multiplicar'
+        ? [['all', 'Según nivel'], ['mul1', 'Solo × 1 cifra'], ['mul2', 'Solo × 2 cifras']]
+        : modeKey === 'division'
+          ? [['all', 'Según nivel'], ['exacta', 'Solo exacta'], ['resto', 'Solo con resto']]
+          : null;
+      if (!opts || !opts.some(([k]) => k === subFilter)) subFilter = 'all';
+
+      ['welcomeSubFilter', 'practiceSubFilter'].forEach(id => {
+        const bar = $(id);
+        if (!bar) return;
+        if (!opts) {
+          bar.hidden = true;
+          bar.replaceChildren();
+          return;
+        }
+        bar.hidden = false;
+        bar.replaceChildren();
+        const lbl = document.createElement('span');
+        lbl.className = 'subfilter-label';
+        lbl.textContent = modeKey === 'multiplicar' ? 'Tipo de multiplicación:' : 'Tipo de división:';
+        bar.append(lbl);
+        opts.forEach(([k, text]) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'subfilter-btn';
+          b.textContent = text;
+          b.setAttribute('aria-pressed', String(subFilter === k));
+          b.addEventListener('click', () => {
+            subFilter = k;
+            renderSubFilters();
+            if (!$('practiceScreen').hidden) startSession(false);
+          });
+          bar.append(b);
+        });
+      });
+    }
+
     function renderModeGrids() {
       ['welcomeModeGrid', 'practiceModeGrid'].forEach(containerId => {
         const box = $(containerId);
@@ -2089,6 +2533,7 @@ html.aula-dua-text body {
           btn.append(ico, lbl);
           btn.addEventListener('click', () => {
             modeKey = m.key;
+            subFilter = 'all';
             renderModeGrids();
             if (!$('practiceScreen').hidden) {
               startSession(false);
@@ -2097,6 +2542,7 @@ html.aula-dua-text body {
           box.append(btn);
         });
       });
+      renderSubFilters();
     }
 
     function updateStatusBar() {
@@ -2158,16 +2604,48 @@ html.aula-dua-text body {
       return entry;
     }
 
+    function highlightActiveMulStep(cell) {
+      const mount = $('gridMount');
+      if (!mount) return;
+      mount.querySelectorAll('.step-active').forEach(el => el.classList.remove('step-active'));
+      if (!currentChallenge || currentChallenge.opType !== 'multiplicar' || !currentChallenge.isTwoDigit || !cell) return;
+      let step = null;
+      if (cell.kind === 'p1' || cell.el.classList.contains('carry-u')) step = 'p1';
+      else if (cell.kind === 'p2' || cell.el.classList.contains('carry-d')) step = 'p2';
+      else if (cell.kind === 'answer' || cell.el.classList.contains('carry-s')) step = 'answer';
+      if (step) {
+        mount.querySelectorAll(`[data-mul-step="${step}"]`).forEach(el => el.classList.add('step-active'));
+      }
+    }
+
     function setActiveCell(idx, focusEl = true) {
       if (idx < 0 || idx >= cells.length) return;
       cells.forEach(c => c.el.classList.remove('is-active'));
       activeCellIdx = idx;
       const c = cells[idx];
+      if (!c.optional) lastMainCellIdx = idx;
       c.el.classList.add('is-active');
       if (focusEl) {
         try { c.el.focus({ preventScroll: true }); } catch {}
       }
       $('activeCellLabel').textContent = `Casilla: ${c.label}`;
+      highlightActiveMulStep(c);
+    }
+
+    function jumpCarryRow(toHelper) {
+      if (challengeDone || !cells.length) return;
+      const cur = cells[activeCellIdx];
+      if (toHelper) {
+        const helpers = cells.filter(c => c.kind === 'helper');
+        if (!helpers.length) return;
+        let preferred = helpers[helpers.length - 1];
+        if (cur?.kind === 'p1') preferred = [...helpers].reverse().find(h => h.el.classList.contains('carry-u')) || preferred;
+        else if (cur?.kind === 'p2') preferred = [...helpers].reverse().find(h => h.el.classList.contains('carry-d')) || preferred;
+        else if (cur?.kind === 'answer') preferred = [...helpers].reverse().find(h => h.el.classList.contains('carry-s')) || preferred;
+        setActiveCell(preferred.idx);
+      } else if (cur?.kind === 'helper' && lastMainCellIdx >= 0 && lastMainCellIdx < cells.length) {
+        setActiveCell(lastMainCellIdx);
+      }
     }
 
     function typeDigit(d) {
@@ -2187,6 +2665,10 @@ html.aula-dua-text body {
       }
 
       c.el.value = d;
+      if (c.kind === 'helper' && lastMainCellIdx >= 0 && lastMainCellIdx < cells.length) {
+        setActiveCell(lastMainCellIdx);
+        return;
+      }
       if (c.nextIdx !== null && c.nextIdx >= 0 && c.nextIdx < cells.length) {
         setActiveCell(c.nextIdx);
       }
@@ -2526,15 +3008,54 @@ html.aula-dua-text body {
 
     function renderMul2Grid(mount, ch) {
       const { factorA, factorB, partial1, partial2, product, cols, unitsB, tensB } = ch;
+      const carriesUnits = ch.carriesUnits || computeMul1Carries(factorA, unitsB, cols);
+      const carriesTens = ch.carriesTens || computeMul1Carries(factorA, tensB, cols);
+      const aStr = String(factorA);
+      const aLen = aStr.length;
+      const maxCarryPos = Math.min(cols - 1, Math.max(2, aLen));
+
       const grid = document.createElement('div');
       grid.className = 'algo-grid';
       grid.style.gridTemplateColumns = `34px repeat(${cols}, var(--cell))`;
 
       appendPvHeaderRow(grid, cols, true);
 
+      // Always render 2 carry rows above factor A: top row for tens (×tensB), bottom row for units (×unitsB)
+      const carriesSum = ch.carriesSum || computeAdditionCarries([partial1, partial2 * 10], cols);
+      const carryRows = [
+        { cls: 'carry-d', step: 'p2', tag: `×${tensB}`, title: `Llevadas al multiplicar por las Decenas (×${tensB})`, arr: carriesTens },
+        { cls: 'carry-u', step: 'p1', tag: `×${unitsB}`, title: `Llevadas al multiplicar por las Unidades (×${unitsB})`, arr: carriesUnits }
+      ];
+      carryRows.forEach(cr => {
+        const tag = document.createElement('div');
+        tag.className = `carry-row-tag ${cr.cls}`;
+        tag.dataset.mulStep = cr.step;
+        tag.textContent = cr.tag;
+        tag.title = cr.title;
+        grid.append(tag);
+
+        for (let i = 0; i < cols; i++) {
+          const pos = cols - 1 - i;
+          if (pos >= 1 && pos <= maxCarryPos) {
+            const expectedCarry = pos < aLen && cr.arr[i] > 0 ? String(cr.arr[i]) : '';
+            const h = makeInputCell({
+              kind: 'helper',
+              expected: expectedCarry,
+              maxLen: 1,
+              optional: true,
+              extraClass: `helper-cell ${cr.cls}`,
+              label: `Llevada (${cr.tag}) · ${PLACE_NAMES[pos]}`
+            });
+            h.el.dataset.mulStep = cr.step;
+            grid.append(h.el);
+          } else {
+            grid.append(document.createElement('div'));
+          }
+        }
+      });
+
       // Factor A
       grid.append(document.createElement('div'));
-      const aStr = String(factorA);
       const aPad = cols - aStr.length;
       for (let i = 0; i < cols; i++) {
         const pos = cols - 1 - i;
@@ -2558,13 +3079,42 @@ html.aula-dua-text body {
         const cell = document.createElement('div');
         cell.className = 'op-digit';
         cell.dataset.pv = PLACE_PV[pos] || 'u';
-        cell.textContent = i >= bPad ? bStr[i - bPad] : '';
+        if (i >= bPad) {
+          cell.textContent = bStr[i - bPad];
+          if (pos === 0) cell.dataset.mulStep = 'p1';
+          else if (pos === 1) cell.dataset.mulStep = 'p2';
+        }
         grid.append(cell);
       }
 
       const rule1 = document.createElement('div');
       rule1.className = 'algo-rule';
       grid.append(rule1);
+
+      // Optional carry row for adding the two partial products
+      const sumCarryTag = document.createElement('div');
+      sumCarryTag.className = 'carry-row-tag carry-s';
+      sumCarryTag.dataset.mulStep = 'answer';
+      sumCarryTag.textContent = '⊕';
+      sumCarryTag.title = 'Llevadas al sumar las dos filas parciales';
+      grid.append(sumCarryTag);
+      for (let i = 0; i < cols; i++) {
+        const pos = cols - 1 - i;
+        if (pos >= 1) {
+          const hs = makeInputCell({
+            kind: 'helper',
+            expected: carriesSum[i] > 0 ? String(carriesSum[i]) : '',
+            maxLen: 1,
+            optional: true,
+            extraClass: 'helper-cell carry-s',
+            label: `Llevada de la suma · ${PLACE_NAMES[pos]}`
+          });
+          hs.el.dataset.mulStep = 'answer';
+          grid.append(hs.el);
+        } else {
+          grid.append(document.createElement('div'));
+        }
+      }
 
       // Partial 1 row (factorA * unitsB)
       grid.append(document.createElement('div'));
@@ -2664,6 +3214,10 @@ html.aula-dua-text body {
       });
 
       mount.append(grid);
+      const note = document.createElement('p');
+      note.className = 'algo-note';
+      note.textContent = `Arriba tienes 2 filas de llevadas para no mezclarlas: abajo en azul (×${unitsB}) y arriba en rojo (×${tensB}).`;
+      mount.append(note);
       return p1Entries[p1Entries.length - 1].idx;
     }
 
@@ -2701,11 +3255,35 @@ html.aula-dua-text body {
         left.append(dEl);
       }
 
-      // Step rows (partial remainders + brought-down digits, and final remainder)
+      // Step rows (optional written subtraction + partial remainders + brought-down digits, and final remainder)
       const partialRemEntries = [];
       let finalRemEntry = null;
 
       steps.forEach((st, sIdx) => {
+        if (showDivSub) {
+          const prodStr = String(st.qDigit * divisor);
+          const startCol = st.col - prodStr.length + 1;
+          for (let col = 0; col < n; col++) {
+            if (col === startCol - 1) {
+              const sEl = document.createElement('div');
+              sEl.className = 'div-sub-sign';
+              sEl.textContent = '−';
+              left.append(sEl);
+            } else if (col >= startCol && col <= st.col) {
+              const subCell = makeInputCell({
+                kind: 'helper',
+                expected: prodStr[col - startCol],
+                maxLen: 1,
+                optional: true,
+                extraClass: 'helper-cell',
+                label: `Resta paso ${sIdx + 1} (opcional)`
+              });
+              left.append(subCell.el);
+            } else {
+              left.append(document.createElement('div'));
+            }
+          }
+        }
         for (let col = 0; col < n; col++) {
           if (col === st.col) {
             if (st.isFinal) {
@@ -2818,6 +3396,38 @@ html.aula-dua-text body {
         note.textContent = 'Las casillas discontinuas son para anotar lo que sobra en cada paso (si las rellenas, también se comprueban).';
         mount.append(note);
       }
+
+      const tools = document.createElement('div');
+      tools.className = 'div-tools-row';
+
+      const tbl = document.createElement('details');
+      tbl.className = 'div-table-box';
+      const sum = document.createElement('summary');
+      sum.textContent = `📊 Tabla del ${divisor} (apoyo DUA)`;
+      const tgrid = document.createElement('div');
+      tgrid.className = 'div-table-grid';
+      for (let k = 1; k <= 9; k++) {
+        const chip = document.createElement('div');
+        chip.className = 'div-table-chip';
+        chip.textContent = `${divisor} × ${k} = ${divisor * k}`;
+        tgrid.append(chip);
+      }
+      tbl.append(sum, tgrid);
+
+      const subBtn = document.createElement('button');
+      subBtn.type = 'button';
+      subBtn.className = 'btn btn-toggle';
+      subBtn.style.cssText = 'min-height:38px;padding:6px 12px;font-size:.84rem;';
+      subBtn.setAttribute('aria-pressed', String(showDivSub));
+      subBtn.textContent = showDivSub ? '− Resta escrita: Sí' : '− Resta escrita: No';
+      subBtn.addEventListener('click', () => {
+        if (challengeDone) return;
+        showDivSub = !showDivSub;
+        renderChallenge(currentChallenge);
+      });
+
+      tools.append(tbl, subBtn);
+      mount.append(tools);
 
       return qEntries[0].idx;
     }
@@ -3165,13 +3775,13 @@ html.aula-dua-text body {
 
       let ch = null;
       for (let guard = 0; guard < 20; guard++) {
-        const cand = generateChallenge(levelKey, modeKey);
+        const cand = generateChallenge(levelKey, modeKey, subFilter);
         if (!recentPrompts.includes(cand.prompt)) {
           ch = cand;
           break;
         }
       }
-      if (!ch) ch = generateChallenge(levelKey, modeKey);
+      if (!ch) ch = generateChallenge(levelKey, modeKey, subFilter);
       recentPrompts.push(ch.prompt);
       if (recentPrompts.length > 16) recentPrompts.shift();
 
@@ -3302,6 +3912,35 @@ html.aula-dua-text body {
       showScreen('welcomeScreen');
     });
 
+    $('openCustomBtn').addEventListener('click', () => {
+      $('customOpErr').hidden = true;
+      $('customOpDialog').showModal();
+      $('customNumA').focus();
+    });
+    $('practiceCustomBtn').addEventListener('click', () => {
+      $('customOpErr').hidden = true;
+      $('customOpDialog').showModal();
+      $('customNumA').focus();
+    });
+    $('cancelCustomBtn').addEventListener('click', () => $('customOpDialog').close());
+    $('customOpDialog').addEventListener('click', (e) => {
+      if (e.target === $('customOpDialog')) $('customOpDialog').close();
+    });
+    $('customOpForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      $('customOpErr').hidden = true;
+      try {
+        const customCh = makeCustomChallenge($('customOpType').value, $('customNumA').value, $('customNumB').value);
+        $('customOpDialog').close();
+        sessionFormat = 'free';
+        showScreen('practiceScreen');
+        renderChallenge(customCh);
+      } catch (err) {
+        $('customOpErr').textContent = err.message;
+        $('customOpErr').hidden = false;
+      }
+    });
+
     // Touch keypad buttons
     document.querySelectorAll('.key-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -3316,7 +3955,7 @@ html.aula-dua-text body {
 
     // Physical keyboard support
     document.addEventListener('keydown', (e) => {
-      if ($('practiceScreen').hidden) return;
+      if ($('practiceScreen').hidden || $('customOpDialog').open) return;
       if (e.ctrlKey || e.metaKey || e.altKey) return;
 
       if (e.key >= '0' && e.key <= '9') {
@@ -3331,6 +3970,12 @@ html.aula-dua-text body {
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         moveActive(1);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        jumpCarryRow(true);
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        jumpCarryRow(false);
       } else if (e.key === 'Enter') {
         e.preventDefault();
         if (challengeDone) nextChallenge();
