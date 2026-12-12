@@ -214,7 +214,7 @@
         return b;
       });
       const mix=shuffle(tiles);
-      if(mix.every((t,i)=>t===tiles[i]))mix.push(mix.shift());
+      if(mix.length>2&&mix.every((t,i)=>t===tiles[i]))mix.push(mix.shift());
       tray.replaceChildren(...mix);
       const slots=item.slots.map((label,i)=>{
         const b=button(targets,'',()=>put(i,active),'slot');

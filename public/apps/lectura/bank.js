@@ -80,7 +80,7 @@ En el portal, Lucas sacudió su *paraguas mojado* y dejó *huellas de agua* hast
 La gata se sentó en la alfombra. Se *lamió los bigotes* junto al *cuenco de leche vacío*.|¿Qué acaba de hacer probablemente?|Beber leche|Dormir|Cazar un ratón
 Al entrar en casa, olía a *tostado*. En la cocina, salía *humo del pan* y sonaba la radio.|¿Qué ha pasado?|Se ha quemado el pan|Se ha enfriado la leche|Se ha roto la radio
 En la plaza, las *hojas volaban* y a Leo se le volvió el *paraguas del revés*.|¿Qué fenómeno explica ambas cosas?|Viento fuerte|Niebla|Calor
-En el campo, el árbitro *pitó tres veces*. Los jugadores *se dieron la mano y se marcharon*.|¿En qué momento están?|Al final del partido|En el calentamiento|Antes del sorteo
+En el campo, el árbitro *pitó tres veces*. Los jugadores *se dieron la mano y se marcharon*.|¿En qué momento del partido están?|Al final del partido|En el calentamiento|Antes del sorteo
 Al despertar, el *suelo estaba blanco*. Junto al banco, Paula hizo una *bola helada* con las manos.|¿Qué cayó por la noche?|Nieve|Arena|Hojas
 En el salón, el *mando no encendía la tele*. Con *dos pilas nuevas* volvió a funcionar.|¿Qué fallaba probablemente?|Las pilas anteriores|La pantalla|La antena
 A las ocho, el *despertador seguía sonando*. Bajo la manta, *Nico roncaba*.|¿Por qué no lo apaga?|Sigue dormido|Está en el patio|Ya se ha levantado
@@ -205,7 +205,7 @@ La clase enviará a otra escuela un mural que todavía debe pintar.|Pinta el mur
 En el refugio quieren conocer el peso de un cachorro con una báscula apagada.|Encienden la báscula|Colocan al cachorro encima|Leen su peso
 `).map(([text,...answers])=>({text,q:'¿Qué pasará después? Ordena los tres pasos.',slots:['Primero','Después','Al final'],answers}));
   const idioms=lines(`
-Al pasar junto al bebé dormido, cruzamos el pasillo de puntillas.|De puntillas|Apoyando solo la punta de los pies|Dando grandes saltos|Arrastrando los talones
+La noticia de la excursión nos pilló por sorpresa. Nadie la esperaba.|Pillar por sorpresa|Ocurrir sin que lo esperemos|Atrapar a alguien corriendo|Preparar un regalo
 Cuando le preguntaron por la capital, a Irene se le quedó la mente en blanco.|Quedarse en blanco|No recordar nada en ese momento|Pintar de blanco|Contestar a la primera
 No entendía las instrucciones, así que le pedí a mi hermano que me echara una mano.|Echar una mano|Ayudar|Aplaudir|Saludar
 El viaje se me pasó volando porque iba jugando con mi prima.|Pasar volando|Parecer muy corto|Ir en avión|Durar demasiado
