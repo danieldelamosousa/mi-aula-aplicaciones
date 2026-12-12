@@ -215,13 +215,19 @@ export async function ensureDb(db) {
     ));
   }
 
-  // Ensure all 17 built-in apps exist
-  await db.batch(BUILT_IN_APPS.map(app =>
+  // Ensure all built-in apps exist and remove any deprecated built-in entries
+  const builtInIds = BUILT_IN_APPS.map(a => a.id);
+  await db.batch([
+    ...BUILT_IN_APPS.map(app =>
+      db.prepare(
+        `INSERT OR IGNORE INTO apps (id, title, area, cycle, unit, description, cover_type, external_url, visible, built_in, position)
+         VALUES (?, ?, ?, ?, ?, ?, ?, NULL, 1, 1, ?)`
+      ).bind(app.id, app.title, app.area, app.cycle, app.unit, app.description, app.coverType, app.position)
+    ),
     db.prepare(
-      `INSERT OR IGNORE INTO apps (id, title, area, cycle, unit, description, cover_type, external_url, visible, built_in, position)
-       VALUES (?, ?, ?, ?, ?, ?, ?, NULL, 1, 1, ?)`
-    ).bind(app.id, app.title, app.area, app.cycle, app.unit, app.description, app.coverType, app.position)
-  ));
+      `DELETE FROM apps WHERE built_in = 1 AND id NOT IN (${builtInIds.map(() => '?').join(',')})`
+    ).bind(...builtInIds)
+  ]);
 
   // Seed default students only on very first init (when seeded flag not set)
   const seeded = await db.prepare('SELECT value FROM config WHERE key = ?').bind('studentsSeeded').first();
@@ -262,7 +268,9 @@ export async function getApps(db, onlyVisible = false) {
     ? 'SELECT * FROM apps WHERE visible = 1 ORDER BY position ASC, title ASC'
     : 'SELECT * FROM apps ORDER BY position ASC, title ASC';
   const { results } = await db.prepare(sql).all();
-  return (results || []).map(r => {
+  return (results || [])
+    .filter(r => !r.built_in || BUILT_IN_APP_MAP.has(r.id))
+    .map(r => {
     const builtInMeta = BUILT_IN_APP_MAP.get(r.id);
     return {
       id: r.id,

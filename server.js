@@ -160,9 +160,10 @@ function loadDb() {
   }
   try {
     const raw = JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
-    // Ensure all built-in apps exist and carry updated metadata
-    const byId = new Map((raw.apps || []).map(a => [a.id, a]));
-    raw.apps = raw.apps || [];
+    // Ensure all built-in apps exist and prune any deprecated built-in entries
+    const builtInIds = new Set(BUILT_IN_APPS.map(a => a.id));
+    raw.apps = (raw.apps || []).filter(a => !a.builtIn || builtInIds.has(a.id));
+    const byId = new Map(raw.apps.map(a => [a.id, a]));
     for (const bi of BUILT_IN_APPS) {
       if (!byId.has(bi.id)) {
         raw.apps.push({ ...bi, visible: true, builtIn: true });
