@@ -21,7 +21,84 @@
   let autoEnd = false;
   let endSaved = false;
   let ready = app !== 'guia';
-  let autoSpeak = false;
+  let autoSpeak = false, preferences=null;
+  function adaptGame(p){
+    preferences=p;guideTotal=p.count||0;
+    const lvl=p.level;
+    if(lvl && !attemptCount){
+      const tier=lvl<3?'facil':lvl===3?'medio':'dificil';
+      const grade=lvl<3?'inicial':lvl;
+      const button=document.querySelector('button.pick-card[data-level="'+tier+'"],button.pick-card[data-level="'+grade+'"],button[data-grade="'+Math.max(app==='numero-protagonista'?2:3,lvl)+'"]');
+      if(button && button.getClientRects().length && button.getAttribute('aria-pressed')!=='true')button.click();
+      const select=app==='mercadito'?document.getElementById('buyDifficulty'):app==='palabras'?document.getElementById('course'):null;
+      const target=String(app==='mercadito'?Math.max(1,lvl-1):Math.max(3,lvl));
+      if(select && [...select.options].some(o=>o.value===target)){
+        select.value=target;select.dispatchEvent(new Event('change',{bubbles:true}));
+      }
+      if(app==='calculadora')document.querySelector('input[name="level"][value="'+(lvl<3?'two':'three')+'"]')?.click();
+    }
+    if(p.simple)document.querySelector('#aula-bar .focus-btn')?.click();
+    if(p.visual||p.simple){
+      const panel=document.createElement('details');panel.id='aula-support';
+      panel.innerHTML='<summary>Apoyo</summary><p>1. Lee o escucha.  2. Responde.  3. Comprueba.</p>';
+      if(p.visual){
+        const dots=document.createElement('div');let count=0;
+        const show=()=>dots.textContent=count+' · '+Array.from({length:Math.ceil(count/10)},(_,i)=>'●'.repeat(Math.min(10,count-i*10))).join('  ');
+        for(const [label,inc] of [['−1',-1],['+1',1],['+10',10],['Borrar',0]]){
+          const b=document.createElement('button');b.type='button';b.textContent=label;
+          b.onclick=()=>{count=inc?Math.max(0,Math.min(100,count+inc)):0;show();};panel.append(b);
+        }
+        show();panel.append(dots);
+      }
+      document.getElementById('aula-bar').append(panel);
+    }
+  }
+  let pausedByStation=false;
+  let remote={}, guideTotal=0, consecutive=0, currentCode='', needHelp=false, waitingHelp=false;
+  let lastSnapshot='', inFlight=false, activePlan=null;
+  function pending(entry){
+    try{
+      const items=JSON.parse(sessionStorage.getItem('mis-tareas')||'[]').filter(t=>t.code!==currentCode && Date.parse(t.end)>Date.now());
+      if(entry) items.unshift(entry);
+      sessionStorage.setItem('mis-tareas',JSON.stringify(items.slice(0,12)));
+    }catch{}
+  }
+  function applyRemote(data){
+    remote=data;
+    const dialog=document.getElementById('aula-pause');
+    if(!dialog)return;
+    if(remote.closed){
+      pending();finished=true;stopSpeech();
+      dialog.textContent='La sesión ha terminado. ';
+      const home=document.createElement('a');home.href='/';home.textContent='Volver a Mi aula';dialog.append(home);
+      if(!dialog.open)dialog.showModal();
+    }else if(remote.pause){
+      if(!dialog.open){stopSpeech();dialog.showModal();}
+    }else if(dialog.open)dialog.close();
+  }
+  async function pulse(){
+    if(free||finished||ending||inFlight||!currentCode||!navigator.onLine)return;
+    const t=tasks[mode];
+    const snapshot=[t?.id,attemptCount,Math.round(lastAction/15000),guideTotal,!!t?.done].join('/');
+    const update=lastSnapshot!==snapshot||needHelp; 
+    inFlight=true;
+    try{
+      const res=await fetch('/api/pulse',{method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({token,update,prompt:t?.prompt||'',errors:consecutive,total:guideTotal,
+          done:window.Aula.completed??correctCount,idle:Date.now()-lastAction,help:needHelp})});
+      if(!res.ok)return;
+      const data=await res.json();
+      if(finished||ending)return;
+      if(update)lastSnapshot=snapshot;
+      const btn=document.getElementById('aula-help');
+      if(needHelp&&update){
+        waitingHelp=true;needHelp=false;btn.textContent='Ayuda solicitada';btn.disabled=true;
+      }else if(waitingHelp && data.ack && remote.ack!==data.ack){
+        waitingHelp=false;btn.textContent='Necesito ayuda';btn.disabled=false;
+      }
+      applyRemote(data);
+    }catch{}finally{inFlight=false;}
+  }
   let attemptCount = 0;
   let correctCount = 0;
   let sessionStudents = [];
@@ -106,7 +183,7 @@
     const now = performance.now();
     const delta = Math.max(0, Math.min(2000, now - last));
     last = now;
-    if (ready && !document.hidden && !finished && Date.now() - lastAction < 90000) {
+    if (!pausedByStation && !remote.pause && ready && !document.hidden && !finished && Date.now() - lastAction < 90000) {
       activeMs += delta;
       if (tasks[mode] && !tasks[mode].done) tasks[mode].ms += delta;
     }
@@ -432,6 +509,7 @@
   function completeSave(){
     if(finished) return;
     finished=true;
+    pending();
     sessionStorage.removeItem('aula-token:'+app);
     try {
       localStorage.removeItem(storeKey);
@@ -441,6 +519,10 @@
     const btn=document.getElementById('aula-end');
     if(btn){btn.disabled=true;btn.textContent='Sesión terminada';}
     showSessionSummary();
+    if(activePlan?.rotation){
+      const actions=document.querySelector('#aula-summary-overlay .aula-summary-actions');
+      if(actions)actions.textContent='Espera al cambio de estación.';
+    }
     if(app==='guia') document.querySelector('#aula-summary-overlay a[href^="/abrir"]')?.remove();
   }
 
@@ -554,6 +636,7 @@
   }
 
   window.Aula = {
+    get control(){return remote;},
     startGuide(){ready=true;last=performance.now();},
     begin(m, prompt, level = '', resume = null) {
       tick();
@@ -582,11 +665,21 @@
     attempt(m, ok, answer) {
       const t = tasks[m];
       if (!t || t.done) return;
+      consecutive=ok?0:consecutive+1;
       attemptCount++;
       if (ok) correctCount++;
       updateHud();
       enqueue('attempt', t, answer, !!ok);
       if (ok) t.done = true;
+      if(!ok && preferences?.gradual){
+        const hint=[...document.querySelectorAll('button[id*="hint" i],button[id*="pista" i]')].find(el=>!el.disabled&&el.getClientRects().length);
+        if(hint){
+          hint.classList.add('help-glow');setTimeout(()=>hint.classList.remove('help-glow'),5000);
+        }
+      }
+      if(ok&&preferences?.count&&correctCount>=preferences.count&&!free){
+        setTimeout(()=>window.Aula.finish(),1200);
+      }
     },
     hint(m) {
       const t = tasks[m];
@@ -658,6 +751,20 @@
 
     const css = document.createElement('style');
     css.textContent = `
+      #aula-pause{max-width:min(90vw,540px);padding:32px;border:0;border-radius:22px;font:700 22px/1.5 system-ui;color:#16483a}
+      #aula-pause::backdrop{background:#102f2efa}
+      html.aula-focus #aula-bar :is(.aula-pill:not(#aula-save),a,#aula-fs,#aula-text-size){display:none}
+      html.aula-focus #aula-bar{position:static;padding:5px 12px}
+      html.aula-focus main :is(.confetti,.decorative,.decoration){display:none}
+      #aula-support{font-size:16px;max-width:100%;overflow-wrap:anywhere}
+      #aula-support summary{cursor:pointer;font-weight:bold}
+      #aula-support[open]{width:100%;padding:10px;background:white;border-radius:12px}
+      #aula-support button{margin:4px}
+      .help-glow{outline:4px solid #eead32!important}
+      #aula-bar #aula-help{background:#ffdf92;color:#573a00}
+      #aula-bar .aula-group{max-width:100%}
+      @media(pointer:coarse){html body #aula-bar button,main :is(button.key,button[data-key],button[data-digit]){min-height:44px}}
+      main button:focus-visible{outline:3px solid #d88a17;outline-offset:3px}
       #aula-bar {
         font-family: 'Plus Jakarta Sans', Arial, 'Segoe UI', system-ui, sans-serif;
         font-size: 13px;
@@ -964,6 +1071,23 @@
       </div>
     `;
     document.body.prepend(bar);
+    const focus=document.createElement('button');
+    focus.className='focus-btn';focus.type='button';focus.textContent='Concentración';focus.setAttribute('aria-pressed','false');
+    focus.onclick=()=>{
+      const on=document.documentElement.classList.toggle('aula-focus');
+      focus.setAttribute('aria-pressed',String(on));focus.textContent=on?'Ver barra':'Concentración';
+    };
+    bar.querySelector('.aula-group').append(focus);
+    if(!free){
+      const help=document.createElement('button');
+      help.id='aula-help';help.type='button';help.textContent='Necesito ayuda';
+      help.onclick=()=>{needHelp=true;help.textContent='Enviando…';pulse();};
+      bar.querySelector('.aula-group').append(help);
+      const dialog=document.createElement('dialog');dialog.id='aula-pause';
+      dialog.textContent='Sesión en pausa. Espera a que tu docente la reanude.';
+      dialog.oncancel=e=>e.preventDefault();document.body.append(dialog);
+      setInterval(pulse,9000);window.addEventListener('online',pulse);
+    }
 
     if (hasTts) {
       const ttsBtn = document.getElementById('aula-tts');
@@ -997,6 +1121,16 @@
 
     const endBtn = document.getElementById('aula-end');
     if(free && app==='guia') endBtn.remove();
+    if(app==='guia' && window.parent!==window && !free) {
+      window.addEventListener('message',e=>{
+        if(e.source!==window.parent||e.origin!==location.origin||!activePlan?.rotation)return;
+        if(e.data==='pausa-ronda'){pausedByStation=true;stopSpeech();}
+        if(e.data==='reanudar-ronda')pausedByStation=false;
+        if(e.data==='cambio-estacion'){
+          ready=true;window.Aula.finish();
+        }
+      });
+    }
     window.Aula.finish = () => { autoEnd=true; endBtn.click(); };
     endBtn.onclick = async () => {
       stopSpeech();
@@ -1039,6 +1173,11 @@
         if(!res.ok && app==='guia') throw Error('Tarea no disponible.');
         if (res.ok) {
           const info = await res.json();
+          currentCode=info.code;
+          activePlan=info.plan;
+          guideTotal=info.plan?.count||0;
+          if(!info.endedAt && !info.plan?.rotation)pending({code:currentCode,title:info.plan?.title||info.appTitle,end:info.expiresAt});
+          pulse();
           if(info.plan && app==='guia') {
             try {localStorage.setItem('guia:'+token,JSON.stringify(info.plan));} catch {}
             window.startGuide(info.plan,token,info.endedAt);
@@ -1046,6 +1185,7 @@
           const p=info.comfort;
           if(p && app!=='guia'){
             autoSpeak=p.speak;
+            adaptGame(p);
             if(p.size>100) document.documentElement.classList.add('aula-dua-text');
             const style=document.createElement('style');
             style.textContent=(p.spacing?'main :is(p,label,button,h1,h2,h3,[data-aula-read]){letter-spacing:.065em!important;line-height:1.55!important}':'')+

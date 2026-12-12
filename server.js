@@ -757,10 +757,18 @@ const server = http.createServer(async (req, res) => {
         app: session.app,
         appTitle: session.appTitle,
         students: session.students,
-        plan:session.plan, comfort:session.students.length===1 ? plans.reading(plans.localStore(db,saveDb).get('profile',session.students[0])) : undefined,
+        plan:session.plan, comfort:session.students.length===1 ? plans.reading(plans.localStore(db,saveDb).get('profile',session.students[0]),session.app) : undefined,
         expiresAt: session.expiresAt,
         endedAt: session.endedAt
       });
+    }
+
+    if(method==='POST' && (pathname==='/api/pulse'||pathname==='/api/route')){
+      const b=await readJsonBody(req);
+      const store=plans.localStore(db,saveDb);
+      if(pathname==='/api/route')return sendJson(res,200,await plans.route(store,b));
+      const session=db.sessions.find(s=>s.token===b.token);
+      return sendJson(res,200,await plans.pulse(store,session,b));
     }
 
     if (method === 'POST' && pathname === '/api/events') {
@@ -896,11 +904,28 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 401, { error: 'Inicia sesión con el PIN docente.' });
       }
 
+      if(method==='GET' && pathname==='/api/teacher/station-report'){
+        const codes=await plans.roomCodes(plans.localStore(db,saveDb),parsedUrl.searchParams.get('key'));
+        const rows=db.sessions.filter(s=>codes.includes(s.code)).map(s=>{
+          const {correct,attempts}=summarizeSession(s);
+          return {code:s.code,ended:s.endedAt,correct,attempts};
+        });
+        return sendJson(res,200,{rows});
+      }
+
       if (pathname === '/api/teacher/planning' && ['GET','PUT'].includes(method)) {
         try {
           const result = await plans.planner({
             method, body: method==='PUT' ? await readJsonBody(req) : {},
             store: plans.localStore(db,saveDb), apps: db.apps, students: db.students, hours: db.config.sessionTtlHours || 8,
+            async control(token,action) {
+              const end=action==='finish';
+              const s=db.sessions.find(s=>s.token===token);
+              if(!s||s.endedAt) throw Error('Esta sesión ya terminó.');
+              if(end) s.endedAt=new Date().toISOString();
+              else s.expiresAt=new Date(Date.parse(s.expiresAt)+300000).toISOString();
+              saveDb(db);
+            },
             async issue(name,app,plan) {
               const now = new Date().toISOString();
               const token = crypto.randomBytes(18).toString('base64url'), code = generateShortCode();
@@ -963,6 +988,7 @@ const server = http.createServer(async (req, res) => {
           filters
         });
 
+        await plans.enrich(plans.localStore(db,saveDb),aggregated.liveSessions);
         return sendJson(res, 200, {
           range,
           accessEmail: getAccessEmail(req) || null,
@@ -976,7 +1002,7 @@ const server = http.createServer(async (req, res) => {
             allowGuestStudents: db.config.allowGuestStudents !== false,
             allowedTeacherEmail: db.config.allowedTeacherEmail || ''
           },
-          ...aggregated,
+          ...aggregated, // Enriched with controls for active sessions
           students: db.students,
           apps: db.apps
         });
@@ -1000,6 +1026,7 @@ const server = http.createServer(async (req, res) => {
           for (const ev of rawSession.events || []) {
             if (ev.kind !== 'attempt') continue;
             attemptEvents.push({
+              at:rawSession.createdAt,
               app: rawSession.app,
               appTitle: rawSession.appTitle,
               mode: ev.mode || '',
@@ -1031,6 +1058,7 @@ const server = http.createServer(async (req, res) => {
         if (!session) return sendJson(res, 404, { error: 'Sesión no encontrada.' });
         return sendJson(res, 200, {
           summary: summarizeSession(session),
+          note:(await plans.localStore(db,saveDb).get('control',token))?.note||'',
           evidence: plans.evidence(buildSessionTasks(session)), tasks: buildSessionTasks(session)
         });
       }
@@ -1039,7 +1067,7 @@ const server = http.createServer(async (req, res) => {
         const token = decodeURIComponent(pathname.slice('/api/teacher/sessions/'.length));
         const before = db.sessions.length;
         db.sessions = db.sessions.filter(s => s.token !== token);
-        if(db.planning) db.planning=db.planning.filter(r=>r.kind!=='exclude'||r.key!==token);
+        if(db.planning) db.planning=db.planning.filter(r=>!['exclude','pulse','control'].includes(r.kind)||r.key!==token);
         if (db.sessions.length === before) {
           return sendJson(res, 404, { error: 'Sesión no encontrada.' });
         }

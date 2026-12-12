@@ -540,6 +540,17 @@ export function buildStudentReport({
     if (ev.correct) b.correct++;
   }
 
+  const history=new Map();
+  for(const ev of attemptEvents){
+    if(!ev.at) continue;
+    const label=[ev.appTitle||ev.app,ev.mode,ev.level].filter(Boolean).join(' · ');
+    const day=ev.at.slice(0,10);
+    if(!history.has(label)) history.set(label,{});
+    const dates=history.get(label);
+    const rec=dates[day] ||= {attempts:0,correct:0};
+    rec.attempts++;
+    if(ev.correct) rec.correct++;
+  }
   const blocks = [...blockMap.values()]
     .filter(b => b.attempts >= 2)
     .map(b => ({
@@ -573,6 +584,7 @@ export function buildStudentReport({
       accuracy: attempts > 0 ? Math.round((correct / attempts) * 100) : null,
       activeMs
     },
+    progress:[...history].map(([label,days])=>({label,days})),
     trendDelta,
     timeline,
     byApp,

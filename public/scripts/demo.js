@@ -106,6 +106,27 @@
   let records=[{kind:'template',key:'ejemplo',value:{title:'Un partido de tablas',app:'penaltis-tablas',topic:'Tablas',level:3,count:3,tables:[2,3,5],minutes:0,hints:true,reveal:true}}];
   async function simulate(action){
     if(!action) return {records:[...records]};
+    const {kind,key,value}=action;
+    const saved=records.find(r=>r.kind==='room'&&r.key===key)?.value;
+    if(kind==='room'){
+      const room={...value,created:Date.now(),people:value.groups.flatMap((group,i)=>group.map((name,j)=>({name,group:i,id:'ejemplo-'+i+'-'+j}))),
+        steps:value.steps.map(s=>{
+          const task=s.type==='Digital'?records.find(r=>r.key===s.ref)?.value:null;
+          return {...s,task,title:task?.title||s.title};
+        })};
+      records.push({kind,key,value:room});return {room};
+    }
+    if(kind==='board')return {room:saved,seats:{}};
+    if(kind==='seat')return {ok:true};
+    if(kind==='clock'){
+      const now=Date.now();
+      if(value==='start')saved.started=now;
+      if(value==='pause')saved.pause=now;
+      if(value==='resume'){saved.started+=now-saved.pause;saved.pause=0;}
+      if(value==='next')saved.started-=saved.minutes*60000-((saved.pause||now)-saved.started)%(saved.minutes*60000);
+      if(value==='finish')saved.closed=true;
+      return {room:saved};
+    }
     if(action.kind==='assign')return {sessions:action.value.map((name,i)=>({name,code:'DEMO-'+(i+1)}))};
     records=records.filter(r=>r.key!==action.key||r.kind!==action.kind);
     records.push(action);
@@ -115,4 +136,10 @@
     const select=document.getElementById('presets');
     select.value='ejemplo';select.onchange();
   });
+  const turns=document.getElementById('tab-turnos'),tasks=document.getElementById('tab-planes');
+  document.getElementById('demoTasks').onclick=()=>{turns.hidden=true;tasks.hidden=false;};
+  document.getElementById('demoStations').onclick=()=>{
+    tasks.hidden=true;turns.hidden=false;
+    if(!turns.children.length)window.openStations({demo:true,students:Array.from({length:7},(_,i)=>'Ejemplo '+(i+1))},simulate);
+  };
 })();

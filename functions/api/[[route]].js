@@ -384,10 +384,18 @@ export async function onRequest(context) {
         appTitle: session.app_title,
         students,
         plan:await plans.cloudStore(db).get('session',token),
-        comfort:students.length===1 ? plans.reading(await plans.cloudStore(db).get('profile',students[0])) : undefined,
+        comfort:students.length===1 ? plans.reading(await plans.cloudStore(db).get('profile',students[0]),session.app_id) : undefined,
         expiresAt: session.expires_at,
         endedAt: session.ended_at || null
       });
+    }
+
+    if(method==='POST' && (pathname==='/api/pulse'||pathname==='/api/route')){
+      const b=await readJson(request);
+      const store=plans.cloudStore(db);
+      if(pathname==='/api/route')return jsonResponse(await plans.route(store,b));
+      const session=await db.prepare("SELECT ended_at AS endedAt,expires_at AS expiresAt FROM sessions WHERE token=?").bind(b.token).first();
+      return jsonResponse(await plans.pulse(store,session,b));
     }
 
     if (method === 'POST' && pathname === '/api/events') {
@@ -565,11 +573,28 @@ export async function onRequest(context) {
         return jsonResponse({ error: 'Inicia sesión con el PIN docente.' }, 401);
       }
 
+      if(method==='GET' && pathname==='/api/teacher/station-report'){
+        const codes=await plans.roomCodes(plans.cloudStore(db),url.searchParams.get('key'));
+        const rows=[];
+        for(let i=0;i<codes.length;i+=75){
+          const chunk=codes.slice(i,i+75);
+          const sql="SELECT s.code,s.ended_at AS ended,COUNT(e.id) AS attempts,COALESCE(SUM(e.correct),0) AS correct FROM sessions s LEFT JOIN events e ON e.session_token=s.token AND e.kind='attempt' WHERE s.code IN ("+chunk.map(()=>'?').join(',')+") GROUP BY s.token";
+          rows.push(...(await db.prepare(sql).bind(...chunk).all()).results);
+        }
+        return jsonResponse({rows});
+      }
+
       if (pathname === '/api/teacher/planning' && ['GET','PUT'].includes(method)) {
         try {
           const result = await plans.planner({
             method, body: method==='PUT' ? await readJson(request) : {},
             store: plans.cloudStore(db), apps: await getApps(db,false), students: await getStudents(db), hours: cfg.sessionTtlHours || 8,
+            async control(token,action) {
+              const end=action==='finish';
+              const sql=end?"UPDATE sessions SET ended_at=? WHERE token=? AND ended_at IS NULL":"UPDATE sessions SET expires_at=strftime('%Y-%m-%dT%H:%M:%fZ',expires_at,'+5 minutes') WHERE token=? AND ended_at IS NULL";
+              const stmt=db.prepare(sql);
+              await (end?stmt.bind(new Date().toISOString(),token):stmt.bind(token)).run();
+            },
             async issue(name,app,plan) {
               const now = new Date().toISOString();
               const token = randomToken(18), code = await generateShortCode(db);
@@ -686,6 +711,7 @@ export async function onRequest(context) {
           filters
         });
 
+        await plans.enrich(plans.cloudStore(db),aggregated.liveSessions);
         return jsonResponse({
           range,
           accessEmail: getAccessEmail(request) || null,
@@ -699,7 +725,7 @@ export async function onRequest(context) {
             allowGuestStudents: cfg.allowGuestStudents,
             allowedTeacherEmail: cfg.allowedTeacherEmail
           },
-          ...aggregated,
+          ...aggregated, // Enriched with controls for active sessions
           students,
           apps
         });
@@ -767,13 +793,14 @@ export async function onRequest(context) {
           const chunk = matchingTokens.slice(i, i + 80);
           const placeholders = chunk.map(() => '?').join(',');
           const { results } = await db.prepare(
-            `SELECT s.app_id, s.app_title, e.mode, e.level, e.correct
+            `SELECT s.created_at AS session_date, s.app_id, s.app_title, e.mode, e.level, e.correct
              FROM events e
              JOIN sessions s ON s.token = e.session_token
              WHERE e.kind = 'attempt' AND e.session_token IN (${placeholders})`
           ).bind(...chunk).all();
           for (const ev of results || []) {
             attemptEvents.push({
+              at:ev.session_date,
               app: ev.app_id,
               appTitle: ev.app_title,
               mode: ev.mode || '',
@@ -806,6 +833,7 @@ export async function onRequest(context) {
         const { results: evs } = await db.prepare('SELECT * FROM events WHERE session_token = ? ORDER BY rowid ASC').bind(token).all();
         return jsonResponse({
           summary: summarizeSessionRow(session, evs || []),
+          note:(await plans.cloudStore(db).get('control',token))?.note||'',
           evidence: plans.evidence(buildTasksFromDbEvents(evs || [])), tasks: buildTasksFromDbEvents(evs || [])
         });
       }
@@ -816,7 +844,7 @@ export async function onRequest(context) {
         if (!exists) return jsonResponse({ error: 'Sesión no encontrada.' }, 404);
         await db.batch([
           db.prepare('DELETE FROM events WHERE session_token = ?').bind(token),
-          db.prepare("DELETE FROM planning WHERE kind IN ('exclude','session') AND ref=?").bind(token),
+          db.prepare("DELETE FROM planning WHERE kind IN ('exclude','session','pulse','control') AND ref=?").bind(token),
           db.prepare('DELETE FROM sessions WHERE token = ?').bind(token)
         ]);
         return jsonResponse({ ok: true });

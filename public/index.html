@@ -12,7 +12,14 @@
   <link rel="manifest" href="/manifest.json">
   <link rel="stylesheet" href="/styles/tokens.css">
   <link rel="stylesheet" href="/styles/portal.css">
-</head>
+<style>
+.task-strip{margin:0 0 18px;border:1px solid var(--border-strong,#bacebf);background:var(--surface,#fff);padding:16px 21px;border-radius:20px}
+.task-strip summary{cursor:pointer;font-size:1.13rem;font-weight:800}
+.task-strip p,.duration-label{font-size:.87rem;line-height:1.55}
+.task-strip .btn{margin:5px 6px 0 0;min-height:44px}
+.duration-label{display:block;font-weight:650;margin-top:8px;opacity:.85}
+@media(pointer:coarse){.filter-pills button,.nav-actions button,.nav-actions a{min-height:44px}}
+</style></head>
 <body>
   <header class="site-header">
     <nav class="site-nav" aria-label="Navegación principal">
@@ -58,8 +65,8 @@
   <main class="portal-main">
     <section class="hero hero-compact">
       <div class="hero-copy">
-        <h1>Tu aula, a un clic.</h1>
-        <p>Elige una actividad de Lengua o Matemáticas: práctica libre a tu ritmo o sesión registrada en el aula.</p>
+        <h1>¿Qué practicamos hoy?</h1>
+        <p>Elige una actividad o continúa una tarea de clase.</p>
       </div>
       <div class="hero-search-wrap">
         <div class="search-box">
@@ -74,6 +81,13 @@
       </div>
     </section>
 
+    <details class="task-strip" id="pendingBox">
+      <summary>Mis tareas <span id="pendingNumber"></span></summary>
+      <p>En esta pestaña encontrarás las tareas que ya has abierto. Si compartes el dispositivo, limpia la lista al terminar.</p>
+      <div id="pendingItems"></div>
+      <button class="btn btn-sm" type="button" id="newTaskCode">Introducir código</button>
+      <button class="btn btn-sm" type="button" id="clearPending">Limpiar lista</button>
+    </details>
     <div id="codeAlert" class="notice warn" style="margin-bottom: 16px;" hidden>
       El código de sesión introducido no existe o ya ha caducado. Pide uno nuevo o elige una aplicación aquí abajo.
     </div>

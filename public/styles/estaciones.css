@@ -1,0 +1,34 @@
+#tab-turnos [hidden],#stationBoard [hidden],.route-page [hidden]{display:none!important}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.st-row,#groupBoard,#roomCodes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(215px,100%),1fr));gap:16px;margin:18px 0}
+.st-row label{font-weight:650;line-height:1.55;min-width:0}
+.st-row input,.st-row select{display:block;width:100%;margin-top:5px;border:1px solid #b2c5bd;border-radius:12px;padding:12px;color:#143833;background:white;font:inherit;box-sizing:border-box}
+.st-step{border-left:4px solid #198370;background:#f2f7f2;border-radius:12px;padding:14px;grid-template-columns:1fr 2fr}
+.st-buttons{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:12px 0}
+.st-buttons button{min-height:42px}
+.st-head,.route-page header{display:flex;flex-wrap:wrap;gap:16px;justify-content:space-between;align-items:center}
+#timeLeft{font:800 clamp(40px,7vw,104px)/1.1 system-ui;font-variant-numeric:tabular-nums}
+#roundLabel{font-size:1.35em}
+#stationBoard{color:#143833;background:#f8f6ef;box-sizing:border-box}
+#stationBoard:fullscreen,#stationBoard.projected{padding:4vw;width:100vw;height:100dvh;overflow:auto;position:fixed;inset:0;z-index:20000;font-size:clamp(18px,2.3vw,40px);margin:0;border-radius:0}
+#groupBoard article,#roomCodes article{padding:1em;border-radius:18px;background:#d8eee4;overflow-wrap:anywhere;break-inside:avoid}
+#groupBoard article:nth-child(3n+2){background:#ffe5af}
+#groupBoard article:nth-child(3n){background:#e2e5fc}
+#groupBoard article h3{margin:.4em 0;font-size:1.45em}
+#roomCodes article{text-align:center;background:white;border:1px solid #ceded5}
+#roomCodes svg{display:block;margin:auto;max-width:100%}
+.follow-card{padding:12px;border:1px solid #ceded5;border-radius:18px;background:#fff;overflow-wrap:anywhere;min-width:0}
+.follow-card>.live-card{width:100%;max-width:100%}
+.follow-card p{margin:10px 0}
+.follow-card progress,.content-history progress{accent-color:#147461;max-width:100%;min-width:0}
+.attention-label{display:block;background:#ffedc5;padding:8px;margin-top:8px;border-radius:10px}
+.content-history>div{display:grid;grid-template-columns:90px 1fr 110px;gap:10px;font-size:13px;margin:8px 0}
+.content-history progress{width:100%}
+.route-page{margin:0;background:#f8f6ef;font:18px/1.5 system-ui;color:#143833}
+.route-page header{padding:12px 4vw;background:#153e37;color:white}
+.route-page iframe{width:100%;height:calc(100dvh - 74px);border:0;display:block}
+#routeCard{padding:5vw;margin:7vh auto;width:min(78vw,640px);background:white;border-radius:22px;overflow-wrap:anywhere}
+#routeCard button{font:inherit;background:#146659;color:white;border:0;border-radius:12px;padding:12px 20px}
+#routeStatus:empty{display:none}
+@media(max-width:620px){.st-step{grid-template-columns:1fr}.content-history>div{gap:4px;grid-template-columns:80px 1fr 90px}.tabs .tab-btn{white-space:normal}}
+@media print{body.printing-room :is(.dash-head,.tabs,.station-form,#stationBoard,.st-buttons,#stationMsg){display:none!important}body.printing-room #tab-turnos,body.printing-room #stationDetails{display:block!important}#roomCodes{grid-template-columns:repeat(3,1fr)}#combined{overflow:visible}#combined table{min-width:0;font-size:11px;white-space:normal}.content-history>div{break-inside:avoid}}

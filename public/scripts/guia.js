@@ -39,8 +39,8 @@ window.startGuide=(p,token,ended)=>{
     window.Aula.finish();
   };
   function clock(){
-    if(!state.started)return;
-    const remaining=Math.ceil((Math.min(Date.parse(p.end),p.minutes?state.started+p.minutes*60000:Infinity)-Date.now())/1000);
+    if(!state.started||Aula.control?.pause||Aula.control?.closed)return;
+    const remaining=Math.ceil((Math.min(Date.parse(Aula.control?.expiresAt||p.end),p.minutes?state.started+p.minutes*60000+(Aula.control?.credit||0):Infinity)-Date.now())/1000);
     if(remaining<=0) return finish();
     if($('remaining')&&p.minutes)$('remaining').textContent=Math.floor(remaining/60)+':'+String(remaining%60).padStart(2,'0');
   }
@@ -97,12 +97,13 @@ window.startGuide=(p,token,ended)=>{
       for(const b of $('options').children)b.disabled=true;
       $('solution').hidden=$('hint').hidden=true;
       feedback.textContent=message;
-      state.index++;state.errors=0;state.step=0;save();
+      state.index++;Aula.completed=state.index;state.errors=0;state.step=0;save();
       $('progress').value=state.index;
       next.textContent=state.index===p.count?'Terminar':'Siguiente';
       next.hidden=false; next.onclick=draw; next.focus();
       if(state.index===p.count) setTimeout(finish,1400);
     };
+    Aula.completed=state.index;
     Aula.begin(mode,item.audio?item.q+' · '+item.audio:item.q,'Nivel '+p.level,{id:'guia-'+state.seed+'-'+state.index,assisted:!!state.step});
     Aula.activate(mode);
     const hint=()=>{

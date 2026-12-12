@@ -482,6 +482,9 @@
     link.addEventListener('click', () => recordRecent(app.id));
 
     const metaParts = [app.cycle, app.unit].filter(Boolean).join(' · ');
+    const short=['calculo-mental','penaltis-tablas','calculadora','ortografia'].includes(app.id);
+    const long=['taller-problemas','expresion-oral','operaciones-caja'].includes(app.id);
+    const suggestion=short?'5–10 min · Nivel variable':long?'15–20 min · Varios pasos':'10–15 min · Nivel variable';
     const actionLabel = app.builtIn ? 'Abrir aplicación' : 'Abrir recurso externo';
     const actionArrow = app.builtIn ? '→' : '↗';
 
@@ -494,6 +497,7 @@
         </div>
         <h2>${escapeHtml(app.title)}</h2>
         <p class="card-desc">${escapeHtml(app.description)}</p>
+        ${app.builtIn?'<span class="duration-label" title="Duración y dificultad orientativas">'+suggestion+'</span>':''}
         <div class="card-action">
           <span>${actionLabel}</span>
           <span class="card-arrow" aria-hidden="true">${actionArrow}</span>
@@ -626,6 +630,28 @@
     codeDialog.showModal();
     $('sessionCodeInput').focus();
   });
+
+  function pending(){
+    const list=$('pendingItems');list.replaceChildren();
+    let tasks=[];
+    try{tasks=JSON.parse(sessionStorage.getItem('mis-tareas')||'[]').filter(t=>Date.parse(t.end)>Date.now());}catch{}
+    $('pendingNumber').textContent=tasks.length?'· '+tasks.length:'';
+    $('clearPending').hidden=!tasks.length;
+    $('pendingBox').open=!!tasks.length;
+    for(const t of tasks){
+      const a=document.createElement('a');a.className='btn btn-sm';
+      a.href=t.route?'/apps/ruta/#'+encodeURIComponent(t.route):'/codigo/'+encodeURIComponent(t.code);
+      a.textContent='Continuar · '+t.title;
+      list.append(a);
+    }
+  }
+  $('newTaskCode').onclick=()=>$('openCodeBtn').click();
+  $('clearPending').onclick=()=>{
+    sessionStorage.removeItem('mis-tareas');
+    for(const k of Object.keys(sessionStorage))if(k.startsWith('aula-token:'))sessionStorage.removeItem(k);
+    pending();
+  };
+  window.addEventListener('pageshow',pending);pending();
 
   $('closeCodeDialog').addEventListener('click', () => codeDialog.close());
   codeDialog.addEventListener('click', e => {
