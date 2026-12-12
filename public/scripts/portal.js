@@ -76,7 +76,45 @@
     const wave = (x,y) => [10,23,39,20,30,13].map((h,i)=>rect(x+i*10,y-h/2,4,h,2,ink,'none')).join('');
     const spark = (x,y) => group('translate('+x+' '+y+')',path('M0 -12Q1 -2 10 0Q1 2 0 12Q-2 2 -10 0Q-2 -2 0 -12Z',gold));
     let art, bg;
+    const tile = (x,y,w,t,c,angle=0) => group('translate('+x+' '+y+') rotate('+angle+')',
+      rect(0,5,w,54,10,c)+rect(0,0,w,54,10,'#fffdf7')+label(w/2,36,t,25));
     switch(type) {
+      case 'market':
+        bg='#d4eee7';
+        art=path('M84 62Q85 13 121 13Q157 13 158 62','none',ink)+
+          rect(54,48,135,91,14,teal)+path('M54 76H189M95 77V139M147 77V139')+
+          rect(70,43,103,20,10,gold)+dot(192,104,37,gold)+dot(192,104,28,'#ffde82')+label(192,116,'€',35)+spark(210,44);
+        break;
+      case 'words':
+        bg='#f0e5ff';
+        art=tile(37,54,76,'des',purple,-6)+tile(129,45,103,'orden',gold,5)+
+          path('M76 120Q137 157 185 120M170 119L185 120L182 133')+spark(131,27);
+        break;
+      case 'lengua-u3':
+        bg='#ffe7d4';
+        art=group('translate(41 37)',bubble('#fffdf5',label(60,50,'casa',30)))+
+          tile(152,74,78,'-ita',purple,-7)+spark(191,35);
+        break;
+      case 'number':
+        bg='#dfedff';
+        art=tile(33,61,45,'2',purple,-7)+tile(84,46,45,'4',blue,-3)+
+          tile(139,44,45,'0',teal,3)+tile(195,53,45,'8',gold,7)+spark(74,29)+spark(182,130);
+        break;
+      case 'multiply':
+        bg='#fff2cd';
+        art=repeat(4,i=>rect(46+i*49,61,41,85,11,'#fffdf7')+
+          repeat(3,j=>dot(66+i*49,78+j*25,9,[blue,pink,teal,gold][i])))+label(140,46,'3 × 4',34);
+        break;
+      case 'grammar':
+        bg='#ede4ff';
+        art=tile(44,37,48,'El',purple,-7)+tile(104,24,90,'gato',gold,4)+tile(108,91,98,'salta',teal,-4)+
+          path('M74 107Q76 127 96 121M86 113L96 121L89 131')+spark(222,70);
+        break;
+      case 'ops-box':
+        bg='#dceffa';
+        art=group('translate(72 21) rotate(-5 55 60)',paper+label(37,52,'84',27)+
+          path('M60 22V61H99')+label(80,52,'2',26)+label(80,87,'42',25,blue)+label(37,87,'0',25))+pencil;
+        break;
       case 'writing':
         bg='#f1e4ff';
         art=group('translate(74 24) rotate(-8 55 60)',paper+label(37,43,'Aa',28,purple)+path('M19 56h71M19 71h57M19 86h64','none','#99aad3')+
@@ -163,81 +201,11 @@
   function renderCover(app) {
     const illustration = illustratedCover(app.coverType);
     if (illustration) return illustration;
-    switch (app.coverType) {
-      case 'market':
-        return `
-          <div class="card-cover cover-market" aria-hidden="true">
-            <div class="market-awning"></div>
-            <img src="/assets/mercadito-cover.webp" alt="" loading="lazy">
-            <span class="market-price">19,95 €</span>
-          </div>`;
-      case 'words':
-        return `
-          <div class="card-cover cover-words" aria-hidden="true">
-            <span class="word-piece pre">des</span>
-            <span class="word-piece root">orden</span>
-            <span class="word-piece suffix">…</span>
-            <span class="cover-caption">Descubre · Subraya · Crea</span>
-          </div>`;
-      case 'lengua-u3':
-        return `
-          <div class="card-cover cover-lengua-u3" aria-hidden="true">
-            <span class="ortho-tile">Aa</span>
-            <span class="ortho-tile">-ito</span>
-            <span class="ortho-tile">ue</span>
-            <span class="cover-caption">Vocabulario · Gramática · Ortografía</span>
-          </div>`;
-      case 'number':
-        return `
-          <div class="card-cover cover-number" aria-hidden="true">
-            <span class="number-tile">2</span>
-            <span class="number-tile">4</span>
-            <span class="number-tile">0</span>
-            <span class="number-tile">8</span>
-          </div>`;
-      case 'multiply':
-        return `
-          <div class="card-cover cover-multiply" aria-hidden="true">
-            <div class="multiply-preview">
-              <span class="multiply-factor">3</span>
-              <span>×</span>
-              <span class="multiply-factor">4</span>
-              <span>=</span>
-              <span class="multiply-factor">12</span>
-            </div>
-          </div>`;
-      case 'grammar':
-        return `
-          <div class="card-cover cover-grammar" aria-hidden="true">
-            <div class="grammar-chips">
-              <span class="gram-chip det">La</span>
-              <span class="gram-chip sus">perra</span>
-              <span class="gram-chip adj">alegre</span>
-              <span class="gram-chip ver">corre</span>
-            </div>
-            <span class="cover-caption">Clases · Tiempos · Modalidad</span>
-          </div>`;
-      case 'ops-box':
-        return `
-          <div class="card-cover cover-ops-box" aria-hidden="true">
-            <div class="divbox-preview">
-              <span class="divbox-left">432</span>
-              <span class="divbox-right">
-                <span class="divbox-div">6</span>
-                <span class="divbox-quot">72</span>
-              </span>
-            </div>
-            <span class="cover-caption">Columna · Préstamo · Caja española</span>
-          </div>`;
-      default: {
-        const initial = (app.title || 'A').trim().charAt(0).toUpperCase();
-        return `
-          <div class="card-cover cover-custom" aria-hidden="true">
-            <span class="custom-initial">${escapeHtml(initial)}</span>
-            <span class="cover-caption">Recurso del aula</span>
-          </div>`;
-      }
-    }
+    const initial = (app.title || 'A').trim().charAt(0).toUpperCase();
+    return `<div class="card-cover cover-custom" aria-hidden="true">
+      <span class="custom-initial">${escapeHtml(initial)}</span>
+      <span class="cover-caption">Recurso del aula</span>
+    </div>`;
   }
 
   function getAppHref(app) {

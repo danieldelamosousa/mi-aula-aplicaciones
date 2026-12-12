@@ -698,6 +698,10 @@
       attemptCount++;
       if (ok) correctCount++;
       const tally=document.getElementById('aula-tally');
+      if(free){
+        const pieces=document.getElementById('aula-pieces');
+        if(pieces)pieces.classList.toggle('suggested',consecutive>=2);
+      }
       if(tally&&free){
         tally.hidden=false;
         tally.dataset.result=ok?'yes':'retry';
@@ -1242,6 +1246,16 @@
 
     // Retain original controls, keyboard handlers and individual adaptations.
     const [mainTools,actions]=bar.querySelectorAll('.aula-group');
+    if(free && !['guia','ruta'].includes(app)){
+      const pieces=document.createElement('button');
+      pieces.type='button';pieces.id='aula-pieces';pieces.hidden=true;
+      pieces.textContent='Piezas';pieces.title='Practicar con piezas sin registro';
+      pieces.setAttribute('aria-haspopup','dialog');
+      mainTools.append(pieces);
+      const script=document.createElement('script');
+      script.src='/scripts/taller.js';
+      document.head.append(script);
+    }
     const settings=document.createElement('details');
     settings.id='aula-settings';
     settings.innerHTML='<summary title="Ajustes de lectura y pantalla"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 7h5m5 0h10M2 17h10m5 0h5"/><circle cx="9" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg>Ajustes</summary><div class="preferences"><strong>Lectura y pantalla</strong></div>';
