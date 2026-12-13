@@ -25,7 +25,13 @@ export function schedule(events, now = Date.now(), gaps = [1, 3, 7, 14, 30]) {
     if (!Number.isFinite(at)) continue;
     const bankId = /^bank-([0-9a-f-]{36})-/.exec(e.task)?.[1];
     const topic = bankId ? 'bank:' + bankId : aliases.get(e.mode) || e.mode;
-    const prev = groups.get(topic);
+    // A correct answer to a different multiplication must not clear this one.
+    const match = /^(\d{1,2}) × (\d{1,2})(?: = \?)?$/.exec(e.prompt);
+    const product = topic === 'Tablas' && match &&
+      match.slice(1).every(n => +n >= 1 && +n <= 10)
+      ? match.slice(1).map(Number) : null;
+    const key = product ? topic + ':' + product.join('x') : topic;
+    const prev = groups.get(key);
     const clean = e.kind === 'attempt' && !!e.ok && !e.help;
     // Un acierto distinto de la misma sesión no borra el contenido pendiente.
     if (clean && prev && (prev.session === e.session || at < prev.due))
@@ -36,19 +42,9 @@ export function schedule(events, now = Date.now(), gaps = [1, 3, 7, 14, 30]) {
         ? 0
         : Math.min(4, prev.stage + Number(at >= prev.due || prev.stage < 0));
     const due = at + (stage < 0 ? 0 : gaps[stage] * day);
-    const match = /^(\d{1,2}) × (\d{1,2})(?: = \?)?$/.exec(e.prompt);
-    groups.set(topic, {
-      topic,
-      stage,
-      due,
-      at,
-      session: e.session,
-      product:
-        topic === 'Tablas' &&
-        match &&
-        match.slice(1).every((n) => +n >= 1 && +n <= 10)
-          ? match.slice(1).map(Number)
-          : null,
+    groups.set(key, {
+      topic, stage, due, at, session: e.session, product,
+      misses: clean ? 0 : (prev?.misses || 0) + 1,
     });
   }
   return [...groups.values()]
@@ -209,10 +205,10 @@ export async function study({
           const t = available.find(
             (t) => t.topic.toLowerCase() === x.topic.toLowerCase(),
           );
-          return t && { ...t, product: x.product };
+          return t && { ...t, product: x.product, misses: x.misses };
         })
         .filter(Boolean);
-      summary = due.map((x) => x.topic);
+      summary = due.map(x => x.product ? x.topic + ' · ' + x.product.join(' × ') : x.topic);
       const count = Math.min(
         prefs.count || 10,
         Math.max(1, Math.min(10, +v.count || 6)),
@@ -230,6 +226,8 @@ export async function study({
           app: t.app,
           topic: t.topic,
           product: due[i]?.product,
+          // Start with scaffolding only for repeatedly missed content.
+          reinforce: !!v.adaptive && due[i]?.misses >= 2,
           level:
             (t.lang ? prefs.language : prefs.math) ||
             Number(

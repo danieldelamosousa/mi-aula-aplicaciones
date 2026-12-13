@@ -20,6 +20,10 @@ window.startGuide = (p, token, ended) => {
   };
   let mode = p.topic;
   const adapt = p.adaptive && p.purpose !== 'Prueba';
+  // Revisit a missed generated exercise after intervening practice. Never
+  // displace teacher-selected items, reading questions or daily review slots.
+  const revisit = adapt && !p.items && p.app !== 'lectura';
+  state.reviews ||= {};
   state.skills ||= {};
   const models = {
     Suma: '23 + 15 → 23 + 10 + 5 = 38',
@@ -130,13 +134,15 @@ window.startGuide = (p, token, ended) => {
     const bank = !!source.type && !!source.id;
     mode = source.topic.slice(0, 64);
     const skill = (state.skills['topic:' + mode] ||= { offset: 0, run: 0 });
-    const level = Math.min(
+    const review = revisit && state.reviews[state.index];
+    const reinforce = adapt && !bank && source.reinforce;
+    const level = review ? review.level : Math.min(
       4,
       Math.max(1, Number(source.level) + (adapt && !bank ? skill.offset : 0)),
     );
     const choices = Math.max(
       2,
-      Number(p.choices || 4) + (adapt ? Math.min(0, skill.offset) : 0),
+      Number(p.choices || 4) + (adapt ? Math.min(reinforce ? -1 : 0, skill.offset) : 0),
     );
     const item = bank
       ? {
@@ -146,9 +152,13 @@ window.startGuide = (p, token, ended) => {
         }
       : window.Retos.make(
           { ...p, ...source, choices, level },
-          state.index,
+          review ? review.index : state.index,
           state.seed,
         );
+    if (review && item.options.length > 1) {
+      // Preserve the prompt but change the position of the correct option.
+      item.options.push(item.options.shift());
+    }
     if (bank && item.type === 'Test') {
       item.options = item.wrong.slice(0, choices - 1);
       item.options.splice(
@@ -177,6 +187,7 @@ window.startGuide = (p, token, ended) => {
     $('instruction').textContent = p.simple
       ? 'Elige una respuesta.'
       : 'Lee el reto y selecciona la respuesta que te parezca correcta.';
+    if (review) $('instruction').textContent = 'Vuelve a intentarlo a tu ritmo.';
     $('question').textContent = item.q;
     if (typed)
       $('instruction').textContent = open
@@ -245,9 +256,14 @@ window.startGuide = (p, token, ended) => {
     } else if (p.speak || item.audio) say();
     const feedback = $('feedback'),
       next = $('nextQ');
-    const complete = (message) => {
+    const complete = (message, revealed = false) => {
       if (adapt && !open) {
-        const clean = !state.errors && !state.step;
+        const clean = !revealed && !state.errors && !state.step;
+        if (revisit && !review && !clean) {
+          const slot = state.index + 3;
+          if (slot < p.count) state.reviews[slot] = { index: state.index, level };
+        }
+        if (review && clean) message += ' Esta vez lo has resuelto sin ayuda.';
         skill.run = clean ? skill.run + 1 : 0;
         if (!bank && skill.run >= 3 && level < 4) {
           skill.offset++;
@@ -312,10 +328,22 @@ window.startGuide = (p, token, ended) => {
     };
     $('hint').hidden = !p.hints || !item.hint;
     $('hint').onclick = hint;
+    if (reinforce && p.hints && !state.errors && !state.step && item.hint) {
+      // Offer help without recording it as used until the learner requests it.
+      $('hint').textContent = 'Resolver paso a paso';
+      $('hint').onclick = () => {
+        hint();
+        if (mode === 'Tablas' && source.product) {
+          const [a,b] = source.product;
+          $('visual').hidden = false;
+          $('visual').textContent = item.visual + ' → ' + Array(b).fill(a).join(' + ');
+        }
+      };
+    }
     $('solution').hidden = open || !p.reveal || !state.errors;
     $('solution').onclick = () => {
       Aula.reveal(mode);
-      complete('Solución · ' + item.correct);
+      complete('Solución · ' + item.correct, true);
     };
     function retry() {
       state.errors++;
@@ -328,7 +356,11 @@ window.startGuide = (p, token, ended) => {
           state.step++;
           save();
         }
-        if (!bank && models[mode])
+        if (!bank && mode === 'Tablas' && /^\d+ × \d+$/.test(item.q)) {
+          const [a,b] = item.q.split(' × ').map(Number);
+          $('visual').hidden = false;
+          $('visual').textContent = item.visual + ' → ' + Array(b).fill(a).join(' + ');
+        } else if (!bank && models[mode])
           feedback.textContent += ' Ejemplo · ' + models[mode];
         else if (item.visual) {
           $('visual').hidden = false;

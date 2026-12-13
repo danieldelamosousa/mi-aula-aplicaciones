@@ -476,6 +476,17 @@
     course=document.createElement('select');course.setAttribute('aria-label','Curso de práctica');
     course.add(new Option('Curso automático',''));
     for(let i=0;i<4;i++)course.add(new Option((i+1)+'.º de Primaria',String(i)));
+    // A late profile must never discard a draft or an explicit choice.
+    let touched=false;
+    for(const event of ['pointerdown','keydown','input','change','click'])
+      dialog.addEventListener(event,()=>{touched=true},{capture:true,once:true});
+    window.workshopSupport=grade=>{
+      if(touched||![1,2,3,4].includes(grade))return;
+      const value=String(grade-1);
+      if(course.value===value)return;
+      course.value=value;
+      if(dialog.open)next();
+    };
     course.onchange=()=>{streak=0;next()};
     challengeNodes=[...dialog.children].slice(1);
     studio=document.createElement('div');studio.className='studio';studio.hidden=true;

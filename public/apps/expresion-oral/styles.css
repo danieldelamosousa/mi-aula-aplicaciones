@@ -75,7 +75,7 @@ html {
 
 body {
   margin: 0;
-  min-width: 300px;
+  min-width: 0;
   background: var(--bg);
   color: var(--ink);
   font-family: var(--font-base);
@@ -1610,20 +1610,20 @@ details.help-accordion[open] summary::after {
 /* ---------------- RESPONSIVE ---------------- */
 @media (max-width: 980px) {
   .hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     padding: 24px;
   }
   .module-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .stage-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .info-strip {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .story-template {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -1631,6 +1631,7 @@ details.help-accordion[open] summary::after {
   .topbar {
     position: static;
   }
+  .topbar-inner > *, .app-main > * {min-width:0;max-width:100%}
   .topbar-inner {
     padding: 10px 14px;
   }
@@ -1644,13 +1645,13 @@ details.help-accordion[open] summary::after {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .tabu-actions {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .summary-stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .eval-buttons {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
@@ -2047,4 +2048,17 @@ details.help-accordion[open] summary::after {
 /* Integración limpia con la barra HUD (#aula-bar) de Mi aula */
 body:has(#aula-bar) .topbar {
   position: static;
+}
+
+@media (max-width: 640px) {
+  .stage-card, .side-stack, .side-stack > *, .recorder-box, .panel-box {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .recorder-box audio { max-width: 100%; }
+}
+@media (max-width: 380px) {
+  .app-main .btn { min-width: 0; white-space: normal; overflow-wrap: anywhere; padding-inline: 8px; }
+  .app-main .card-meta-row { flex-wrap: wrap; }
 }

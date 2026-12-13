@@ -68,7 +68,7 @@
       <label>Minutos · 0 sin límite<input name="minutes" type="number" min="0" max="120" value="0" required></label>
       <label>Desde · opcional<input name="start" type="datetime-local"></label>
       <label>Hasta · opcional<input name="end" type="datetime-local"></label>
-      ${check('adaptive','Ajustar dificultad durante la práctica')}${check('directed','Mostrar solo las tareas en este dispositivo')}
+      ${check('adaptive','Ajustar dificultad y retomar retos con errores o ayuda dentro de la ronda')}${check('directed','Mostrar solo las tareas en este dispositivo')}
       ${check('hints','Permitir pistas')}${check('reveal','Mostrar solución tras un error')}
       </div>
       <p>Sin fecha final se aplican las ${Number(state.config.sessionTtlHours)||8} horas de sesión desde el inicio. Los cambios se aplican a nuevas asignaciones.</p>
