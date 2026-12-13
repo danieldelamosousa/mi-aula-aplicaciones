@@ -124,7 +124,7 @@ html body #aula-bar #aula-pieces.suggested{box-shadow:0 0 0 3px #efa933}
   html body #aula-bar.practice .aula-group{gap:2px}
   html body #aula-bar.practice :is(a,button,summary){padding-inline:5px;font-size:13px}
 }
-html:has(#aula-workshop[open]){overflow:hidden}
+html:has(#aula-workshop[open]:not(.direct-panel)){overflow:hidden}
 #aula-workshop:not([open]),#aula-workshop [hidden]{display:none!important}
 #aula-workshop,#aula-workshop *{box-sizing:border-box}
 #aula-workshop{
@@ -209,3 +209,22 @@ html[data-activity] body .open-language-pieces{
 #aula-workshop.story h2{margin-top:12px}
 #lex-topic{max-width:100%;font-size:1rem}
 @media print{.open-language-pieces{display:none!important}}
+#aula-workshop .studio{margin-top:14px;text-align:left;overflow-wrap:anywhere}
+#aula-workshop .studio h2{margin:8px 0}
+#aula-workshop .studio-note{color:var(--school-ink);font-size:.92em;line-height:1.55}
+#aula-workshop .studio-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(158px,100%),1fr));gap:10px}
+#aula-workshop .studio label{display:block;min-width:0;font:700 .94em var(--school-title)}
+#aula-workshop .studio :is(textarea,select){display:block;width:100%;margin-top:5px;font:inherit;min-height:44px}
+#aula-workshop .studio textarea{padding:10px;font:400 18px/1.6 var(--school-text);border:1px solid var(--school-edge);border-radius:12px;resize:vertical}
+#aula-workshop .studio-result{margin:16px 0 8px;padding:14px;background:var(--school-soft);color:#163354;font:800 1.18em/1.6 var(--school-title);border-radius:16px}
+#aula-workshop .studio-subject{color:#254591;border-bottom:3px solid}
+#aula-workshop .studio-predicate{color:#7b3163;border-bottom:3px dotted}
+#aula-workshop .studio summary{cursor:pointer;font-weight:700}
+#aula-workshop .studio .tools{margin:14px 0}
+
+html[data-activity] body:has(.direct-studio){background:var(--school-soft);margin:0;color:var(--school-ink);font-family:var(--school-text)}
+.direct-studio{width:min(94%,820px);margin:24px auto 60px}
+.direct-studio h1{font:900 clamp(1.55rem,4vw,2.1rem)/1.2 var(--school-title);text-align:center}
+#aula-workshop.direct-panel{position:static;width:100%;height:auto;max-height:none;overflow:visible;box-shadow:0 12px 32px #34215910}
+#aula-workshop.direct-panel .tools:first-child{justify-content:center;margin-bottom:12px}
+#aula-workshop.direct-panel .studio h2{display:none}

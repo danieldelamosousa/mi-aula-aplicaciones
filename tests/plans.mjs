@@ -197,6 +197,18 @@ const csrfRes2 = await onRequest({
 });
 assert.equal(csrfRes2.status, 403);
 
+// Las nueve tarjetas tienen sesión y código propios, aunque compartan ejercicios.
+for(const id of ['banco-aula','mi-agenda','numeros-romanos','laboratorio-palabras','constructor-oraciones','detectives-lengua','de-palabras-a-texto','detectives-lectura','ruta-acentuacion']){
+  const batch=await call('sessions/batch',{app:id,groups:[['Test B']]},'POST',201);
+  const {token,code}=batch.sessions[0];
+  const info=await call('sessions/info?token='+token);
+  assert.equal(info.app,id);
+  assert.equal(info.appTitle,BUILT_IN_APPS.find(a=>a.id===id).title);
+  const redirect=await onRequestGet({env:{DB},params:{code},request:new Request(url+'/codigo/'+code)});
+  assert.equal(redirect.headers.get('location'),url+'/apps/'+id+'/?aula=1#sesion='+token);
+}
+console.log('✓ Las nueve tarjetas conservan su identidad en sesiones y enlaces QR');
+
 // Security: CSV formula injection protection in export.csv
 const fSess = await call('sessions', { app: 'ortografia', students: ['Test A'] }, 'POST', 201);
 await call('events', {

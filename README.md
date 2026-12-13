@@ -111,3 +111,29 @@ Las 16 apps de Matemáticas conservan sus identificadores y sus enlaces. Los bot
 | Medidas, dinero y vida cotidiana | Taller de reloj y medidas, El mercadito y Misiones de la vida cotidiana |
 | Geometría y espacio | Geometría y el robot de las flechas y Arquitectos |
 | Lógica, datos y probabilidad | Club de lógica y balanzas y Gráficos, tablas y probabilidad |
+
+## Fase 21.1 · Talleres de Lengua
+
+En Piezas, dentro de Palabras, Clases de palabras, Ortografía y Escritura, se puede elegir un curso de práctica de 1.º a 4.º. El ritmo regula las ayudas y los distractores de los retos sin cambiar el curso elegido. En «Curso automático» se mantiene la progresión según el ritmo. Los cursos son una orientación didáctica interna y no cambian el perfil del alumno ni el filtro de 3.º y 4.º del catálogo.
+
+- **Laboratorio de palabras** permite combinar bases y afijos. Si una construcción no está en el banco, invita a consultarla. En 1.º se trabaja primero con sufijos.
+- **Amplía la oración** combina sujeto, adjetivo, verbo y complementos. A partir de 2.º añade lugar, en 3.º tiempo y en 4.º finalidad.
+- **Detectives** combina ejercicios de concordancia con tres modalidades de revisión de ortografía, significado y puntuación. En todas puede aparecer una frase correcta.
+- **De palabras a texto** permite añadir oraciones a párrafos editables, escuchar el borrador e imprimirlo. La guía pasa de dos partes en 1.º a cuatro en 4.º.
+
+Las creaciones abiertas se mantienen en memoria por curso mientras la página sigue abierta. Se puede imprimir antes de salir. No se envían ni se puntúan. La creación libre utiliza 3.º por defecto. Los retos cerrados en sesión registrada conservan el seguimiento de intentos y pistas. El audio requiere síntesis de voz del dispositivo.
+
+## Tarjetas independientes de la fase 21.1
+
+El directorio reúne 33 aplicaciones. Cada tarjeta dispone de su propio identificador para enlaces, favoritos, sesiones y QR. Los accesos internos anteriores siguen disponibles. Abrir una actividad desde su aplicación original conserva la sesión de esa aplicación.
+
+| Bloque | Tarjetas añadidas |
+| --- | --- |
+| Numeración y fracciones | Números romanos |
+| Medidas, dinero y vida cotidiana | El banco del aula y Mi agenda |
+| Palabras y gramática | Laboratorio de palabras, Constructor de oraciones y Detectives de Lengua |
+| Ortografía y dictados | Ruta de acentuación |
+| Lectura | Detectives de lectura |
+| Escritura | De palabras a texto |
+
+Grupos iguales y sumas repetidas se mantiene en Penaltis de las tablas. Las creaciones libres del Laboratorio, el Constructor y De palabras a texto no se puntúan ni se envían al registro. Sus sesiones de aula identifican la tarjeta utilizada. En las tareas dirigidas se ofrecen ejercicios cerrados de práctica relacionados con cada tarjeta.

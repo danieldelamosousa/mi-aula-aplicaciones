@@ -1821,3 +1821,13 @@ html.portal-dark .fav-btn {
  .subject-block .duration-label{display:none}
  .subject-block .card-action{margin-top:5px;padding-top:5px}
 }
+.lengua-block{scroll-margin-top:100px}
+.lengua-nav button{color:var(--lengua)}
+.lengua-nav button:is(:hover,:focus-visible){background:var(--lengua-soft)}
+.block-activities.many{grid-auto-flow:row;grid-template-columns:repeat(auto-fit,minmax(202px,1fr))}
+@media(max-width:980px){
+ .block-activities.many{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:760px){
+ .block-activities.many{grid-template-columns:minmax(0,1fr)}
+}

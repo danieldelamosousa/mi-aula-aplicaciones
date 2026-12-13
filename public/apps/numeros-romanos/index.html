@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es" data-activity="numeros-romanos" data-subject="mates">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Números romanos · Mi aula</title>
+  <style>
+body{background:#edf4ff;font:18px/1.5 system-ui;color:#172e55;margin:0;padding:16px}
+.card{background:white;border:1px solid #c5d5ec;border-radius:22px;padding:clamp(12px,3vw,30px)}
+button{border:2px solid #b7cdea;border-radius:14px;background:white;color:#203e6b;min-height:48px;padding:10px;font:inherit;cursor:pointer;overflow-wrap:anywhere}
+button.primary{color:white;background:#234b91}button:disabled:not(.primary){opacity:.55}
+.good{color:#146238}.bad{color:#923632}
+#roman-big{overflow-wrap:anywhere}
+.actions,.actions-right{display:flex;flex-wrap:wrap;gap:8px}
+</style>
+</head>
+<body>
+<script src="/registro.js"></script>
+<section id="roman-screen" class="card" aria-labelledby="roman-heading" style="max-width:760px;margin:0 auto;">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
+      <h2 id="roman-heading" tabindex="-1" style="margin:0;">Números romanos (I – M)</h2>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;" id="roman-levels">
+        <button type="button" class="secondary" data-rlvl="1" style="min-height:38px;padding:6px 12px;">Básico (I–XX)</button>
+        <button type="button" class="primary" data-rlvl="2" style="min-height:38px;padding:6px 12px;">Medio (I–C)</button>
+        <button type="button" class="secondary" data-rlvl="3" style="min-height:38px;padding:6px 12px;">Avanzado (hasta MM)</button>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;background:#f0f5ff;border:1px solid #d5e2fb;border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:.9rem;">
+      <span><strong>I</strong>=1</span><span><strong>V</strong>=5</span><span><strong>X</strong>=10</span><span><strong>L</strong>=50</span><span><strong>C</strong>=100</span><span><strong>D</strong>=500</span><span><strong>M</strong>=1000</span>
+      <span style="color:#4b628c;">· Si una letra menor va a la izquierda, resta (IV=4, IX=9, XL=40, XC=90, CD=400, CM=900).</span>
+    </div>
+    <p id="roman-prompt" class="instructions" data-aula-read="1" style="font-weight:800;font-size:1.15rem;"></p>
+    <div id="roman-big" style="font-size:clamp(2rem,5vw,3rem);font-weight:900;letter-spacing:.08em;text-align:center;padding:16px;background:#f8faff;border:2px solid #d5e2fb;border-radius:16px;margin:10px 0 16px;color:#173e92;"></div>
+    <div id="roman-options" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;"></div>
+    <p id="roman-feedback" class="feedback" role="status" hidden></p>
+    <div class="actions" style="margin-top:14px;">
+      <button type="button" class="secondary" id="roman-hint-btn">💡 Pista</button>
+      <div class="actions-right">
+        <button type="button" class="secondary" id="roman-reveal-btn">Ver solución</button>
+        <button type="button" class="primary" id="roman-next-btn" hidden>Siguiente reto →</button>
+      </div>
+    </div>
+  </section>
+<script src="/scripts/romanos.js"></script>
+</body>
+</html>

@@ -53,7 +53,7 @@
       button(root,'Preparar ficha imprimible',()=>window.Missions.print(root,node,button),'printCases');
     }
     function menu(){
-      const grid=page('Detectives de palabras','Elige qué quieres investigar. Cada ronda tiene cinco retos.',['← Club de lectura',home]);
+      const grid=page(config.directory?'Detectives de lectura':'Detectives de palabras','Elige qué quieres investigar. Cada ronda tiene cinco retos.',config.directory?null:['← Club de lectura',home]);
       groups.forEach((g,i)=>card(grid,i,g.name,g.description,'Taller '+(i+1),'Ver rondas',()=>rounds(g)));
     }
     function rounds(g){
@@ -280,6 +280,6 @@
     }
     if(inline)return play({name:groups[inline.skill].name,items:[inline]},0);
     if(plan?.workshop)return play(groups[Number(plan.workshop)-1],Number(plan.round||1)-1);
-    home();
+    if(config.directory)menu();else home();
   };
 })();

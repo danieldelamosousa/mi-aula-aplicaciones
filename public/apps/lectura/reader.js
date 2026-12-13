@@ -286,5 +286,5 @@
     if(state.reading||state.index)exercise();else start();
     window.scrollTo(0,0);
   }
-  window.Club={shelf,read,home:root=>window.openDetectives(root,{node,button,art,colors,shelf})};
+  window.Club={shelf,read,detectives:root=>window.openDetectives(root,{node,button,art,colors,shelf},{directory:true}),home:root=>window.openDetectives(root,{node,button,art,colors,shelf})};
 })();

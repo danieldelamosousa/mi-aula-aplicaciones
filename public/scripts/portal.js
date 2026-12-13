@@ -79,6 +79,49 @@
     const tile = (x,y,w,t,c,angle=0) => group('translate('+x+' '+y+') rotate('+angle+')',
       rect(0,5,w,54,10,c)+rect(0,0,w,54,10,'#fffdf7')+label(w/2,36,t,25));
     switch(type) {
+      case 'banco-aula':
+        bg='#d6f5e8';
+        art=rect(61,56,148,13,4,'white')+path('M52 56L135 15L218 56Z',teal)+
+          repeat(4,i=>rect(71+i*37,69,17,56,2,'white'))+rect(55,124,159,13,4,teal)+
+          dot(135,40,9,gold)+dot(203,112,28,gold)+label(202,123,'€',32)+spark(225,35);break;
+      case 'mi-agenda':
+        bg='#e2edff';
+        art=rect(60,30,159,105,14,'white')+rect(60,30,159,29,9,blue)+
+          repeat(3,i=>rect(80+i*54,17,10,26,5,gold))+
+          repeat(8,i=>rect(78+i%4*32,71+Math.floor(i/4)*29,18,16,4,i===6?teal:'#e7efff'))+
+          group('translate(45 32) scale(.8)',pencil)+spark(39,70);break;
+      case 'numeros-romanos':
+        bg='#ffe9c9';
+        art=rect(60,26,160,14,4,gold)+rect(60,119,160,14,4,gold)+
+          repeat(3,i=>rect(69+i*61,40,20,79,3,'white'))+rect(52,54,177,49,10,'#fffdf4')+
+          label(140,90,'X I V',37)+spark(235,31);break;
+      case 'laboratorio-palabras':
+        bg='#f0e5ff';
+        art=path('M123 30H157V66L199 122Q207 138 188 138H92Q73 138 81 122L123 66Z','white')+
+          path('M105 90Q123 76 144 87T175 90L199 122Q207 138 188 138H92Q73 138 81 122Z',teal)+
+          rect(116,24,48,13,6,purple)+label(140,122,'Aa',29)+dot(113,64,7,gold)+dot(174,49,10,pink)+
+          spark(72,73)+spark(211,81);break;
+      case 'constructor-oraciones':
+        bg='#e2efff';
+        art=path('M33 127H247')+rect(36,58,66,47,8,gold)+rect(110,58,84,47,8,teal)+
+          label(69,89,'El',22)+label(152,89,'tren',22)+rect(201,42,38,63,6,pink)+
+          rect(195,35,50,12,5,'white')+repeat(5,i=>dot(50+43*i,115,10,'white'))+spark(110,31);break;
+      case 'detectives-lengua':
+      case 'detectives-lectura': {
+        const reading=type==='detectives-lectura';
+        bg=reading?'#def6ec':'#ffead9';
+        art=group('translate(64 20) rotate(-6 55 60)',paper+
+          (reading?repeat(4,i=>path('M15 '+(30+18*i)+'h72')):label(44,71,'¿?',39)))+
+          group('translate(180 81) rotate(-38)',rect(-8,26,16,57,7,reading?teal:pink)+dot(0,0,38,'white')+
+          dot(0,0,29,'#c9eeff')+label(0,10,reading?'…':'A',29))+spark(222,31);break;
+      }
+      case 'de-palabras-a-texto':
+        bg='#fff2cb';
+        art=group('translate(72 19)',paper+label(32,42,'Aa',23)+repeat(3,i=>path('M16 '+(58+i*18)+'h77')))+pencil+spark(46,102);break;
+      case 'ruta-acentuacion':
+        bg='#e6e3ff';
+        art=tile(31,83,60,'pá',purple,-6)+tile(103,56,60,'ja',teal,-3)+tile(175,28,60,'ro',gold,3)+spark(68,39)+spark(217,118);break;
+
       case 'misiones':
         bg='#ffe7c0';
         art=group('translate(67 22) rotate(-8 70 60)',rect(0,20,150,95,16,gold)+path('M52 20V4H98V20M26 20V115M124 20V115')+rect(48,40,58,51,7,'white')+dot(77,59,12,pink)+path('M70 69L77 80L84 69',pink))+spark(219,29);break;
@@ -417,7 +460,7 @@
 
   const objectives = {
     lectura:'Lee, encuentra pistas y explica tus ideas.',
-    mercadito: 'Compra, da el cambio y ahorra en el banco del aula.',
+    mercadito: 'Compra, paga con monedas y billetes y devuelve el cambio.',
     calculadora: 'Llega al número con las teclas disponibles.',
     'numero-protagonista': 'Lee, descompón y redondea un número.',
     'taller-multiplicacion': 'Forma grupos iguales y multiplica.',
@@ -425,7 +468,7 @@
     'taller-problemas': 'Elige los datos y resuelve el problema.',
     'calculo-mental': 'Calcula de cabeza paso a paso.',
     'operaciones-caja': 'Coloca las cifras y calcula en columna.',
-    'reloj-medidas': 'Practica la hora, las medidas y el calendario de Mi agenda.',
+    'reloj-medidas': 'Lee el reloj, calcula duraciones y convierte medidas.',
     'fracciones-decimales': 'Explora fracciones y números decimales.',
     'geometria-robot': 'Guía al robot y reconoce figuras.',
     'graficos-datos': 'Lee gráficos y compara datos.',
@@ -513,14 +556,14 @@
     const layout=document.createElement('div');
     layout.className='subject-blocks '+area+'-blocks';
     const shortcuts=document.createElement('nav');
-    shortcuts.className='block-shortcuts';
-    shortcuts.setAttribute('aria-label','Ir a un bloque de Matemáticas');
+    shortcuts.className='block-shortcuts '+area+'-nav';
+    shortcuts.setAttribute('aria-label','Ir a un bloque de '+(area==='mates'?'Matemáticas':'Lengua'));
     for (const [i,block] of blocks[area].entries()){
       const items=apps.filter(a=>blockOf(a)===block);
       if(!items.length)continue;
       const section=document.createElement('section');
-      section.className='subject-block '+area+'-block'+(items.length>1?' paired':'')+(items.length===3?' triple':'');
-      if(area==='mates'){
+      section.className='subject-block '+area+'-block'+(items.length>1?' paired':'')+(items.length>=3?' triple':'');
+      if(area==='mates'||area==='lengua'){
         section.tabIndex=-1;
         const jump=document.createElement('button');
         jump.type='button';
@@ -545,6 +588,7 @@
         const sub=document.createElement('h4');sub.textContent=title.textContent;title.replaceWith(sub);
         cards.append(card);
       }
+      if(items.length>3)cards.classList.add('many');
       section.append(heading,cards);layout.append(section);
     }
     if(shortcuts.children.length>2)container.append(shortcuts);

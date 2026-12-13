@@ -66,3 +66,41 @@ for(const [app,modes] of Object.entries(languageModes))for(const mode of modes){
   }
 }
 console.log('Lengua · '+languageCount+' retos de piezas en cuatro ritmos');
+
+const {gradedChallenge,compose,editorBanks,wordLab}=require('../public/scripts/taller.js');
+let gradedCount=0;
+for(const [app,modes] of Object.entries(languageModes))for(const mode of modes){
+  for(let grade=0;grade<4;grade++)for(let pace=0;pace<4;pace++)for(let i=0;i<20;i++){
+    const c=gradedChallenge(app,String(grade),pace,mode);
+    check(c.prompt&&c.hint&&c.voice&&c.answer.length,mode);
+    check(!c.extra.some(t=>c.answer.includes(t)),mode);
+    if(c.answer.length>1)check(c.extra.length<=pace,mode+' · ritmo');
+    if(mode.startsWith('Detectives de ')){
+      const sample=c.prompt.split('«')[1].split('»')[0];
+      check((sample===c.caseId)===(c.answer[0]==='Está bien'),mode);
+      check(c.extra.length===1 && (sample===c.caseId||c.answer[0]===c.caseId),mode);
+    }
+    if(mode==='Construir oraciones')check(c.answer.at(-1).endsWith('.'),mode);
+    gradedCount++;
+  }
+}
+let phrases=0;
+for(let grade=0;grade<4;grade++){
+  const banks=editorBanks(grade);
+  check(banks.length===grade+4,'Ampliación por curso');
+  function visit(path){
+    if(path.length<banks.length){
+      banks[path.length][1].forEach((_,i)=>visit([...path,i]));
+      return;
+    }
+    const [subject,predicate]=compose(grade,path);
+    check(!/undefined|  /.test(subject+' '+predicate)&&predicate.endsWith('.'),'Oración completa');
+    check(/^(Los|Las) /.test(subject)===/^(observan|dibujan|buscan) /.test(predicate),'Concordancia');
+    phrases++;
+  }
+  visit([]);
+}
+for(const [base,...words] of wordLab){
+  check(words.every(w=>w.split('|').includes(base)),'Base de '+base);
+}
+console.log('Lengua · '+gradedCount+' retos por curso y ritmo y '+phrases+' oraciones');
