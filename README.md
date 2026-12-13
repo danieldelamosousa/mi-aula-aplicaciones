@@ -51,7 +51,7 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
 
 Misiones propone quince situaciones encadenadas con documentos simulados. Arquitectos permite apilar cubos, comparar vistas y dibujar sobre cuadrícula. En El mercadito se accede a El banco del aula (`?seccion=banco`) y en Reloj y medidas a Mi agenda (`?seccion=agenda`). La cuenta ficticia dura hasta recargar la página.
 
-Los retos ofrecen cuatro ritmos, lectura, pistas y fichas imprimibles. En sesión registrada se recogen las respuestas por paso. Construcción libre y Mi cuenta permiten experimentar sin calificación. En Tareas y apoyos y en Banco de ejercicios los 24 contenidos se trabajan mediante preguntas independientes, con tablas de alturas en los retos de cubos. El docente puede editar el criterio sugerido al generar ejercicios.
+Los retos ofrecen cuatro ritmos, lectura, pistas y fichas imprimibles. En sesión registrada se recogen las respuestas por paso. Construcción libre y Mi cuenta permiten experimentar sin calificación. En Tareas y apoyos y en Banco de ejercicios los 36 contenidos se trabajan mediante preguntas independientes, con tablas de alturas en los retos de cubos. El docente puede editar el criterio sugerido al generar ejercicios.
 
 ## Fases 18 y 19 · Trabajo personalizado
 
@@ -75,3 +75,12 @@ Dentro de Matemáticas manipulativas puedes cambiar de material sin perder el re
 - En Detectives se decide si la operación está bien. En cada bloque de diez casos se incluyen cuatro correctos en posiciones variables. Si hay un error, se señala una posición, se corrige el resultado completo y se elige una explicación. La comprobación final usa la operación inversa. El modo Mixto alterna las cuatro operaciones. En el banco y las tareas guiadas se responde con el resultado correcto, aunque coincida con el propuesto.
 
 En Tareas y apoyos hay 13 contenidos de opción múltiple. Desde Banco de ejercicios → Crear ejercicios de Matemáticas manipulativas se generan preguntas de respuesta corta para imprimir o asignar. El criterio sugerido es editable. El acceso desde la tarjeta del portal permite usar las piezas interactivas.
+
+## Fases 20.3 a 20.7
+
+- En **Herramientas** se activa el cambio de ritmo para las rondas siguientes. Tres aciertos seguidos al primer intento sin ayuda suben un nivel y dos pasos fallados al primer intento lo reducen. En pareja se alternan los roles dentro de la misma sesión. El cuaderno de operaciones se usa en pantalla. El último reto ordinario y las maquetas guardadas se pueden recuperar en la misma pestaña. Las fichas A–D contienen preguntas independientes por nivel y una página de soluciones.
+- En **Banco de ejercicios** se puede personalizar el enunciado, las opciones, la solución y el criterio de una pregunta generada antes de guardarla. Tras un intento fallido el alumno puede indicar lo que ha revisado. La indicación se incorpora a la siguiente respuesta registrada.
+- **Arquitectos** incorpora giros de 90 grados, colocación directa de cubos, tres ranuras de guardado para construcción libre y cuatro talleres. En Diseña tu ciudad se aceptan diferentes planos si cumplen las condiciones de superficie y conexión.
+- **Misiones** permite comparar dos planes en las ocho situaciones nuevas hasta pedir una pista o enviar la primera respuesta. Las distancias, precios y horarios son simulados.
+- **Mi agenda** combina relojes, cambios de año, años bisiestos y un horario diario con vista semanal. El calendario de práctica solo descuenta fines de semana y los días que se marquen expresamente. Los extremos del intervalo cuentan.
+- En **El banco del aula**, Mi cuenta, Cajero y huchas y Sobrevive al mes son simulaciones independientes. El cajero conserva el total entre cuatro depósitos. El simulador puntúa el cálculo semanal y deja las elecciones de consumo para la reflexión final. Los saldos se reinician al recargar.

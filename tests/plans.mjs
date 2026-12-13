@@ -576,3 +576,29 @@ console.log('✓ Detectives · 3200 casos, equilibrio y variedad en las cuatro o
   }
   console.log('✓ Calendario escolar · intervalos inclusivos, fines de semana, festivos y año bisiesto');
 }
+{
+  const {lifeTopics,life,monthPlan}=window.Retos;
+  for(let level=1;level<=4;level++)for(let i=0;i<100;i++){
+    const plan=monthPlan(level,133,i);
+    assert.deepEqual(monthPlan(level,133,i),plan);
+    assert.equal(new Set(plan.weeks.map(w=>w.event)).size,4);
+    const reserve=plan.budget-plan.weeks.reduce((sum,w)=>sum+w.fixed+w.unexpected,0);
+    assert.ok(reserve>=plan.goal);
+    assert.ok(reserve-plan.weeks.reduce((sum,w)=>sum+w.price,0)<plan.goal);
+    const offer=life('mercadito',lifeTopics.mercadito[6],level,i,133);
+    const [[,promo],[,qty],[,cost]]=offer.rows;
+    const price=parseInt(cost);
+    let total=0;
+    for(let j=1;j<=qty;j++){
+      if(promo==='2 × 1' && j%2===0 ||promo==='3 × 2' && j%3===0)continue;
+      total+=promo==='Segunda unidad al 50 %'&&j%2===0?price/2:price;
+    }
+    assert.equal(+offer.steps[2].a,total);
+    const units=life('mercadito',lifeTopics.mercadito[7],level,i,133);
+    units.rows.forEach(([,text],j)=>{
+      const [quantity,cost]=text.match(/\d+/g).map(Number);
+      assert.equal(+units.steps[j].a,cost/quantity);
+    });
+  }
+  console.log('✓ Banco · 400 meses viables, promociones por grupos y precio unitario');
+}
