@@ -27,6 +27,7 @@ async function runTests() {
       'public/sw.js',
       'public/scripts/estaciones.js','public/scripts/ruta.js','public/scripts/demo.js',
       'public/scripts/book.js','public/scripts/planes.js','public/scripts/retos.js','public/scripts/guia.js',
+      'public/scripts/catalogo.js',
       'public/scripts/portal.js',
       'public/scripts/gate.js',
       'public/scripts/docente.js',
@@ -51,6 +52,17 @@ async function runTests() {
     await import('../functions/_lib/db.js');
     await import('../functions/api/[[route]].js');
     await import('../functions/codigo/[code].js');
+  }));
+
+  suites.push(test('Catálogo · cada app de Matemáticas y Lengua aparece exactamente una vez en su área', () => {
+    const {blocks} = require('../public/scripts/catalogo.js');
+    for (const [key, area, count] of [['mates','Matemáticas',6],['lengua','Lengua',5]]) {
+      const expected = core.BUILT_IN_APPS.filter(app => app.area === area).map(app => app.id);
+      assert.equal(blocks[key].length, count);
+      assert.ok(blocks[key].every(block => block.name && block.ids.length));
+      assert.deepEqual(blocks[key].flatMap(block => block.ids).sort(), expected.sort());
+    }
+    assert.ok(fs.readFileSync(path.join(ROOT,'public/sw.js'),'utf8').includes('/scripts/catalogo.js'));
   }));
 
   // 3. Inline <script> syntax + registro.js + DUA hooks across all built-in apps

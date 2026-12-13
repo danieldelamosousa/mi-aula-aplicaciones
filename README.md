@@ -98,3 +98,16 @@ El portal presenta siete aplicaciones en cinco bloques. Cada una conserva su ide
 | Expresión oral | Taller de Expresión Oral | Seis estaciones y tarjetas de oralidad. |
 
 En Palabras, Clases de palabras, Ortografía y Escritura, Piezas permite escoger actividad, escucharla e imprimir una ficha recortable. Se puede tocar cada pieza en orden o arrastrarla. El modo automático ajusta el ritmo. Los cuatro ritmos manuales son apoyos de práctica, sin equivalencia fija con cursos. En práctica libre no se envían respuestas. En sesión registrada, al cerrar Piezas se vuelve a la actividad anterior.
+
+## Fase 22 · Matemáticas por bloques
+
+Las 16 apps de Matemáticas conservan sus identificadores y sus enlaces. Los botones del catálogo permiten saltar a cada bloque y el buscador admite el nombre del bloque. El portal y la versión sin conexión comparten la clasificación de `public/scripts/catalogo.js`.
+
+| Bloque | Aplicaciones |
+| --- | --- |
+| Numeración y fracciones | El número protagonista, Matemáticas manipulativas y Fracciones, decimales y porcentajes |
+| Cálculo mental y tablas | Cálculo mental exprés, Penaltis de las tablas y Calculadora bloqueada |
+| Operaciones y problemas | Operaciones y división en caja, Detectives del error y Taller de problemas paso a paso |
+| Medidas, dinero y vida cotidiana | Taller de reloj y medidas, El mercadito y Misiones de la vida cotidiana |
+| Geometría y espacio | Geometría y el robot de las flechas y Arquitectos |
+| Lógica, datos y probabilidad | Club de lógica y balanzas y Gráficos, tablas y probabilidad |

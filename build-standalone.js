@@ -1,6 +1,7 @@
 'use strict';
 
 const fs = require('fs');
+const catalog = require('./public/scripts/catalogo.js');
 const path = require('path');
 
 const ROOT = __dirname;
@@ -805,7 +806,7 @@ const finalHtml = `<!doctype html>
       { id: 'fracciones-decimales', title: 'Fracciones, decimales y porcentajes', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Fracciones', description: 'Colorea y compara fracciones con barras y círculos manipulativos, calcula la fracción de una cantidad, opera decimales cotidianos y porcentajes.', cover: 'fractions', visible: true, builtIn: true },
       { id: 'geometria-robot', title: 'Geometría y el robot de las flechas', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Geometría', description: 'Traza y programa rutas con el robot de las flechas, dibuja simetrías en cuadrícula y practica perímetros, rectas, ángulos y figuras.', cover: 'geo-robot', visible: true, builtIn: true },
       { id: 'taller-escritura', title: 'Taller de escritura guiada', area: 'Lengua', cycle: '2.º ciclo', unit: 'Expresión escrita', description: 'Entrena conectores y lenguaje figurado (dobles sentidos), y redacta 8 tipologías textuales (cuento, noticia, entrevista, receta, cartel, reseña, carta y descripción).', cover: 'writing', visible: true, builtIn: true },
-      { id: 'lectura', title: 'El club de lectura', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Comprensión lectora', description: 'Lee por párrafos, busca pistas, resume y defiende tus ideas en ocho lecturas.', coverType: 'reading', position: 20 },
+      { id: 'lectura', title: 'El club de lectura', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Comprensión lectora', description: 'Lee por párrafos, busca pistas, resume y defiende tus ideas en ocho lecturas.', cover: 'reading', coverType: 'reading', position: 20, visible: true, builtIn: true },
       { id: 'graficos-datos', title: 'Gráficos, tablas y probabilidad', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Estadística', description: 'Interpreta gráficos de barras, pictogramas con clave, tablas de doble entrada, gráficos de líneas y moda, y sucesos de probabilidad.', cover: 'charts', visible: true, builtIn: true },
       { id: 'pizarra-aula', title: 'Pizarra de aula y estaciones', area: 'Aula y PDI', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'PDI y estaciones', description: 'Temporizador visual silencioso, semáforo de voz, rotaciones de estaciones multinivel, generador justo de parejas y tríos con roles y pizarra por turnos sin tablets.', cover: 'pdi-board', coverType: 'pdi-board', visible: true, builtIn: true },
       { id: 'matematicas-manipulativas', title: 'Matemáticas manipulativas', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Elige regletas, ábaco o bloques multibase para construir números y calcular.', coverType: 'matematicas-manipulativas', position: 21, visible: true, builtIn: true },
@@ -842,6 +843,11 @@ const finalHtml = `<!doctype html>
               raw.apps.push({ ...def });
               changed = true;
             }
+          }
+          const reading = raw.apps.find(a => a.id === 'lectura' && a.builtIn === undefined);
+          if (reading) {
+            reading.builtIn = true;
+            changed = true;
           }
           if (changed) saveState(raw);
           return raw;
@@ -966,19 +972,21 @@ const finalHtml = `<!doctype html>
       const q = $('searchInput').value;
       $('clearSearchBtn').hidden = !q;
       const terms = norm(q).split(/\\s+/).filter(Boolean);
+      const groups = ${JSON.stringify(Object.values(catalog.blocks).flat().map(({name,ids})=>[name,...ids]))};
+      const keywords = ${JSON.stringify(catalog.keywords)};
       const filtered = visibleApps.filter(a => {
         if (onlyFavs && !favSet.has(a.id)) return false;
         if (!onlyFavs && selectedArea && a.area !== selectedArea) return false;
         if (!terms.length) return true;
-        const txt = norm([a.title, a.description, a.area, a.cycle, a.unit].join(' '));
+        const block = a.builtIn && groups.find(group=>group.slice(1).includes(a.id));
+        const txt = norm([a.title, a.description, a.area, a.cycle, a.unit, block ? block[0] : '', a.builtIn ? keywords[a.id] : ''].join(' '));
         return terms.every(t => txt.includes(t));
       }).sort((a, b) => (favSet.has(a.id) ? 0 : 1) - (favSet.has(b.id) ? 0 : 1));
 
       $('resultCount').textContent = \`\${filtered.length} \${filtered.length === 1 ? 'aplicación' : 'aplicaciones'}\`;
       $('emptyState').hidden = filtered.length > 0;
       $('appsGrid').replaceChildren();
-      const groups=[['Palabras y gramática','palabras','clases-palabras'],['Ortografía y dictados','ortografia','dictados'],['Lectura','lectura'],['Escritura','taller-escritura'],['Expresión oral','expresion-oral']];
-      const languageCards=new Map();
+      const blockCards=new Map();
 
       for (const app of filtered) {
         const isFav = favSet.has(app.id);
@@ -1004,11 +1012,11 @@ const finalHtml = `<!doctype html>
           saveState(); renderPortal();
         };
         card.onclick = () => openAppCard(app);
-        if(app.builtIn&&groups.some(group=>group.slice(1).includes(app.id)))languageCards.set(app.id,card);
+        if(app.builtIn&&groups.some(group=>group.slice(1).includes(app.id)))blockCards.set(app.id,card);
         else $('appsGrid').append(card);
       }
       for(const [name,...ids] of groups){
-        const cards=ids.map(id=>languageCards.get(id)).filter(Boolean);
+        const cards=ids.map(id=>blockCards.get(id)).filter(Boolean);
         if(!cards.length)continue;
         const section=document.createElement('section'),title=document.createElement('h2');
         title.className='text-lg font-bold mb-3';title.textContent=name;
