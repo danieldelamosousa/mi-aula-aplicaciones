@@ -53,7 +53,7 @@ window.mountStudy = (root, people, apps, request) => {
  <label>Libro de Excel<input type="file" id="xlsx" accept=".xlsx"></label>
  <label>Pegar celdas de Excel<textarea id="cells" rows="4"></textarea></label>
  <button class="btn" id="importBank">Comprobar e importar</button><p role="status" id="importMsg"></p></details>
- <details class="soft"><summary>Crear ejercicios de Matemáticas manipulativas</summary>
+ <details class="soft"><summary>Crear ejercicios de Matemáticas manipulativas y competenciales</summary>
  <p>Genera preguntas de respuesta corta para asignar o imprimir. Las piezas interactivas están en las aplicaciones del portal.</p>
  <div class="gridP"><label>Contenido<select id="labTopic"></select></label>
  <label>Nivel<select id="labLevel"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
@@ -367,11 +367,11 @@ window.mountStudy = (root, people, apps, request) => {
     if ($('bank').open && !loaded)
       change().catch((e) => ($('bankState').textContent = e.message));
   };
-  const labTopics=Object.entries(Retos.labTopics).flatMap(([app,topics])=>topics.map(topic=>({app,topic})));
+  const labTopics=Object.entries({...Retos.labTopics,...Retos.lifeTopics}).flatMap(([app,topics])=>topics.map(topic=>({app,topic})));
   labTopics.forEach(({topic},i)=>$('labTopic').add(new Option(topic,i)));
   $('labTopic').onchange=()=>{
     const {app,topic}=labTopics[+$('labTopic').value];
-    $('labCriterion').value=app==='detectives-error'||Retos.materials.abaco.includes(topic)?'2.2':'5.1';
+    $('labCriterion').value=({misiones:'1.1',arquitectos:'5.1',mercadito:'2.2','reloj-medidas':'5.1'})[app] || (app==='detectives-error'||Retos.materials.abaco.includes(topic)?'2.2':'5.1');
   };
   $('labTopic').onchange();
   $('createLab').onclick=async()=>{
@@ -382,8 +382,10 @@ window.mountStudy = (root, people, apps, request) => {
     for(let i=0;i<200&&rows.size<amount;i++){
       const item=Retos.make({app,topic,choices:4,level},i,seed);
       const {correct,hint}=item;
-      const q=item.material.q;
-      rows.set(q,{q,correct,hint,area:'Matemáticas',level,type:'Respuesta corta',topic,unit:'Matemáticas manipulativas',criterion:$('labCriterion').value});
+      const q=item.material?.q??item.q;
+      const test=!item.material&&!/^\d+$/.test(correct);
+      const wrong=test?item.options.filter(v=>v!==correct):[];
+      rows.set(q,{q,correct,hint,area:'Matemáticas',level,wrong,type:test?'Test':'Respuesta corta',topic,unit:item.material?'Matemáticas manipulativas':'Matemáticas competenciales',criterion:$('labCriterion').value});
     }
     $('createLab').disabled=true;
     try{

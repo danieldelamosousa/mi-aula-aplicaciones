@@ -9,16 +9,179 @@
     'matematicas-manipulativas':[...materials.regletas,...materials.abaco,...materials['bloques-base']],
     'detectives-error':materials['detectives-error']
   };
-  const topics={...labTopics,
+  // Situaciones comunes a la práctica, el banco de ejercicios y el repaso.
+  const lifeTopics={
+    misiones:['Excursión','Cumpleaños','Restaurante','Torneo','Mi habitación','Viaje en tren','Receta'],
+    arquitectos:['Copiar una maqueta','Vistas de cubos','Cubos ocultos','Área y perímetro','Diseñar un plano'],
+    mercadito:['Movimientos bancarios','Objetivo de ahorro','Presupuesto semanal','Comparar ofertas','Descuentos','Compra responsable'],
+    'reloj-medidas':['Fechas y calendario','Antes y después','Horario escolar','Plan semanal','Conflictos horarios','Tiempo transcurrido']
+  };
+  const time=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+  const months='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
+  const weekdays='lunes martes miércoles jueves viernes sábado domingo'.split(' ');
+  const dateText=d=>d.getUTCDate()+' de '+months[d.getUTCMonth()]+' de '+d.getUTCFullYear();
+  function life(app,topic,l,index,seed){
+    let x=(seed+Math.imul(index+1,7919)+Math.imul(l,31337))>>>0;
+    const r=n=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return Math.floor(x*n/4294967296)};
+    const m=lifeTopics[app].indexOf(topic),n=2+r(l+1),k=2+r(l*2),p=1+r(l+2);
+    const out={app,topic,title:topic,rows:[],steps:[],note:'',icon:m};
+    const doc=(title,rows,note='')=>Object.assign(out,{title,rows,note});
+    const ask=(q,a,h,unit='',options=null)=>out.steps.push({q,a:String(a),h,unit,options});
+    const choice=(q,a,h,options)=>ask(q,a,h,'',options);
+    const yes=(q,ok,h)=>choice(q,ok?'Sí':'No',h,['Sí','No']);
+    const money=v=>v+' €';
+    if(app==='misiones'){
+      const city=['Zaragoza','Huesca','Teruel','Daroca','Calatayud'][r(5)];
+      const total=n*k,extra=p+2;
+      if(m===0){
+        const ride=l===1?10:20+5*r(5),budget=ride+n*p+(r(2)?extra:-1);
+        const km=5*(l+r(5)),minutes=15*l;
+        doc('Visita a '+city,[['Viajeros',n],['Autobús · grupo',money(ride)],['Museo · por persona',money(p)],['Presupuesto',money(budget)],['Trayecto de ida',km+' km'],['Salida','9:00'],['Llegada',time(540+minutes)],['Línea',p]],'Todos pagan entrada. El precio del autobús incluye ida y vuelta.');
+        ask('¿Cuánto cuestan todas las entradas?',n*p,'Suma una entrada por viajero.','€');
+        ask('¿Cuánto cuesta la excursión completa?',ride+n*p,'Añade el autobús una sola vez.','€');
+        yes('¿Alcanza el presupuesto?',budget>=ride+n*p,'Compara el coste total y el dinero disponible.');
+        if(l>=2)ask('¿Cuántos kilómetros recorréis entre ida y vuelta?',km*2,'Cuenta dos trayectos iguales.','km');
+        if(l>=3)ask('¿Cuánto dura la ida?',minutes,'Desde las nueve hasta la llegada.','min');
+      }else if(m===1){
+        const boxes=n+1;
+        doc('Invitación al cumpleaños',[['Personas en la fiesta',total],['Raciones por tarta',k],['Tartas disponibles',boxes],['Precio por tarta',money(extra)],['Hora','17:00']],'Cada persona recibirá una ración.');
+        ask('¿Cuántas tartas completas necesitas?',n,'Reparte las personas en grupos del tamaño de una tarta.','tartas');
+        ask('¿Cuánto cuestan solo las tartas necesarias?',n*extra,'Usa el número de tartas que necesitas.','€');
+        ask('Si cortas todas las tartas, ¿cuántas raciones hay?',boxes*k,'Multiplica las tartas por sus raciones.','raciones');
+        ask('Después de repartir, ¿cuántas raciones sobran?',k,'Quita una por persona.','raciones');
+      }else if(m===2){
+        const bill=n*(k+1),paid=Math.ceil((bill+1)/10)*10;
+        doc('Carta · La Plaza',[['Bocadillo',money(k)],['Agua','1 €'],['Fruta',money(p)],['Comensales',n],['Pago',money(paid)]],'Cada persona pide un bocadillo y un agua.');
+        ask('¿Cuánto paga cada persona?',k+1,'Suma solo los dos productos del pedido.','€');
+        ask('¿Cuánto cuesta todo el pedido?',bill,'Repite el precio individual por cada comensal.','€');
+        ask('¿Cuánto cambio recibís?',paid-bill,'Resta el precio total al dinero entregado.','€');
+      }else if(m===3){
+        const games=2+r(l+1),mins=5*(1+r(l)),wins=1+r(games);
+        const points=2*wins+games,other=r(2)&&wins<games?games*3:games;
+        doc('Liga del recreo',[['Participantes',total],['Jugadores por equipo',k],['Partidos por equipo',games],['Duración',mins+' min'],['Victorias del Azul',wins],['Puntos del Verde en otra sede',other],['Inicio','10:00']],'El equipo Azul ha empatado todos sus demás partidos. Victoria 3 puntos, empate 1 punto.');
+        ask('¿Cuántos equipos podéis formar?',n,'Divide los participantes entre los jugadores de un equipo.','equipos');
+        ask('¿Cuántos minutos juega cada equipo?',games*mins,'Suma el tiempo de todos sus partidos.','min');
+        ask('¿Cuántos puntos suma el Azul?',points,'Suma tres por victoria y uno por empate.','puntos');
+        choice('¿Qué equipo va por delante en la clasificación?',points>other?'Azul':'Verde','Compara los puntos de los dos equipos.',['Azul','Verde']);
+        if(l>=3)choice('¿A qué hora termina el primer partido?',time(600+mins),'Añade la duración de un partido al inicio.',[time(600+mins),time(600+mins+5),time(600+mins+10)]);
+      }else if(m===4){
+        const price=l<3?1:2+r(4);
+        doc('Plano · Dormitorio',[['Largo',k+' m'],['Ancho',n+' m'],['Suelo por m²',money(price)],['Altura','3 m']],'El suelo es rectangular. Una alfombra no cambia la cantidad de suelo necesaria.');
+        ask('¿Cuántos metros mide el contorno del suelo?',2*(n+k),'Cuenta dos lados largos y dos cortos.','m');
+        ask('¿Cuántos metros cuadrados de suelo necesitas?',total,'Multiplica el largo por el ancho.','m²');
+        ask('¿Cuánto cuesta cubrir todo el suelo?',total*price,'Multiplica la superficie por el precio de cada metro cuadrado.','€');
+      }else if(m===5){
+        const start=480+15*r(8),dur=15*(1+r(2*l)),wait=5*(1+r(4));
+        doc('Billete · Destino '+city,[['En la estación',time(start-wait)],['Salida',time(start)],['Llegada',time(start+dur)],['Billetes',n],['Precio individual',money(p)]],'Vía '+k+' · Servicio escolar');
+        ask('¿Cuántos minutos esperáis en la estación?',wait,'Cuenta desde que llegas a la estación hasta la salida.','min');
+        ask('¿Cuántos minutos dura el viaje?',dur,'Cuenta desde la salida hasta la llegada.','min');
+        ask('¿Cuánto cuestan los billetes del grupo?',n*p,'Multiplica el número de billetes por el precio.','€');
+      }else{
+        const factor=l===1?2:n,juice=50*(1+r(l));
+        doc('Receta · Batido',[['Raciones por jarra',k],['Plátanos por jarra',p],['Leche por jarra',juice+' ml'],['Raciones necesarias',factor*k]],'Tiempo de preparación · 8 minutos');
+        ask('¿Cuántas jarras completas debes hacer?',factor,'Divide las raciones necesarias entre las de una jarra.','jarras');
+        ask('¿Cuántos plátanos necesitas?',p*factor,'Usa la cantidad de una jarra tantas veces como jarras prepares.','plátanos');
+        ask('¿Cuánta leche necesitas en total?',juice*factor,'Suma los mililitros de todas las jarras.','ml');
+        if(l>=2)ask('Para media jarra, ¿cuánta leche necesitas?',juice/2,'Divide la leche de una sola jarra en dos partes iguales.','ml');
+      }
+    }else if(app==='mercadito'){
+      const base=5*n,inc=k+2,spend=p+1,net=base+inc-spend;
+      if(m===0){
+        doc('Extracto de la semana',[['Saldo inicial',money(base)],['Lunes · ingreso','+ '+money(inc)],['Martes · material','− '+money(spend)],['Jueves · ingreso','+ '+money(n)]],'Cuenta de práctica · Importes ficticios');
+        ask('¿Qué saldo hay al terminar el lunes?',base+inc,'Añade el ingreso al saldo inicial.','€');
+        ask('¿Qué saldo queda el martes?',net,'Descuenta el gasto del martes.','€');
+        ask('¿Cuál es el saldo final?',net+n,'Añade el último ingreso.','€');
+      }else if(m===1){
+        const goal=base+k*n;
+        doc('Mi hucha · Bicicleta',[['Tengo',money(base)],['Mi objetivo',money(goal)],['Ahorro semanal',money(k)]],'Cada semana guardo la misma cantidad.');
+        ask('¿Cuánto falta para llegar a la meta?',goal-base,'Resta lo que tienes al objetivo.','€');
+        ask('¿Cuántas semanas necesitas?',n,'Cuenta los ingresos iguales hasta llegar al objetivo.','semanas');
+      }else if(m===2||m===5){
+        const cost=net+(r(2)?2:-2);
+        doc(m===2?'Plan de gastos':'Necesito o quiero',[['Dinero disponible',money(base+inc)],['Transporte necesario',money(spend)],['Reserva obligatoria',money(n)],['Juego opcional',money(cost-n)]],'Primero paga el transporte y aparta la reserva.');
+        ask('¿Cuánto puedes gastar después de cubrir lo necesario y reservar?',net-n,'Descuenta el transporte y el ahorro.','€');
+        yes('¿Puedes comprar el juego manteniendo la reserva?',cost<=net,'Compara el precio con el dinero que puedes gastar.');
+        if(m===5)choice('Si falta dinero, ¿qué gasto puedes aplazar?','Juego','Distingue lo obligatorio de lo opcional.',['Transporte','Juego','Reserva']);
+      }else if(m===3){
+        const a=n*k,b=a+(r(2)?1:-1);
+        doc('Ofertas · Cuadernos',[['Cantidad necesaria',n],['Tienda A · unidad',money(k)],['Tienda B · lote de '+n,money(b)]],'Los cuadernos son iguales y no hay gastos de envío.');
+        ask('¿Cuánto cuestan todos en la tienda A?',a,'Calcula el coste de todas las unidades.','€');
+        choice('¿Qué tienda sale más barata?',a<b?'Tienda A':'Tienda B','Compara el precio total para la misma cantidad.',['Tienda A','Tienda B']);
+      }else{
+        const price=10*n,rate=l===4?[10,20,30,50][r(4)]:l===3?50:0,discount=rate?price*rate/100:p;
+        doc('Rebajas · Mochila',[['Precio anterior',money(price)],['Descuento',rate?rate+' %':money(p)],['Presupuesto',money(base+inc)]],'El descuento se aplica una sola vez.');
+        if(rate)ask('¿Cuánto ahorras?',discount,'El 10 % es la décima parte y el 50 % es la mitad.','€');
+        ask('¿Qué precio pagas al final?',price-discount,'Resta el descuento al precio anterior.','€');
+        yes('¿Te alcanza el presupuesto?',base+inc>=price-discount,'Compara el precio final con el presupuesto.');
+      }
+    }else if(app==='reloj-medidas'){
+      const year=2026+r(5),month=r(12),day=1+r(26);
+      const ref=new Date(Date.UTC(year,month,day)),delta=(r(2)?-1:1)*(l===1?1:l===2?7:2+r(8*l));
+      const target=new Date(+ref+delta*86400000);
+      const start=540+30*r(5),duration=15*(l===1?2:1+r(l*2)),end=start+duration;
+      out.calendar={year,month,day};
+      if(m===0){
+        doc('El calendario',[['Fecha',dateText(ref)]]);
+        choice('¿Qué día de la semana es?',weekdays[(ref.getUTCDay()+6)%7],'Busca la fecha y mira el encabezado de su columna.',weekdays);
+        if(l>=2)ask('¿Cuántos días suman '+n+' semanas completas?',7*n,'Cada semana tiene siete días.','días');
+        if(l>=3)ask('¿Cuántos meses hay en '+k+' años completos?',12*k,'Cada año tiene doce meses.','meses');
+        ask('¿Cuántos días tiene este mes?',new Date(Date.UTC(year,month+1,0)).getUTCDate(),'Mira la última fecha de este mes.','días');
+      }else if(m===1){
+        doc('La próxima cita',[['Fecha de referencia',dateText(ref)],['Desplazamiento',Math.abs(delta)+' '+(Math.abs(delta)===1?'día':'días')+(delta>0?' después':' antes')]]);
+        choice('¿Qué fecha buscas?',dateText(target),'El día inicial no se cuenta. Puedes cambiar de mes.',[delta,-delta,delta+1,delta-1].map(d=>dateText(new Date(+ref+d*86400000))));
+      }else if(m===2||m===5){
+        const pause=5*p;
+        doc(m===2?'Horario de clase':'Tiempo de estudio',[['Matemáticas',time(start)+' – '+time(end)],['Descanso',pause+' min'],['Lengua',time(end+pause)+' – '+time(end+pause+30)]]);
+        ask('¿Cuántos minutos dura Matemáticas?',duration,'Cuenta de cuarto en cuarto de hora.','min');
+        ask('¿Cuántos minutos ocupan las dos clases sin el descanso?',duration+30,'Calcula cada duración y suma solo las clases.','min');
+        if(m===5)ask('¿Cuánto tiempo pasa desde el inicio hasta el final, con el descanso?',duration+pause+30,'Añade la pausa a las dos clases.','min');
+      }else if(m===3){
+        const slots=['Lectura','Robótica','Natación','Teatro','Música'],free=r(5);
+        doc('Semana de actividades',slots.map((s,i)=>[weekdays[i],i===free?'Libre':s]),'Cada actividad ocupa la tarde completa.');
+        choice('¿Qué tarde puedes reservar para la biblioteca?',weekdays[free],'Busca un día sin actividad.',weekdays.slice(0,5));
+        choice('¿Qué actividad hay el '+weekdays[(free+1)%5]+'?',slots[(free+1)%5],'Busca la fila de ese día.',slots);
+      }else{
+        const second=end+(r(2)?-15:15);
+        doc('Dos planes para hoy',[['Entrenamiento',time(start)+' – '+time(end)],['Taller',time(second)+' – '+time(second+45)]],'Ambos planes son el mismo día.');
+        yes('¿Coinciden en algún momento?',second<end,'Compara el comienzo del taller con el final del entrenamiento.');
+        ask('¿Cuántos minutos se solapan?',Math.max(0,end-second),'Si no coinciden, escribe cero.','min');
+      }
+    }else{
+      const size=l<=2?3:4, grid=Array(size*size).fill(0);
+      for(let j=0;j<l+2;j++)grid[r(grid.length)]=1+r(l);
+      grid[r(grid.length)]=l+1;
+      const used=grid.filter(Boolean).length,total=grid.reduce((a,b)=>a+b,0);
+      const w=2+r(l+1),h=2+r(l);
+      out.grid=grid;out.size=size;out.w=w;out.h=h;
+      const front=Array.from({length:size},(_,i)=>Math.max(...grid.filter((_,j)=>j%size===i)));
+      out.front=front;
+      if(m<3){
+        doc('Plano de alturas',Array.from({length:size},(_,i)=>['Fila '+(i+1),grid.slice(i*size,i*size+size).join(' · ')]),'Cada número indica los cubos de una torre. La fila 1 es la del fondo.');
+        if(!m)ask('¿Cuántos cubos tiene la maqueta?',total,'Suma las alturas de todas las torres.','cubos');
+        if(m===1){
+          ask('¿Cuántos cuadrados ves en la silueta frontal?',front.reduce((a,b)=>a+b,0),'Mira de frente y suma la mayor altura de cada columna.','cuadrados');
+          ask('¿Cuántos cuadrados ves desde arriba?',used,'Cada torre ocupa una casilla.','cuadrados');
+          ask('¿Cuántos cuadrados ves de lado?',Array.from({length:size},(_,i)=>Math.max(...grid.slice(i*size,i*size+size))).reduce((a,b)=>a+b,0),'Suma la torre más alta de cada fila.','cuadrados');
+        }
+        if(m===2)ask('Desde arriba, ¿cuántos cubos quedan ocultos bajo otros?',total-used,'Resta al total las caras superiores visibles.','cubos');
+      }else{
+        doc('Parcela rectangular',[['Largo',w+' m'],['Ancho',h+' m']],'Cada casilla mide un metro de lado.');
+        ask('¿Qué perímetro tiene la parcela?',2*(w+h),'Suma los cuatro lados.','m');
+        ask('¿Cuál es su superficie?',w*h,'Multiplica el largo por el ancho.','m²');
+      }
+    }
+    return out;
+  }
+  const topics={...labTopics,misiones:lifeTopics.misiones,arquitectos:lifeTopics.arquitectos,
     lectura:(window.Lecturas||[]).map(b=>b.title),
-    mercadito:['Compra','Cambio'],palabras:['Familias de palabras','Prefijos','Sinónimos','Diminutivos'],
+    mercadito:['Compra','Cambio',...lifeTopics.mercadito],palabras:['Familias de palabras','Prefijos','Sinónimos','Diminutivos'],
     ortografia:['Tildes','Mayúsculas'],'taller-lengua-u3':['Sinónimos','Diminutivos'],
     calculadora:['Sumando oculto','Factor oculto'],'numero-protagonista':['Decenas','Unidades'],
     'taller-multiplicacion':['Grupos iguales','Tablas'],'penaltis-tablas':['Tablas','Sumas repetidas','Grupos iguales'],
     'taller-problemas':['Añadir','Quitar'],'clases-palabras':['Sustantivos','Adjetivos','Verbos y conjugación'],
     'expresion-oral':['Describir en voz alta','Narrar en voz alta'],
     'calculo-mental':['Suma','Resta'],'operaciones-caja':['Multiplicar','Dividir'],
-    dictados:['Palabras con b y v','Palabras con h'],'reloj-medidas':['Horas a minutos','Metros a centímetros'],
+    dictados:['Palabras con b y v','Palabras con h'],'reloj-medidas':['Horas a minutos','Metros a centímetros',...lifeTopics['reloj-medidas']],
     'fracciones-decimales':['Mitad','Cuarta parte'],'geometria-robot':['Perímetro','Pasos del robot'],
     'taller-escritura':['Conectores de orden','Conectores de causa'],
     'graficos-datos':['Leer pictogramas','Sucesos de azar'],
@@ -174,7 +337,15 @@
       return {q:entry.q,correct:entry.answer,hint:entry.hint,options:shuffle([entry.answer,...shuffle([...entry.wrong]).slice(0,p.choices-1)])};
     }
     let material;
-    if(Object.hasOwn(labTopics,p.app)){
+    if(lifeTopics[p.app]?.includes(t)){
+      const scene=life(p.app,t,l,index,seed);
+      const step=scene.steps[index%scene.steps.length];
+      q=[scene.title,...scene.rows.map(pair=>pair.join(' · ')),scene.note,step.q+(step.unit?' ('+step.unit+')':'')].filter(Boolean).join(' / ');
+      hint=step.h;
+      answer=step.options?step.a:Number(step.a);
+      if(step.options)pool=step.options;
+      visual=scene.rows.map(pair=>pair.join(' · ')).join('  /  ');
+    }else if(Object.hasOwn(labTopics,p.app)){
       material=lab(p.app,t,l,rnd,validCase(index,seed),p.avoid);
       ({q,answer,hint}=material);
       if(material.bad!=null){
@@ -332,5 +503,5 @@
     if(material?.valid===false&&!wrong.includes(String(material.bad)))wrong[0]=String(material.bad);
     return {q,correct,hint,audio,...(material?{material}:{}),visual:visual||q.match(/\d+/g)?.join('   ·   ')||'',options:shuffle([correct,...wrong])};
   }
-  window.Retos={topics,make,labTopics,materials};
+  window.Retos={topics,make,labTopics,materials,life,lifeTopics,months,weekdays,dateText};
 })();

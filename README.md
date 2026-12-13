@@ -21,7 +21,7 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   - Control de visibilidad de aplicaciones y alta de recursos externos.
   - Exportación a CSV (compatible con Excel/LibreOffice) e impresión limpia.
 - `public/registro.js` — Puente `window.Aula` compatible con todas las aplicaciones integradas, con barra superior de estado, cronómetro activo, contador de aciertos, pantalla completa y cola offline.
-- `public/apps/` — Las 22 aplicaciones interactivas integradas, organizadas por bloques de contenido y limpias de scripts externos:
+- `public/apps/` — Las 24 aplicaciones interactivas integradas, organizadas por bloques de contenido y limpias de scripts externos:
   1. `mercadito` — El mercadito
   2. `palabras` — Taller de palabras (prefijos, sufijos, polisémicas, sinónimos, aumentativos, diminutivos, compuestas y gentilicios)
   3. `ortografia` — Taller de ortografía (Ruta DUA, tildes, mayúsculas, puntos, letras dudosas y signos en listas)
@@ -44,6 +44,14 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   20. `logica-balanzas` — Club de lógica y balanzas (balanzas visuales, vitrinas con solución única y patrones/máquinas de reglas)
   21. `matematicas-manipulativas` — Matemáticas manipulativas (Regletas, Ábaco y Bloques multibase)
   22. `detectives-error` — Detectives del error
+  23. `misiones` — Misiones de la vida cotidiana
+  24. `arquitectos` — Arquitectos
+
+## Fase 20.2 · Matemáticas competenciales
+
+Misiones propone siete situaciones encadenadas con documentos simulados. Arquitectos permite apilar cubos, comparar vistas y dibujar sobre cuadrícula. En El mercadito se accede a El banco del aula (`?seccion=banco`) y en Reloj y medidas a Mi agenda (`?seccion=agenda`). La cuenta ficticia dura hasta recargar la página.
+
+Los retos ofrecen cuatro ritmos, lectura, pistas y fichas imprimibles. En sesión registrada se recogen las respuestas por paso. Construcción libre y Mi cuenta permiten experimentar sin calificación. En Tareas y apoyos y en Banco de ejercicios los 24 contenidos se trabajan mediante preguntas independientes, con tablas de alturas en los retos de cubos. El docente puede editar el criterio sugerido al generar ejercicios.
 
 ## Fases 18 y 19 · Trabajo personalizado
 

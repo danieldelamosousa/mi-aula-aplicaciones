@@ -468,3 +468,47 @@ for (const topic of window.Retos.labTopics['detectives-error']) {
   }
 }
 console.log('✓ Detectives · 3200 casos, equilibrio y variedad en las cuatro operaciones');
+
+{
+  const {lifeTopics,life,weekdays}=window.Retos;
+  let count=0;
+  for(const [app,list] of Object.entries(lifeTopics))for(const [m,topic] of list.entries()){
+    assert.ok(topics[app].includes(topic));
+    for(let level=1;level<=4;level++)for(let i=0;i<50;i++){
+      const s=life(app,topic,level,i,827);
+      assert.ok(s.rows.length&&s.steps.length);
+      for(const step of s.steps){
+        assert.ok(step.q&&step.h);
+        if(step.options){
+          assert.ok(step.options.includes(step.a));
+          assert.equal(step.options.length,new Set(step.options).size);
+        }else assert.match(step.a,/^\d+$/);
+      }
+      const answers=s.steps.map(x=>x.a);
+      if(app==='misiones'){
+        assert.ok(answers.length>=3);
+        if(m===0){
+          const [n,bus,ticket,cap]=s.rows.map(r=>parseInt(r[1]));
+          const cost=bus+ticket*n;
+          assert.deepEqual(answers.slice(0,3),[String(n*ticket),String(cost),cost<=cap?'Sí':'No']);
+        }
+      }
+      if(app==='arquitectos'){
+        assert.equal(s.grid.length,s.size**2);
+        assert.ok(s.grid.every(v=>v>=0&&v<=5));
+        if(m===2)assert.equal(+answers[0],s.grid.reduce((a,b)=>a+Math.max(0,b-1),0));
+      }
+      if(app==='reloj-medidas'&&m===0){
+        const {year,month,day}=s.calendar;
+        assert.equal(answers[0],weekdays[(new Date(Date.UTC(year,month,day)).getUTCDay()+6)%7]);
+        assert.equal(+answers.at(-1),new Date(Date.UTC(year,month+1,0)).getUTCDate());
+      }
+      if(app==='mercadito'&&m===0){
+        const [start,income,cost,last]=s.rows.map(r=>parseInt(r[1].replace(/^[+−] /,'')));
+        assert.equal(+answers.at(-1),start+income-cost+last);
+      }
+      count++;
+    }
+  }
+  console.log('✓ Matemáticas competenciales ·',count,'situaciones en cuatro niveles');
+}
