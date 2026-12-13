@@ -448,3 +448,9 @@ html.aula-dua-spacing #vida20 :is(p, h2, dd, dt) {
     border: 2px solid currentColor;
   }
 }
+#vida20 .vPanel{margin:10px 0;border:1px solid var(--line);background:#fff}
+#vida20 .vPanel canvas{display:block;width:100%;touch-action:none;border:1px solid #97aeca;background:linear-gradient(#cddde9 1px,transparent 1px),linear-gradient(90deg,#cddde9 1px,transparent 1px),white;background-size:3.333% 8.57%}
+#vida20 .vPanel textarea{width:100%;font-size:1em;min-height:75px}
+#vida20 .vPanel input[type=checkbox]{min-height:0;width:20px;height:20px;vertical-align:middle;margin-right:6px;accent-color:var(--accent)}
+#vida20 .vPath{display:flex;align-items:center;gap:12px;background:var(--light);border-radius:12px;padding:12px}
+#vida20 .vPath span:last-child{padding:10px;background:white;border-radius:10px;font-weight:bold;color:var(--accent)}

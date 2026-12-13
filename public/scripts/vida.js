@@ -11,7 +11,8 @@
     bank = app === 'mercadito',
     agenda = app === 'reloj-medidas',
     extra = bank || agenda;
-  const topicList = Retos.lifeTopics[app],
+  const topicList = Retos.lifeTopics[app];
+  let
     seed = Math.floor(Math.random() * 1e6);
   let selected = 0,
     scene,
@@ -50,7 +51,126 @@
   }
   const line = (parent) => node('div', parent, '', 'vLine');
   const tool = (parent) => node('div', parent, '', 'vTools');
+  // Herramientas comunes del taller
+  const panel=node('details',root,'','vPanel');
+  nav.after(panel);
+  const caption=node('summary',panel,'Herramientas · Lápiz, parejas y retos');
+  const controls=tool(panel);
+  const toggle=(label)=>{
+    const l=node('label',controls,label),input=node('input',l);
+    input.type='checkbox';l.prepend(input);return input;
+  };
+  const adaptive=toggle('Ajustar nivel'),pair=toggle('En pareja');
+  const progress=node('p',panel,'','vFoot');
+  const scope='vida3:'+app+':'+(location.search.includes('libre=1')?'libre':sessionStorage.getItem('aula-token:'+app)||'local');
+  const read=(key,fallback)=>{try{return JSON.parse(sessionStorage.getItem(scope+key))??fallback}catch{return fallback}};
+  function keep(key,data){try{sessionStorage.setItem(scope+key,JSON.stringify(data));return true}catch{return false}}
+  const performanceByTopic={};
+  let failures=0,usedHelp=false,turn=0;
+  function checkpoint(){
+    if(!scene||selected>=topicList.length)return;
+    if(!restore.hidden && !attempted && !score)return;
+    keep(':progress',{selected,stage,round,score,level:level.value,seed,scene,finished});
+    progress.textContent='Progreso de esta pestaña · '+score+' aciertos';
+  }
+  function nextRound(){
+    const stats=performanceByTopic[scene.topic]||0;
+    if(adaptive.checked&&(stats>=3||stats<=-2)){
+      level.value=String(Math.min(4,Math.max(1,+level.value+Math.sign(stats))));
+      performanceByTopic[scene.topic]=0;
+      caption.textContent='Herramientas · Ritmo actual '+level.selectedOptions[0].textContent;
+    }
+    round++;start();
+  }
+  function helpSequence(button,hints){
+    let i=0;
+    button.id='vHint';
+    button.onclick=()=>{
+      if(finished)return;
+      usedHelp=true;Aula.hint(scene.topic);
+      message('Pista '+(i+1)+' de 3 · '+hints[i]);
+      i=Math.min(2,i+1);button.textContent=i===2?'Pista final':'Pista '+(i+1);
+    };
+  }
+  function errorReview(parent){
+    const labels=['No estoy seguro','Cálculo','Enunciado','Operación','Unidades','Lectura de datos','Posición o forma'];
+    const label=node('label',parent,'¿Qué has revisado? ','vFoot');
+    const select=node('select',label);
+    select.className='vReview';labels.forEach(name=>select.add(new Option(name,name)));
+    label.hidden=true;
+    return {show:()=>label.hidden=false,value:()=>label.hidden||!select.selectedIndex?'':' · Revisión indicada por el alumno · '+select.value};
+  }
+  function solutionPath(s){
+    const path=node('div',work,'','vPath');
+    for(const text of [s.h,(s.a+' '+s.unit).trim()])node('span',path,text);
+  }
+  function printLevels(){
+    if(selected>=topicList.length)return;
+    const w=window.open('','_blank');if(!w)return;
+    const page=w.document.body;
+    node('style',page,'body{font:16px/1.5 system-ui}section{break-after:page}p{margin:18px 0}td{padding:5px;border:1px solid}table{border-collapse:collapse}');
+    const keys=[];
+    for(let i=1;i<=4;i++){
+      const s=Retos.life(app,topicList[selected],i,round,seed);
+      const sheet=node('section',page);
+      node('h2',sheet,s.title+' · '+String.fromCharCode(64+i));
+      node('p',sheet,'Nombre __________________________   Fecha ______________');
+      const table=node('table',sheet);
+      s.rows.forEach(row=>{const tr=node('tr',table);row.forEach(v=>node('td',tr,v))});
+      node('p',sheet,s.note);
+      s.steps.forEach((v,j)=>node('p',sheet,(j+1)+'. '+v.q+' '+(v.options?v.options.join(' / '):' __________ '+v.unit)));
+      keys.push(s.steps.map(v=>v.a+' '+v.unit).join(' · '));
+    }
+    node('h2',page,'Soluciones del docente');
+    keys.forEach((k,i)=>node('p',page,String.fromCharCode(65+i)+' · '+k));
+    w.print();
+  }
+  const sheets=btn(controls,'Fichas A–D y soluciones',printLevels);
+  function challenge(weekly){
+    const today=new Date(new Date().toLocaleString('en-US',{timeZone:'Europe/Madrid'}));
+    let day=Math.floor(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000);
+    if(weekly)day=Math.floor((day+3)/7);
+    seed=day+(weekly?700000:0);round=0;selected=seed%topicList.length;
+    picker.value=String(selected);saved.clear();start();
+    caption.textContent='Herramientas · Reto '+(weekly?'semanal':'diario')+' · '+scene.topic;
+  }
+  btn(controls,'Reto diario',()=>challenge(false));btn(controls,'Reto semanal',()=>challenge(true));
+  const restore=btn(controls,'Retomar último reto',()=>{
+    const s=read(':progress',null);if(!s||s.selected>=topicList.length)return;
+    saved.clear();({selected,stage,round,score,seed,scene}=s);
+    picker.value=String(selected);level.value=s.level;
+    if(s.finished&&stage+1>=scene.steps.length){round++;start();return}
+    if(s.finished)stage++;
+    doc.replaceChildren();work.replaceChildren();syncNav();
+    if(arch)architect(false);else{ticket();question()}
+    panel.open=false;
+  });
+  restore.hidden=!read(':progress',null);
+  const paper=node('details',panel);
+  node('summary',paper,'Cuaderno de operaciones');
+  const canvas=node('canvas',paper);canvas.width=1080;canvas.height=420;
+  canvas.setAttribute('aria-label','Pizarra para escribir operaciones a mano');
+  const ctx=canvas.getContext('2d'),strokes=[];
+  let drawing=false;
+  function paint(){
+    ctx.clearRect(0,0,1080,420);ctx.lineWidth=4;ctx.lineCap='round';ctx.strokeStyle='#143d66';
+    for(const stroke of strokes){ctx.beginPath();for(const [x,y] of stroke)ctx.lineTo(x,y);ctx.stroke()}
+  }
+  function point(e){
+    const r=canvas.getBoundingClientRect();
+    strokes.at(-1).push([(e.clientX-r.left)*1080/r.width,(e.clientY-r.top)*420/r.height]);paint();
+  }
+  canvas.onpointerdown=e=>{if(drawing)return;canvas.setPointerCapture(e.pointerId);drawing=true;strokes.push([]);point(e)};
+  canvas.onpointermove=e=>{if(drawing&&canvas.hasPointerCapture(e.pointerId))point(e)};
+  canvas.onlostpointercapture=()=>drawing=false;
+  btn(paper,'Deshacer trazo',()=>{strokes.pop();paint()});
+  btn(paper,'Limpiar',()=>{strokes.length=0;paint()});
+  const notes=node('textarea',paper);notes.placeholder='También puedes escribir aquí tus operaciones';notes.setAttribute('aria-label','Operaciones');
+  pair.onchange=()=>{const role=by('vRole');if(role)role.hidden=!pair.checked};
+
   function meta() {
+    const role=node('p',work,turn%2?'B resuelve · A comprueba':'A resuelve · B comprueba','vBrief');
+    role.id='vRole';role.hidden=!pair.checked;
     const row = line(work);
     node('span', row, 'Ronda ' + (round + 1), 'vBadge');
     node(
@@ -65,17 +185,26 @@
     Aula.activate(scene.topic);
   }
   function begin(q) {
-    finished = false;
+    finished = false; failures=0;usedHelp=false;checkpoint();
     activate();
     Aula.begin(scene.topic, q, 'Nivel ' + level.value);
   }
   function report(ok, value) {
     if (finished) return;
     attempted = true;
-    Aula.attempt(scene.topic, ok, String(value));
+    if(!ok)failures++;
+    const review=work.querySelector('.vReview');
+    const note=review?.selectedIndex>0?' · Revisión indicada por el alumno · '+review.value:'';
+    Aula.attempt(scene.topic, ok, String(value)+note);
+    if(!ok && review)review.parentElement.hidden=false;
+    if(ok||failures===1){
+      const prev=performanceByTopic[scene.topic]||0;
+      if(!ok)performanceByTopic[scene.topic]=Math.min(0,prev)-1;
+      else if(!failures)performanceByTopic[scene.topic]=usedHelp?0:Math.max(0,prev)+1;
+    }
     if (ok) {
-      score++;
-      finished = true;
+      score++;turn++;
+      finished = true;checkpoint();
       work.querySelector('.vLine .vBadge:last-child').textContent =
         score + (score === 1 ? ' acierto' : ' aciertos');
     }
@@ -85,8 +214,7 @@
       stage++;
       question();
     } else {
-      round++;
-      start();
+      nextRound();
     }
   }
   function icon(n) {
@@ -161,13 +289,13 @@
     const h = node('h2', work, s.q);
     h.setAttribute('data-aula-read', '3');
     const controls = node('div', work);
-    const actions = tool(work);
+    errorReview(work);const actions = tool(work);
     status();
     function complete(ok) {
       controls
         .querySelectorAll('input,button')
         .forEach((el) => (el.disabled = true));
-      actions.replaceChildren();
+      actions.replaceChildren();solutionPath(s);checkpoint();
       message(
         ok
           ? '¡Correcto! ' + s.a + ' ' + s.unit
@@ -201,11 +329,11 @@
         solution.hidden = false;
       }
     }
-    const hint = btn(actions, 'Pista', () => {
-      Aula.hint(scene.topic);
-      message(s.h);
-    });
-    hint.id = 'vHint';
+    helpSequence(btn(actions,'Pista'),[
+      s.unit?'Busca los datos para responder en '+s.unit+'.':'Lee la pregunta y localiza los datos en el documento.',
+      s.h, (stage?'Recuerda el paso anterior · '+scene.steps[stage-1].a+' '+scene.steps[stage-1].unit+'. ':'')+
+        (s.options?'Descarta una opción que contradiga los datos.':Number(s.a)===0?'Comprueba si queda algo.':'El resultado está entre '+Math.max(0,Number(s.a)-2)+' y '+(Number(s.a)+3)+'.')
+    ]);
     const solution = btn(actions, 'Ver solución', () => {
       Aula.reveal(scene.topic);
       finished = true;
@@ -599,8 +727,7 @@
         actions,
         'Otro reto →',
         () => {
-          round++;
-          start();
+          nextRound();
         },
         'primary',
       );
@@ -636,14 +763,10 @@
       },
       'primary',
     );
-    btn(actions, 'Pista', () => {
-      Aula.hint(scene.topic);
-      message(
-        flat
-          ? 'Prueba un rectángulo de ' + w + ' columnas y ' + h + ' filas.'
-          : 'Compara las alturas por fila. Puedes consultar la tabla del modelo.',
-      );
-    }).id = 'vHint';
+    errorReview(work);
+    helpSequence(btn(actions,'Pista'),flat?
+      ['Cada casilla ocupa un metro cuadrado.','Cuenta solo los lados exteriores.','Prueba un rectángulo de '+w+' columnas y '+h+' filas.']:
+      ['Empieza por la fila del fondo.','Compara la vista superior y la frontal.','Alturas por filas · '+scene.rows.map(r=>r[1]).join(' / ')]);
     const solution = btn(actions, 'Ver solución', () => {
       Aula.reveal(scene.topic);
       finished = true;
@@ -759,7 +882,7 @@
     if (i === selected) return;
     saved.set(selected, {
       documentNodes: [...doc.childNodes], workNodes: [...work.childNodes],
-      scene, round, stage, finished, pace: level.value,
+      scene, round, stage, finished, failures,usedHelp, pace: level.value,
     });
     selected = i;
     picker.value = String(i);
@@ -770,7 +893,7 @@
       return;
     }
     saved.delete(i);
-    ({scene, round, stage, finished} = previous);
+    ({scene, round, stage, finished, failures,usedHelp} = previous);
     doc.replaceChildren(...previous.documentNodes);
     work.replaceChildren(...previous.workNodes);
     const tally = work.querySelector('.vLine .vBadge:last-child');
@@ -779,7 +902,7 @@
     Aula.activate(scene?.topic || (arch ? 'Construcción libre' : 'Mi cuenta'));
   }
   function syncNav() {
-    by('vPrint').hidden = selected === topicList.length;
+    sheets.hidden=by('vPrint').hidden = selected === topicList.length;
     Array.from(nav.children).forEach((b, i) =>
       b.setAttribute('aria-pressed', String(i === selected)),
     );

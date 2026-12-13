@@ -59,7 +59,7 @@ window.mountStudy = (root, people, apps, request) => {
  <label>Nivel<select id="labLevel"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
  <label>Cantidad<input id="labCount" type="number" value="6" min="1" max="12" required></label>
  <label>Criterio editable<input id="labCriterion" maxlength="100"></label></div>
- <button class="btn" id="createLab">Añadir y seleccionar</button><p role="status" id="labStatus"></p></details>
+ <button class="btn" id="customLab">Personalizar un reto antes de guardar</button> <button class="btn" id="createLab">Añadir y seleccionar</button><p role="status" id="labStatus"></p></details>
  <label>Buscar por área, nivel, contenido, unidad, criterio o pregunta<input id="searchBank" type="search" placeholder="Por ejemplo, U3"></label>
  <button class="btn" id="selectAll">Seleccionar visibles</button><button class="btn" id="selectNone">Desmarcar todo</button>
  <div class="questions" id="questions"></div>
@@ -374,6 +374,16 @@ window.mountStudy = (root, people, apps, request) => {
     $('labCriterion').value=({misiones:'1.1',arquitectos:'5.1',mercadito:'2.2','reloj-medidas':'5.1'})[app] || (app==='detectives-error'||Retos.materials.abaco.includes(topic)?'2.2':'5.1');
   };
   $('labTopic').onchange();
+  $('customLab').onclick=()=>{
+    const {app,topic}=labTopics[+$('labTopic').value];
+    const level=+$('labLevel').value;
+    const item=Retos.make({app,topic,choices:4,level},Math.floor(Math.random()*100),Math.floor(Math.random()*1e6));
+    const test=!item.material&&!/^\d+$/.test(item.correct);
+    edit({q:item.material?.q??item.q,correct:item.correct,hint:item.hint,level,topic,
+      area:'Matemáticas',criterion:$('labCriterion').value,unit:item.material?'Matemáticas manipulativas':'Matemáticas competenciales',
+      type:test?'Test':'Respuesta corta',wrong:test?item.options.filter(v=>v!==item.correct):[]});
+    $('editor').open=true;f.q.focus();
+  };
   $('createLab').onclick=async()=>{
     if(!$('labCount').reportValidity())return;
     const {app,topic}=labTopics[+$('labTopic').value];
