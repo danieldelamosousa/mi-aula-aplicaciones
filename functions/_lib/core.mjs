@@ -214,7 +214,7 @@ export const BUILT_IN_APPS = [
   },
   { id: 'matematicas-manipulativas', title: 'Matemáticas manipulativas', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Elige regletas, ábaco o bloques multibase para construir números y calcular.', coverType: 'matematicas-manipulativas', position: 21 },
   { id: 'detectives-error', title: 'Detectives del error', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Decide si el cálculo está bien. Si hay un error, corrígelo y explica por qué.', coverType: 'detectives-error', position: 22 },
-  { id: 'misiones', title: 'Misiones de la vida cotidiana', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas competenciales', description: 'Resuelve siete misiones con billetes, menús, recetas y presupuestos.', coverType: 'misiones', position: 23 },
+  { id: 'misiones', title: 'Misiones de la vida cotidiana', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas competenciales', description: 'Resuelve quince misiones con billetes, menús, recetas y presupuestos.', coverType: 'misiones', position: 23 },
   { id: 'arquitectos', title: 'Arquitectos', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas competenciales', description: 'Construye con cubos, descubre vistas y dibuja planos a escala.', coverType: 'arquitectos', position: 24 }
 ];
 

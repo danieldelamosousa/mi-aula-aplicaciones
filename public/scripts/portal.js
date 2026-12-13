@@ -438,7 +438,7 @@
     'taller-escritura': 'Conecta ideas y ordena tus textos.',
     'pizarra-aula': 'Temporizador, semáforo, equipos y retos en gran grupo.',
     'matematicas-manipulativas': 'Elige regletas, ábaco o bloques multibase para construir números y calcular.',
-    'misiones': 'Resuelve siete misiones con billetes, menús, recetas y presupuestos.',
+    'misiones': 'Resuelve quince misiones con billetes, menús, recetas y presupuestos.',
     'arquitectos': 'Construye con cubos, descubre vistas y dibuja planos a escala.',
     'detectives-error': 'Decide si el cálculo está bien. Si hay un error, corrígelo y explica por qué.',
     'logica-balanzas': 'Equilibra balanzas, ordena pistas y descubre reglas.'

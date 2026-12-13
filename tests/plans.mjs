@@ -550,3 +550,15 @@ console.log('✓ Detectives · 3200 casos, equilibrio y variedad en las cuatro o
   assert.equal(offers.size,3);
   console.log('✓ Agenda, ofertas y misiones · horarios distintos, límites, empates, reparto y cambio');
 }
+{
+  const {lifeTopics,life}=window.Retos;
+  assert.equal(lifeTopics.misiones.length,15);
+  for(const name of lifeTopics.misiones.slice(7)) for(let level=1;level<=4;level++)for(let i=0;i<30;i++){
+    const [a,b]=[false,true].map(route=>life('misiones',name,level,i,731,route));
+    assert.notDeepEqual(a.rows,b.rows);
+    for(const s of [a,b]) for(const step of s.steps){
+      assert.ok(step.options?step.options.includes(step.a):/^\d+$/.test(step.a));
+    }
+  }
+  console.log('✓ Quince misiones · 1920 recorridos de las ocho misiones con decisiones');
+}

@@ -49,7 +49,7 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
 
 ## Fase 20.2 · Matemáticas competenciales
 
-Misiones propone siete situaciones encadenadas con documentos simulados. Arquitectos permite apilar cubos, comparar vistas y dibujar sobre cuadrícula. En El mercadito se accede a El banco del aula (`?seccion=banco`) y en Reloj y medidas a Mi agenda (`?seccion=agenda`). La cuenta ficticia dura hasta recargar la página.
+Misiones propone quince situaciones encadenadas con documentos simulados. Arquitectos permite apilar cubos, comparar vistas y dibujar sobre cuadrícula. En El mercadito se accede a El banco del aula (`?seccion=banco`) y en Reloj y medidas a Mi agenda (`?seccion=agenda`). La cuenta ficticia dura hasta recargar la página.
 
 Los retos ofrecen cuatro ritmos, lectura, pistas y fichas imprimibles. En sesión registrada se recogen las respuestas por paso. Construcción libre y Mi cuenta permiten experimentar sin calificación. En Tareas y apoyos y en Banco de ejercicios los 24 contenidos se trabajan mediante preguntas independientes, con tablas de alturas en los retos de cubos. El docente puede editar el criterio sugerido al generar ejercicios.
 

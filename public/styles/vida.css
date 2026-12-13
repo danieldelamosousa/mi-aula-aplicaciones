@@ -464,3 +464,11 @@ html.aula-dua-spacing #vida20 :is(p, h2, dd, dt) {
 #vida20 [data-tile="1"]{background:#ffd096}
 #vida20 [data-tile="2"]{background:#9ee3bc}
 #vida20 [data-tile="3"]{background:#334a5a;color:white}
+#vida20 .vReceipt,#vida20 .vPass{border:1px dashed #7b8b92;border-radius:8px;padding:12px;background:#fffdf6;font-variant-numeric:tabular-nums}
+#vida20 .vPass{border-left:7px solid #197166;background:linear-gradient(115deg,#eff9f6,white)}
+#vida20 .vPass:after{content:'';grid-column:1/-1;width:90px;height:20px;margin-top:8px;background:repeating-linear-gradient(90deg,#18333f 0 2px,transparent 2px 4px,#18333f 4px 5px,transparent 5px 8px)}
+#vida20 .vRoute{display:flex;justify-content:space-between;align-items:center;background:linear-gradient(#2c8676,#2c8676) center/100% 4px no-repeat}
+#vida20 .vRoute strong{border:2px solid #2c8676;border-radius:22px;padding:6px;background:#f1fff8;font-size:.86em}
+#vida20 .vPlot{display:grid;max-width:320px;gap:2px}
+#vida20 .vPlot span{text-align:center;background:#e4f2dc;color:#31754e;font-size:1.2em;border-radius:5px}
+#vida20 .vRoutes button[disabled]{opacity:.85}

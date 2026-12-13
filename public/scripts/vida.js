@@ -87,7 +87,7 @@
     button.id='vHint';
     button.onclick=()=>{
       if(finished)return;
-      usedHelp=true;Aula.hint(scene.topic);
+      confirmRoute();usedHelp=true;Aula.hint(scene.topic);
       message('Pista '+(i+1)+' de 3 · '+hints[i]);
       i=Math.min(2,i+1);button.textContent=i===2?'Pista final':'Pista '+(i+1);
     };
@@ -187,11 +187,19 @@
   function begin(q) {
     finished = false; failures=0;usedHelp=false;checkpoint();
     activate();
-    Aula.begin(scene.topic, q, 'Nivel ' + level.value);
+    if(scene.routes&&!scene.locked)scene.pending=q;
+    else Aula.begin(scene.topic, q, 'Nivel ' + level.value);
+  }
+  function confirmRoute(){
+    if(!scene?.pending)return;
+    Aula.begin(scene.topic,scene.pending,'Nivel '+level.value);
+    delete scene.pending;scene.locked=true;
+    doc.querySelectorAll('.vRoutes button').forEach(b=>b.disabled=true);
   }
   function report(ok, value) {
     if (finished) return;
     attempted = true;
+    confirmRoute();
     if(!ok)failures++;
     const review=work.querySelector('.vReview');
     const note=review?.selectedIndex>0?' · Revisión indicada por el alumno · '+review.value:'';
@@ -251,9 +259,38 @@
     mark(node('h2', title, scene.title));
     cover.insertAdjacentHTML(
       'beforeend',
-      icon(bank ? 7 : agenda ? 8 : selected),
+      icon(bank ? 7 : agenda ? 8 : [0,1,2,3,4,5,6,3,4,2,6,1,0,4,5][selected]),
     );
+    if(scene.routes){
+      const choices=tool(doc);
+      node('strong',choices,'Elige tu plan');
+      scene.routes.forEach((name,i)=>{
+        const b=btn(choices,name,()=>{
+          if(scene.locked||i===scene.branch)return;
+          const actual=scene.origin;
+          scene=Retos.life(app,topicList[selected],+level.value,round,actual,!!i);
+          scene.origin=actual;scene.branch=i;
+          ticket();question();
+        });
+        b.setAttribute('aria-pressed',String(i===scene.branch));
+        b.disabled=!!scene.locked;
+      });
+      choices.classList.add('vRoutes');
+    }
+    if(scene.map){
+      const route=node('div',doc,'','vRoute');
+      scene.map.forEach(name=>node('strong',route,name));
+    }
     const slip = mark(node('dl', doc, '', 'vSlip'));
+    if(!bank&&!agenda){
+      slip.classList.add([0,5,7,12,14].includes(selected)?'vPass':'vReceipt');
+      if(selected===13){
+        const plot=node('div',doc,'','vPlot');
+        const w=parseInt(scene.rows[1][1]),h=parseInt(scene.rows[2][1]);
+        plot.style.gridTemplateColumns='repeat('+w+',1fr)';
+        for(let i=0;i<w*h;i++)node('span',plot,'✤');
+      }
+    }
     for (const [a, b] of scene.rows) {
       node('dt', slip, a);
       node('dd', slip, b);
@@ -1044,6 +1081,7 @@
       const last = round && scene ? signature(scene) : null;
       for (let retry = 0; retry < 20; retry++) {
         scene = Retos.life(app, topicList[selected], +level.value, round, seed + retry * 104729);
+        scene.origin=seed+retry*104729;scene.branch=0;
         if (signature(scene) !== last) break;
       }
     }
