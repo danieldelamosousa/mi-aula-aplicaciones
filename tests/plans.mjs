@@ -401,3 +401,70 @@ const {readingProfile}=await import('../functions/_lib/core.mjs');
 const weekly=readingProfile([1,8,15,22,29].map((d,i)=>({session:d,id:'same',kind:'attempt',mode:'Lectura · Título · Deduce',at:new Date(Date.UTC(2026,5,d)).toISOString(),correct:i>1})));
 assert.deepEqual(weekly[0].weeks.map(w=>w.first),[0,1,1,1]);
 console.log('✓ Retos vinculados, 42 días sin repetir, horario de Madrid y evolución semanal');
+{
+  const sum=arr=>arr.reduce((s,n,i)=>s+n*10**i,0);
+  let count=0;
+  assert.equal(window.Retos.labTopics['matematicas-manipulativas'].length,9);
+  for(const [app,list] of Object.entries(window.Retos.materials)){
+    const catalog=app==='detectives-error'?app:'matematicas-manipulativas';
+    assert.ok(BUILT_IN_APPS.some(a=>a.id===catalog));
+    for(const [m,topic] of list.entries())for(let level=1;level<=4;level++)for(let i=0;i<200;i++){
+      const {material:t,correct}=make({app:catalog,topic,choices:4,level},i,713);
+      assert.equal(Number(correct),t.answer);
+      if(app==='abaco'){
+        assert.ok(t.answer>=0&&t.answer<10**t.cols);
+        assert.ok(t.from>=0&&t.from<10**t.cols);
+        if(m){
+          assert.ok(Math.floor(t.answer/(t.step*10))!==Math.floor(t.from/(t.step*10)));
+          assert.ok(m===1?t.answer>t.from:t.answer<t.from);
+        }
+      } else if(app==='regletas'){
+        assert.ok(t.parts.every(x=>x>=1&&x<=10));
+        if(m===1)assert.ok(t.answer>=1&&t.answer<=10);
+        else assert.equal(t.parts.reduce((n,x)=>n+x,0),t.answer);
+      } else if(app==='bloques-base'){
+        if(m){
+          assert.equal(sum(t.start),t.answer);
+          const copy=t.start.slice(),direction=m===1?1:-1;
+          copy[t.place]-=direction*10;copy[t.place+1]+=direction;
+          assert.equal(sum(copy),t.answer);
+          assert.ok(copy.every(x=>x>=0&&x<=19));
+        }
+      } else {
+        const {left:a,right:b,answer,bad}=t;
+        assert.equal(answer,[a+b,a-b,a*b,a/b][m]);
+        assert.equal(new Set(t.reasons).size,3);
+        assert.ok(Number.isInteger(answer)&&bad>=0);
+        assert.equal(t.valid,bad===answer);
+        assert.ok(t.alternatives.every(x=>x!==answer&&x>=0));
+        if(!t.valid)assert.ok(t.alternatives.includes(bad)&&t.reasons.includes(t.reason));
+      }
+      count++;
+    }
+  }
+  console.log('✓ Matemáticas manipulativas · '+count+' comprobaciones de intercambios, equivalencias y cálculos');
+}
+
+for (const topic of window.Retos.labTopics['detectives-error']) {
+  for (let level=1;level<=4;level++) {
+    const kinds=new Set();
+    let avoid;
+    for(let block=0;block<20;block++){
+      let valid=0;
+      for(let j=0;j<10;j++){
+        const item=make({app:'detectives-error',topic,level,choices:4,avoid},10*block+j,50974);
+        const t=item.material;
+        assert.ok(item.options.includes(String(t.bad)));
+        if(t.valid)valid++;
+        else {
+          assert.notEqual(t.kind,avoid);
+          kinds.add(t.kind);
+        }
+        avoid=t.kind;
+      }
+      assert.equal(valid,4);
+    }
+    assert.ok(kinds.size>=4,topic+' necesita más variedad');
+  }
+}
+console.log('✓ Detectives · 3200 casos, equilibrio y variedad en las cuatro operaciones');

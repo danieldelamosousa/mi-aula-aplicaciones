@@ -33,7 +33,9 @@ const APP_IDS = [
   'lectura',
   'graficos-datos',
   'pizarra-aula',
-  'logica-balanzas'
+  'logica-balanzas',
+  'matematicas-manipulativas',
+  'detectives-error'
 ];
 
 const INLINE_BRIDGE = `<script>(function(){'use strict';
@@ -105,6 +107,10 @@ setInterval(()=>{tick();emit('heartbeat',null);},2000);
 function bundleApp(appId) {
   const dir = path.join(APPS_DIR, appId);
   let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  if(html.includes('id="lab20"')){
+    html=html.replace('<link rel="stylesheet" href="/styles/lab20.css">',()=>'<style>'+fs.readFileSync(path.join(PUBLIC,'styles/lab20.css'),'utf8')+'</style>');
+    for (const file of ['retos','lab20']) html=html.replace('<script src="/scripts/'+file+'.js"></script>',()=>'<script>'+fs.readFileSync(path.join(PUBLIC,'scripts',file+'.js'),'utf8')+'</script>');
+  }
 
   if(appId==='lectura'){
     html=html.replace('<link rel="stylesheet" href="reader.css">',()=>'<style>'+fs.readFileSync(path.join(dir,'reader.css'),'utf8')+'</style>');
@@ -779,6 +785,8 @@ const finalHtml = `<!doctype html>
       { id: 'lectura', title: 'El club de lectura', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Comprensión lectora', description: 'Lee por párrafos, busca pistas, resume y defiende tus ideas en ocho lecturas.', coverType: 'reading', position: 20 },
       { id: 'graficos-datos', title: 'Gráficos, tablas y probabilidad', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Estadística', description: 'Interpreta gráficos de barras, pictogramas con clave, tablas de doble entrada, gráficos de líneas y moda, y sucesos de probabilidad.', cover: 'charts', visible: true, builtIn: true },
       { id: 'pizarra-aula', title: 'Pizarra de aula y estaciones', area: 'Aula y PDI', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'PDI y estaciones', description: 'Temporizador visual silencioso, semáforo de voz, rotaciones de estaciones multinivel, generador justo de parejas y tríos con roles y pizarra por turnos sin tablets.', cover: 'pdi-board', coverType: 'pdi-board', visible: true, builtIn: true },
+      { id: 'matematicas-manipulativas', title: 'Matemáticas manipulativas', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Elige regletas, ábaco o bloques multibase para construir números y calcular.', coverType: 'matematicas-manipulativas', position: 21, visible: true, builtIn: true },
+  { id: 'detectives-error', title: 'Detectives del error', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Decide si el cálculo está bien. Si hay un error, corrígelo y explica por qué.', coverType: 'detectives-error', position: 22, visible: true, builtIn: true },
       { id: 'logica-balanzas', title: 'Club de lógica y balanzas', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Lógica y patrones', description: 'Descubre valores en balanzas visuales equilibradas, ordena vitrinas con pistas de solución única y averigua la regla secreta de patrones y máquinas matemáticas.', cover: 'logic-scales', coverType: 'logic-scales', visible: true, builtIn: true }
     ];
 

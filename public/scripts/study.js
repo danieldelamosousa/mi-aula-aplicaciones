@@ -53,6 +53,13 @@ window.mountStudy = (root, people, apps, request) => {
  <label>Libro de Excel<input type="file" id="xlsx" accept=".xlsx"></label>
  <label>Pegar celdas de Excel<textarea id="cells" rows="4"></textarea></label>
  <button class="btn" id="importBank">Comprobar e importar</button><p role="status" id="importMsg"></p></details>
+ <details class="soft"><summary>Crear ejercicios de Matemáticas manipulativas</summary>
+ <p>Genera preguntas de respuesta corta para asignar o imprimir. Las piezas interactivas están en las aplicaciones del portal.</p>
+ <div class="gridP"><label>Contenido<select id="labTopic"></select></label>
+ <label>Nivel<select id="labLevel"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
+ <label>Cantidad<input id="labCount" type="number" value="6" min="1" max="12" required></label>
+ <label>Criterio editable<input id="labCriterion" maxlength="100"></label></div>
+ <button class="btn" id="createLab">Añadir y seleccionar</button><p role="status" id="labStatus"></p></details>
  <label>Buscar por área, nivel, contenido, unidad, criterio o pregunta<input id="searchBank" type="search" placeholder="Por ejemplo, U3"></label>
  <button class="btn" id="selectAll">Seleccionar visibles</button><button class="btn" id="selectNone">Desmarcar todo</button>
  <div class="questions" id="questions"></div>
@@ -359,6 +366,33 @@ window.mountStudy = (root, people, apps, request) => {
   $('bank').ontoggle = () => {
     if ($('bank').open && !loaded)
       change().catch((e) => ($('bankState').textContent = e.message));
+  };
+  const labTopics=Object.entries(Retos.labTopics).flatMap(([app,topics])=>topics.map(topic=>({app,topic})));
+  labTopics.forEach(({topic},i)=>$('labTopic').add(new Option(topic,i)));
+  $('labTopic').onchange=()=>{
+    const {app,topic}=labTopics[+$('labTopic').value];
+    $('labCriterion').value=app==='detectives-error'||Retos.materials.abaco.includes(topic)?'2.2':'5.1';
+  };
+  $('labTopic').onchange();
+  $('createLab').onclick=async()=>{
+    if(!$('labCount').reportValidity())return;
+    const {app,topic}=labTopics[+$('labTopic').value];
+    const level=+$('labLevel').value,amount=+$('labCount').value;
+    const seed=Math.floor(Math.random()*1e6),rows=new Map();
+    for(let i=0;i<200&&rows.size<amount;i++){
+      const item=Retos.make({app,topic,choices:4,level},i,seed);
+      const {correct,hint}=item;
+      const q=item.material.q;
+      rows.set(q,{q,correct,hint,area:'Matemáticas',level,type:'Respuesta corta',topic,unit:'Matemáticas manipulativas',criterion:$('labCriterion').value});
+    }
+    $('createLab').disabled=true;
+    try{
+      await change([...rows.values()]);
+      for(const row of entries.slice(-rows.size))chosen.add(row.id);
+      $('searchBank').value='';list();
+      $('labStatus').textContent=rows.size+' ejercicios distintos añadidos y seleccionados.';
+    }catch(error){$('labStatus').textContent=error.message}
+    finally{$('createLab').disabled=false}
   };
   $('selectAll').onclick = () => {
     visible().forEach((x) => chosen.add(x.id));

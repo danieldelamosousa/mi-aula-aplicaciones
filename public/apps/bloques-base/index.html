@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><title>Matemáticas manipulativas</title>
+<a href="/apps/matematicas-manipulativas/?libre=1&amp;material=bloques-base">Matemáticas manipulativas</a>
+<script>
+const url=new URL(location.href);
+url.pathname='/apps/matematicas-manipulativas/';
+url.searchParams.set('material','bloques-base');
+if(!url.searchParams.has('aula'))url.searchParams.set('libre','1');
+location.replace(url);
+</script></html>

@@ -21,7 +21,7 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   - Control de visibilidad de aplicaciones y alta de recursos externos.
   - Exportación a CSV (compatible con Excel/LibreOffice) e impresión limpia.
 - `public/registro.js` — Puente `window.Aula` compatible con todas las aplicaciones integradas, con barra superior de estado, cronómetro activo, contador de aciertos, pantalla completa y cola offline.
-- `public/apps/` — Las 20 aplicaciones interactivas integradas, organizadas por bloques de contenido y limpias de scripts externos:
+- `public/apps/` — Las 22 aplicaciones interactivas integradas, organizadas por bloques de contenido y limpias de scripts externos:
   1. `mercadito` — El mercadito
   2. `palabras` — Taller de palabras (prefijos, sufijos, polisémicas, sinónimos, aumentativos, diminutivos, compuestas y gentilicios)
   3. `ortografia` — Taller de ortografía (Ruta DUA, tildes, mayúsculas, puntos, letras dudosas y signos en listas)
@@ -42,6 +42,8 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   18. `lectura` — El club de lectura (8 lecturas, talleres de detectives, perfil lector y fichas)
   19. `pizarra-aula` — Pizarra de aula y estaciones (temporizador visual, semáforo de voz, equipos cooperativos y pizarra por turnos PDI)
   20. `logica-balanzas` — Club de lógica y balanzas (balanzas visuales, vitrinas con solución única y patrones/máquinas de reglas)
+  21. `matematicas-manipulativas` — Matemáticas manipulativas (Regletas, Ábaco y Bloques multibase)
+  22. `detectives-error` — Detectives del error
 
 ## Fases 18 y 19 · Trabajo personalizado
 
@@ -54,3 +56,14 @@ En **Panel docente → Tareas y apoyos**, elige una de estas opciones.
 - **Modo dirigido** oculta el catálogo al volver a la portada en la misma pestaña mientras haya tareas dirigidas abiertas. Es una ayuda de navegación. En dispositivos compartidos, limpia la lista al cambiar de alumno.
 
 Se reutiliza la tabla de planificación existente. El lector local de XLSX se generó con read-excel-file 9.3.26 (exportación readSheet de universal-single-thread) y esbuild 0.28.2 con --bundle --format=esm --minify. Licencias en public/scripts/excel-LICENSE.txt.
+
+## Fase 20.1 · Matemáticas manipulativas
+
+Dentro de Matemáticas manipulativas puedes cambiar de material sin perder el reto durante la sesión. Detectives del error tiene su propia tarjeta. Ambas aplicaciones incluyen cuatro ritmos, pistas, reinicio y solución después de un intento. En el portal se puede elegir práctica libre o trabajo registrado. El perfil individual ajusta el ritmo inicial. Las actividades comparten los contenidos con el repaso diario.
+
+- En Regletas se puede tocar o arrastrar cada pieza hasta la fila. Tocar una pieza colocada la retira.
+- El ábaco permite tocar cuentas o modificar cada columna de una en una. Al cruzar una decena se hace el intercambio.
+- Los bloques permiten representar números y cambiar diez piezas por una mayor o al revés. Se comprueba tanto el valor como la composición.
+- En Detectives se decide si la operación está bien. En cada bloque de diez casos se incluyen cuatro correctos en posiciones variables. Si hay un error, se señala una posición, se corrige el resultado completo y se elige una explicación. La comprobación final usa la operación inversa. El modo Mixto alterna las cuatro operaciones. En el banco y las tareas guiadas se responde con el resultado correcto, aunque coincida con el propuesto.
+
+En Tareas y apoyos hay 13 contenidos de opción múltiple. Desde Banco de ejercicios → Crear ejercicios de Matemáticas manipulativas se generan preguntas de respuesta corta para imprimir o asignar. El criterio sugerido es editable. El acceso desde la tarjeta del portal permite usar las piezas interactivas.

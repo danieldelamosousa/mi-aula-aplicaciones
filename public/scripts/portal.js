@@ -79,6 +79,13 @@
     const tile = (x,y,w,t,c,angle=0) => group('translate('+x+' '+y+') rotate('+angle+')',
       rect(0,5,w,54,10,c)+rect(0,0,w,54,10,'#fffdf7')+label(w/2,36,t,25));
     switch(type) {
+      case 'matematicas-manipulativas':
+        bg='#ddf2ea';
+        art=rect(30,104,121,12,5,gold)+repeat(3,i=>path('M'+(54+i*37)+' 29v75')+repeat([3,5,2][i],j=>rect(39+i*37,90-j*13,30,13,6,[pink,teal,blue][i])))+
+          rect(165,47,69,69,3,purple)+repeat(9,i=>path('M'+(172+i*6.9)+' 47v69 M165 '+(54+i*6.9)+'h69','none','#c9bcff'))+
+          rect(48,123,53,18,4,teal)+rect(101,123,79,18,4,gold)+rect(180,123,39,18,4,pink)+spark(191,26);break;
+      case 'detectives-error':
+        bg='#eee4ff';art=group('translate(64 20) rotate(-6 55 60)',paper+label(54,39,'37')+label(48,68,'+ 15')+path('M12 77H95')+label(54,106,'42',25,'#b42523'))+path('M201 101L232 132Q239 147 224 145L190 111Z',blue)+dot(175,77,43,teal)+dot(175,77,35,'#f8ffff')+label(175,91,'?',42)+spark(223,31);break;
       case 'market':
         bg='#d4eee7';
         art=path('M84 62Q85 13 121 13Q157 13 158 62','none',ink)+
@@ -424,6 +431,8 @@
     dictados: 'Escucha, escribe y revisa.',
     'taller-escritura': 'Conecta ideas y ordena tus textos.',
     'pizarra-aula': 'Temporizador, semáforo, equipos y retos en gran grupo.',
+    'matematicas-manipulativas': 'Elige regletas, ábaco o bloques multibase para construir números y calcular.',
+    'detectives-error': 'Decide si el cálculo está bien. Si hay un error, corrígelo y explica por qué.',
     'logica-balanzas': 'Equilibra balanzas, ordena pistas y descubre reglas.'
   };
 

@@ -1,5 +1,15 @@
 (() => {
-  const topics={
+  const materials={
+    'regletas':['Trenes de regletas', 'Longitudes equivalentes', 'Regletas repetidas'],
+    'abaco':['Representar en el ábaco', 'Sumar en el ábaco', 'Restar en el ábaco'],
+    'bloques-base':['Construir con bloques', 'Agrupar bloques', 'Desagrupar bloques'],
+    'detectives-error':['Error en la suma', 'Error en la resta', 'Error en el producto', 'Error en la división'],
+  };
+  const labTopics={
+    'matematicas-manipulativas':[...materials.regletas,...materials.abaco,...materials['bloques-base']],
+    'detectives-error':materials['detectives-error']
+  };
+  const topics={...labTopics,
     lectura:(window.Lecturas||[]).map(b=>b.title),
     mercadito:['Compra','Cambio'],palabras:['Familias de palabras','Prefijos','Sinónimos','Diminutivos'],
     ortografia:['Tildes','Mayúsculas'],'taller-lengua-u3':['Sinónimos','Diminutivos'],
@@ -21,6 +31,132 @@
     'Sinónimos':['feliz|alegre','pequeño|diminuto','bonito|hermoso','veloz|rápido','lento|pausado','grande|enorme','sencillo|fácil','oscuro|sombrío','tranquilo|calmado','fuerte|robusto'],
     'Diminutivos':['vaso|vasito','casa|casita','gato|gatito','mesa|mesita','pato|patito','perro|perrito','libro|librito','cuchara|cucharita','mochila|mochilita','camisa|camisita']
   };
+  // Una misma situación para la mesa manipulativa, la tarea guiada y el banco.
+  function lab(app,topic,l,rnd,valid,avoid) {
+    if(app==='matematicas-manipulativas')app=Object.keys(materials).find(k=>materials[k].includes(topic));
+    const m=materials[app].indexOf(topic), pick=n=>1+rnd(n);
+    const cols=[0,2,2,3,4][l], max=[0,19,99,999,9999][l];
+    const value=()=>10**(cols-1)+rnd(max-10**(cols-1)+1);
+    const units=['unidades','decenas','centenas','unidades de millar'];
+    const digits=n=>Array.from({length:cols},(_,i)=>Math.floor(n/10**i)%10);
+    const flat=arr=>arr.map((x,i)=>x+' '+['U','D','C','UM'][i]).reverse().join(' + ');
+    if(app==='regletas'){
+      const length=pick([0,4,6,8,10][l]),other=pick([0,5,7,9,10][l]);
+      const count=2+rnd(l===1?1:l===2?2:3);
+      if(m===0)return {answer:length+other,q:'¿Cuánto mide el tren formado por una regleta de '+length+' y otra de '+other+'?',parts:[length,other],hint:'Junta los dos tramos sin dejar huecos y cuenta las unidades.'};
+      if(m===1)return {answer:other,q:'Una fila mide '+(length+other)+'. Ya tienes '+length+'. ¿Qué regleta falta para igualarla?',parts:[length],hint:'Cuenta desde el extremo de la primera regleta hasta la meta.'};
+      return {answer:length*count,q:'¿Cuánto miden juntas '+count+' regletas de '+length+'?',parts:Array(count).fill(length),hint:'Suma '+length+' un total de '+count+' veces.'};
+    }
+    if(app==='abaco'){
+      if(!m){
+        const answer=value();
+        return {answer,cols,q:'¿Qué número forman '+flat(digits(answer))+'?',from:0,hint:'Empieza por la columna de mayor valor. Si no hay cuentas, deja un cero.'};
+      }
+      const place=l===1?0:rnd(cols-1), step=10**place, add=(1+rnd(l===1?5:9))*step;
+      const low=(10-pick(add/step))*step+rnd(step);
+      const high=rnd(Math.floor((max-add-low)/(10*step))+1)*10*step;
+      const base=high+low;
+      const from=m===1?base:base+add,answer=m===1?base+add:base;
+      return {answer,from,cols,step,q:'En el ábaco hay '+from+'. '+(m===1?'Añade ':'Quita ')+add+'. ¿Qué número queda?',hint:(m===1?'Diez cuentas se cambian por una a la izquierda.':'Si faltan cuentas, cambia una de la izquierda por diez.')+' Usa la columna de '+units[place]+'.'};
+    }
+    if(app==='bloques-base'){
+      const place=rnd(cols-1),size=10**(place+1);
+      let answer=m?size+rnd(max-size+1):value();
+      if(m&&digits(answer)[place+1]===0)answer+=size;
+      const larger=['una decena','una centena','una unidad de millar'][place];
+      const start=m?digits(answer):Array(cols).fill(0);
+      if(m===1){start[place]+=10;start[place+1]--;}
+      return {answer,cols,start,place,q:m===0?'¿Qué número forman estos bloques? '+flat(digits(answer)):m===1?'Agrupa diez '+units[place]+' en '+flat(start)+'. ¿Cuánto vale el conjunto?':'En '+flat(start)+', cambia '+larger+' por diez '+units[place]+'. ¿Cuánto vale ahora el conjunto?',hint:m?'El valor se conserva. Diez piezas pequeñas equivalen a una del orden siguiente.':'Empieza por la pieza más grande y deja para el final las unidades.'};
+    }
+    return detective(m,l,rnd,valid,avoid);
+  }
+
+  // Cada decena de casos tiene cuatro resultados válidos en posiciones variables.
+  function validCase(index,seed){
+    let x=(seed+Math.imul(Math.floor(index/10)+1,0x9e3779b9))>>>0;
+    const random=n=>{x=(Math.imul(x,1664525)+1013904223)>>>0;return Math.floor(x*n/4294967296)};
+    const masks=['0100101100','1001010010','0101001001','0010100110','1001001010','0100110010','1001100100','0011010010','0100101001','1010010010','0110010100','0010101001'];
+    return masks[random(masks.length)][index%10]==='1';
+  }
+  function detective(m,l,rnd,valid,avoid){
+    const sign=['+','−','×','÷'][m];
+    const between=(lo,hi)=>lo+rnd(hi-lo+1);
+    let left,right,answer;
+    if(m<2){
+      const limit=[0,19,99,999,9999][l];
+      const sum=between([0,8,22,122,1100][l],limit);
+      right=between(2,Math.min(sum-2,[0,9,47,399,3999][l]));
+      left=m===0?sum-right:sum;
+      answer=m===0?sum:sum-right;
+    }else{
+      right=between(2,[0,4,9,9,12][l]);
+      const n=between(2,[0,5,10,35,79][l]);
+      left=m===2?n:n*right;
+      answer=m===2?left*right:n;
+    }
+    const candidates=new Map();
+    function add(value,kind,reason){
+      if(Number.isInteger(value)&&value>=0&&value<=9999&&value!==answer&&!candidates.has(value))
+        candidates.set(value,{value,kind,reason});
+    }
+    if(m===0||m===1){
+      for(const size of [10,100,1000]){
+        const exchange=m===0?left%size+right%size>=size:left%size<right%size;
+        if(!exchange)continue;
+        const unit=({10:'una decena',100:'una centena',1000:'un millar'})[size];
+        if(!m){
+          add(answer-size,'falta-llevada','Falta añadir '+unit+' de la llevada.');
+          add(answer+size,'doble-llevada','Se ha contado dos veces la llevada de '+size+'.');
+        }else{
+          add(answer+size,'prestamo','Se ha pedido prestado y no se ha descontado '+unit+'.');
+          add(answer-size,'doble-prestamo','Se ha descontado dos veces el préstamo de '+size+'.');
+        }
+      }
+      add(m?left+right:left-right,'signo',m?'Se ha sumado en vez de restar.':'Se ha restado en vez de sumar.');
+      if(right>=10){
+        const tens=right-right%10;
+        add(m?left-right%10:left+right%10,'solo-unidades','Solo se han usado las unidades de '+right+'.');
+        add(m?left-tens:left+tens,'sin-unidades','Se han ignorado las unidades de '+right+'.');
+      }
+      if(m&&left%10<right%10){
+        const diff=Array.from(String(left)).reverse().reduce((s,c,i)=>s+Math.abs(+c-Math.floor(right/10**i)%10)*10**i,0);
+        add(diff,'diferencia','En cada columna se ha restado la cifra menor de la mayor.');
+      }
+    }else if(m===2){
+      add(left+right,'signo','Se han sumado los factores.');
+      add(answer-left,'grupo-menos','Falta un grupo de '+left+'.');
+      add(answer+left,'grupo-mas','Hay un grupo de '+left+' de más.');
+      add(answer-right,'tabla-anterior','Se ha multiplicado '+(left-1)+' por '+right+'.');
+      if(left>=10){
+        add((left%10)*right,'solo-unidades','Solo se han multiplicado las unidades de '+left+'.');
+        const carry=Math.floor((left%10)*right/10);
+        if(carry)add(answer-carry*10,'falta-llevada','Se ha olvidado la llevada de '+carry+' decenas.');
+      }
+    }else{
+      add(left-right,'una-resta','Solo se ha restado el divisor una vez.');
+      add(answer+1,'grupo-mas','Se ha contado un grupo de '+right+' de más.');
+      add(answer-1,'grupo-menos','Falta un grupo de '+right+'.');
+      if(answer>=10)add(answer%10,'sin-decenas','Se han omitido las decenas del cociente.');
+      if(left%2===0&&right!==2)add(left/2,'mitad','Se ha calculado la mitad del dividendo.');
+      if(left%(right+1)===0)add(left/(right+1),'otro-divisor','Se ha dividido entre '+(right+1)+' en vez de '+right+'.');
+    }
+    if(answer>=10&&answer%10&&answer%10!==Math.floor(answer/10)%10){
+      add(answer-answer%100+answer%10*10+Math.floor(answer/10)%10,'invertidas','Se han intercambiado las unidades y las decenas.');
+    }
+    add(answer+1,'unidad-mas','Hay una unidad de más.');
+    add(answer-1,'unidad-menos','Falta una unidad.');
+    add(answer+2,'dos-mas','El resultado supera al correcto en dos unidades.');
+    const choices=[...candidates.values()];
+    const eligible=choices.filter(x=>x.kind!=='dos-mas'&&x.kind!==avoid);
+    const chosen=eligible[rnd(eligible.length)];
+    const bad=valid?answer:chosen.value;
+    const reasons=[chosen.reason,...choices.filter(c=>c!==chosen).map(c=>c.reason).slice(0,2)];
+    for(let i=2;i>0;i--){const j=rnd(i+1);[reasons[i],reasons[j]]=[reasons[j],reasons[i]];}
+    const hint=['Suma por columnas desde la derecha. Comprueba las llevadas.','Suma la diferencia propuesta y el sustraendo. ¿Recuperas el primer número?','Divide el producto propuesto entre '+right+'. ¿Recuperas '+left+'?','Multiplica el cociente por '+right+'. ¿Obtienes '+left+'?'][m];
+    const proof=[answer+' − '+right+' = '+left,answer+' + '+right+' = '+left,answer+' ÷ '+right+' = '+left,answer+' × '+right+' = '+left][m];
+    const q='Revisa '+left+' '+sign+' '+right+' = '+bad+'. Escribe el resultado correcto, aunque ya esté bien.';
+    return {answer,left,right,bad,valid,sign,kind:valid?'correcta':chosen.kind,reason:valid?'La operación está bien.':chosen.reason,reasons,hint,proof,q,alternatives:choices.map(x=>x.value)};
+  }
   function make(p,index,seed=1) {
     let n=(seed+index*7919)>>>0;
     const rnd=k=>{n=(Math.imul(1664525,n)+1013904223)>>>0;return Math.floor(n*k/4294967296);};
@@ -37,7 +173,15 @@
       const entry=book.questions[index%book.questions.length];
       return {q:entry.q,correct:entry.answer,hint:entry.hint,options:shuffle([entry.answer,...shuffle([...entry.wrong]).slice(0,p.choices-1)])};
     }
-    if(words[t]){
+    let material;
+    if(Object.hasOwn(labTopics,p.app)){
+      material=lab(p.app,t,l,rnd,validCase(index,seed),p.avoid);
+      ({q,answer,hint}=material);
+      if(material.bad!=null){
+        pool=material.alternatives;
+        q=q.replace('Escribe el resultado','Elige el resultado');
+      }
+    }else if(words[t]){
       const pairs=words[t].slice(0,4+Math.min(6,l*2)).map(v=>v.split('|'));
       const [word,result]=row(pairs);
       q=({Prefijos:'Añade des- a ',Sinónimos:'Mismo significado que ',Diminutivos:'Haz pequeña la palabra ', 'Familias de palabras':'De la familia de '})[t]+word;
@@ -185,7 +329,8 @@
     }
     const correct=String(answer);
     const wrong=shuffle([...new Set(pool.map(String))].filter(v=>v!==correct)).slice(0,p.choices-1);
-    return {q,correct,hint,audio,visual:visual||q.match(/\d+/g)?.join('   ·   ')||'',options:shuffle([correct,...wrong])};
+    if(material?.valid===false&&!wrong.includes(String(material.bad)))wrong[0]=String(material.bad);
+    return {q,correct,hint,audio,...(material?{material}:{}),visual:visual||q.match(/\d+/g)?.join('   ·   ')||'',options:shuffle([correct,...wrong])};
   }
-  window.Retos={topics,make};
+  window.Retos={topics,make,labTopics,materials};
 })();
