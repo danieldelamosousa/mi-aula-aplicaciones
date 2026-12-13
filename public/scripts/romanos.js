@@ -83,7 +83,11 @@ $("roman-hint-btn").addEventListener("click", () => {
   if (!romanCurrent || romanSolved) return;
   window.Aula?.hint?.("romanos");
   $("roman-feedback").className = "feedback";
-  $("roman-feedback").textContent = `Pista: empieza por «${romanCurrent.answer[0]}» (${romanCurrent.toArabic ? 'valor entre ' + Math.max(1, romanCurrent.n - 10) + ' y ' + (romanCurrent.n + 10) : 'recuerda I=1, V=5, X=10, L=50, C=100, D=500, M=1000'}).`;
+  const groups = toRoman(romanCurrent.n).match(/CM|CD|XC|XL|IX|IV|[MDCLXVI]/g);
+  const parts = [...String(romanCurrent.n)].map((digit,i,all)=>Number(digit)*10**(all.length-i-1)).filter(Boolean);
+  $("roman-feedback").textContent = romanCurrent.toArabic
+    ? 'Lee por partes · '+groups.join(' · ')+'. Si un símbolo menor va delante de uno mayor, réstalo en esa pareja. Después suma los grupos.'
+    : 'Descompón el número · '+parts.join(' + ')+'. Escribe cada parte de mayor a menor. Recuerda que IV es 4 y VI es 6.';
   $("roman-feedback").hidden = false;
 });
 $("roman-reveal-btn").addEventListener("click", () => {

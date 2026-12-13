@@ -32,12 +32,28 @@
   let endSaved = false;
   let ready = app !== 'guia';
   let autoSpeak = false, preferences=null;
+  function languageSteps(){
+    switch(app){
+      case 'detectives-lectura':case 'lectura':
+        return ['Lee la pregunta.', 'Busca una frase que te dé una pista.', 'Comprueba que apoya tu respuesta.'];
+      case 'ortografia':case 'ruta-acentuacion':case 'dictados':
+        return ['Escucha o lee despacio.', 'Separa las sílabas y busca la que suena más fuerte.', 'Revisa tildes, mayúsculas y signos.'];
+      case 'laboratorio-palabras':case 'palabras':
+        return ['Encuentra la raíz.', 'Mira qué cambia al principio o al final.', 'Usa la palabra en una frase.'];
+      case 'expresion-oral':case 'de-palabras-a-texto':case 'taller-escritura':
+        return ['Presenta tu idea.', 'Añade un detalle con «porque» o «después».', 'Repasa el final. ¿Se entiende?'];
+      default:
+        return ['Lee la frase entera.', 'Busca quién hace qué.', 'Revisa el significado y la concordancia.'];
+    }
+  }
+  let applyingProfile=false;
   function adaptGame(p){
     if(['lectura','detectives-lectura'].includes(app))window.Aula.readingSupport=p;
     preferences=p;guideTotal=p.count||0;
     const lvl=p.level;
     if(!attemptCount){window.mathLabSupport?.(p);window.vidaSupport?.(p);}
     if(lvl && !attemptCount){
+      window.workshopSupport?.(lvl);
       const tier=lvl<3?'facil':lvl===3?'medio':'dificil';
       const grade=lvl<3?'inicial':lvl;
       const button=document.querySelector('button.pick-card[data-level="'+tier+'"],button.pick-card[data-level="'+grade+'"],button[data-grade="'+Math.max(app==='numero-protagonista'?2:3,lvl)+'"]');
@@ -53,7 +69,17 @@
     if((p.visual||p.simple)&&app!=='lectura'){
       const panel=document.createElement('details');panel.id='aula-support';
       panel.innerHTML='<summary>Apoyo</summary><p>1. Lee o escucha.  2. Responde.  3. Comprueba.</p>';
-      if(p.visual){
+      if(language){
+        const steps=languageSteps();
+        panel.querySelector('p').remove();
+        const list=document.createElement('ol');
+        for(const text of steps){
+          const li=document.createElement('li');
+          li.textContent=text;
+          list.append(li);
+        }
+        panel.append(list);
+      }else if(p.visual && app!=='pizarra-aula'){
         const dots=document.createElement('div');let count=0;
         const show=()=>dots.textContent=count+' · '+Array.from({length:Math.ceil(count/10)},(_,i)=>'●'.repeat(Math.min(10,count-i*10))).join('  ');
         for(const [label,inc] of [['−1',-1],['+1',1],['+10',10],['Borrar',0]]){
@@ -669,7 +695,7 @@
       tick();
       if (speaking) stopSpeech();
       const old = tasks[m];
-      if (old && !old.done) enqueue('skip', old);
+      if (old && !old.done && !applyingProfile) enqueue('skip', old);
       tasks[m] = {
         id: resume?.id || makeId(),
         mode: m,
@@ -1566,7 +1592,8 @@
           const p=info.comfort;
           if(p && app!=='guia'){
             autoSpeak=p.speak;
-            adaptGame(p);
+            applyingProfile=true;
+            try { adaptGame(p); } finally { applyingProfile=false; }
             if(p.size>100) {
               document.documentElement.classList.add('aula-dua-text');
               const tb = document.getElementById('aula-text-size');
