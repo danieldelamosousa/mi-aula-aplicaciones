@@ -139,7 +139,7 @@
     const s=read(':progress',null);if(!s||s.selected>=topicList.length)return;
     saved.clear();({selected,stage,round,score,seed,scene}=s);
     picker.value=String(selected);level.value=s.level;
-    if(s.finished&&stage+1>=scene.steps.length){round++;start();return}
+    if(s.finished&&(arch&&[0,3,4].includes(selected)||stage+1>=scene.steps.length)){round++;start();return}
     if(s.finished)stage++;
     doc.replaceChildren();work.replaceChildren();syncNav();
     if(arch)architect(false);else{ticket();question()}
@@ -181,7 +181,7 @@
     );
   }
   function activate() {
-    if (!scene || selected >= topicList.length) return;
+    if (!scene) return;
     Aula.activate(scene.topic);
   }
   function begin(q) {
@@ -474,8 +474,64 @@
         }),
     );
   }
-  function model(parent, cells, n) {
-    let view = 0;
+  // Talleres abiertos con más de una respuesta válida.
+  const workshops=arch?{'Tres vistas':()=>architect(false,'views'),'Espejo':()=>architect(false,'mirror'),'Cubos limitados':()=>architect(false,'limit'),'Diseña tu ciudad':city}: {};
+  const labels=[...topicList,...(bank?['Mi cuenta']:arch?['Construcción libre']:[]),...Object.keys(workshops)];
+  function workshopCheck(test,describe,clues,example){
+    const row=tool(work);status();errorReview(work);
+    btn(row,'Comprobar',()=>{
+      if(finished)return;
+      const error=test();report(!error,describe());
+      if(error){message(error);show.hidden=false;return}
+      end(true);
+    },'primary');
+    helpSequence(btn(row,'Pista'),clues);
+    const show=btn(row,'Ver solución',()=>{Aula.reveal(scene.topic);finished=true;example();end(false)});
+    show.hidden=true;
+    function end(ok){
+      work.querySelectorAll('button,input,select').forEach(el=>el.disabled=true);
+      row.replaceChildren();message(ok?'¡Cumple todas las condiciones!':'Esta es una solución posible.',ok);
+      btn(row,'Otro reto →',nextRound,'primary');
+    }
+  }
+  function city(){
+    const cols=10,rows=5,lot=Array(50).fill(0),limit=+level.value;
+    const width=limit===3&&round===0?6:3+(seed+round+limit)%5,height=limit===1?2:limit===2?3:4;
+    const goals=[0,width*height,(cols-width)*height];
+    const q='En 50 casillas, diseña un colegio de '+goals[1]+' m² y un parque de '+goals[2]+' m². Conecta ambos con una carretera de hasta 10 casillas. Cada zona debe estar unida por los lados.';
+    mark(node('h2',doc,scene.topic));mark(node('p',doc,q,'vBrief'));
+    node('p',doc,'Una casilla representa 1 m². Puedes dejar terreno libre.');
+    const tally=node('div',doc,'','vFigure');
+    meta();begin(q);let mode=1;
+    const actions=tool(work),names=['Borrar','Colegio','Parque','Carretera'];
+    const buttons=names.map((name,i)=>btn(actions,name,()=>{mode=i;draw()}));
+    const map=node('div',work,'','vCity'),changes=[];
+    const squares=lot.map((v,i)=>btn(map,'',()=>{if(finished)return;changes.push([...lot]);lot[i]=lot[i]===mode?0:mode;draw()}));
+    btn(actions,'Deshacer',()=>{if(changes.length&&!finished){lot.splice(0,50,...changes.pop());draw()}});
+    const count=x=>lot.filter(c=>c===x).length;
+    function draw(){
+      buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(mode===i)));
+      squares.forEach((b,i)=>{b.dataset.tile=lot[i];b.textContent=['·','C','P','═'][lot[i]];b.setAttribute('aria-label','Fila '+(1+Math.floor(i/cols))+', columna '+(1+i%cols)+' · '+(lot[i]?names[lot[i]]:'Libre'))});
+      tally.textContent='Colegio '+count(1)+' / '+goals[1]+' · Parque '+count(2)+' / '+goals[2]+' · Vía '+count(3)+' / 10';
+    }
+    function check(){
+      const near=i=>[i-cols,i+cols,...(i%cols?[i-1]:[]),...(i%cols<cols-1?[i+1]:[])].filter(j=>j>=0&&j<cols*rows);
+      for(const value of [1,2,3]){
+        if(value<3&&count(value)!==goals[value])return 'Revisa la superficie de '+names[value].toLowerCase()+'.';
+        if(!count(value)||count(value)>10&&value===3)return 'Usa de una a diez casillas de carretera.';
+        const seen=new Set([lot.indexOf(value)]);
+        for(const i of seen)near(i).forEach(j=>{if(lot[j]===value)seen.add(j)});
+        if(seen.size!==count(value))return 'Une por los lados todas las casillas de '+names[value].toLowerCase()+'.';
+        if(value<3&&![...seen].some(i=>near(i).some(j=>lot[j]===3)))return 'La carretera debe tocar el '+names[value].toLowerCase()+'.';
+      }
+    }
+    draw();workshopCheck(check,()=>lot.join(''),['Cada letra cuenta como un metro cuadrado.','Reserva una fila para la vía.','Usa '+height+' filas y '+width+' columnas para el colegio.'],()=>{
+      for(let i=0;i<50;i++)lot[i]=i<height*10?(i%10<width?1:2):i<(height+1)*10?3:0;draw();
+    });
+  }
+
+  function model(parent,cells,n,editor=null,fixed=0) {
+    let view=fixed,angle=0;
     const menu = tool(parent);
     menu.classList.add('vCubeNav');
     const canvas = node('div', parent);
@@ -485,7 +541,11 @@
         draw();
       }),
     );
+    if(fixed)menu.hidden=true;
+    else btn(menu,'Girar ↻',()=>{angle=(angle+1)%4;view=0;draw()});
+    const index=(r,c)=>[r*n+c,(n-1-c)*n+r,(n-1-r)*n+n-1-c,c*n+n-1-r][angle];
     function draw() {
+      tabs[0].textContent=angle&&view===0?angle*90+'°':'3D';
       tabs.forEach((b, i) =>
         b.setAttribute('aria-pressed', String(i === view)),
       );
@@ -512,18 +572,19 @@
           for (let c = 0; c < n; c++) {
             const r = d - c;
             if (r < 0 || r >= n) continue;
-            for (let z = 0; z <= cells[r * n + c]; z++) {
+            for (let z = 0; z <= cells[index(r,c)]; z++) {
               svg +=
-                '<g transform="translate(' +
+                '<g data-cell="'+index(r,c)+'" transform="translate(' +
                 (width / 2 + (c - r) * 26) +
                 ' ' +
                 (8 + max * 25 + d * 13 - z * 25) +
                 ')">';
+              const color=editor?.colors[index(r,c)]?.[z-1];
               if (z) {
-                face('-26,13 0,26 0,51 -26,38', '#86bcee');
+                face('-26,13 0,26 0,51 -26,38', color||'#86bcee');
                 face('26,13 0,26 0,51 26,38', '#3476b2');
               }
-              face('0,0 26,13 0,26 -26,13', z ? '#ffda88' : '#fff');
+              face('0,0 26,13 0,26 -26,13', z ? color||'#ffda88' : '#fff');
               svg += '</g>';
             }
           }
@@ -557,6 +618,18 @@
       canvas.innerHTML = svg + '</svg>';
     }
     draw();
+    if(editor){
+      canvas.className='vDrop';
+      const cell=e=>document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-cell]');
+      const apply=e=>{const target=cell(e);if(target&&canvas.contains(target))editor.place(+target.dataset.cell)};
+      canvas.onclick=apply;
+      editor.handle.onpointerdown=e=>{editor.handle.setPointerCapture(e.pointerId);editor.handle.classList.add('dragging')};
+      editor.handle.onpointermove=e=>{if(editor.handle.hasPointerCapture(e.pointerId)){
+        canvas.querySelector('.target')?.classList.remove('target');cell(e)?.classList.add('target');
+      }};
+      editor.handle.onpointerup=e=>{apply(e);editor.handle.classList.remove('dragging')};
+      editor.handle.onpointercancel=()=>editor.handle.classList.remove('dragging');
+    }
     return draw;
   }
   function blueprint() {
@@ -579,11 +652,16 @@
       ' m de alto. Reserva dos casillas contiguas dentro para un banco.'
     );
   }
-  function architect(free) {
+  function architect(free,kind='') {
+    const advanced=!!kind;
+    if(advanced){
+      const base=Retos.life(app,topicList[0],+level.value,round,seed);
+      scene={...base,topic:labels[selected]};
+    }
     const plan = selected === 4,
-      flat = !free && selected >= 3,
+      flat = !free && !advanced && selected >= 3,
       n = free ? 5 : flat ? Math.max(scene.w, scene.h) + 1 : scene.size;
-    const cells = Array(n * n).fill(0);
+    const cells = !free&&scene.draft?.length===n*n?scene.draft.slice():Array(n*n).fill(0);
     node('small', doc, flat ? 'PLANO · 1 CASILLA = 1 m²' : 'TALLER DE CUBOS');
     mark(node('h2', doc, free ? 'Construcción libre' : scene.topic));
     if (!free && selected < 3) {
@@ -597,11 +675,32 @@
         return;
       }
     }
-    const q = free
+    const target=scene?.grid||[],total=target.reduce((a,b)=>a+b,0);
+    const reflected=target.map((_,i)=>target[Math.floor(i/n)*n+n-1-i%n]);
+    if(kind==='views'){
+      const strip=node('div',doc,'','vProjections');
+      ['Frente','Lado','Arriba'].forEach((name,i)=>{const box=node('div',strip);node('strong',box,name);model(box,target,n,null,i+1)});
+    }
+    if(kind==='mirror')model(doc,target,n);
+    const q = advanced?({
+      views:'Construye una maqueta que produzca las tres siluetas. Puede haber varias soluciones.',
+      mirror:'Refleja la maqueta de izquierda a derecha sin cambiar las filas.',
+      limit:'Usa exactamente '+total+' cubos repartidos en '+target.filter(Boolean).length+' torres, con un máximo de cinco por torre.'
+    })[kind]:free
       ? 'Explora las cuatro vistas. Puedes apilar hasta cinco cubos.'
       : blueprint();
     mark(node('p', doc, q, 'vBrief'));
-    const refresh = flat ? () => {} : model(free ? doc : work, cells, n);
+    const colors=cells.map(()=>[]);let ink='#ffda88';
+    const palette=flat?null:tool(work);
+    if(palette){
+      const choices=['#ffda88','#ff897a','#67d3b0','#ada4ff'];
+      const swatches=choices.map((color,i)=>{
+        const b=btn(palette,i===0?'✓':'',()=>{ink=color;swatches.forEach((el,j)=>el.textContent=j===i?'✓':'')});
+        b.style.background=color;b.style.width='42px';b.setAttribute('aria-label',['Miel','Coral','Menta','Violeta'][i]);return b;
+      });
+    }
+    const handle=flat?null:btn(palette,'◆ Arrastra un cubo',()=>{mode=1;draw()},'vHandle');
+    const refresh = flat ? () => {} : model(free ? doc : work, cells, n,{colors,handle,place:i=>buttons[i].click()});
     const output = node('div', doc, '', 'vFigure');
     if (!free) {
       meta();
@@ -624,21 +723,30 @@
         draw();
       }),
     );
+    const snapshot=()=>({cells:cells.slice(),colors:colors.map(a=>a.slice())});
+    function load(data){cells.splice(0,cells.length,...data.cells);colors.splice(0,colors.length,...data.colors)}
+    if(free){
+      const slots=node('select',tools);slots.setAttribute('aria-label','Maqueta');
+      for(let i=1;i<=3;i++)slots.add(new Option('Maqueta '+i,i));
+      const info=node('p',work,'','vFoot');info.setAttribute('role','status');
+      btn(tools,'Guardar',()=>info.textContent=keep(':model'+slots.value,snapshot())?'Guardada en esta pestaña.':'No se pudo guardar.');
+      btn(tools,'Recuperar',()=>{const data=read(':model'+slots.value,null);if(!data){info.textContent='Esta maqueta está vacía.';return}remember();load(data);draw();info.textContent='Maqueta recuperada.'});
+    }
     const edits = [];
     function remember() {
       if (edits.length >= 100) edits.shift();
-      edits.push(cells.slice());
+      edits.push(snapshot());
     }
     const undo = btn(tools, 'Deshacer', () => {
       if (!finished && edits.length) {
-        cells.splice(0, cells.length, ...edits.pop());
+        load(edits.pop());
         draw();
       }
     });
     btn(tools, 'Vaciar', () => {
       if (!finished && cells.some(Boolean)) {
         remember();
-        cells.fill(0);
+        cells.fill(0);colors.forEach(a=>a.length=0);
         draw();
       }
     });
@@ -653,7 +761,11 @@
             : mode
           : Math.max(0, Math.min(5, cells[i] + (mode === 1 ? 1 : -1)));
         if (cells[i] === value) return;
+        if(kind==='limit'&&value>cells[i]&&cells.reduce((a,b)=>a+b,0)>=total){message('Has usado todos los cubos. Retira uno antes de volver a colocarlo.');return}
         remember();
+        if(!flat){
+          if(value>cells[i])colors[i].push(ink);else colors[i].pop();
+        }
         cells[i] = value;
         draw();
       }),
@@ -667,6 +779,7 @@
       ].filter((j) => cells[j]);
     let occupied, perimeter;
     function draw() {
+      if(!free&&!finished&&!advanced&&edits.length){scene.draft=cells.slice();checkpoint()}
       undo.disabled = finished || !edits.length;
       modes.forEach((b, i) =>
         b.setAttribute('aria-pressed', String(i + 1 === mode)),
@@ -696,6 +809,16 @@
     }
     draw();
     if (free) return;
+    if(advanced){
+      const projections=a=>[...a.map(Boolean),...Array.from({length:n},(_,i)=>Math.max(...a.slice(i*n,i*n+n))),...Array.from({length:n},(_,i)=>Math.max(...a.filter((_,j)=>j%n===i)))].join('/');
+      workshopCheck(()=>{
+        if(kind==='views')return projections(cells)!==projections(target)?'Revisa la base y la torre más alta de cada fila y columna.':'';
+        if(kind==='mirror')return cells.some((v,i)=>v!==reflected[i])?'Comprueba las alturas empezando por los extremos.':'';
+        return cells.reduce((a,b)=>a+b,0)!==total||occupied.length!==target.filter(Boolean).length?'Revisa el número de cubos y de torres.':'';
+      },()=>cells.join(''),kind==='limit'?['Empieza con un cubo por torre.','Reparte los cubos que quedan.','Ninguna torre supera cinco cubos.']:['Mira la vista superior.','Compara fila a fila.','Comprueba la altura de cada columna desde el frente.'],()=>{
+        cells.splice(0,cells.length,...(kind==='mirror'?reflected:target));draw();
+      });return;
+    }
     const actions = tool(work);
     status();
     const { w, h } = scene;
@@ -902,7 +1025,7 @@
     Aula.activate(scene?.topic || (arch ? 'Construcción libre' : 'Mi cuenta'));
   }
   function syncNav() {
-    sheets.hidden=by('vPrint').hidden = selected === topicList.length;
+    sheets.hidden=by('vPrint').hidden = selected >= topicList.length;
     Array.from(nav.children).forEach((b, i) =>
       b.setAttribute('aria-pressed', String(i === selected)),
     );
@@ -911,8 +1034,10 @@
     stage = 0;
     doc.replaceChildren();
     work.replaceChildren();
-    const free = selected === topicList.length;
+    const free = selected >= topicList.length;
     syncNav();
+    const special=workshops[labels[selected]];
+    if(special){scene={topic:labels[selected],steps:[]};finished=false;Aula.activate(scene.topic);special();return}
     if (free) scene = null;
     else {
       const signature = s => JSON.stringify(arch && selected === 0 ? s.grid : s.steps.map(step => step.a));
@@ -1005,10 +1130,7 @@
     win.print();
   }
   by('vPrint').onclick = printSheet;
-  [
-    ...topicList,
-    ...(bank ? ['Mi cuenta'] : arch ? ['Construcción libre'] : []),
-  ].forEach((t, i) =>
+  labels.forEach((t, i) =>
     btn(nav, t, (e) => {
       switchTopic(i);
       e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });

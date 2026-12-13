@@ -454,3 +454,13 @@ html.aula-dua-spacing #vida20 :is(p, h2, dd, dt) {
 #vida20 .vPanel input[type=checkbox]{min-height:0;width:20px;height:20px;vertical-align:middle;margin-right:6px;accent-color:var(--accent)}
 #vida20 .vPath{display:flex;align-items:center;gap:12px;background:var(--light);border-radius:12px;padding:12px}
 #vida20 .vPath span:last-child{padding:10px;background:white;border-radius:10px;font-weight:bold;color:var(--accent)}
+#vida20 .vProjections{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;text-align:center}
+#vida20 .vHandle{touch-action:none;cursor:grab}
+#vida20 .dragging{background:#ffda88}
+#vida20 .vDrop g{cursor:pointer}
+#vida20 .vDrop g:is(.target,:hover) polygon{stroke:#be4600;stroke-width:3}
+#vida20 .vCity{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px}
+#vida20 .vCity button{min-height:0;padding:0;aspect-ratio:1;border-radius:4px;font-size:.85em}
+#vida20 [data-tile="1"]{background:#ffd096}
+#vida20 [data-tile="2"]{background:#9ee3bc}
+#vida20 [data-tile="3"]{background:#334a5a;color:white}
