@@ -170,6 +170,8 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
   border-color: var(--line);
   color: var(--muted);
 }
+.no-dua-color .compose-zone .tok,
+.no-dua-color .bank-row .tok,
 .no-dua-color .tag.sus,
 .no-dua-color .tag.adj,
 .no-dua-color .tag.ver,
@@ -3098,10 +3100,6 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       $('duaColorToggle').addEventListener('click', () => {
         duaColorEnabled = !duaColorEnabled;
         applyDuaColorMode();
-        if (currentTab === 'sentence' && !solved) {
-          const item = currentItem();
-          if (item.kind === 'order') loadCurrentActivity();
-        }
       });
       applyDuaColorMode();
     }
@@ -3523,7 +3521,6 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       function paint() {
         const area = $('activityArea');
         const remaining = pieces.filter(p => !chosenOrder.includes(p.id));
-        const showColorAid = duaColorEnabled && currentLevel === 'inicial';
 
         area.innerHTML = `
           <div class="prompt-card" data-aula-read>
@@ -3539,7 +3536,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
             ${chosenOrder.length
               ? chosenOrder.map(id => {
                   const p = pieces.find(x => x.id === id);
-                  const cls = showColorAid && CATS[p.cls] ? ` cls-${p.cls}` : '';
+                  const cls = CATS[p.cls] ? ` cls-${p.cls}` : '';
                   return `<button type="button" class="tok${cls}" data-remove="${p.id}">${escapeHtml(p.text)}</button>`;
                 }).join('')
               : '<span class="compose-placeholder">Toca las fichas de abajo para formar la oración…</span>'}
@@ -3547,7 +3544,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 
           <div class="bank-row">
             ${remaining.map(p => {
-              const cls = showColorAid && CATS[p.cls] ? ` cls-${p.cls}` : '';
+              const cls = CATS[p.cls] ? ` cls-${p.cls}` : '';
               return `<button type="button" class="tok${cls}" data-add="${p.id}">${escapeHtml(p.text)}</button>`;
             }).join('')}
           </div>

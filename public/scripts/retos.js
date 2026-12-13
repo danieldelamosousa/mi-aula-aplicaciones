@@ -295,7 +295,7 @@
   }
   const topics={...labTopics,misiones:lifeTopics.misiones,arquitectos:lifeTopics.arquitectos,
     lectura:(window.Lecturas||[]).map(b=>b.title),
-    mercadito:['Compra','Cambio',...lifeTopics.mercadito],palabras:['Familias de palabras','Prefijos','Sinónimos','Diminutivos'],
+    mercadito:['Compra','Cambio',...lifeTopics.mercadito],palabras:['Familias de palabras','Prefijos','Sinónimos','Diminutivos','Antónimos'],
     ortografia:['Tildes','Mayúsculas'],'taller-lengua-u3':['Sinónimos','Diminutivos'],
     calculadora:['Sumando oculto','Factor oculto'],'numero-protagonista':['Decenas','Unidades'],
     'taller-multiplicacion':['Grupos iguales','Tablas'],'penaltis-tablas':['Tablas','Sumas repetidas','Grupos iguales'],
@@ -312,6 +312,7 @@
   const words={
     'Familias de palabras':['pan|panadero','flor|florista','mar|marino','libro|librería','jardín|jardinero','papel|papelería','zapato|zapatero','fruta|frutero','pescado|pescadería','reloj|relojero'],
     'Prefijos':['hacer|deshacer','ordenar|desordenar','atar|desatar','montar|desmontar','pegar|despegar','cubrir|descubrir','conectar|desconectar','enrollar|desenrollar','coser|descoser','cargar|descargar'],
+    'Antónimos':['largo|corto','lleno|vacío','caliente|frío','abierto|cerrado','rápido|lento','limpio|sucio','fácil|difícil','ancho|estrecho','tranquilo|agitado','subir|bajar'],
     'Sinónimos':['feliz|alegre','pequeño|diminuto','bonito|hermoso','veloz|rápido','lento|pausado','grande|enorme','sencillo|fácil','oscuro|sombrío','tranquilo|calmado','fuerte|robusto'],
     'Diminutivos':['vaso|vasito','casa|casita','gato|gatito','mesa|mesita','pato|patito','perro|perrito','libro|librito','cuchara|cucharita','mochila|mochilita','camisa|camisita']
   };
@@ -476,8 +477,8 @@
     }else if(words[t]){
       const pairs=words[t].slice(0,4+Math.min(6,l*2)).map(v=>v.split('|'));
       const [word,result]=row(pairs);
-      q=({Prefijos:'Añade des- a ',Sinónimos:'Mismo significado que ',Diminutivos:'Haz pequeña la palabra ', 'Familias de palabras':'De la familia de '})[t]+word;
-      answer=result;pool=pairs.map(v=>v[1]);hint='Fíjate en el inicio y en el final de cada palabra.';visual=word.toUpperCase();
+      q=({Prefijos:'Añade des- a ',Antónimos:'Significado contrario a ',Sinónimos:'Mismo significado que ',Diminutivos:'Haz pequeña la palabra ', 'Familias de palabras':'De la familia de '})[t]+word;
+      answer=result;pool=pairs.map(v=>v[1]);hint=t==='Antónimos'?'Busca el significado opuesto.':t==='Sinónimos'?'Busca una palabra que tenga el mismo significado.':'Fíjate en el inicio y en el final de cada palabra.';visual=word.toUpperCase();
     } else switch(t){
       case 'Tablas':case 'Grupos iguales':case 'Sumas repetidas':
         q=t==='Tablas'?x+' × '+y:t==='Grupos iguales'?y+' bolsas con '+x+' canicas cada una. ¿Cuántas hay?':Array(y).fill(x).join(' + ');

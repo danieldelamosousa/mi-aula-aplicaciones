@@ -196,3 +196,16 @@ html.aula-dua-spacing #aula-workshop :is(h2,p,button){letter-spacing:.06em;line-
 #aula-journal .journalChoices button{border-bottom-width:5px;white-space:normal}
 #aula-journal .journalChoices button[aria-pressed=true]{border-color:#177758;background:#dcf4ea}
 #aula-journal .journalChoices button:disabled{opacity:1;color:#586368;background:#f4f6f7;cursor:default}
+html[data-activity] body .open-language-pieces{
+  display:inline-flex;align-items:center;justify-content:center;min-height:44px;
+  margin:8px 0;padding:9px 16px;font:800 16px/1.35 var(--school-title);cursor:pointer;
+  background:#6640a5;color:#fff;border:1px solid #553487;border-radius:14px;max-width:100%;
+}
+#aula-workshop.language-pieces :is(button,select){max-width:100%}
+#aula-workshop.language-pieces .tools{gap:7px}
+#aula-workshop.language-pieces .scene{font-size:42px;padding:5px;margin:9px 0}
+#aula-workshop.story .scene{display:none}
+#aula-workshop.story .bank button,#aula-workshop.story .slots button{font-size:1em;text-align:left;width:100%;touch-action:pan-y}
+#aula-workshop.story h2{margin-top:12px}
+#lex-topic{max-width:100%;font-size:1rem}
+@media print{.open-language-pieces{display:none!important}}

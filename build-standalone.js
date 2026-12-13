@@ -69,6 +69,7 @@ function emit(kind,t,answer,correct){
 }
 const mkId=()=>'t-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);
 window.Aula={
+  get activeMode(){return mode;},
   begin(m,prompt,level=''){
     tick();
     const old=tasks[m];
@@ -126,6 +127,7 @@ function bundleApp(appId) {
   if (appId === 'ortografia') {
     const css = fs.readFileSync(path.join(dir, 'style.css'), 'utf8');
     const dataJs = fs.readFileSync(path.join(dir, 'data.js'), 'utf8');
+    html=html.replace('<script src="ruta-dua.js"></script>',()=>'<script>'+fs.readFileSync(path.join(dir,'ruta-dua.js'),'utf8')+'</script>');
     const appJs = fs.readFileSync(path.join(dir, 'app.js'), 'utf8');
     html = html
       .replace('<link rel="stylesheet" href="style.css">', () => `<style>${css}</style>`)
@@ -135,8 +137,25 @@ function bundleApp(appId) {
   }
 
   // Replace /registro.js with inline postMessage bridge
-  html = html.replace(/<script\s+src="\/registro\.js"\s*><\/script>/i, () => INLINE_BRIDGE);
+  html = html.replace(/<script\s+src="\/registro\.js"(?:\s+data-app="[a-z-]+")?\s*><\/script>/i, () => INLINE_BRIDGE);
 
+  if (['palabras','clases-palabras','ortografia','taller-escritura'].includes(appId)) {
+    const css=fs.readFileSync(path.join(PUBLIC,'styles/practica.css'),'utf8').replace(/^@import.*$/m,'');
+    const workshop=fs.readFileSync(path.join(PUBLIC,'scripts/taller.js'),'utf8');
+    html=html.replace('</head>',()=>'<style>'+css+'</style></head>').replace('</body>',()=>
+      '<button id="aula-pieces" data-record="yes" hidden type="button" class="open-language-pieces">Piezas</button>'+
+      '<script>document.documentElement.dataset.activity='+JSON.stringify(appId)+';document.documentElement.dataset.subject="lengua";</script><script>'+workshop+'</script></body>');
+  }
+  if(appId==='expresion-oral'){
+    const inlineImages=text=>text.replace(/assets\/[a-zA-Z0-9_/-]+\.webp/g,file=>{
+      const asset=path.join(dir,file);
+      return fs.existsSync(asset)?'data:image/webp;base64,'+fs.readFileSync(asset).toString('base64'):file;
+    });
+    html=html.replace('<link rel="stylesheet" href="styles.css">',()=>'<style>'+inlineImages(fs.readFileSync(path.join(dir,'styles.css'),'utf8'))+'</style>');
+    for(const src of ['data/bancos.js','data/bancos_fase2.js','fase4_docente.js','modulos_fase2.js','app.js']){
+      html=html.replace('<script src="'+src+'"></script>',()=>'<script>'+inlineImages(fs.readFileSync(path.join(dir,src),'utf8'))+'</script>');
+    }
+  }
   return Buffer.from(html, 'utf8').toString('base64');
 }
 
@@ -771,7 +790,7 @@ const finalHtml = `<!doctype html>
     const STORE_KEY = 'mi-aula-full-v3';
     const DEFAULT_APPS = [
       { id: 'mercadito', title: 'El mercadito', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Dinero y cálculo', description: 'Usa el banco del aula para practicar el ahorro, el presupuesto y las ofertas. Compra, paga y devuelve el cambio con monedas y billetes. Elige el nivel y practica a tu ritmo.', cover: 'market', visible: true, builtIn: true },
-      { id: 'palabras', title: 'Taller de palabras', area: 'Lengua', cycle: '2.º ciclo', unit: 'Léxico y vocabulario', description: 'Subraya prefijos y sufijos, forma palabras derivadas y practica polisémicas, sinónimos, aumentativos, diminutivos, compuestas y gentilicios.', cover: 'words', visible: true, builtIn: true },
+      { id: 'palabras', title: 'Taller de palabras', area: 'Lengua', cycle: '2.º ciclo', unit: 'Léxico y vocabulario', description: 'Subraya prefijos y sufijos, forma palabras derivadas y practica polisémicas, sinónimos, antónimos, familias, aumentativos, diminutivos, compuestas y gentilicios.', cover: 'words', visible: true, builtIn: true },
       { id: 'ortografia', title: 'Taller de ortografía', area: 'Lengua', cycle: '2.º ciclo', unit: 'Ortografía', description: 'Ruta de acentuación DUA, tildes, mayúsculas, puntos, letras dudosas y signos (comas y dos puntos en listas).', cover: 'ortho', visible: true, builtIn: true },
       { id: 'calculadora', title: 'Calculadora bloqueada', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Cálculo mental', description: 'Alcanza el número objetivo con sumas, restas y multiplicaciones sin usar las teclas bloqueadas. Retos aleatorios de 2 y 3 cifras.', cover: 'calc', visible: true, builtIn: true },
       { id: 'numero-protagonista', title: 'El número protagonista', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Numeración', description: 'Explora un número de 3, 4 o 6 cifras. Practica el valor posicional, la descomposición, el redondeo y el Número sol.', cover: 'number', visible: true, builtIn: true },
@@ -958,6 +977,8 @@ const finalHtml = `<!doctype html>
       $('resultCount').textContent = \`\${filtered.length} \${filtered.length === 1 ? 'aplicación' : 'aplicaciones'}\`;
       $('emptyState').hidden = filtered.length > 0;
       $('appsGrid').replaceChildren();
+      const groups=[['Palabras y gramática','palabras','clases-palabras'],['Ortografía y dictados','ortografia','dictados'],['Lectura','lectura'],['Escritura','taller-escritura'],['Expresión oral','expresion-oral']];
+      const languageCards=new Map();
 
       for (const app of filtered) {
         const isFav = favSet.has(app.id);
@@ -983,7 +1004,15 @@ const finalHtml = `<!doctype html>
           saveState(); renderPortal();
         };
         card.onclick = () => openAppCard(app);
-        $('appsGrid').append(card);
+        if(app.builtIn&&groups.some(group=>group.slice(1).includes(app.id)))languageCards.set(app.id,card);
+        else $('appsGrid').append(card);
+      }
+      for(const [name,...ids] of groups){
+        const cards=ids.map(id=>languageCards.get(id)).filter(Boolean);
+        if(!cards.length)continue;
+        const section=document.createElement('section'),title=document.createElement('h2');
+        title.className='text-lg font-bold mb-3';title.textContent=name;
+        section.append(title,...cards);$('appsGrid').append(section);
       }
     }
 

@@ -572,11 +572,8 @@
       });
 
       if (window.Aula) {
-        window.Aula.begin({
-          mode: c.category,
-          level: '3.º-4.º',
-          prompt: `${c.prompt} ${c.sentence}`
-        });
+        window.Aula.activate(c.category);
+        window.Aula.begin(c.category, [c.prompt,c.sentence].filter(Boolean).join(' '), '3.º-4.º');
       }
     }
 
@@ -586,12 +583,8 @@
       const ok = idx === c.answer;
       attempts++;
       if (window.Aula) {
-        window.Aula.activate();
-        window.Aula.attempt({
-          answer: c.options[idx],
-          correct: ok,
-          assisted: usedHint
-        });
+        window.Aula.activate(c.category);
+        window.Aula.attempt(c.category,ok,c.options[idx]);
       }
       if (ok) {
         solved = true;
@@ -623,7 +616,7 @@
       $('retoFeedback').className = 'feedback hint';
       $('retoFeedback').textContent = `Pista: ${c.hint}`;
       $('retoFeedback').hidden = false;
-      if (window.Aula) window.Aula.hint(c.hint);
+      if (window.Aula) window.Aula.hint(c.category);
     };
 
     $('revealBtn').onclick = () => {
@@ -642,7 +635,7 @@
       $('nextBtn').hidden = false;
       $('hintBtn').disabled = true;
       $('revealBtn').disabled = true;
-      if (window.Aula) window.Aula.reveal(c.options[c.answer]);
+      if (window.Aula) window.Aula.reveal(c.category);
     };
 
     $('nextBtn').onclick = () => {
@@ -731,12 +724,14 @@
       $('modeRetosBtn').setAttribute('aria-pressed', 'true');
       $('modeRedactorBtn').setAttribute('aria-pressed', 'false');
       $('retosView').hidden = false;
+      window.Aula?.activate(CHALLENGES[retoIdx].category);
       $('redactorView').hidden = true;
     };
     $('modeRedactorBtn').onclick = () => {
       $('modeRetosBtn').setAttribute('aria-pressed', 'false');
       $('modeRedactorBtn').setAttribute('aria-pressed', 'true');
       $('retosView').hidden = true;
+      window.Aula?.activate('Redactor guiado');
       $('redactorView').hidden = false;
     };
 

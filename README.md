@@ -84,3 +84,17 @@ En Tareas y apoyos hay 13 contenidos de opción múltiple. Desde Banco de ejerci
 - **Misiones** permite comparar dos planes en las ocho situaciones nuevas hasta pedir una pista o enviar la primera respuesta. Las distancias, precios y horarios son simulados.
 - **Mi agenda** combina relojes, cambios de año, años bisiestos y un horario diario con vista semanal. El calendario de práctica solo descuenta fines de semana y los días que se marquen expresamente. Los extremos del intervalo cuentan.
 - En **El banco del aula**, Mi cuenta, Cajero y huchas y Sobrevive al mes son simulaciones independientes. El cajero conserva el total entre cuatro depósitos. El simulador puntúa el cálculo semanal y deja las elecciones de consumo para la reflexión final. Los saldos se reinician al recargar.
+
+## Fase 21 · Lengua por bloques
+
+El portal presenta siete aplicaciones en cinco bloques. Cada una conserva su identificador, enlace de entrada, favoritos e historial. Los materiales de la antigua unidad 3 conservan su ruta anterior.
+
+| Bloque | Aplicaciones | Actividades |
+| --- | --- | --- |
+| Palabras y gramática | Taller de palabras y Clases de palabras | Letras, sílabas, familias, antónimos, compuestas, raíces y afijos. Oraciones por colores y Detectives gramaticales con casos correctos e incorrectos. |
+| Ortografía y dictados | Taller de ortografía y Taller de dictados | Ruta de acentuación, reconstrucción con piezas, diptongos e hiatos y práctica con audio. |
+| Lectura | El club de lectura | Biblioteca y talleres de comprensión. |
+| Escritura | Taller de escritura guiada | Ordenar fragmentos, usar conectores y redactar. |
+| Expresión oral | Taller de Expresión Oral | Seis estaciones y tarjetas de oralidad. |
+
+En Palabras, Clases de palabras, Ortografía y Escritura, Piezas permite escoger actividad, escucharla e imprimir una ficha recortable. Se puede tocar cada pieza en orden o arrastrarla. El modo automático ajusta el ritmo. Los cuatro ritmos manuales son apoyos de práctica, sin equivalencia fija con cursos. En práctica libre no se envían respuestas. En sesión registrada, al cerrar Piezas se vuelve a la actividad anterior.

@@ -1,4 +1,4 @@
-// Piezas. Los retos se construyen en memoria y nunca se envían al registro.
+// Piezas. La práctica libre permanece local. Los talleres de Lengua admiten sesiones registradas.
 (() => {
   'use strict';
   const pick = arr => arr[Math.floor(Math.random()*arr.length)];
@@ -132,11 +132,86 @@
     }
   }
 
-  function adapt(level,streak,success){
-    if(!success)return [Math.max(0,level-1),0];
-    return streak>=1?[Math.min(2,level+1),0]:[level,streak+1];
+  // Ampliaciones dentro de los talleres existentes.
+  const languageModes={
+    palabras:['Letras','Sílabas','Prefijos y sufijos','Familias de palabras','Palabras compuestas'],
+    'clases-palabras':['Detectives gramaticales','Construir oraciones'],
+    ortografia:['Sílabas con tilde','Diptongo o hiato'],
+    'taller-escritura':['Ordenar párrafos','Textos breves']
+  };
+  const builds=[
+    ['☀️ sol','🌊 mar','🐟 pez','🐻 o|so','🍞 pan','🌙 lu|na','🏠 ca|sa','🦆 pa|to'],
+    ['🐱 ga|to','🦋 ma|ri|po|sa','🥾 bo|ta','🌷 flo|re|ro','🐇 co|ne|jo','🌳 ár|bol','🦁 le|ón','🍅 to|ma|te'],
+    ['🚲 bi|ci|cle|ta','🚁 he|li|cóp|te|ro','📚 bi|blio|te|ca','🦉 bú|ho','🚒 bom|be|ros','🌻 gi|ra|sol','🌧️ llu|via','🦅 á|gui|la'],
+    ['🌈 ar|co|í|ris','🦖 di|no|sau|rio','🥕 za|na|ho|ria','🚑 am|bu|lan|cia','🛩️ a|vión','🐧 pin|güi|no','🦇 mur|cié|la|go','🌽 ma|íz']
+  ];
+  const stories=[
+    ['🐣|El huevo está entero.|Se rompe la cáscara.|Sale un pollito.','⛄|Cae nieve.|Hago un muñeco de nieve.|El sol lo derrite.','🎁|Recibo un regalo.|Quito el papel.|Veo un libro.','🪁|Suelto hilo.|La cometa sube.|La hago bajar.'],
+    ['🌱|Llené la maceta de tierra.|Planté una semilla en esa tierra.|La regué y al cabo de unos días brotó.','🥪|Corté el pan por la mitad.|Puse queso entre las dos mitades.|Cerré el bocadillo y me lo comí.','🚲|Vi que la rueda estaba pinchada.|Mi tío me ayudó a repararla.|Con la rueda ya arreglada, salí de paseo.','🐕|El perro se perdió.|Pegamos carteles con su foto.|Una vecina vio el cartel y nos lo trajo.'],
+    ['✉️|Querida Julia:|Te escribo desde Zaragoza para contarte una noticia.|¡Han elegido mi dibujo para el cartel del colegio!|Un abrazo de tu prima Ana.','🧁|Mezcla la harina, el huevo y el azúcar.|Vierte esa mezcla en un molde.|Hornea el bizcocho durante media hora.|Cuando se haya enfriado, córtalo en porciones.','📖|Ayer saqué un libro de la biblioteca.|Al abrirlo encontré una nota entre las páginas.|La nota tenía el nombre de una compañera.|Hoy se la devolví en el recreo.','🎭|Nuestra clase decidió montar una obra.|Una vez elegido el guion, repartimos los papeles.|Con el reparto listo, ensayamos durante un mes.|El día del estreno nos aplaudió todo el colegio.'],
+    ['🗞️|El colegio inaugura su huerto escolar|El alumnado abrió este lunes el nuevo huerto en el patio del centro.|Durante el acto, cada clase plantó una hortaliza distinta.|Tras la plantación, la directora anunció que se donará la cosecha.|La primera entrega está prevista para junio.','🔬|¿Dónde se evapora antes el agua?|Para investigarlo, llenamos dos vasos iguales con la misma cantidad.|Dejamos uno al sol y otro a la sombra durante tres horas.|Al terminar ese tiempo, el vaso al sol tenía menos agua.|Según nuestros resultados, en esta prueba el agua se evaporó más deprisa al sol.','🌉|La tormenta dañó el puente del pueblo.|Por ese motivo, el ayuntamiento cerró el paso.|Mientras estuvo cerrado, los vecinos usaron un desvío.|Tras dos semanas de obras, el puente volvió a abrirse.|Desde su reapertura, los vecinos han dejado de usar el desvío.','🎙️|Hoy entrevistamos a una ilustradora de cuentos.|—¿Cuál fue tu primer dibujo para un libro?|—Una ballena que vivía en un río.|—¿Y por qué elegiste ese animal?|—Porque de pequeña soñaba con ver una ballena.']
+  ];
+  const families=[
+    ['pan','panadero','panadería','panecillo'],['flor','florista','florero','florecer'],
+    ['libro','librería','librero','librito'],['mar','marino','marinero','marítimo'],
+    ['papel','papelera','papelería','papelito'],['zapato','zapatero','zapatería','zapatito'],
+    ['jardín','jardinero','jardinería','jardincito'],['fruta','frutero','frutería','frutal']
+  ];
+  function languageChallenge(app,level,mode,valid=Math.random()<.4){
+    const make=(art,prompt,answer,extra,hint,why='',join=' ')=>({art,prompt,answer,extra,hint,why,join,voice:prompt});
+    if(mode==='Letras'||mode==='Sílabas'){
+      const [art,parts]=pick(builds[level].filter(row=>mode==='Letras'||row.includes('|'))).split(' ');
+      const word=parts.replaceAll('|',''),answer=mode==='Letras'?[...word]:parts.split('|');
+      const extra=shuffle((mode==='Letras'?[...'mslnptrcoae']:['pa','te','ro','la','ma','co']).filter(t=>!answer.includes(t))).slice(0,level);
+      const item=make(art,'Forma la palabra '+(level===0?'«'+word+'»': 'que representa el dibujo')+' con '+mode.toLowerCase()+'. Puedes escucharla.',answer,extra,'Empieza por «'+answer[0]+'».','Por sílabas · '+parts.split('|').join(' · '),'');
+      item.voice='Forma la palabra '+word+'. '+word+'.';item.print='Forma «'+word+'» con '+mode.toLowerCase()+'.';return item;
+    }
+    if(mode==='Familias de palabras'){
+      const [base,...other]=pick(families),correct=pick(other.slice(0,level+1));
+      const wrong=shuffle(families.filter(row=>row[0]!==base)).slice(0,level+1).map(row=>pick(row.slice(1)));
+      return make('🌳','Elige la palabra de la familia de «'+base+'».',[correct],wrong,'Busca una raíz compartida y un significado relacionado.',[base,...other].join(' · '));
+    }
+    if(mode==='Palabras compuestas'){
+      const [art,a,b]=pick([['🌻','gira','sol'],['🥫','abre','latas'],['✏️','saca','puntas'],['🧩','rompe','cabezas'],['🚗','lava','coches'],['🥜','casca','nueces'],['📄','pisa','papeles'],['🛟','salva','vidas']]);
+      return make(art,'Une dos partes para formar «'+a+b+'».',[a,b],shuffle(['abre','platos','botellas','salta'].filter(part=>part!==a&&part!==b)).slice(0,level+1),'Busca primero la acción.','Se escribe en una sola palabra.','');
+    }
+    if(mode==='Diptongo o hiato'){
+      const pairs=['ai|re','puer|ta','cie|lo','cui|da|do','au|to','via|je','pei|ne','rui|do'];
+      const split=['rí|o','le|ón','ma|íz','bú|ho','pa|ís','po|e|ta','ca|er','ba|úl'];
+      const dip=Math.random()<.5,parts=pick((dip?pairs:split).slice(0,2+level*2)),word=parts.replaceAll('|','');
+      return make('🔊','¿Hay diptongo o hiato en «'+word+'»?',[dip?'Diptongo':'Hiato'],[dip?'Hiato':'Diptongo'],'Pronuncia la palabra despacio. ¿Van las vocales en la misma sílaba?',parts.replaceAll('|',' · ')+(dip?' · Juntas.':' · Separadas.'));
+    }
+    if(mode==='Detectives gramaticales'){
+      const [noun,plural,adj,verb,verbP,tail]=pick([
+        ['gato','gatos','negro','duerme','duermen','en el sofá'],['niña','niñas','alta','juega','juegan','en el patio'],
+        ['perro','perros','pequeño','corre','corren','por el parque'],['rana','ranas','verde','salta','saltan','junto al río'],
+        ['alumno','alumnos','nuevo','lee','leen','en la biblioteca'],['tortuga','tortugas','lenta','camina','caminan','sobre la arena'],
+        ['conejo','conejos','blanco','come','comen','en el huerto'],['abeja','abejas','amarilla','vuela','vuelan','entre las flores']
+      ]);
+      const many=Math.random()<.5,female=noun.endsWith('a');
+      const det=(f,p)=>f?(p?'Las':'La'):(p?'Los':'El');
+      const good=[det(female,many),many?plural:noun,adj+(many?'s':''),many?verbP:verb];
+      const bad=[det(!female,many),good[1],adj+(many?'':'s'),many?verb:verbP];
+      const pos=pick(level===0?[0]:level===1?[0,3]:[0,2,3]),actual=good.slice();
+      if(!valid)actual[pos]=bad[pos];
+      if(level<2)actual.splice(2,1);
+      const sentence=actual.join(' ')+(level>2?' '+tail:'')+'.';
+      const options=['Está bien',...[0,3,2].slice(0,level<2?2:3).map(i=>'Cambiar «'+(valid||i!==pos?good[i]:bad[i])+'» por «'+(valid||i!==pos?bad[i]:good[i])+'»')];
+      const solution=valid?options[0]:options[1+[0,3,2].indexOf(pos)];
+      return make('🔎','«'+sentence+'» ¿Está bien o qué cambiarías?',[solution],options.filter(x=>x!==solution),'Fíjate en «'+good[1]+'». Comprueba género y número.',good.filter((_,i)=>level>=2||i!==2).join(' ')+(level>2?' '+tail:'')+'.');
+    }
+    if(mode==='Ordenar párrafos'){
+      const [art,...answer]=pick(stories[level]).split('|');
+      return make(art,'Ordena los fragmentos para que el texto tenga sentido.',answer,[],'Busca qué ocurre primero y a qué se refiere cada fragmento.','Lee ahora el texto completo en voz alta.');
+    }
+    return challenge(app,level);
   }
-  if(typeof module!=='undefined' && module.exports){module.exports={challenge,adapt,shuffle};return;}
+
+  function adapt(level,streak,success,max=2){
+    if(!success)return [Math.max(0,level-1),0];
+    return streak>=1?[Math.min(max,level+1),0]:[level,streak+1];
+  }
+  if(typeof module!=='undefined' && module.exports){module.exports={challenge,adapt,shuffle,languageModes,languageChallenge};return;}
   const app=document.documentElement.dataset.activity;
   const launch=document.getElementById('aula-pieces');
   if(!launch || !challenge(app,0))return;
@@ -163,6 +238,37 @@
   const speech='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   action('read').hidden=!speech;
   let round,tiles,chosen=[],level=1,streak=0,misses=0,helped=false,done=false;
+  const modes=languageModes[app],tracked=launch.dataset.record==='yes';
+  let previous='',section=null,entry=launch;
+  const taskName=()=>section?'Piezas · '+section.value:'Piezas';
+  if(modes){
+    dialog.classList.add('language-pieces');
+    el('#piece-title').textContent=tracked?'Piezas · sesión registrada':'Piezas · práctica libre';
+    const choices=document.createElement('div');choices.className='tools';
+    section=document.createElement('select');section.setAttribute('aria-label','Taller de Lengua');
+    modes.forEach(name=>section.add(new Option(name,name)));
+    section.onchange=()=>{streak=0;next()};
+    pace.add(new Option('Desafío','3'));
+    const print=document.createElement('button');print.textContent='Imprimir ficha';print.type='button';
+    print.onclick=()=>{
+      const page=window.open('','_blank');if(!page){show('Permite ventanas emergentes para imprimir.');return}
+      const add=(tag,text)=>{const part=page.document.createElement(tag);part.textContent=text;page.document.body.append(part)};
+      add('style','body{font:17px/1.5 system-ui;margin:2em}p{border:1px dashed #555;padding:12px;white-space:pre-line}');add('h1',section.value);
+      add('div','Nombre _______________________________   Fecha ______________');
+      add('h3',round.print||round.prompt);
+      for(const token of tiles)add('p',token);
+      add('div','Recorta y coloca las piezas. Explica tu elección.');
+      page.print();
+    };
+    choices.append(section,print);el('.scene').before(choices);
+    const host=document.querySelector(({palabras:'main .hero','clases-palabras':'#welcomeView .welcome-lead',ortografia:'main .hero','taller-escritura':'.mode-pills'})[app]);
+    if(host){
+      const shortcut=document.createElement('button');shortcut.type='button';shortcut.className='open-language-pieces';
+      shortcut.textContent=({palabras:'Letras, sílabas y familias','clases-palabras':'Detectives gramaticales',ortografia:'Practicar con piezas','taller-escritura':'3. Ordenar párrafos'})[app]+' ↗';
+      shortcut.onclick=()=>openWorkshop(shortcut);
+      if(app==='taller-escritura')host.append(shortcut);else host.after(shortcut);
+    }
+  }
   function show(message,kind=''){
     notice.dataset.kind=kind;
     notice.textContent=message;
@@ -173,9 +279,9 @@
     const voice=new SpeechSynthesisUtterance(round.voice);
     voice.lang='es-ES';
     voice.rate=document.getElementById('aula-tts-rate')?.getAttribute('aria-pressed')==='true' ? 0.74 : 0.93;
-    if(app==='dictados')voice.onerror=e=>{
+    if(app==='dictados'||round.print)voice.onerror=e=>{
       if(dialog.open && !['canceled','interrupted'].includes(e.error) && round.voice===voice.text)
-        el('h2').textContent='Lee y reconstruye la frase. '+round.voice;
+        el('h2').textContent=round.print||'Lee y reconstruye la frase. '+round.voice;
     };
     speechSynthesis.speak(voice);
   }
@@ -243,18 +349,29 @@
     if(speech)speechSynthesis.cancel();
     let candidate;
     for(let i=0;i<8;i++){
-      candidate=challenge(app,level);
-      if(!round||candidate.answer.join('|')!==round.answer.join('|'))break;
+      candidate=modes?languageChallenge(app,level,section.value):challenge(app,level);
+      if(!round||(modes?(candidate.print||candidate.prompt)+candidate.answer.join('|')!==(round.print||round.prompt)+round.answer.join('|'):candidate.answer.join('|')!==round.answer.join('|')))break;
     }
     round=candidate;
     chosen=[];done=false;misses=0;helped=false;
     tiles=shuffle([...round.answer,...round.extra]);
+    if(modes){
+      if(round.answer.length>1&&tiles.every((t,i)=>t===round.answer[i]))tiles.reverse();
+      dialog.classList.toggle('story',section.value==='Ordenar párrafos');
+      el('.guide').textContent=round.answer.length===1?'Elige una opción y comprueba tu respuesta.':'Toca o arrastra por orden. Toca una pieza colocada para quitarla.';
+      if(tracked){
+        Aula.activate(taskName());
+        const prompt=round.print||round.prompt;
+        Aula.begin(taskName(),section.value==='Ordenar párrafos'?prompt+' '+tiles.join(' / '):prompt,'Nivel '+(level+1));
+        if(!level)Aula.hint(taskName());
+      }
+    }
     const scene=el('.scene');
     scene.innerHTML=round.art;
     scene.setAttribute('role','img');
     scene.setAttribute('aria-hidden',round.description?'false':'true');
     scene.setAttribute('aria-label',round.description||'');
-    el('h2').textContent=app==='dictados'&&!speech?'Lee y reconstruye la frase. '+round.voice:round.prompt;
+    el('h2').textContent=!speech&&round.print?round.print:app==='dictados'&&!speech?'Lee y reconstruye la frase. '+round.voice:round.prompt;
     show(level===0?round.hint:'');
     draw();
     el('h2').focus({preventScroll:true});
@@ -263,6 +380,7 @@
   }
   function hint(){
     helped=true;
+    if(tracked)Aula.hint(taskName());
     const i=firstMismatch();
     show(round.hint+(misses>=2&&i>=0?' En el hueco '+(i+1)+' va «'+round.answer[i]+'».':''));
   }
@@ -270,6 +388,7 @@
   action('check').onclick=()=>{
     if(done){next();return;}
     const i=firstMismatch();
+    if(tracked)Aula.attempt(taskName(),i===-1,chosen.map(id=>tiles[id]).join(round.join??(['palabras','ortografia'].includes(app)?'':' ')));
     if(i!==-1){
       misses++;
       if(misses===1&&pace.value==='auto')[level,streak]=adapt(level,streak,false);
@@ -282,11 +401,11 @@
     }
     if(pace.value==='auto'&&!misses){
       if(helped)streak=0;
-      else [level,streak]=adapt(level,streak,true);
+      else [level,streak]=adapt(level,streak,true,modes?3:2);
     }
     done=true;
     const separator=['palabras','ortografia','taller-lengua-u3','operaciones-caja','calculo-mental','penaltis-tablas','graficos-datos','reloj-medidas','fracciones-decimales'].includes(app)?'':app==='numero-protagonista'?' + ':' ';
-    show('✓ Muy bien. '+round.answer.join(separator),'ok');
+    show('✓ Muy bien. '+round.answer.join(round.join??separator)+(round.why?' · '+round.why:''),'ok');
     draw();
   };
   action('undo').onclick=()=>{chosen.pop();draw();};
@@ -296,7 +415,13 @@
   action('close').onclick=()=>dialog.close();
   pace.onchange=()=>{level=pace.value==='auto'?1:Number(pace.value);streak=0;next();};
   dialog.addEventListener('keydown',e=>e.stopPropagation());
-  dialog.onclose=()=>{if(speech)speechSynthesis.cancel();launch.focus();};
+  dialog.onclose=()=>{if(speech)speechSynthesis.cancel();if(tracked)Aula.activate(previous);entry.focus();};
   launch.hidden=false;
-  launch.onclick=()=>{dialog.showModal();if(!round)next();};
+  function openWorkshop(trigger){
+    entry=trigger;
+    if(tracked)previous=Aula.activeMode;
+    if(trigger!==launch&&section&&section.selectedIndex){section.selectedIndex=0;round=null;streak=0}
+    dialog.showModal();if(!round)next();else if(tracked)Aula.activate(taskName());
+  }
+  launch.onclick=()=>openWorkshop(launch);
 })();

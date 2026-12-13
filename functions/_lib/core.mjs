@@ -20,7 +20,7 @@ export const BUILT_IN_APPS = [
     cycle: '2.º ciclo',
     courses: ['3.º', '4.º'],
     unit: 'Léxico y vocabulario',
-    description: 'Subraya prefijos y sufijos, forma palabras derivadas y practica polisémicas, sinónimos, aumentativos, diminutivos, compuestas, gentilicios, palabra intrusa, superlativos y rimas.',
+    description: 'Subraya prefijos y sufijos, forma palabras derivadas y practica polisémicas, sinónimos, antónimos, familias de palabras, aumentativos, diminutivos, compuestas, gentilicios, palabra intrusa, superlativos y rimas.',
     coverType: 'words',
     position: 2
   },
@@ -86,7 +86,7 @@ export const BUILT_IN_APPS = [
     cycle: '3.º y 4.º',
     courses: ['3.º', '4.º'],
     unit: 'Gramática',
-    description: 'Identifica clases de palabras con código de color DUA, practica concordancia, sujeto/predicado, tiempos verbales, conjugación (-ar/-er/-ir, persona y número) y tipos de oración.',
+    description: 'Identifica clases de palabras con código de color DUA, revisa oraciones en Detectives gramaticales y practica concordancia, sujeto/predicado, tiempos verbales, conjugación (-ar/-er/-ir, persona y número) y tipos de oración.',
     coverType: 'grammar',
     position: 10
   },
@@ -174,7 +174,7 @@ export const BUILT_IN_APPS = [
     cycle: '2.º ciclo',
     courses: ['3.º', '4.º'],
     unit: 'Expresión escrita',
-    description: 'Entrena conectores y lenguaje figurado (dobles sentidos), y redacta 8 tipologías textuales (cuento, noticia, entrevista, receta, cartel, reseña, carta y descripción).',
+    description: 'Ordena párrafos, entrena conectores y lenguaje figurado (dobles sentidos), y redacta 8 tipologías textuales (cuento, noticia, entrevista, receta, cartel, reseña, carta y descripción).',
     coverType: 'writing',
     position: 18
   },
