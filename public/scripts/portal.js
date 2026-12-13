@@ -429,13 +429,13 @@
     'fracciones-decimales': 'Explora fracciones y números decimales.',
     'geometria-robot': 'Guía al robot y reconoce figuras.',
     'graficos-datos': 'Lee gráficos y compara datos.',
-    palabras: 'Crea palabras con prefijos y sufijos.',
+    palabras: 'Forma palabras con letras y afijos. Busca sinónimos y antónimos.',
     ortografia: 'Practica tildes, mayúsculas y puntuación.',
     'taller-lengua-u3': 'Juega con palabras y sus significados.',
-    'clases-palabras': 'Reconoce clases de palabras y conjuga verbos.',
+    'clases-palabras': 'Clasifica, ordena oraciones y detecta errores de concordancia.',
     'expresion-oral': 'Ordena tus ideas y cuéntalas en voz alta.',
     dictados: 'Escucha, escribe y revisa.',
-    'taller-escritura': 'Conecta ideas y ordena tus textos.',
+    'taller-escritura': 'Ordena párrafos, enlaza ideas y escribe tus propios textos.',
     'pizarra-aula': 'Temporizador, semáforo, equipos y retos en gran grupo.',
     'matematicas-manipulativas': 'Elige regletas, ábaco o bloques multibase para construir números y calcular.',
     'misiones': 'Resuelve quince misiones con billetes, menús, recetas y presupuestos.',
@@ -506,6 +506,57 @@
     return article;
   }
 
+  // Una tarjeta de acceso por app, dentro del bloque pedagógico que le corresponde.
+  const languageBlocks = [
+    {name:'Palabras y gramática',ids:['palabras','clases-palabras']},
+    {name:'Ortografía y dictados',ids:['ortografia','dictados']},
+    {name:'Lectura',ids:['lectura']},
+    {name:'Escritura',ids:['taller-escritura']},
+    {name:'Expresión oral',ids:['expresion-oral']}
+  ];
+  const languageTerms={
+    palabras:'letras sílabas familias léxicas antónimos contrarios raíces morfología polisemia diminutivos',
+    'clases-palabras':'detectives gramaticales concordancia colores sujeto predicado tren oraciones',
+    ortografia:'diptongo hiato sílaba tónica acentuación separa clasifica',
+    dictados:'escucha audio revisión',
+    lectura:'biblioteca comprensión detectives',
+    'taller-escritura':'párrafos cohesión orden secuencias conectores redacción',
+    'expresion-oral':'hablar conversación teatro'
+  };
+  const blockOf=app=>app.builtIn&&languageBlocks.find(block=>block.ids.includes(app.id));
+  function appendLanguage(container,apps){
+    const layout=document.createElement('div');
+    layout.className='language-blocks';
+    for (const [i,block] of languageBlocks.entries()){
+      const items=apps.filter(a=>blockOf(a)===block);
+      if(!items.length)continue;
+      const section=document.createElement('section');
+      section.className='language-block'+(items.length>1?' paired':'');
+      section.setAttribute('aria-label',block.name);
+      const heading=document.createElement('h3');
+      const badge=document.createElement('span');
+      badge.textContent=String(i+1).padStart(2,'0');
+      badge.setAttribute('aria-hidden','true');
+      heading.append(badge,block.name);
+      const cards=document.createElement('div');
+      cards.className='block-activities';
+      for(const app of items.sort((a,b)=>Number(favorites.has(b.id))-Number(favorites.has(a.id))||block.ids.indexOf(a.id)-block.ids.indexOf(b.id))){
+        const card=buildCard(app);
+        const title=card.querySelector('.card-details h2');
+        const sub=document.createElement('h4');sub.textContent=title.textContent;title.replaceWith(sub);
+        cards.append(card);
+      }
+      section.append(heading,cards);layout.append(section);
+    }
+    if(layout.children.length)container.append(layout);
+    const others=apps.filter(a=>!blockOf(a));
+    if(others.length){
+      const grid=document.createElement('div');grid.className='apps-grid';
+      for(const app of others)grid.append(buildCard(app));
+      container.append(grid);
+    }
+  }
+
   function renderCards(filtered) {
     const container = $('appsGrid');
     container.replaceChildren();
@@ -520,6 +571,9 @@
     const hasQuery = $('searchInput').value.trim().length > 0;
     const shouldGroup = !selectedArea && !onlyFavorites && !hasQuery && !selectedUnit;
 
+    if (filtered.every(a=>areaSlug(a.area)==='lengua')){
+      appendLanguage(container,sortFavFirst(filtered));return;
+    }
     if (!shouldGroup) {
       const grid = document.createElement('div');
       grid.className = 'apps-grid';
@@ -541,7 +595,7 @@
       {
         key: 'lengua',
         title: 'Lengua Castellana',
-        subtitle: 'Ortografía, dictados con audio, gramática, palabras, escritura guiada y expresión oral',
+        subtitle: 'Elige un bloque y abre el taller que quieras practicar.',
         icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
         items: filtered.filter(a => areaSlug(a.area) === 'lengua')
       },
@@ -570,6 +624,9 @@
         <span class="area-section-count">${grp.items.length} ${grp.items.length === 1 ? 'app' : 'apps'}</span>
       `;
 
+      if(grp.key==='lengua'){
+        section.append(head);appendLanguage(section,grp.items);container.append(section);continue;
+      }
       const grid = document.createElement('div');
       grid.className = 'apps-grid';
       for (const app of sortFavFirst(grp.items)) {
@@ -592,7 +649,7 @@
       if (selectedCourse && !matchesCourse(app, selectedCourse)) return false;
       if (selectedUnit && (app.unit || '').trim() !== selectedUnit) return false;
       if (!terms.length) return true;
-      const haystack = normalize([app.title, app.description, app.area, app.cycle, app.unit].join(' '));
+      const haystack = normalize([app.title, app.description, app.area, app.cycle, app.unit,blockOf(app)?.name,app.builtIn?languageTerms[app.id]:''].join(' '));
       return terms.every(term => haystack.includes(term));
     });
 

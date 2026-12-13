@@ -38,3 +38,31 @@ check(String(adapt(1,1,false))==='0,0'&&String(adapt(0,0,false))==='0,0','Bajar'
 check(String(adapt(2,1,true))==='2,0','Límite');
 check(challenge('guia',0)===null&&challenge('ruta',0)===null,'Fuera de las rutas');
 console.log('Piezas · 5.700 retos generados en 19 aplicaciones y tres ritmos');
+
+const {languageModes,languageChallenge}=require('../public/scripts/taller.js');
+let languageCount=0;
+for(const [app,modes] of Object.entries(languageModes))for(const mode of modes){
+  for(let level=0;level<4;level++)for(let i=0;i<100;i++){
+    const valid=i%2===0;
+    const c=languageChallenge(app,level,mode,valid);
+    check(c.prompt&&c.hint&&c.voice&&c.art&&c.answer.length,mode);
+    check(c.answer.every(t=>t&&typeof t==='string'),mode);
+    check(!c.extra.some(t=>c.answer.includes(t)),mode);
+    if(mode==='Detectives gramaticales'){
+      const sentence=c.prompt.split('«')[1].split('»')[0];
+      check(valid===(c.answer[0]==='Está bien'),mode);
+      check(new Set([...c.answer,...c.extra]).size===c.extra.length+1,mode);
+      const corrected=option=>{
+        if(option==='Está bien')return sentence;
+        const [,from,to]=option.match(/^Cambiar «(.+)» por «(.+)»$/);
+        check(sentence.split(/[ .]/).includes(from),mode);
+        return sentence.split(' ').map(word=>word===from?to:word===from+'.'?to+'.':word).join(' ');
+      };
+      check(corrected(c.answer[0])===c.why&&!c.extra.some(x=>corrected(x)===c.why),mode);
+    }
+    if(mode==='Letras'||mode==='Sílabas')check(c.print.includes('«'+c.answer.join('')+'»'),mode);
+    if(mode==='Ordenar párrafos')check(c.answer.length>=3&&!c.extra.length,mode);
+    languageCount++;
+  }
+}
+console.log('Lengua · '+languageCount+' retos de piezas en cuatro ritmos');

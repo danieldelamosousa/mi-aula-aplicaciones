@@ -663,6 +663,7 @@
 
   window.Aula = {
     get control(){return remote;},
+    get activeMode(){return mode;},
     startGuide(){ready=true;last=performance.now();},
     begin(m, prompt, level = '', resume = null) {
       tick();
@@ -1254,10 +1255,12 @@
 
     // Retain original controls, keyboard handlers and individual adaptations.
     const [mainTools,actions]=bar.querySelectorAll('.aula-group');
-    if(free && !['arquitectos','misiones'].includes(app) && !document.getElementById('lab20') && !['guia','ruta','lectura'].includes(app)){
+    const languagePieces=['palabras','ortografia','clases-palabras','taller-escritura'].includes(app);
+    if((free||languagePieces) && !['arquitectos','misiones'].includes(app) && !document.getElementById('lab20') && !['guia','ruta','lectura'].includes(app)){
       const pieces=document.createElement('button');
       pieces.type='button';pieces.id='aula-pieces';pieces.hidden=true;
-      pieces.textContent='Piezas';pieces.title='Practicar con piezas sin registro';
+      pieces.textContent='Piezas';pieces.title=free?'Practicar con piezas sin registro':'Practicar con piezas en esta sesión';
+      pieces.dataset.record=free?'no':'yes';
       pieces.setAttribute('aria-haspopup','dialog');
       mainTools.append(pieces);
       const script=document.createElement('script');

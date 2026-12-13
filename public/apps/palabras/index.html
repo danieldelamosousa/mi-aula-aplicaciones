@@ -10,7 +10,7 @@
 <div class="card"><div class="cardhead"><span class="tag" id="tasktag">Explora la palabra</span><span class="counter" id="counter"></span></div>
 <div id="mark-panel" role="tabpanel" aria-labelledby="tab-mark"><div class="task"><h2 id="mark-title" data-aula-read="1">¿Qué parte se ha añadido?</h2><p class="instruction" id="mark-instruction" data-aula-read="2"></p><div class="tools" aria-label="Elige una herramienta"><button class="tool blue active" id="blue" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m3 17 12-12 4 4L7 21H3zm13-13 2-2q1-1 2 0l2 2q1 1 0 2l-2 2z"/></svg>Prefijo · azul</button><button class="tool red" id="red" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m3 17 12-12 4 4L7 21H3zm13-13 2-2q1-1 2 0l2 2q1 1 0 2l-2 2z"/></svg>Sufijo · rojo</button><button class="tool erase" id="erase" aria-pressed="false">▱ Goma</button></div></div><div class="board" id="board"><div class="word" id="word" aria-label="Palabra para subrayar"></div><button type="button" class="speak-btn" id="speak-mark">🔊 Escuchar palabra</button><div class="boardhint">Desliza el lápiz, toca cada letra o usa flechas ← → y Espacio.</div></div></div>
 <div id="build-panel" role="tabpanel" aria-labelledby="tab-build" class="hidden"><div class="task"><h2 data-aula-read="1">Una raíz, una palabra nueva</h2><p class="instruction" data-aula-read="2">Lee la pista y elige la pieza que necesitas.</p></div><div class="builder"><div class="clue" id="clue" data-aula-read="3"></div><div style="text-align:center;margin:-10px 0 12px"><button type="button" class="speak-btn" id="speak-build" style="margin-top:0">🔊 Escuchar pista</button></div><div class="assembly" id="assembly"></div><div class="baseinfo" id="baseinfo" data-aula-read="4"></div><div class="choices" id="choices" aria-label="Piezas disponibles"></div><div class="formed" id="formed" aria-live="polite"></div></div></div>
-<div id="lex-panel" role="tabpanel" aria-labelledby="tab-lex" class="hidden"><div class="task"><h2 id="lex-title" data-aula-read="1">Léxico y vocabulario (3.º y 4.º)</h2><p class="instruction" id="lex-instruction" data-aula-read="2">Polisémicas, sinónimos, aumentativos, diminutivos, compuestas, gentilicios, palabra intrusa, superlativos y rimas.</p></div><div class="builder"><div class="clue" id="lex-clue" data-aula-read="3"></div><div class="choices" id="lex-choices" aria-label="Opciones de léxico"></div></div></div>
+<div id="lex-panel" role="tabpanel" aria-labelledby="tab-lex" class="hidden"><div class="task"><h2 id="lex-title" data-aula-read="1">Léxico y vocabulario (3.º y 4.º)</h2><p class="instruction" id="lex-instruction" data-aula-read="2">Polisémicas, sinónimos, antónimos, familias, aumentativos, diminutivos, compuestas, gentilicios, palabra intrusa, superlativos y rimas.</p><label for="lex-topic">Practicar <select id="lex-topic"><option value="">Mezcla de vocabulario</option></select></label></div><div class="builder"><div class="clue" id="lex-clue" data-aula-read="3"></div><div class="choices" id="lex-choices" aria-label="Opciones de léxico"></div></div></div>
 <div id="feedback" class="feedback" role="status" aria-live="polite"></div><div id="morph-card" class="morph-card" hidden></div><div class="actions"><button id="check" class="btn primary">Comprobar</button><button id="clear" class="btn">Borrar</button><button id="hint" class="btn">Una pista</button><button id="reveal" class="btn" hidden>Ver solución</button><button id="review" class="btn review" hidden>Repasar fallos (0)</button><button id="next" class="btn next">Otra palabra →</button></div></div>
 </section><aside class="side"><div class="note"><h3>Tu caja de herramientas</h3><div class="rule"><strong>PREFIJO → al principio</strong><p>Se coloca delante de la base.</p><div class="example"><span class="blue-text">des</span>orden</div></div><div class="rule suffix"><strong>SUFIJO → al final</strong><p>Se coloca detrás de la raíz.</p><div class="example">flor<span class="red-text">ero</span></div></div><div class="tip">La raíz aporta el significado principal. En <strong>Léxico 3.º–4.º</strong> practicarás además polisémicas, sinónimos, aumentativos, diminutivos, compuestas, gentilicios y superlativos.</div></div><div class="smallcard"><strong>Aprendemos probando</strong>Puedes borrar, pedir una pista y volver a intentarlo. La corrección te explica cómo se forma cada palabra.<br><button class="btn" id="restart" style="margin-top:12px;font-size:12px;padding:8px 12px">Empezar de nuevo</button></div></aside></div>
 <details><summary>Ver contenidos de léxico y vocabulario</summary><div class="unitcontent"><b>3.º de Primaria:</b> prefijos (des-, in-, re-), sufijos (-ero/-era, -ería, -ista, -oso/-osa, -dor/-dora, -able), palabras polisémicas, aumentativos, diminutivos y palabras compuestas.<br><b>4.º de Primaria:</b> prefijos (in-, im-, i-, des-, pre-, re-, semi-), sufijos, sinónimos, gentilicios, campos semánticos (palabra intrusa), superlativos (-ísimo/-ísima) y rimas.</div></details><footer><span>Taller de palabras · Practicar, descubrir y volver a probar.</span><span>Ratón, dedo o lápiz digital</span></footer></main>
@@ -51,8 +51,8 @@ $('check').onclick=check;$('reveal').onclick=revealSolution;$('review').onclick=
 if($('speak-mark'))$('speak-mark').onclick=()=>speakText(current?.word);
 if($('speak-build'))$('speak-build').onclick=()=>speakText(current?.clue);
 for(const id of ['blue','red','erase'])$(id).onclick=()=>setTool(id);
-for(const id of ['course','kind','focus'])$(id).onchange=()=>{delete state.mark;delete state.build;missedByMode.mark=[];missedByMode.build=[];newDeck();};
-function changeTab(next){if(mode===next)return;if(mode!=='lex')saveMode();mode=next;for(const [id,m] of [['tab-mark','mark'],['tab-build','build'],['tab-lex','lex']]){$(id).classList.toggle('active',m===mode);$(id).setAttribute('aria-selected',String(m===mode));$(id).tabIndex=m===mode?0:-1;}if(mode==='lex'){renderLex();}else{$('lex-panel').classList.add('hidden');$('check').hidden=false;$('clear').hidden=false;loadMode();}}
+for(const id of ['course','kind','focus'])$(id).onchange=()=>{delete state.mark;delete state.build;missedByMode.mark=[];missedByMode.build=[];if(mode!=='lex')newDeck();};
+function changeTab(next){if(mode===next)return;if(mode!=='lex')saveMode();mode=next;for(const id of ['kind','focus'])$(id).disabled=mode==='lex';for(const [id,m] of [['tab-mark','mark'],['tab-build','build'],['tab-lex','lex']]){$(id).classList.toggle('active',m===mode);$(id).setAttribute('aria-selected',String(m===mode));$(id).tabIndex=m===mode?0:-1;}if(mode==='lex'){renderLex();}else{$('lex-panel').classList.add('hidden');$('check').hidden=false;$('clear').hidden=false;loadMode();}}
 $('tab-mark').onclick=()=>changeTab('mark');$('tab-build').onclick=()=>changeTab('build');$('tab-lex').onclick=()=>changeTab('lex');
 document.querySelector('[role=tablist]').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const order=['mark','build','lex'];const idx=order.indexOf(mode);const next=order[(idx+(e.key==='ArrowRight'?1:2))%3];changeTab(next);$('tab-'+next).focus();}};
 const LEX_DATA=[
@@ -85,11 +85,36 @@ const LEX_DATA=[
   {cat:'Aumentativos y diminutivos',q:'¿Qué palabra es un diminutivo de «flor»?',ans:'florecilla',opts:['florecilla','florero','florería','florón'],hint:'Indica una flor pequeña (-illa).'},
   {cat:'Aumentativos y diminutivos',q:'¿Qué palabra es un aumentativo de «libro»?',ans:'librazo',opts:['librazo','librito','librería','librero'],hint:'Indica un libro muy grande (-azo).'},
   {cat:'Palabras compuestas',q:'¿Qué palabra compuesta se forma con «abrir + latas»?',ans:'abrelatas',opts:['abrelatas','abrilatas','latasabre','abridor'],hint:'Utensilio de cocina que une dos palabras.'},
-  {cat:'Palabras compuestas',q:'¿Qué palabra compuesta se forma con «guardar + ropa»?',ans:'guardarropa',opts:['guardarropa','ropaguarda','guarda ropa','ropero'],hint:'Se escribe en una sola palabra con rr.'}
+  {cat:'Palabras compuestas',q:'¿Qué palabra compuesta se forma con «guardar + ropa»?',ans:'guardarropa',opts:['guardarropa','ropaguarda','guarda ropa','ropero'],hint:'Se conserva la erre fuerte entre vocales.'}
 ];
-let lexDeck=shuffle(LEX_DATA),lexIdx=0,lexSolved=false;
+const oppositePairs=[
+  ['El puente es largo.','largo','corto','extenso','estrecho'],
+  ['El vaso está lleno.','lleno','vacío','completo','grande'],
+  ['El café está caliente.','caliente','frío','oscuro','dulce'],
+  ['La puerta está abierta.','abierta','cerrada','alta','ancha'],
+  ['El tren avanza rápido.','rápido','despacio','deprisa','bien'],
+  ['El pasillo está limpio.','limpio','sucio','aseado','largo'],
+  ['El ejercicio es fácil.','fácil','difícil','sencillo','breve'],
+  ['El camino es ancho.','ancho','estrecho','amplio','largo'],
+  ['El patio está tranquilo.','tranquilo','agitado','sereno','limpio'],
+  ['El ascensor va a subir.','subir','bajar','ascender','parar']
+];
+for(const [sentence,word,ans,...other] of oppositePairs){
+  LEX_DATA.push({cat:'Antónimos',q:sentence+' ¿Qué palabra expresa lo contrario de «'+word+'»?',ans,opts:[ans,...other],hint:'Cambia solo esa palabra para decir lo contrario.'});
+}
+for(const [root,ans,...other] of [
+  ['pan','panecillo','pantalón','panda'],['mar','marinero','martes','martillo'],['flor','florería','flota','flauta'],
+  ['sal','salero','salto','saludo'],['libro','librería','libre','libélula'],['sol','soleado','soldado','solapa']
+]){
+  LEX_DATA.push({cat:'Familias de palabras',q:'Busca una palabra de la familia de «'+root+'».',ans,opts:[ans,...other],hint:'Debe compartir la raíz y estar relacionada por su significado.'});
+}
+const lexTopic=$('lex-topic');
+for(const cat of [...new Set(LEX_DATA.map(item=>item.cat))].sort((a,b)=>a.localeCompare(b,'es')))lexTopic.add(new Option(cat,cat));
+const lexPool=()=>LEX_DATA.filter(item=>!lexTopic.value||item.cat===lexTopic.value);
+let lexDeck=shuffle(lexPool()),lexIdx=0,lexSolved=false;
+lexTopic.onchange=()=>{lexDeck=shuffle(lexPool());lexIdx=0;renderLex()};
 function renderLex(){
-  lexSolved=false;
+  lexSolved=false;$('review').hidden=true;
   const item=lexDeck[lexIdx];
   window.Aula?.activate('lexico-anaya');
   window.Aula?.begin('lexico-anaya',item.q,item.cat);
@@ -114,9 +139,9 @@ function renderLex(){
 const origHint=$('hint').onclick,origReveal=$('reveal').onclick,origNext=$('next').onclick;
 $('hint').onclick=()=>{if(mode==='lex'){window.Aula?.hint('lexico-anaya');message('Pista: '+lexDeck[lexIdx].hint);}else origHint();};
 $('reveal').onclick=()=>{if(mode==='lex'){if(lexSolved)return;lexSolved=true;window.Aula?.reveal('lexico-anaya');$('hint').disabled=true;$('reveal').hidden=true;message(`Solución: «${lexDeck[lexIdx].ans}».`);}else origReveal();};
-$('next').onclick=()=>{if(mode==='lex'){lexIdx=(lexIdx+1)%lexDeck.length;if(lexIdx===0)lexDeck=shuffle(LEX_DATA);renderLex();}else origNext();};
+$('next').onclick=()=>{if(mode==='lex'){lexIdx=(lexIdx+1)%lexDeck.length;if(lexIdx===0)lexDeck=shuffle(lexPool());renderLex();}else origNext();};
 let drawing=false,last=null;function hit(e){let el=document.elementFromPoint(e.clientX,e.clientY);return el?.closest('#word .letter');}function stroke(e){const el=hit(e);if(!el)return;const i=Number(el.dataset.index);if(last!==null){for(let j=Math.min(last,i);j<=Math.max(last,i);j++)paint(j);}else paint(i);last=i;}
 $('word').addEventListener('pointerdown',e=>{if(resolved)return;e.preventDefault();drawing=true;last=null;$('word').setPointerCapture(e.pointerId);stroke(e);});$('word').addEventListener('pointermove',e=>{if(drawing)stroke(e);});function endStroke(){drawing=false;last=null;}$('word').addEventListener('pointerup',endStroke);$('word').addEventListener('pointercancel',endStroke);$('word').addEventListener('lostpointercapture',endStroke);
-$('restart').onclick=()=>{score=0;delete state.mark;delete state.build;missedByMode.mark=[];missedByMode.build=[];if(mode==='lex'){lexDeck=shuffle(LEX_DATA);lexIdx=0;renderLex();}else newDeck();};
+$('restart').onclick=()=>{score=0;delete state.mark;delete state.build;missedByMode.mark=[];missedByMode.build=[];if(mode==='lex'){lexDeck=shuffle(lexPool());lexIdx=0;renderLex();}else newDeck();};
 newDeck();
 </script></body></html>
