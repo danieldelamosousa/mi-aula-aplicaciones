@@ -1,5 +1,9 @@
 (() => {
   const apps=[
+  { "id": "regletas", title: 'Laboratorio de regletas', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Combina regletas, iguala longitudes y forma grupos iguales.', coverType: 'regletas', position: 21, builtIn:true },
+  { "id": "abaco", title: 'Ábaco interactivo', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Representa números, suma con llevadas y resta con cambios.', coverType: 'abaco', position: 22, builtIn:true },
+  { "id": "bloques-base", title: 'Bloques multibase', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Construye números, agrupa de diez en diez y desagrupa.', coverType: 'bloques-base', position: 23, builtIn:true },
+  { "id": "detectives-error", title: 'Detectives del error', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Encuentra la cifra equivocada, explica el fallo y corrígelo.', coverType: 'detectives-error', position: 24, builtIn:true },
   {"id": "lectura","title":"El club de lectura","area":"Lengua","builtIn":true},
   {"id": "pizarra-aula","title":"Pizarra de aula y estaciones","area":"Aula y PDI","builtIn":true},
   {"id": "logica-balanzas","title":"Club de lógica y balanzas","area":"Matemáticas","builtIn":true},

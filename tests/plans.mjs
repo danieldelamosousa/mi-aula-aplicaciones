@@ -401,3 +401,43 @@ const {readingProfile}=await import('../functions/_lib/core.mjs');
 const weekly=readingProfile([1,8,15,22,29].map((d,i)=>({session:d,id:'same',kind:'attempt',mode:'Lectura · Título · Deduce',at:new Date(Date.UTC(2026,5,d)).toISOString(),correct:i>1})));
 assert.deepEqual(weekly[0].weeks.map(w=>w.first),[0,1,1,1]);
 console.log('✓ Retos vinculados, 42 días sin repetir, horario de Madrid y evolución semanal');
+{
+  const sum=arr=>arr.reduce((s,n,i)=>s+n*10**i,0);
+  let count=0;
+  for(const [app,list] of Object.entries(window.Retos.labTopics)){
+    assert.ok(BUILT_IN_APPS.some(a=>a.id===app));
+    for(const [m,topic] of list.entries())for(let level=1;level<=4;level++)for(let i=0;i<200;i++){
+      const {material:t,correct}=make({app,topic,choices:4,level},i,713);
+      assert.equal(Number(correct),t.answer);
+      if(app==='abaco'){
+        assert.ok(t.answer>=0&&t.answer<10**t.cols);
+        assert.ok(t.from>=0&&t.from<10**t.cols);
+        if(m){
+          assert.ok(Math.floor(t.answer/(t.step*10))!==Math.floor(t.from/(t.step*10)));
+          assert.ok(m===1?t.answer>t.from:t.answer<t.from);
+        }
+      } else if(app==='regletas'){
+        assert.ok(t.parts.every(x=>x>=1&&x<=10));
+        if(m===1)assert.ok(t.answer>=1&&t.answer<=10);
+        else assert.equal(t.parts.reduce((n,x)=>n+x,0),t.answer);
+      } else if(app==='bloques-base'){
+        if(m){
+          assert.equal(sum(t.start),t.answer);
+          const copy=t.start.slice(),direction=m===1?1:-1;
+          copy[t.place]-=direction*10;copy[t.place+1]+=direction;
+          assert.equal(sum(copy),t.answer);
+          assert.ok(copy.every(x=>x>=0&&x<=19));
+        }
+      } else {
+        const {left:a,right:b,answer,bad}=t;
+        assert.equal(answer,[a+b,a-b,a*b,a/b][m]);
+        assert.equal(new Set(t.reasons).size,3);
+        assert.ok(Number.isInteger(answer)&&bad>=0);
+        const width=Math.max(String(bad).length,String(answer).length);
+        assert.equal([...String(bad).padStart(width,'0')].filter((n,j)=>n!==String(answer).padStart(width,'0')[j]).length,1);
+      }
+      count++;
+    }
+  }
+  console.log('✓ Matemáticas manipulativas · '+count+' comprobaciones de intercambios, equivalencias y cálculos');
+}

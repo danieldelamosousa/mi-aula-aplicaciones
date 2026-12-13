@@ -58,7 +58,7 @@ async function runTests() {
     const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
     const standaloneText = fs.readFileSync(path.join(ROOT, 'build-standalone.js'), 'utf8');
 
-    assert.ok(core.BUILT_IN_APPS.length >= 19, 'Expected at least 19 built-in apps');
+    assert.ok(core.BUILT_IN_APPS.length >= 24, 'Expected at least 24 built-in apps');
 
     const fullAulaApps = new Set([
       'calculo-mental',
@@ -581,7 +581,7 @@ async function runTests() {
   }));
 
   // 6. End-to-end HTTP integration test against server.js
-  suites.push(test('End-to-end HTTP test (19 apps, batch QR, events, security, rename, restore)', async () => {
+  suites.push(test('End-to-end HTTP test (catalog, batch QR, events, security, rename, restore)', async () => {
     // Verify demo.js lists all built-in apps
     const demoText = fs.readFileSync(path.join(ROOT, 'public/scripts/demo.js'), 'utf8');
     for (const app of core.BUILT_IN_APPS) {

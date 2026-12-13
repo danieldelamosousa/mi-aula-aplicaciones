@@ -36,6 +36,7 @@
     if(app==='lectura')window.Aula.readingSupport=p;
     preferences=p;guideTotal=p.count||0;
     const lvl=p.level;
+    if(!attemptCount)window.mathLabSupport?.(p);
     if(lvl && !attemptCount){
       const tier=lvl<3?'facil':lvl===3?'medio':'dificil';
       const grade=lvl<3?'inicial':lvl;
@@ -1253,7 +1254,7 @@
 
     // Retain original controls, keyboard handlers and individual adaptations.
     const [mainTools,actions]=bar.querySelectorAll('.aula-group');
-    if(free && !['guia','ruta','lectura'].includes(app)){
+    if(free && !document.getElementById('lab20') && !['guia','ruta','lectura'].includes(app)){
       const pieces=document.createElement('button');
       pieces.type='button';pieces.id='aula-pieces';pieces.hidden=true;
       pieces.textContent='Piezas';pieces.title='Practicar con piezas sin registro';
@@ -1289,6 +1290,10 @@
     const fs=control('fs');
     actions.insertBefore(settings,fs);
     const small=matchMedia('(max-width:600px)');
+    const tally=document.createElement('span');
+    tally.id='aula-tally';
+    tally.hidden=true;
+    mainTools.append(tally);
     const arrange=()=>{
       if(small.matches){
         if(free)prefs.prepend(tally);
@@ -1308,10 +1313,6 @@
       if(e.key==='Escape'&&settings.open){settings.open=false;settings.querySelector('summary').focus();}
     });
     settings.addEventListener('focusout',e=>{if(e.relatedTarget&&!settings.contains(e.relatedTarget))settings.open=false;});
-    const tally=document.createElement('span');
-    tally.id='aula-tally';
-    tally.hidden=true;
-    mainTools.append(tally);
     const artwork=document.createElement('span');
     artwork.id='aula-symbol';
     artwork.textContent=language?'Aa':app==='guia'?'★':'±';

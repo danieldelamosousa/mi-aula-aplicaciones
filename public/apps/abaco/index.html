@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ábaco interactivo · Mi aula</title>
+<link rel="stylesheet" href="/styles/lab20.css">
+</head><body>
+<main id="lab20" data-lab="abaco">
+<header><div><small>MATEMÁTICAS &nbsp; / &nbsp; TALLER</small><h1>Ábaco interactivo</h1></div>
+<label>Ritmo <select id="pace"><option value="1">Primeros pasos</option><option value="2">Con calma</option><option value="3" selected>En marcha</option><option value="4">Desafío</option></select></label></header>
+<nav id="modes" aria-label="Actividad"></nav>
+<section id="desk">
+<div class="topline"><span id="turn"></span><span id="score"></span></div>
+<h2 id="goal" data-aula-read></h2><p id="how"></p>
+<div id="material"></div>
+<div class="actions"><button id="hint">Pista</button><button id="reset">Reiniciar</button><button id="solve" hidden>Ver solución</button><button id="check" class="main">Comprobar</button><button id="next" class="main" hidden>Siguiente reto →</button></div>
+<p role="status" id="feedback"></p>
+</section>
+</main><script src="/registro.js"></script><script src="/scripts/retos.js"></script><script src="/scripts/lab20.js"></script>
+</body></html>

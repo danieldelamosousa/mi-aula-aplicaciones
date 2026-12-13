@@ -79,6 +79,17 @@
     const tile = (x,y,w,t,c,angle=0) => group('translate('+x+' '+y+') rotate('+angle+')',
       rect(0,5,w,54,10,c)+rect(0,0,w,54,10,'#fffdf7')+label(w/2,36,t,25));
     switch(type) {
+      case 'regletas':
+        bg='#ffebc9';
+        art=group('translate(50 34) rotate(-6 90 44)',rect(0,0,180,28,5,gold)+rect(0,34,72,28,5,purple)+rect(72,34,108,28,5,teal)+repeat(5,i=>rect(36*i,68,36,28,5,pink)))+spark(219,18);break;
+      case 'abaco':
+        bg='#d4eee7';
+        art=rect(46,125,188,15,6,gold)+repeat(3,i=>path('M'+(80+i*60)+' 25v99')+repeat([3,5,2][i],j=>rect(58+i*60,106-j*19,44,18,9,[pink,teal,blue][i])))+spark(201,38);break;
+      case 'bloques-base':
+        bg='#dceaff';
+        art=rect(49,31,100,100,2,teal)+repeat(9,i=>path('M'+(59+i*10)+' 31v100 M49 '+(41+i*10)+'h100','none','#256159'))+repeat(3,i=>rect(159+i*15,31,11,100,2,gold))+repeat(3,i=>rect(211,120-i*15,11,11,2,pink))+spark(222,47);break;
+      case 'detectives-error':
+        bg='#eee4ff';art=group('translate(64 20) rotate(-6 55 60)',paper+label(54,39,'37')+label(48,68,'+ 15')+path('M12 77H95')+label(54,106,'42',25,'#b42523'))+path('M201 101L232 132Q239 147 224 145L190 111Z',blue)+dot(175,77,43,teal)+dot(175,77,35,'#f8ffff')+label(175,91,'?',42)+spark(223,31);break;
       case 'market':
         bg='#d4eee7';
         art=path('M84 62Q85 13 121 13Q157 13 158 62','none',ink)+
@@ -424,6 +435,10 @@
     dictados: 'Escucha, escribe y revisa.',
     'taller-escritura': 'Conecta ideas y ordena tus textos.',
     'pizarra-aula': 'Temporizador, semáforo, equipos y retos en gran grupo.',
+    'regletas': 'Combina regletas, iguala longitudes y forma grupos iguales.',
+    'abaco': 'Representa números, suma con llevadas y resta con cambios.',
+    'bloques-base': 'Construye números, agrupa de diez en diez y desagrupa.',
+    'detectives-error': 'Encuentra la cifra equivocada, explica el fallo y corrígelo.',
     'logica-balanzas': 'Equilibra balanzas, ordena pistas y descubre reglas.'
   };
 
