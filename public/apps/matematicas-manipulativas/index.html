@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Matemáticas manipulativas · Mi aula</title>
+<link rel="stylesheet" href="/styles/lab20.css">
+</head><body>
+<main id="lab20" data-lab="matematicas-manipulativas">
+<header><div><small>TALLER DE NÚMEROS</small><h1>Matemáticas manipulativas</h1></div>
+<label>Ritmo <select id="pace"><option value="1">Primeros pasos</option><option value="2">Con calma</option><option value="3" selected>En marcha</option><option value="4">Desafío</option></select></label></header>
+<nav id="materials" aria-label="Elige un material">
+<button data-tool="regletas"><svg viewBox="0 0 42 36" aria-hidden="true"><rect x="2" y="2" width="38" height="9" fill="#ffb331"/><rect x="2" y="13" width="24" height="9" fill="#4fc49c"/><rect x="2" y="24" width="14" height="9" fill="#ff8379"/></svg>Regletas</button>
+<button data-tool="abaco"><svg viewBox="0 0 42 36" aria-hidden="true"><path d="M8 3v30M21 3v30M34 3v30M2 33h38"/><path stroke="#3078d4" stroke-width="6" d="M4 27h8M4 20h8M30 27h8"/><path stroke="#db5951" stroke-width="6" d="M17 27h8M17 20h8M17 13h8"/></svg>Ábaco</button>
+<button data-tool="bloques-base"><svg viewBox="0 0 42 36" aria-hidden="true"><path fill="#b397ec" d="M2 10h22v22H2z"/><path fill="#ffbe64" d="M26 10h6v22h-6z"/><path fill="#5ed5ae" d="M34 26h6v6h-6z"/><path d="M9 10v22M17 10v22M2 17h22M2 25h22"/></svg>Bloques</button>
+</nav>
+<nav id="modes" aria-label="Actividad"></nav>
+<section id="desk">
+<div class="topline"><span id="turn"></span><span id="score"></span></div>
+<h2 id="goal" data-aula-read></h2><p id="how"></p>
+<div id="material"></div>
+<div class="actions"><button id="hint">Pista</button><button id="reset">Reiniciar</button><button id="solve" hidden>Ver solución</button><button id="check" class="main">Comprobar</button><button id="next" class="main" hidden>Siguiente reto →</button></div>
+<p role="status" id="feedback"></p>
+</section>
+</main><script src="/registro.js"></script><script src="/scripts/retos.js"></script><script src="/scripts/lab20.js"></script>
+</body></html>

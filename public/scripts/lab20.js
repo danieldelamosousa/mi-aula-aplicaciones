@@ -1,17 +1,22 @@
 (() => {
   const $ = (id) => document.getElementById(id),
     root = $('lab20'),
-    app = root.dataset.lab,
-    topics = Retos.labTopics[app];
-  const labels = {
+    app = root.dataset.lab;
+  const labelSets = {
     regletas: ['Trenes', 'Iguala', 'Grupos iguales'],
     abaco: ['Representa', 'Suma', 'Resta'],
     'bloques-base': ['Construye', 'Agrupa', 'Desagrupa'],
-    'detectives-error': ['Suma', 'Resta', 'Multiplicación', 'División'],
-  }[app];
-  const rods = app === 'regletas',
-    abacus = app === 'abaco',
-    detect = app === 'detectives-error';
+    'detectives-error': [
+      'Suma',
+      'Resta',
+      'Multiplicación',
+      'División',
+      'Mixto',
+    ],
+  };
+  const detect = app === 'detectives-error',
+    saved = new Map();
+  let active, labels, topics, rods, abacus;
   const seed = Math.floor(Math.random() * 1e6),
     mat = $('material');
   const names = ['U', 'D', 'C', 'UM'],
@@ -24,7 +29,6 @@
     topic,
     done,
     step,
-    selected,
     state,
     changes;
   const node = (tag, parent, cls = '', text = '') => {
@@ -60,7 +64,6 @@
           ? digits(task.from)
           : [...task.start];
     step = 0;
-    selected = null;
     changes = [];
     feedback('');
     render();
@@ -73,12 +76,32 @@
   }
   const total = () =>
     state.reduce((s, n, i) => s + n * (rods ? 1 : 10 ** i), 0);
+  let bag = [];
   function newTask() {
     done = false;
-    topic = topics[mode];
+    const mixed = detect && mode === 4;
+    if (mixed && !bag.length) {
+      bag = [0, 1, 2, 3];
+      for (let j = 3; j > 0; j--) {
+        const k = Math.floor(Math.random() * (j + 1));
+        [bag[k], bag[j]] = [bag[j], bag[k]];
+      }
+      if (topics[bag[3]] === topic) bag.reverse();
+    }
+    topic = topics[mixed ? bag.pop() : mode];
     const level = +$('pace').value;
-    const item = Retos.make({ app, topic, level, choices: 4 }, index++, seed);
+    const item = Retos.make(
+      { app, topic, level, choices: 4, avoid: detect ? task?.kind : null },
+      index++,
+      seed,
+    );
     task = item.material;
+    showTask();
+    clean();
+    Aula.activate(topic);
+    Aula.begin(topic, $('goal').textContent, 'Nivel ' + level);
+  }
+  function showTask() {
     $('turn').textContent = 'Reto ' + index + ' · ' + labels[mode];
     [...$('modes').children].forEach((b, i) =>
       b.setAttribute('aria-pressed', String(mode === i)),
@@ -90,7 +113,7 @@
           'Forma ' + task.parts.length + ' grupos de ' + task.parts[0] + '.',
         ][mode]
       : detect
-        ? 'Encuentra el error en ' +
+        ? 'Comprueba ' +
           task.left +
           ' ' +
           task.sign +
@@ -109,7 +132,7 @@
           'Elige varias regletas de la misma longitud.',
         ][mode]
       : detect
-        ? 'Toca la cifra incorrecta del resultado. Después explica el fallo y corrígelo.'
+        ? 'Calcula antes de decidir. Algunas operaciones ya están bien.'
         : abacus
           ? 'Toca las cuentas o usa + y −. Cada varilla tiene un valor diferente.'
           : mode
@@ -119,14 +142,7 @@
     $('next').hidden = $('solve').hidden = true;
     $('reset').hidden = $('hint').hidden = false;
     mat.inert = false;
-    clean();
     updateScore();
-    Aula.activate(topic);
-    Aula.begin(
-      topic,
-      detect ? task.q : $('goal').textContent,
-      'Nivel ' + level,
-    );
   }
   function record(ok, answer, why) {
     Aula.attempt(topic, ok, answer);
@@ -452,9 +468,6 @@
   function width() {
     return Math.max(String(task.answer).length, String(task.bad).length);
   }
-  function padded(n) {
-    return Array.from(String(n).padStart(width(), '0'));
-  }
   function drawError() {
     const scene = node('div', mat, 'case'),
       paper = node('div', scene, 'paper');
@@ -473,86 +486,160 @@
       node('hr', paper);
     }
     const row = node('div', paper);
-    padded(step === 3 ? task.answer : task.bad).forEach((n, j) => {
-      const d = button(
-        row,
-        n,
-        () => {
-          if (n === padded(task.answer)[j])
-            return record(
-              false,
-              'Marcó ' + long[width() - j - 1],
-              'Esa cifra está bien. Revisa otra columna.',
-            );
-          selected = j;
-          step = 1;
-          feedback('Has localizado la cifra. Ahora busca la causa.', true);
-          render();
-        },
-        'Cifra de ' + long[width() - j - 1] + ': ' + n,
-      );
-      d.setAttribute('aria-pressed', String(j === selected));
-      if (step) d.disabled = j !== selected;
-      if (step) d.onclick = null;
-    });
+    const shown = step === 3 || step === 4 ? task.answer : task.bad;
+    if (step !== 1) {
+      for (const digit of String(shown)) node('span', row, '', digit);
+    } else {
+      const positions = String(shown).padStart(width(), '□');
+      [...positions].forEach((n, j) => {
+        const place = long[width() - j - 1];
+        button(
+          row,
+          n,
+          () => {
+            if (n === String(task.answer).padStart(width(), '□')[j])
+              return record(
+                false,
+                'Marcó ' + place,
+                'Esa posición está bien. Revisa otra columna.',
+              );
+
+            step = 2;
+            feedback('Bien visto. Escribe el resultado completo.', true);
+            render();
+          },
+          'Columna de ' + place + ': ' + (n === '□' ? 'vacía' : n),
+        );
+      });
+    }
     const pane = node('div', scene);
     node(
       'div',
       pane,
       'step',
       [
-        '1 · ¿En qué cifra está el fallo?',
-        '2 · ¿Qué ha pasado?',
-        '3 · ¿Qué cifra debe ir ahí?',
-        'Caso resuelto',
+        '¿Está bien resuelta?',
+        'Señala una posición que debas cambiar.',
+        'Escribe el resultado correcto.',
+        'Comprobación',
+        '¿Qué explica el resultado inicial?',
       ][step],
     );
-    if (step === 0)
+    if (step === 0) {
+      const verdict = node('div', pane, 'verdict');
+      for (const [text, yes] of [
+        ['Está bien', true],
+        ['Hay un error', false],
+      ]) {
+        button(verdict, text, () => {
+          if (yes !== task.valid)
+            return record(false, text, 'Vuelve a comprobarlo. ' + task.hint);
+          if (yes) {
+            step = 3;
+            render();
+            record(
+              true,
+              text + ' · ' + task.answer,
+              'La operación estaba bien.',
+            );
+            return;
+          }
+          step = 1;
+          feedback('Has detectado un error.', true);
+          render();
+        });
+      }
+    } else if (step === 1) {
       node(
         'p',
         pane,
         '',
-        task.sign === '÷'
-          ? 'Comprueba el cociente. Toca una cifra debajo del divisor.'
-          : 'Comprueba el cálculo por columnas. Toca una cifra debajo de la línea.',
+        'Puede haber más de una cifra incorrecta. Si falta una cifra, toca el hueco.',
       );
-    if (step === 1) {
-      const options = node('div', pane, 'reason');
-      for (let j = 0; j < 3; j++) {
-        const reason = task.reasons[(j + index + seed) % 3];
-        button(options, reason, () => {
-          if (reason !== task.reason)
-            return record(false, reason, 'Revisa el cálculo. ' + task.hint);
-          step = 2;
-          feedback('Bien explicado. Cambia la cifra marcada.', true);
-          render();
+    } else if (step === 2) {
+      const field = node('input', pane, 'correction');
+      field.inputMode = 'none';
+      field.maxLength = 4;
+      field.autocomplete = 'off';
+      field.setAttribute('aria-label', 'Resultado completo');
+      field.value = state.join('');
+      function update() {
+        field.value = field.value.replace(/[^0-9]/g, '').slice(0, 4);
+        state = [...field.value];
+      }
+      field.oninput = update;
+      const keys = node('div', pane, 'keys');
+      for (const digit of [1, 2, 3, 4, 5, 6, 7, 8, 9, 0]) {
+        button(keys, digit, () => {
+          field.value += digit;
+          update();
         });
       }
-    }
-    if (step === 2) {
-      const keys = node('div', pane, 'keys');
-      for (let n = 0; n < 10; n++)
-        button(keys, n, () => {
-          const result = padded(task.bad);
-          result[selected] = String(n);
-          if (Number(result.join('')) !== task.answer)
+      const actions = node('div', pane, 'line');
+      button(actions, 'Borrar', () => {
+        field.value = field.value.slice(0, -1);
+        update();
+      });
+      function verify() {
+        if (done || step !== 2) return;
+        if (!field.value) return feedback('Escribe primero un número.');
+        if (Number(field.value) !== task.answer)
+          return record(
+            false,
+            'Corrección: ' + field.value,
+            'Revisa el cálculo. ' + task.hint,
+          );
+        step = 4;
+        feedback('Resultado correcto. Ahora explica el fallo.', true);
+        render();
+      }
+      field.onkeydown = (e) => {
+        if (e.key === 'Enter') verify();
+      };
+      button(actions, 'Comprobar', verify, null, 'main');
+      field.focus({ preventScroll: true });
+    } else if (step === 4) {
+      node(
+        'p',
+        pane,
+        'original',
+        'Antes: ' +
+          task.left +
+          ' ' +
+          task.sign +
+          ' ' +
+          task.right +
+          ' = ' +
+          task.bad,
+      );
+      const options = node('div', pane, 'reason');
+      for (const reason of task.reasons) {
+        button(options, reason, () => {
+          if (reason !== task.reason)
             return record(
               false,
-              result.join(''),
-              'Comprueba el resultado de nuevo.',
+              reason,
+              'Comprueba si ese cambio daría ' + task.bad + '.',
             );
           step = 3;
           render();
-          record(true, task.reason + ' · ' + task.answer, task.hint);
+          record(true, task.reason + ' · ' + task.answer, task.reason);
         });
+      }
+    } else {
+      node('div', pane, 'result', task.proof);
+      if (!task.valid)
+        node(
+          'p',
+          pane,
+          'original',
+          'Resultado inicial y resultado correcto · ' +
+            task.bad +
+            ' a ' +
+            task.answer +
+            '.',
+        );
     }
-    if (step === 3)
-      node(
-        'div',
-        pane,
-        'result',
-        task.left + ' ' + task.sign + ' ' + task.right + ' = ' + task.answer,
-      );
   }
   $('check').onclick = () => {
     if (done) return;
@@ -607,7 +694,6 @@
     Aula.reveal(topic);
     if (detect) {
       step = 3;
-      selected = null;
     } else
       state = rods
         ? mode === 1
@@ -615,14 +701,9 @@
           : task.parts
         : targetDigits();
     render();
-    end(
-      'Solución · ' +
-        (detect ? task.reason + ' ' : '') +
-        task.answer +
-        '. ' +
-        task.hint,
-      false,
-    );
+    if (detect)
+      return end('Solución · ' + task.answer + '. ' + task.reason, false);
+    end('Solución · ' + task.answer + '. ' + task.hint, false);
   };
   $('hint').onclick = () => {
     Aula.hint(topic);
@@ -640,14 +721,61 @@
   };
   $('reset').onclick = clean;
   $('next').onclick = newTask;
-  labels.forEach((text, i) => {
-    const b = node('button', $('modes'), '', text);
-    b.onclick = () => {
-      if (mode === i && !done) return;
-      mode = i;
+  const switches = [...root.querySelectorAll('[data-tool]')];
+  function choose(tool) {
+    if (active === tool) return;
+    if (active)
+      saved.set(active, {
+        mode,
+        index,
+        score,
+        task,
+        topic,
+        done,
+        state,
+        changes,
+        step,
+        level: $('pace').value,
+        feedback: $('feedback').textContent,
+        ok: $('feedback').dataset.ok === 'yes',
+        hideSolution: $('solve').hidden,
+      });
+    active = tool;
+    root.dataset.lab = tool;
+    labels = labelSets[tool];
+    topics = Retos.materials[tool];
+    rods = tool === 'regletas';
+    abacus = tool === 'abaco';
+    switches.forEach((b) =>
+      b.setAttribute('aria-pressed', String(b.dataset.tool === tool)),
+    );
+    $('modes').replaceChildren();
+    labels.forEach((text, i) => {
+      const b = node('button', $('modes'), '', text);
+      b.onclick = () => {
+        if (mode === i && !done) return;
+        mode = i;
+        newTask();
+      };
+    });
+    const prev = saved.get(tool);
+    if (!prev) {
+      index = score = mode = 0;
       newTask();
-    };
-  });
+      return;
+    }
+    ({ mode, index, score, task, topic, done, state, changes, step } = prev);
+    $('pace').value = prev.level;
+    showTask();
+    render();
+    Aula.activate(topic);
+    if (done) end(prev.feedback, prev.ok);
+    else {
+      $('solve').hidden = prev.hideSolution;
+      feedback(prev.feedback, prev.ok);
+    }
+  }
+  switches.forEach((b) => (b.onclick = () => choose(b.dataset.tool)));
   $('pace').onchange = newTask;
   window.mathLabSupport = (p) => {
     if (p.level && $('pace').value !== String(p.level)) {
@@ -655,5 +783,11 @@
       newTask();
     }
   };
-  newTask();
+  const requested = new URLSearchParams(location.search).get('material');
+  choose(
+    detect
+      ? app
+      : switches.find((b) => b.dataset.tool === requested)?.dataset.tool ||
+          'regletas',
+  );
 })();

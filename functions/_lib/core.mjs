@@ -212,10 +212,8 @@ export const BUILT_IN_APPS = [
     coverType: 'logic-scales',
     position: 20
   },
-  { id: 'regletas', title: 'Laboratorio de regletas', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Combina regletas, iguala longitudes y forma grupos iguales.', coverType: 'regletas', position: 21 },
-  { id: 'abaco', title: 'Ábaco interactivo', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Representa números, suma con llevadas y resta con cambios.', coverType: 'abaco', position: 22 },
-  { id: 'bloques-base', title: 'Bloques multibase', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Construye números, agrupa de diez en diez y desagrupa.', coverType: 'bloques-base', position: 23 },
-  { id: 'detectives-error', title: 'Detectives del error', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Encuentra la cifra equivocada, explica el fallo y corrígelo.', coverType: 'detectives-error', position: 24 }
+  { id: 'matematicas-manipulativas', title: 'Matemáticas manipulativas', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Elige regletas, ábaco o bloques multibase para construir números y calcular.', coverType: 'matematicas-manipulativas', position: 21 },
+  { id: 'detectives-error', title: 'Detectives del error', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Decide si el cálculo está bien. Si hay un error, corrígelo y explica por qué.', coverType: 'detectives-error', position: 22 }
 ];
 
 export const BUILT_IN_APP_MAP = new Map(BUILT_IN_APPS.map(app => [app.id, app]));

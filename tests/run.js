@@ -58,7 +58,9 @@ async function runTests() {
     const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
     const standaloneText = fs.readFileSync(path.join(ROOT, 'build-standalone.js'), 'utf8');
 
-    assert.ok(core.BUILT_IN_APPS.length >= 24, 'Expected at least 24 built-in apps');
+    assert.ok(core.BUILT_IN_APPS.length >= 22, 'Expected at least 22 built-in apps');
+    assert.equal(core.BUILT_IN_APPS.filter(a=>['regletas','abaco','bloques-base','matematicas-manipulativas'].includes(a.id)).length,1);
+    assert.equal(core.BUILT_IN_APP_MAP.get('matematicas-manipulativas').title,'Matemáticas manipulativas');
 
     const fullAulaApps = new Set([
       'calculo-mental',

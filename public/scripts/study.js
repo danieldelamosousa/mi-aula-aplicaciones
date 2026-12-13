@@ -370,8 +370,8 @@ window.mountStudy = (root, people, apps, request) => {
   const labTopics=Object.entries(Retos.labTopics).flatMap(([app,topics])=>topics.map(topic=>({app,topic})));
   labTopics.forEach(({topic},i)=>$('labTopic').add(new Option(topic,i)));
   $('labTopic').onchange=()=>{
-    const {app}=labTopics[+$('labTopic').value];
-    $('labCriterion').value=app==='detectives-error'||app==='abaco'?'2.2':'5.1';
+    const {app,topic}=labTopics[+$('labTopic').value];
+    $('labCriterion').value=app==='detectives-error'||Retos.materials.abaco.includes(topic)?'2.2':'5.1';
   };
   $('labTopic').onchange();
   $('createLab').onclick=async()=>{
@@ -380,7 +380,9 @@ window.mountStudy = (root, people, apps, request) => {
     const level=+$('labLevel').value,amount=+$('labCount').value;
     const seed=Math.floor(Math.random()*1e6),rows=new Map();
     for(let i=0;i<200&&rows.size<amount;i++){
-      const {q,correct,hint}=Retos.make({app,topic,choices:4,level},i,seed);
+      const item=Retos.make({app,topic,choices:4,level},i,seed);
+      const {correct,hint}=item;
+      const q=item.material.q;
       rows.set(q,{q,correct,hint,area:'Matemáticas',level,type:'Respuesta corta',topic,unit:'Matemáticas manipulativas',criterion:$('labCriterion').value});
     }
     $('createLab').disabled=true;
