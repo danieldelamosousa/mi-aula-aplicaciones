@@ -607,6 +607,14 @@ export async function onRequest(context) {
           const result = await plans.planner({
             method, body: method==='PUT' ? await readJson(request) : {},
             store: plans.cloudStore(db), apps: await getApps(db,false), students: await getStudents(db), hours: cfg.sessionTtlHours || 8,
+            async history(name){
+              const {results}=await db.prepare(`SELECT e.session_token AS session,e.task_id AS task,e.mode,e.prompt,e.kind,e.received_at AS at,e.correct AS ok,e.assisted AS help
+                FROM events e JOIN sessions s ON s.token=e.session_token
+                WHERE s.students_json=? AND e.kind IN ('attempt','reveal')
+                AND NOT EXISTS (SELECT 1 FROM planning p WHERE p.kind='exclude' AND p.ref=s.token AND p.payload='true')
+                ORDER BY e.received_at DESC,e.rowid DESC LIMIT 1000`).bind(JSON.stringify([name])).all();
+              return results.reverse();
+            },
             async control(token,action) {
               const end=action==='finish';
               const sql=end?"UPDATE sessions SET ended_at=? WHERE token=? AND ended_at IS NULL":"UPDATE sessions SET expires_at=strftime('%Y-%m-%dT%H:%M:%fZ',expires_at,'+5 minutes') WHERE token=? AND ended_at IS NULL";

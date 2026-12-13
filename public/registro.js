@@ -1553,7 +1553,7 @@
             };
           }
           guideTotal=info.plan?.count||0;
-          if(!info.endedAt && !info.plan?.rotation)pending({code:currentCode,guided:!!info.plan,title:info.plan?.title||info.appTitle,end:info.expiresAt});
+          if(!info.endedAt && !info.plan?.rotation)pending({code:currentCode,directed:!!info.plan?.directed,review:info.plan?.app==='repaso',start:info.plan?.start,guided:!!info.plan,title:info.plan?.title||info.appTitle,end:info.expiresAt});
           pulse();
           if(info.plan && app==='guia') {
             try {localStorage.setItem('guia:'+token,JSON.stringify(info.plan));} catch {}

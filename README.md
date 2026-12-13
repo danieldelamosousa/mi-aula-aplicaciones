@@ -42,3 +42,15 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   18. `lectura` — El club de lectura (8 lecturas, talleres de detectives, perfil lector y fichas)
   19. `pizarra-aula` — Pizarra de aula y estaciones (temporizador visual, semáforo de voz, equipos cooperativos y pizarra por turnos PDI)
   20. `logica-balanzas` — Club de lógica y balanzas (balanzas visuales, vitrinas con solución única y patrones/máquinas de reglas)
+
+## Fases 18 y 19 · Trabajo personalizado
+
+En **Panel docente → Tareas y apoyos**, elige una de estas opciones.
+
+- **Entrena tu memoria** prepara una ronda individual al generar los QR del día. Elige el área, entre 1 y 10 ejercicios y cinco intervalos crecientes en días. Se usan hasta 1000 eventos de intento o solución por alumno, sin sesiones colectivas ni excluidas. Se priorizan errores y ayudas. Un acierto posterior en esa misma sesión no borra el fallo. Se recuperan preguntas del banco y multiplicaciones reconocidas, o se genera otro reto del mismo contenido. La práctica variada completa la ronda.
+- **Banco de ejercicios** permite crear, duplicar, editar y eliminar preguntas de test, respuesta corta, problemas, lecturas, dictados y escritura abierta. Selecciona hasta 30 para una ficha, una vista previa, un solucionario o una tarea con QR. Los textos abiertos se revisan en el detalle de sesión. En las respuestas cortas se respetan tildes, mayúsculas y signos. El dictado requiere síntesis de voz.
+- **Importar desde Excel** descarga un modelo CSV para abrir en Excel. Conserva los encabezados, guarda como XLSX e importa la primera hoja o pega celdas. Hasta 100 filas por lote. El archivo se lee localmente. Las imágenes se añaden desde el editor. La copia integral JSON incluye el banco (900 kB). Cada tarea guarda una copia de sus preguntas.
+- **Ajustar dificultad** actúa en tareas guiadas compatibles y repasos. Tras tres aciertos autónomos se puede subir de nivel en el contenido. Tras errores repetidos, se ofrecen apoyos si están habilitados. Las pruebas conservan su nivel. En el banco se conservan los enunciados. El Club de lectura sigue usando sus apoyos por párrafo.
+- **Modo dirigido** oculta el catálogo al volver a la portada en la misma pestaña mientras haya tareas dirigidas abiertas. Es una ayuda de navegación. En dispositivos compartidos, limpia la lista al cambiar de alumno.
+
+Se reutiliza la tabla de planificación existente. El lector local de XLSX se generó con read-excel-file 9.3.26 (exportación readSheet de universal-single-thread) y esbuild 0.28.2 con --bundle --format=esm --minify. Licencias en public/scripts/excel-LICENSE.txt.

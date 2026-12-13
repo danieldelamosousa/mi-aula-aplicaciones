@@ -819,7 +819,7 @@ export function normalizeBackupPayload(raw) {
   // Planning
   const planning = [];
   const seenPlanning = new Set();
-  const ALLOWED_KINDS = new Set(['template', 'profile', 'exclude', 'session', 'control', 'room', 'seat', 'profile8', 'mark', 'rubric', 'rules', 'links', 'avatar', 'curriculum']);
+  const ALLOWED_KINDS = new Set(['bank', 'template', 'profile', 'exclude', 'session', 'control', 'room', 'seat', 'profile8', 'mark', 'rubric', 'rules', 'links', 'avatar', 'curriculum']);
   for (const row of (Array.isArray(raw.planning) ? raw.planning : []).slice(0, 5000)) {
     if (!row || typeof row !== 'object') continue;
     const kind = String(row.kind || '').trim();

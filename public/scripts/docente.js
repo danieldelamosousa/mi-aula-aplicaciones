@@ -464,7 +464,7 @@
     $('filterStudent').value = prevStudent;
 
     $('filterApp').innerHTML = '<option value="">Todas</option>' +
-      state.apps.filter(a => a.builtIn).map(a => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.title)}</option>`).join('');
+      state.apps.filter(a => a.builtIn).concat([{id:'repaso',title:'Entrena tu memoria'},{id:'banco',title:'Banco de ejercicios'}]).map(a => `<option value="${escapeHtml(a.id)}">${escapeHtml(a.title)}</option>`).join('');
     $('filterApp').value = prevApp;
 
     renderLiveSection();

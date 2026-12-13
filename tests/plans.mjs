@@ -259,6 +259,47 @@ await plan({kind:'exclude',key:readToken,value:true});
 assert.deepEqual((await readReport()).reading,[]);
 console.log('✓ Perfil lector · asignación, aciertos, reintentos, ayudas, soluciones y exclusiones');
 
+// Adaptive practice, editable bank and round trip through D1.
+{
+const {schedule,question}=await import('../functions/_lib/study.mjs');
+const when=Date.parse('2026-12-01T10:00:00Z');
+const answer=(offset,ok,task='1')=>({at:new Date(when+offset*86400000).toISOString(),kind:'attempt',task,session:'a',mode:'Suma',ok});
+assert.equal(schedule([answer(0,false),answer(0,true)],when).length,1);
+assert.equal(schedule([answer(0,true)],when).length,0);
+assert.equal(schedule([answer(0,false),answer(0,true,'2')],when).length,1);
+assert.deepEqual(schedule([{...answer(0,false),mode:'tiros',prompt:'7 × 6 = ?'}],when)[0].product,[7,6]);
+assert.equal(schedule([{...answer(0,false),mode:'Patrones y series'}],when)[0].topic,'Patrones y reglas');
+assert.equal(schedule([answer(0,true),{...answer(1,true,'2'),session:'b'}],when+3*86400000).length,0);
+assert.equal(schedule([answer(0,true),{...answer(1,true,'2'),session:'b'}],when+4*86400000).length,1);
+assert.equal(schedule([{...answer(0,true),help:true}],when).length,1);
+const ex={type:'Test',q:'5 + 2',correct:'7',wrong:['3','4'],level:3,area:'Matemáticas',topic:'Suma'};
+assert.throws(()=>question({...ex,wrong:['7']}));
+const editBank=rows=>plan({kind:'editBank',key:'v1',value:{rows}});
+const [stored]=(await editBank([ex])).entries;
+const qr=async(kind,value)=>{
+ const s=(await plan({kind,key:'new',value:{names:['Test B'],...value}})).sessions[0];
+ const id=(await call('sessions/resolve?code='+s.code)).url.split('#sesion=')[1];
+ return {id,s,plan:(await call('sessions/info?token='+id)).plan};
+};
+assert.equal(make({app:'penaltis-tablas',topic:'Tablas',product:[7,6],choices:4},4,42).correct,'42');
+const sheet=await qr('worksheet',{ids:[stored.id],directed:true});
+await editBank([{...stored,q:'4 + 3'}]);
+assert.equal((await call('sessions/info?token='+sheet.id)).plan.items[0].q,ex.q);
+assert.ok(sheet.plan.directed);
+await call('events',{token:sheet.id,events:[{kind:'attempt',taskId:'b1',mode:'Suma',id:'bank-a',correct:false}]},'POST');
+const round=await qr('daily',{count:6,topics:[{topic:'Suma',app:'calculo-mental'}],adaptive:true});
+assert.ok(round.s.due.includes('Suma')&&round.plan.adaptive);
+assert.equal(round.plan.items.length,6);
+await call('events',{token:sheet.id,events:[{kind:'attempt',taskId:'bank-'+stored.id+'-10-1',mode:'Suma',id:'bank-b',correct:false}]},'POST');
+const retry=await qr('daily',{count:6,topics:[{topic:'Suma',app:'calculo-mental'}],adaptive:true});
+assert.ok(retry.plan.items.some(i=>i.id===stored.id&&i.q==='4 + 3'));
+await plan({kind:'exclude',key:sheet.id,value:true});
+const without=await qr('daily',{count:6,topics:[{topic:'Suma',app:'calculo-mental'}],adaptive:true});
+assert.ok(!without.plan.items.some(i=>i.id===stored.id));
+assert.ok((await call('teacher/backup')).planning.some(x=>x.kind==='bank'));
+console.log('✓ Repaso espaciado, primer intento, QR, banco editable y ficha independiente en Pages/D1');
+}
+
 // Strict allowedTeacherEmail enforcement (missing header must be denied when configured)
 mem.exec("UPDATE config SET value='profe@cole.es' WHERE key='allowedTeacherEmail'; UPDATE config SET value='true' WHERE key='pinEnabled'");
 const noEmailRes = await onRequest({
@@ -280,9 +321,9 @@ const okEmailRes = await onRequest({
 });
 assert.equal(okEmailRes.status, 200);
 console.log('✓ Seguridad (CSRF, CSV, Access estricto), renombrado en cascada y restauración JSON en Pages/D1');
-mem.close();
 console.log('✓ Pages + SQLite local · perfiles, tareas, enlaces, resultados, deduplicación, exclusión y exportación');
 
+mem.close();
 // Fechas y recompensas con datos inventados, sin acceso al aula real.
 const {rewards,outfit}=await import('../functions/_lib/book.mjs');
 const {dailyBoard,madridStart}=await import('../functions/_lib/core.mjs');
