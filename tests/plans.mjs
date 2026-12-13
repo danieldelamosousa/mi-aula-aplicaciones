@@ -512,3 +512,41 @@ console.log('✓ Detectives · 3200 casos, equilibrio y variedad en las cuatro o
   }
   console.log('✓ Matemáticas competenciales ·',count,'situaciones en cuatro niveles');
 }
+
+{
+  const {lifeTopics, life, weekdays} = window.Retos;
+  const sample = (app, topic, i, level) => life(app, lifeTopics[app][topic], level, i, 100);
+  const minutes = value => {
+    const [h,m] = value.split(':').map(Number);
+    return 60*h+m;
+  };
+  const schedules = new Set(), conflicts = new Set(), offers = new Set();
+  for(let level=1;level<=4;level++) for(let i=0;i<100;i++){
+    const plan = sample('reloj-medidas',3,i,level);
+    if(level===3) schedules.add(JSON.stringify(plan.rows));
+    assert.equal(plan.rows[weekdays.indexOf(plan.steps[0].a)][1],'Libre');
+    if(level>=3) assert.equal(plan.rows[weekdays.indexOf(plan.steps[2].a)][1],plan.steps[1].a);
+    const clash = sample('reloj-medidas',4,i,level);
+    const [[a,b],[c,d]] = clash.rows.map(([,slot])=>slot.split(' – ').map(minutes));
+    const overlap = Math.max(0, Math.min(b,d)-Math.max(a,c));
+    conflicts.add(Math.sign(c-b));
+    assert.equal(clash.steps[0].a,overlap?'Sí':'No');
+    assert.equal(+clash.steps[1].a,overlap);
+    if(level>=2) assert.equal(+clash.steps[2].a,Math.max(0,c-b));
+    const shops = sample('mercadito',3,i,level);
+    const [items,price,bundle] = shops.rows.map(([,v])=>parseInt(v));
+    const difference = items*price-bundle;
+    offers.add(Math.sign(difference));
+    assert.equal(shops.steps[1].a,difference===0?'Cuestan igual':difference<0?'Tienda A':'Tienda B');
+    const party = sample('misiones',1,i,level);
+    const [guests,slices,cakes] = party.rows.map(([,v])=>parseInt(v));
+    assert.equal(+party.steps.at(-1).a,cakes*slices-guests);
+    const meal = sample('misiones',2,i,level);
+    const [sandwich,water,fruit,people,paid] = meal.rows.map(([,v])=>parseInt(v));
+    assert.equal(+meal.steps[2].a,paid-people*(sandwich+(meal.note.includes('fruta')?fruit:water)));
+  }
+  assert.ok(schedules.size>=70);
+  assert.equal(conflicts.size,3);
+  assert.equal(offers.size,3);
+  console.log('✓ Agenda, ofertas y misiones · horarios distintos, límites, empates, reparto y cambio');
+}

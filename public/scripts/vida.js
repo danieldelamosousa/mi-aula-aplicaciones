@@ -156,7 +156,7 @@
     const s = scene.steps[stage];
     begin(context() + ' · ' + s.q);
     for (const prev of scene.steps.slice(0, stage))
-      node('p', work, prev.q + ' ' + prev.a + ' ' + prev.unit, 'vSuccess');
+      node('p', work, (prev.shown ? 'Solución consultada · ' : '') + prev.q + ' ' + prev.a + ' ' + prev.unit, prev.shown ? 'vNote' : 'vSuccess');
     node('small', work, 'PASO ' + (stage + 1) + ' DE ' + scene.steps.length);
     const h = node('h2', work, s.q);
     h.setAttribute('data-aula-read', '3');
@@ -194,7 +194,10 @@
       report(ok, answer);
       if (ok) complete(true);
       else {
-        message('Revisa los datos e inténtalo otra vez.');
+        message(s.options
+          ? 'Revisa los datos antes de elegir otra opción.'
+          : 'Revisa tu resultado. Es ' + (Number(answer) > Number(s.a) ? 'mayor' : 'menor') + ' de lo que buscas.');
+        controls.querySelector('input')?.select();
         solution.hidden = false;
       }
     }
@@ -206,6 +209,7 @@
     const solution = btn(actions, 'Ver solución', () => {
       Aula.reveal(scene.topic);
       finished = true;
+      s.shown = true;
       complete(false);
     });
     solution.hidden = true;
@@ -492,8 +496,20 @@
         draw();
       }),
     );
+    const edits = [];
+    function remember() {
+      if (edits.length >= 100) edits.shift();
+      edits.push(cells.slice());
+    }
+    const undo = btn(tools, 'Deshacer', () => {
+      if (!finished && edits.length) {
+        cells.splice(0, cells.length, ...edits.pop());
+        draw();
+      }
+    });
     btn(tools, 'Vaciar', () => {
-      if (!finished) {
+      if (!finished && cells.some(Boolean)) {
+        remember();
         cells.fill(0);
         draw();
       }
@@ -503,11 +519,14 @@
     const buttons = cells.map((_, i) =>
       btn(grid, '', () => {
         if (finished) return;
-        cells[i] = flat
+        const value = flat
           ? mode === modes.length || cells[i] === mode
             ? 0
             : mode
           : Math.max(0, Math.min(5, cells[i] + (mode === 1 ? 1 : -1)));
+        if (cells[i] === value) return;
+        remember();
+        cells[i] = value;
         draw();
       }),
     );
@@ -520,6 +539,7 @@
       ].filter((j) => cells[j]);
     let occupied, perimeter;
     function draw() {
+      undo.disabled = finished || !edits.length;
       modes.forEach((b, i) =>
         b.setAttribute('aria-pressed', String(i + 1 === mode)),
       );
@@ -599,18 +619,19 @@
         if (ok) done(true);
         else {
           solution.hidden = false;
-          message(
-            flat
-              ? plan
-                ? 'Comprueba el rectángulo y las dos casillas del banco.'
-                : 'Revisa el área, el contorno y la unión de las casillas.'
-              : 'Revisa la fila ' +
-                  (1 +
-                    Math.floor(
-                      cells.findIndex((v, i) => v !== example[i]) / n,
-                    )) +
-                  '.',
-          );
+          if (!flat) {
+            const i = cells.findIndex((v, j) => v !== example[j]);
+            message('Fila ' + (1 + Math.floor(i / n)) + ', columna ' + (1 + i % n) +
+              (cells[i] < example[i] ? '. Faltan cubos.' : '. Sobran cubos.'));
+          } else if (occupied.length !== w * h) {
+            message(occupied.length < w*h ? 'Faltan casillas para cubrir la superficie.' : 'Has cubierto demasiadas casillas.');
+          } else if (perimeter !== 2*(w+h)) {
+            message('El área está bien. Revisa los lados exteriores del contorno.');
+          } else if (plan && new Set(occupied.map(i=>i%n)).size !== w) {
+            message('Revisa el ancho. Cuenta las columnas del jardín.');
+          } else {
+            message(plan ? 'Marca dos casillas del jardín con B. Deben compartir un lado.' : 'Une las casillas por los lados.');
+          }
         }
       },
       'primary',
@@ -632,8 +653,11 @@
     solution.hidden = true;
   }
   let historyList = [],
-    goal = 40,
-    budget = 15;
+    goal = 4000,
+    budget = 1500;
+  // Store every amount as integer cents.
+  const euros = cents => (cents / 100).toFixed(2).replace('.', ',') + ' €';
+  const cents = field => Math.round(Number(field.value.trim().replace(',', '.')) * 100);
   function account() {
     Aula.activate('Mi cuenta');
     node('h2', doc, 'Mi cuenta de práctica');
@@ -648,49 +672,52 @@
     const fields = node('div', work, '', 'vMoney');
     function field(name, value) {
       const input = node('input', node('label', fields, name));
-      input.type = 'number';
-      input.min = 1;
-      input.max = 999;
+      input.type = 'text';
+      input.inputMode = 'decimal';
       input.required = true;
-      input.value = value;
+      input.value = (value / 100).toFixed(2).replace('.', ',');
+      input.oninput = () => {
+        const valid = /^[0-9]{1,3}([.,][0-9]{1,2})?$/.test(input.value.trim())
+          && cents(input) > 0 && cents(input) <= 99900;
+        input.setCustomValidity(valid ? '' : 'Escribe entre 0,01 y 999 euros. Por ejemplo, 2,50.');
+      };
       return input;
     }
     const target = field('Meta de ahorro (€)', goal),
       limit = field('Gasto semanal máximo (€)', budget),
-      amount = field('Importe (€)', 5);
+      amount = field('Importe (€)', 500);
     const actions = tool(work);
     status();
     function draw() {
       slip.replaceChildren();
-      let sum = 20,
+      let sum = 2000,
         spent = 0;
       node('dt', slip, 'Saldo inicial');
-      node('dd', slip, '20 €');
+      node('dd', slip, euros(sum));
       historyList.forEach((v) => {
         sum += v;
         if (v < 0) spent -= v;
         node('dt', slip, v > 0 ? 'Ingreso' : 'Gasto');
-        node('dd', slip, (v > 0 ? '+' : '') + v + ' €');
+        node('dd', slip, (v > 0 ? '+' : '') + euros(v));
       });
-      balance.textContent = 'Saldo · ' + sum + ' €';
+      balance.textContent = 'Saldo · ' + euros(sum);
       message(
         (sum >= goal
           ? 'Meta alcanzada.'
-          : 'Faltan ' + (goal - sum) + ' € para tu meta.') +
+          : 'Faltan ' + euros(goal - sum) + ' para tu meta.') +
           ' ' +
           (spent > budget
-            ? 'Has superado el presupuesto en ' + (spent - budget) + ' €.'
+            ? 'Has superado el presupuesto en ' + euros(spent - budget) + '.'
             : 'Puedes gastar esta semana hasta ' +
-              Math.min(sum, budget - spent) +
-              ' €.'),
+              euros(Math.min(sum, budget - spent)) + '.'),
         spent <= budget,
       );
       return sum;
     }
     target.onchange = limit.onchange = () => {
       if (target.reportValidity() && limit.reportValidity()) {
-        goal = +target.value;
-        budget = +limit.value;
+        goal = cents(target);
+        budget = cents(limit);
         draw();
       }
     };
@@ -705,7 +732,7 @@
             !target.reportValidity()
           )
             return;
-          const value = sign * Number(amount.value);
+          const value = sign * cents(amount);
           if (draw() + value < 0) {
             message('Saldo insuficiente.');
             return;
@@ -715,24 +742,63 @@
         },
         sign === 1 ? 'primary' : '',
       );
+    btn(actions, 'Deshacer movimiento', () => {
+      historyList.pop();
+      draw();
+    });
     btn(actions, 'Reiniciar semana', () => {
       historyList = [];
       draw();
     });
     draw();
   }
+  // Each topic has its own Aula task. Keep its controls and unfinished work
+  // together while the pupil visits a different topic.
+  const saved = new Map();
+  function switchTopic(i) {
+    if (i === selected) return;
+    saved.set(selected, {
+      documentNodes: [...doc.childNodes], workNodes: [...work.childNodes],
+      scene, round, stage, finished, pace: level.value,
+    });
+    selected = i;
+    picker.value = String(i);
+    const previous = saved.get(i);
+    if (!previous || (previous.scene && previous.pace !== level.value)) {
+      round = 0;
+      start();
+      return;
+    }
+    saved.delete(i);
+    ({scene, round, stage, finished} = previous);
+    doc.replaceChildren(...previous.documentNodes);
+    work.replaceChildren(...previous.workNodes);
+    const tally = work.querySelector('.vLine .vBadge:last-child');
+    if (tally) tally.textContent = score + (score === 1 ? ' acierto' : ' aciertos');
+    syncNav();
+    Aula.activate(scene?.topic || (arch ? 'Construcción libre' : 'Mi cuenta'));
+  }
+  function syncNav() {
+    by('vPrint').hidden = selected === topicList.length;
+    Array.from(nav.children).forEach((b, i) =>
+      b.setAttribute('aria-pressed', String(i === selected)),
+    );
+  }
   function start() {
     stage = 0;
     doc.replaceChildren();
     work.replaceChildren();
     const free = selected === topicList.length;
-    by('vPrint').hidden = free;
-    Array.from(nav.children).forEach((b, i) =>
-      b.setAttribute('aria-pressed', String(i === selected)),
-    );
-    scene = free
-      ? null
-      : Retos.life(app, topicList[selected], +level.value, round, seed);
+    syncNav();
+    if (free) scene = null;
+    else {
+      const signature = s => JSON.stringify(arch && selected === 0 ? s.grid : s.steps.map(step => step.a));
+      const last = round && scene ? signature(scene) : null;
+      for (let retry = 0; retry < 20; retry++) {
+        scene = Retos.life(app, topicList[selected], +level.value, round, seed + retry * 104729);
+        if (signature(scene) !== last) break;
+      }
+    }
     if (arch) architect(free);
     else if (free) account();
     else {
@@ -821,12 +887,7 @@
     ...(bank ? ['Mi cuenta'] : arch ? ['Construcción libre'] : []),
   ].forEach((t, i) =>
     btn(nav, t, (e) => {
-      if (i !== selected) {
-        selected = i;
-        picker.value = String(i);
-        round = 0;
-        start();
-      }
+      switchTopic(i);
       e.currentTarget.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     }),
   );
@@ -837,12 +898,9 @@
   Array.from(nav.children).forEach((b, i) =>
     picker.add(new Option(b.textContent, i)),
   );
-  picker.onchange = () => {
-    selected = Number(picker.value);
-    round = 0;
-    start();
-  };
+  picker.onchange = () => switchTopic(Number(picker.value));
   level.onchange = () => {
+    if (!scene) return;
     round = 0;
     start();
   };
