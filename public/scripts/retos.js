@@ -14,9 +14,19 @@
     misiones:['Excursión','Cumpleaños','Restaurante','Torneo','Mi habitación','Viaje en tren','Receta','Parque de atracciones','Campamento','Compra semanal','Protectora de animales','Fiesta del colegio','Viaje por Aragón','Huerto escolar','Cine'],
     arquitectos:['Copiar una maqueta','Vistas de cubos','Cubos ocultos','Área y perímetro','Diseñar un plano'],
     mercadito:['Movimientos bancarios','Objetivo de ahorro','Presupuesto semanal','Comparar ofertas','Descuentos','Compra responsable'],
-    'reloj-medidas':['Fechas y calendario','Antes y después','Horario escolar','Plan semanal','Conflictos horarios','Tiempo transcurrido']
+    'reloj-medidas':['Fechas y calendario','Antes y después','Horario escolar','Plan semanal','Conflictos horarios','Tiempo transcurrido','Cambio de año','Año bisiesto']
   };
   const time=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+  function schoolDays(from,to,holidays=[]){
+    const excluded=new Set(holidays),start=Date.parse(from),end=Date.parse(to);
+    if(!Number.isFinite(start)||!Number.isFinite(end)||end<start||end-start>365*86400000)return [];
+    const result=[];
+    for(let t=start;t<=end;t+=86400000){
+      const date=new Date(t),iso=date.toISOString().slice(0,10),weekday=(date.getUTCDay()+6)%7;
+      result.push({iso,weekday,lesson:weekday<5&&!excluded.has(iso)});
+    }
+    return result;
+  }
   const months='enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre'.split(' ');
   const weekdays='lunes martes miércoles jueves viernes sábado domingo'.split(' ');
   const dateText=d=>d.getUTCDate()+' de '+months[d.getUTCMonth()]+' de '+d.getUTCFullYear();
@@ -215,6 +225,14 @@
         choice('¿Qué tarde puedes reservar para la biblioteca?',weekdays[free],'Busca un día sin actividad.',weekdays.slice(0,5));
         choice('¿Qué actividad hay el '+weekdays[busy]+'?',slots[busy],'Busca la fila de ese día.',slots);
         if(l>=3)choice('Si pasas '+slots[busy]+' a la tarde libre, ¿qué día queda libre ahora?',weekdays[busy],'Busca qué día deja de tener esa actividad.',weekdays.slice(0,5));
+      }else if(m>=6){
+        const y=m===7?(r(2)?2028:2027):year,mo=m===7?1:11;
+        const day=m===7?27:29,offset=3+r(2*l);
+        const initial=new Date(Date.UTC(y,mo,day));
+        out.calendar={year:y,month:mo,day};
+        doc(m===7?'Febrero y marzo':'De diciembre a enero',[['Inicio',dateText(initial)],['Plazo',offset+' días después']]);
+        if(m===7)yes('¿Es bisiesto este año?',new Date(Date.UTC(y,2,0)).getUTCDate()===29,'Comprueba el último día de febrero.');
+        choice('¿Qué fecha será al terminar el plazo?',dateText(new Date(+initial+offset*86400000)),'Empieza por el día siguiente y continúa en el mes nuevo.',[0,-1,1,2].map(d=>dateText(new Date(+initial+(offset+d)*86400000))));
       }else{
         const gap=5*r(l*2+1);
         const second=end+(r(2)?-Math.min(duration,5*(1+r(l*2))):gap);
@@ -581,5 +599,5 @@
     if(material?.valid===false&&!wrong.includes(String(material.bad)))wrong[0]=String(material.bad);
     return {q,correct,hint,audio,...(material?{material}:{}),visual:visual||q.match(/\d+/g)?.join('   ·   ')||'',options:shuffle([correct,...wrong])};
   }
-  window.Retos={topics,make,labTopics,materials,life,lifeTopics,months,weekdays,dateText};
+  window.Retos={schoolDays,clockText:time,topics,make,labTopics,materials,life,lifeTopics,months,weekdays,dateText};
 })();

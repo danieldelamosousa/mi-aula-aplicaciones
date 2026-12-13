@@ -296,7 +296,11 @@
       node('dd', slip, b);
     }
     if (scene.note) mark(node('p', doc, scene.note, 'vNote'));
-    if (agenda && selected < 2) calendar();
+    if (agenda && (selected < 2||selected>=6)) calendar();
+    if(agenda&&[2,4,5].includes(selected)){
+      const row=tool(doc);
+      for(const t of scene.rows[0][1].split(' – ')){const [h,m]=t.split(':').map(Number);clock(row,h*60+m)}
+    }
     if (agenda && selected === 3) weekPlan();
     if (bank && selected === 1) {
       const max = parseInt(scene.rows[1][1]),
@@ -511,11 +515,131 @@
         }),
     );
   }
+  function clock(parent,minutes){
+    const timeLabel=Retos.clockText(minutes);
+    const face=node('div',parent,'','vClock');
+    const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.setAttribute('viewBox','0 0 120 120');svg.setAttribute('aria-label','Reloj de agujas '+timeLabel);
+    function shape(tag,attributes){
+      const el=document.createElementNS(svg.namespaceURI,tag);
+      for(const [key,value] of Object.entries(attributes))el.setAttribute(key,value);
+      svg.append(el);return el;
+    }
+    shape('circle',{cx:60,cy:60,r:57,fill:'#fff',stroke:'#674681','stroke-width':3});
+    for(let i=1;i<=12;i++){
+      const a=i*Math.PI/6;
+      shape('text',{x:60+45*Math.sin(a),y:64-45*Math.cos(a),'text-anchor':'middle','font-size':11,fill:'#163849'}).textContent=i;
+    }
+    for(const [angle,length,color,width] of [[minutes*.5,25,'#173746',5],[minutes*6,39,'#b74332',3]]){
+      shape('line',{x1:60,y1:60,x2:60,y2:60-length,stroke:color,'stroke-width':width,'stroke-linecap':'round',transform:'rotate('+angle+' 60 60)'});
+    }
+    face.append(svg);node('strong',face,timeLabel);return face;
+  }
+  function planner(){
+    const durations=[35,60,20,15,45],names=['Deberes','Entrenamiento','Merienda','Lectura','Tiempo libre'];
+    const n=+level.value+1,day=(seed+round)%5,first=16*60,slots=36;
+    const q='Organiza el '+Retos.weekdays[day]+' de 16:00 a 19:00. Coloca cada actividad una vez, sin solapamientos.'+(n>=4?' Merienda antes de entrenar.':'');
+    mark(node('h2',doc,'Organiza tu día'));mark(node('p',doc,q,'vBrief'));
+    node('p',doc,'Arrastra una actividad a su hora o elígela y toca una casilla. Cada salto son 5 minutos.','vFoot');
+    meta();begin(q);
+    let active=0,weekly=false;
+    const times=Array(n).fill(null),chips=tool(doc),timeline=node('div',doc);
+    const events=names.slice(0,n).map((name,i)=>{
+      const b=btn(chips,name+' · '+durations[i]+' min',()=>{active=i;draw()});
+      b.classList.add('vHandle');
+      b.onpointerdown=e=>{active=i;b.setPointerCapture(e.pointerId)};
+      b.onpointermove=e=>{if(!b.hasPointerCapture(e.pointerId))return;work.querySelector('.target')?.classList.remove('target');document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-minute]')?.classList.add('target')};
+      b.onpointerup=e=>{
+        const el=document.elementFromPoint(e.clientX,e.clientY)?.closest('[data-minute]');
+        if(el&&work.contains(el)){place(+el.dataset.minute);el.classList.remove('target')}
+      };return b;
+    });
+    const row=tool(work),view=btn(row,'Ver semana',()=>{weekly=!weekly;draw()});
+    btn(row,'Quitar actividad',()=>{if(!finished){times[active]=null;draw()}});
+    const board=node('div',work,'','vHours'),summary=node('div',work);
+    const buttons=Array.from({length:slots},(_,i)=>{
+      const t=first+i*5,b=btn(board,Retos.clockText(t),()=>place(t));b.dataset.minute=t;return b;
+    });
+    function warning(){
+      for(let i=0;i<n;i++){
+        const t=times[i];if(t==null)continue;
+        if(t+durations[i]>first+180)return names[i]+' termina después de las 19:00.';
+        for(let j=0;j<i;j++)if(times[j]!=null&&times[j]<t+durations[i]&&t<times[j]+durations[j])return names[j]+' y '+names[i]+' coinciden.';
+      }
+      if(n>=4&&times[2]!=null&&times[1]!=null&&times[2]>times[1])return 'La merienda debe ir antes de entrenar.';
+      return '';
+    }
+    function place(t){
+      if(finished)return;times[active]=t;draw();message(warning()||names[active]+' empieza a las '+Retos.clockText(t),!warning());
+    }
+    function outline(){return times.map((t,i)=>names[i]+' · '+(t==null?'Pendiente':Retos.clockText(t)+' – '+Retos.clockText(t+durations[i])))}
+    function draw(){
+      events.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===active)));
+      buttons.forEach((b,i)=>{
+        const t=first+5*i;
+        const count=times.filter((start,j)=>start!==null&&start<=t&&t<start+durations[j]).length;
+        b.dataset.busy=String(Math.min(2,count));b.setAttribute('aria-label',b.textContent+(count?' ocupado':' libre'));
+      });
+      summary.replaceChildren();timeline.replaceChildren();
+      clock(timeline,times[active]??first);
+      view.textContent=weekly?'Ver día':'Ver semana';
+      board.hidden=weekly;
+      if(weekly)Retos.weekdays.forEach((name,i)=>node('p',summary,name+' · '+(i===day?outline().join(' / '):'Sin actividades'),'vBrief'));
+      else outline().forEach((text,i)=>btn(summary,text,()=>{active=i;draw()},'vTask'));
+    }
+    draw();workshopCheck(()=>warning()||(times.includes(null)?'Faltan actividades por colocar.':''),()=>outline().join(' / '),['Empieza a las 16:00.','Suma la duración para encontrar el final.',n>=4?'Prueba primero deberes y merienda.':'Haz las actividades seguidas.'],()=>{
+      let t=first;for(const i of [0,2,1,3,4])if(i<n){times[i]=t;t+=durations[i]}weekly=false;draw();
+    });
+  }
+  function school(){
+    const defaults=['2028-02-26','2028-03-03'];
+    let [from,to,holidays]=read(':school',[...defaults,[]]);
+    mark(node('h2',doc,'Calendario escolar'));
+    node('p',doc,'Marca o desmarca días no lectivos. Los sábados y domingos ya están excluidos. Calendario de práctica configurable.','vNote');
+    const fields=tool(doc);
+    function dateField(label,value){
+      const input=node('input',node('label',fields,label));input.type='date';input.min='1900-01-01';input.max='2100-12-31';input.value=value;input.required=true;return input;
+    }
+    const a=dateField('Desde ',from),b=dateField('Hasta ',to),note=node('p',doc,'','vFoot');
+    const list=node('div',doc,'','vSchool');
+
+    function build(){
+      if(!a.reportValidity()||!b.reportValidity())return;
+      const n=(b.valueAsNumber-a.valueAsNumber)/86400000+1;
+      if(n<1||n>366){note.textContent='Selecciona entre 1 y 366 días en orden.';return}
+      from=a.value;to=b.value;keep(':school',[from,to,holidays]);
+      list.replaceChildren();work.replaceChildren();
+      const dates=Retos.schoolDays(from,to,holidays);
+      const q='Cuenta desde '+Retos.dateText(new Date(from))+' hasta '+Retos.dateText(new Date(to))+', ambos incluidos.';
+      note.textContent='Los días marcados con × no tienen clase.';
+      dates.forEach(d=>{
+        const btnDay=btn(list,Retos.weekdays[d.weekday].slice(0,2)+' '+d.iso.slice(5).split('-').reverse().join('/')+(d.lesson?'':' ×'),()=>{
+          holidays=holidays.includes(d.iso)?holidays.filter(v=>v!==d.iso):[...holidays,d.iso];build()
+        });
+        btnDay.disabled=d.weekday>4;btnDay.setAttribute('aria-pressed',String(!d.lesson));
+      });
+      meta();mark(node('h2',work,q));const count=dates.filter(d=>d.lesson).length;
+      const values=['Días naturales','Días lectivos'].map(text=>{const el=node('input',node('label',work,text+' '));el.type='number';el.min=0;el.max=366;el.required=true;return el});
+      let started=false;finished=false;failures=0;usedHelp=false;
+      function ensure(){if(!started){begin(q+' Días sin clase entre semana · '+dates.filter(d=>!d.lesson&&d.weekday<5).map(d=>d.iso).join(', '));started=true}}
+      scene.onBegin=ensure;
+      workshopCheck(()=>{
+        ensure();
+        if(values.some(v=>!v.checkValidity()))return 'Completa los dos recuentos.';
+        if(+values[0].value!==dates.length)return 'Cuenta también el día de inicio y el final.';
+        if(+values[1].value!==count)return 'Retira los fines de semana y los días marcados.';
+      },()=>values.map(v=>v.value).join(' / '),['Cuenta todos los días del intervalo.','Febrero puede tener 29 días.','Descuenta las casillas con × solo una vez.'],()=>{values[0].value=dates.length;values[1].value=count});
+    }
+    btn(fields,'Aplicar fechas',build);
+    btn(fields,'Quitar festivos',()=>{holidays=[];build()});
+    build();
+  }
+
   // Talleres abiertos con más de una respuesta válida.
-  const workshops=arch?{'Tres vistas':()=>architect(false,'views'),'Espejo':()=>architect(false,'mirror'),'Cubos limitados':()=>architect(false,'limit'),'Diseña tu ciudad':city}: {};
+  const workshops=arch?{'Tres vistas':()=>architect(false,'views'),'Espejo':()=>architect(false,'mirror'),'Cubos limitados':()=>architect(false,'limit'),'Diseña tu ciudad':city}:agenda?{'Organiza tu día':planner,'Calendario escolar':school}: {};
   const labels=[...topicList,...(bank?['Mi cuenta']:arch?['Construcción libre']:[]),...Object.keys(workshops)];
   function workshopCheck(test,describe,clues,example){
-    const row=tool(work);status();errorReview(work);
+    const row=tool(work);row.addEventListener('click',()=>scene.onBegin?.(),true);status();errorReview(work);
     btn(row,'Comprobar',()=>{
       if(finished)return;
       const error=test();report(!error,describe());
@@ -1122,7 +1246,7 @@
       }
       node('p', page, scene.note);
     }
-    if (agenda && selected < 2) {
+    if (agenda && (selected < 2||selected>=6)) {
       const { year, month } = scene.calendar;
       node('strong', page, Retos.months[month] + ' ' + year);
       const t = node('table', page);

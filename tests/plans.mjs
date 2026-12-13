@@ -562,3 +562,17 @@ console.log('✓ Detectives · 3200 casos, equilibrio y variedad en las cuatro o
   }
   console.log('✓ Quince misiones · 1920 recorridos de las ocho misiones con decisiones');
 }
+{
+  const {schoolDays,life,lifeTopics} = window.Retos;
+  const days=schoolDays('2028-02-26','2028-03-03',['2028-02-28','2028-02-26']);
+  assert.equal(days.length,7);
+  assert.equal(days.filter(d=>d.lesson).length,4);
+  assert.equal(days[3].iso,'2028-02-29');
+  assert.equal(schoolDays('2027-12-31','2028-01-02').length,3);
+  assert.equal(schoolDays('2028-03-02','2028-03-01').length,0);
+  for(let i=0;i<60;i++){
+    const s=life('reloj-medidas',lifeTopics['reloj-medidas'][7],3,i,42);
+    assert.equal(s.steps[0].a,s.calendar.year===2028?'Sí':'No');
+  }
+  console.log('✓ Calendario escolar · intervalos inclusivos, fines de semana, festivos y año bisiesto');
+}
