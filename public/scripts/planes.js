@@ -68,6 +68,7 @@
       <label>Minutos · 0 sin límite<input name="minutes" type="number" min="0" max="120" value="0" required></label>
       <label>Desde · opcional<input name="start" type="datetime-local"></label>
       <label>Hasta · opcional<input name="end" type="datetime-local"></label>
+      ${check('adaptive','Ajustar dificultad durante la práctica')}${check('directed','Mostrar solo las tareas en este dispositivo')}
       ${check('hints','Permitir pistas')}${check('reveal','Mostrar solución tras un error')}
       </div>
       <p>Sin fecha final se aplican las ${Number(state.config.sessionTtlHours)||8} horas de sesión desde el inicio. Los cambios se aplican a nuevas asignaciones.</p>
@@ -116,6 +117,7 @@
         }catch(err){backup.lastElementChild.textContent=err.message;}
       };
     }
+    if(!state.demo)window.mountStudy(root,people,apps,request);
     const form=$('planForm'), f=form.elements, prefs=$('prefs'), pp=prefs.elements, select=$('presets');
     const list=()=>options(select,[['','Nueva tarea'],...records.filter(r=>r.kind==='template').map(r=>[r.key,r.value.title])]);
     list();
@@ -137,6 +139,8 @@
     }
     const topics=()=>{
       const reading=f.app.value==='lectura';
+      f.adaptive.disabled=reading||f.purpose.value==='Prueba';
+      f.adaptive.parentElement.hidden=reading;
       note.hidden=!reading;setReading();
       if(reading&&+f.count.value>5)f.count.value=5;
       f.count.max=reading?5:50;
@@ -153,16 +157,21 @@
       if(automatic)f.title.value=suggested;
     }
     f.workshop.onchange=f.round.onchange=()=>{setReading();suggestTitle();};
+    f.purpose.onchange=()=>{f.adaptive.disabled=f.app.value==='lectura'||f.purpose.value==='Prueba';};
     f.app.onchange=()=>{topics();suggestTitle();};
     f.topic.onchange=()=>{if(f.app.value==='lectura')suggestTitle();};
     select.onchange=()=>{
       const v=records.find(r=>r.kind==='template'&&r.key===select.value)?.value;
       suggested=''; form.reset(); f.level.value=3; f.hints.checked=true;
-      if(v) f.app.value=v.app;
+      if(v) {
+        const merged={'taller-lengua-u3':'palabras','taller-multiplicacion':'penaltis-tablas'};
+        v.app=merged[v.app]||v.app;
+        f.app.value=v.app;
+      }
       topics();
       if(v) fill(form,{purpose:'Entrenamiento',unit:0,...v});
       if(!f.topic.value)f.topic.selectedIndex=0;
-      setReading();
+      setReading();f.purpose.onchange();
     };
     select.onchange();
     $('duplicatePlan').onclick=()=>{select.value=''; f.title.value=(f.title.value+' · Copia').slice(0,80); f.title.focus();};

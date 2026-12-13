@@ -630,6 +630,9 @@
     const list=$('pendingItems');list.replaceChildren();
     let tasks=[];
     try{tasks=JSON.parse(sessionStorage.getItem('mis-tareas')||'[]').filter(t=>Date.parse(t.end)>Date.now());}catch{}
+    const directed=tasks.some(t=>t.directed);
+    document.body.classList.toggle('guidedOnly',directed);
+    $('pendingBox').querySelector('strong').textContent=tasks.length?'Mi trabajo de hoy':'Mis tareas';
     $('pendingNumber').textContent=tasks.length?'· '+tasks.length:'';
     $('clearPending').hidden=!tasks.length;
     setPanel('tasksBtn',!!tasks.length);
@@ -637,7 +640,7 @@
     for(const t of tasks){
       const a=document.createElement('a');a.className='btn btn-sm';
       a.href=t.route?'/apps/ruta/#'+encodeURIComponent(t.route):'/codigo/'+encodeURIComponent(t.code);
-      a.textContent='Continuar · '+t.title;
+      a.textContent=(Date.parse(t.start)>Date.now()?'Próximamente':t.review?'Repasar':'Continuar')+' · '+t.title;
       list.append(a);
       if(t.guided&&t.code&&!t.route)$('passTasks').append(a.cloneNode(true));
     }

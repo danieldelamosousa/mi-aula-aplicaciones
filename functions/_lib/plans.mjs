@@ -1,4 +1,5 @@
 // Shared by the Node server and Cloudflare Pages.
+import {study} from './study.mjs';
 import { BUILT_IN_APP_MAP } from './core.mjs';
 const num = (x, min, max, d = min) => Number.isInteger(+x) && +x >= min && +x <= max ? +x : d;
 const date = x => x && Number.isFinite(Date.parse(x)) ? new Date(x).toISOString() : '';
@@ -29,7 +30,7 @@ export function template(p, apps) {
     app: app.id, title: p.title.trim().slice(0,80), topic: String(p.topic || '').slice(0,80),
     level: num(p.level,1,4,3), count: app.id==='lectura'?Math.min(5,num(p.count,1,50,5)):num(p.count,1,50,10), minutes: num(p.minutes,0,120),
     purpose:['Inicial','Formativa','Prueba','Refuerzo'].includes(p.purpose)?p.purpose:'Entrenamiento',unit:num(p.unit,0,12),
-    hints: !!p.hints, reveal: !!p.reveal, start, end,
+    adaptive: !!p.adaptive && p.purpose!=='Prueba' && app.id!=='lectura', directed:!!p.directed, hints: !!p.hints, reveal: !!p.reveal, start, end,
     tables: [...new Set((p.tables || []).map(Number).filter(n => Number.isInteger(n) && n>=1 && n<=10))]
   };
 }
@@ -65,10 +66,11 @@ export function evidence(tasks) {
 }
 
 // One record per template, profile or session. Existing sessions remain unchanged.
-export async function planner({method,body,store,apps,students,issue,hours,control}) {
+export async function planner({method,body,store,apps,students,issue,hours,control,history}) {
   if (method === 'GET') return {records:await store.list()};
   const {kind,key,value} = body;
   if (!key || typeof key!=='string' || key.length>100) throw Error('Falta la referencia.');
+  if(['library','editBank','daily','worksheet'].includes(kind))return study({kind,key,value,store,students,issue,hours,profile,history});
   if (kind==='control') {
     const current=await store.get('control',key)||{};
     const next=command(current,value);

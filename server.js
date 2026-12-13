@@ -1017,6 +1017,11 @@ const server = http.createServer(async (req, res) => {
           const result = await plans.planner({
             method, body: method==='PUT' ? await readJsonBody(req) : {},
             store: plans.localStore(db,saveDb), apps: db.apps, students: db.students, hours: db.config.sessionTtlHours || 8,
+            history(name){
+              return db.sessions.filter(s=>s.students.length===1 && s.students[0]===name && !plans.localStore(db,saveDb).get('exclude',s.token))
+                .flatMap(s=>s.events.filter(e=>['attempt','reveal'].includes(e.kind)).map(e=>({session:s.token,task:e.taskId,mode:e.mode,prompt:e.prompt,kind:e.kind,at:e.receivedAt,ok:e.correct,help:e.assisted})))
+                .sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,1000);
+            },
             async control(token,action) {
               const end=action==='finish';
               const s=db.sessions.find(s=>s.token===token);

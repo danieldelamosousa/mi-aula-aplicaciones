@@ -1,10 +1,10 @@
 (() => {
   const topics={
     lectura:(window.Lecturas||[]).map(b=>b.title),
-    mercadito:['Compra','Cambio'],palabras:['Familias de palabras','Prefijos'],
+    mercadito:['Compra','Cambio'],palabras:['Familias de palabras','Prefijos','Sinónimos','Diminutivos'],
     ortografia:['Tildes','Mayúsculas'],'taller-lengua-u3':['Sinónimos','Diminutivos'],
     calculadora:['Sumando oculto','Factor oculto'],'numero-protagonista':['Decenas','Unidades'],
-    'taller-multiplicacion':['Grupos iguales','Tablas'],'penaltis-tablas':['Tablas','Sumas repetidas'],
+    'taller-multiplicacion':['Grupos iguales','Tablas'],'penaltis-tablas':['Tablas','Sumas repetidas','Grupos iguales'],
     'taller-problemas':['Añadir','Quitar'],'clases-palabras':['Sustantivos','Adjetivos','Verbos y conjugación'],
     'expresion-oral':['Describir en voz alta','Narrar en voz alta'],
     'calculo-mental':['Suma','Resta'],'operaciones-caja':['Multiplicar','Dividir'],
@@ -27,7 +27,7 @@
     const shuffle=arr=>{for(let i=arr.length-1;i>0;i--){const j=rnd(i+1);[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;};
     const l=Number(p.level)||3, t=p.topic, a=2+rnd([0,5,15,48,198][l]), b=1+rnd(a-1), c=2+rnd(2*l+1);
     const table=p.tables?.length?p.tables:Array.from({length:Math.min(10,l*3)},(_,i)=>i+1);
-    const x=table[(index+seed)%table.length], y=1+((Math.floor(index/table.length)+seed)%10);
+    const [x,y]=p.product||[table[(index+seed)%table.length],1+((Math.floor(index/table.length)+seed)%10)];
     let q,answer,hint,visual='',audio='',pool=[];
     const row=arr=>arr[(index+seed)%arr.length];
     const nouns=['gato','barco','caballo','perro','pájaro','tren','dragón','coche','conejo','pez'];
