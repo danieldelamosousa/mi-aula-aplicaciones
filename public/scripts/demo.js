@@ -1,5 +1,7 @@
 (() => {
   const apps=[
+  {"id": "misiones", "title": "Misiones de la vida cotidiana", "area": "Matemáticas", "builtIn": true},
+  {"id": "arquitectos", "title": "Arquitectos", "area": "Matemáticas", "builtIn": true},
   { "id": "matematicas-manipulativas", title: 'Matemáticas manipulativas', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Elige regletas, ábaco o bloques multibase para construir números y calcular.', coverType: 'matematicas-manipulativas', position: 21, builtIn:true },
   { "id": "detectives-error", title: 'Detectives del error', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Decide si el cálculo está bien. Si hay un error, corrígelo y explica por qué.', coverType: 'detectives-error', position: 22, builtIn:true },
   {"id": "lectura","title":"El club de lectura","area":"Lengua","builtIn":true},

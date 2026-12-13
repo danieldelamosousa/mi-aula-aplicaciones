@@ -79,6 +79,12 @@
     const tile = (x,y,w,t,c,angle=0) => group('translate('+x+' '+y+') rotate('+angle+')',
       rect(0,5,w,54,10,c)+rect(0,0,w,54,10,'#fffdf7')+label(w/2,36,t,25));
     switch(type) {
+      case 'misiones':
+        bg='#ffe7c0';
+        art=group('translate(67 22) rotate(-8 70 60)',rect(0,20,150,95,16,gold)+path('M52 20V4H98V20M26 20V115M124 20V115')+rect(48,40,58,51,7,'white')+dot(77,59,12,pink)+path('M70 69L77 80L84 69',pink))+spark(219,29);break;
+      case 'arquitectos':
+        bg='#d4edff';
+        art=repeat(4,i=>group('translate('+[67,126,185,126][i]+' '+[81,104,81,39][i]+')',path('M-29 0L0 -16L29 0L0 16Z',i===3?gold:teal)+path('M-29 0V30L0 46V16Z',i===3?pink:blue)+path('M0 16V46L29 30V0Z',i===3?'#ed9236':'#429baf')))+spark(210,30);break;
       case 'matematicas-manipulativas':
         bg='#ddf2ea';
         art=rect(30,104,121,12,5,gold)+repeat(3,i=>path('M'+(54+i*37)+' 29v75')+repeat([3,5,2][i],j=>rect(39+i*37,90-j*13,30,13,6,[pink,teal,blue][i])))+
@@ -411,7 +417,7 @@
 
   const objectives = {
     lectura:'Lee, encuentra pistas y explica tus ideas.',
-    mercadito: 'Paga tu compra y calcula el cambio.',
+    mercadito: 'Compra, da el cambio y ahorra en el banco del aula.',
     calculadora: 'Llega al número con las teclas disponibles.',
     'numero-protagonista': 'Lee, descompón y redondea un número.',
     'taller-multiplicacion': 'Forma grupos iguales y multiplica.',
@@ -419,7 +425,7 @@
     'taller-problemas': 'Elige los datos y resuelve el problema.',
     'calculo-mental': 'Calcula de cabeza paso a paso.',
     'operaciones-caja': 'Coloca las cifras y calcula en columna.',
-    'reloj-medidas': 'Lee la hora y compara medidas.',
+    'reloj-medidas': 'Practica la hora, las medidas y el calendario de Mi agenda.',
     'fracciones-decimales': 'Explora fracciones y números decimales.',
     'geometria-robot': 'Guía al robot y reconoce figuras.',
     'graficos-datos': 'Lee gráficos y compara datos.',
@@ -432,6 +438,8 @@
     'taller-escritura': 'Conecta ideas y ordena tus textos.',
     'pizarra-aula': 'Temporizador, semáforo, equipos y retos en gran grupo.',
     'matematicas-manipulativas': 'Elige regletas, ábaco o bloques multibase para construir números y calcular.',
+    'misiones': 'Resuelve quince misiones con billetes, menús, recetas y presupuestos.',
+    'arquitectos': 'Construye con cubos, descubre vistas y dibuja planos a escala.',
     'detectives-error': 'Decide si el cálculo está bien. Si hay un error, corrígelo y explica por qué.',
     'logica-balanzas': 'Equilibra balanzas, ordena pistas y descubre reglas.'
   };

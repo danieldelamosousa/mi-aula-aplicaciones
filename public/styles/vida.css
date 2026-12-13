@@ -1,0 +1,680 @@
+body.vidaPage,
+body.vActive {
+  margin: 0;
+  background: #f4f4ed;
+  color: #173746;
+  font:
+    17px/1.45 system-ui,
+    sans-serif;
+}
+body.vActive > header,
+body.vActive > main {
+  display: none !important;
+}
+body:has(#vOpen) .top-inner {
+  flex-wrap: wrap;
+}
+body #vOpen {
+  font: 700 16px system-ui;
+  color: #fff;
+  background: #166355;
+  border: 1px solid #166355;
+  min-height: 44px;
+  cursor: pointer;
+  padding: 9px 16px;
+  border-radius: 12px;
+}
+#vida20,
+#vida20 * {
+  box-sizing: border-box;
+}
+#vida20[hidden],
+#vida20 [hidden] {
+  display: none !important;
+}
+#vida20 {
+  --accent: #0f665a;
+  --light: #daf1e7;
+  --ink: #163849;
+  --line: #cbd9d8;
+  --gold: #ffce68;
+  width: min(1140px, 96%);
+  margin: 16px auto 42px;
+  color: var(--ink);
+  font:
+    17px/1.45 system-ui,
+    sans-serif;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+}
+#vida20[data-app='arquitectos'] {
+  --accent: #2259a3;
+  --light: #deebff;
+}
+#vida20[data-app='reloj-medidas'] {
+  --accent: #6e428f;
+  --light: #f2e7fb;
+}
+#vida20[data-app='mercadito'] {
+  --accent: #146352;
+  --light: #dbf5e6;
+}
+#vida20 :is(h1, h2, h3, p, dl, dd) {
+  margin: 0;
+  color: inherit;
+  line-height: 1.28;
+  letter-spacing: normal;
+}
+#vida20 h1 {
+  font-size: clamp(1.32em, 3.8vw, 2em);
+  letter-spacing: -0.04em;
+}
+#vida20 h2 {
+  font-size: 1.33em;
+  letter-spacing: -0.02em;
+}
+#vida20 h3 {
+  font-size: 1.06em;
+}
+#vida20 small {
+  font-size: 0.73em;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: var(--accent);
+}
+#vida20 :is(button, input, select) {
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  font: inherit;
+  font-weight: 700;
+  background: white;
+  color: var(--ink);
+  min-height: 45px;
+  padding: 8px 13px;
+  width: auto;
+  box-shadow: none;
+  margin: 0;
+  max-width: 100%;
+  touch-action: manipulation;
+}
+#vida20 button {
+  cursor: pointer;
+  line-height: 1.2;
+  white-space: normal;
+}
+#vida20 button:disabled {
+  opacity: 0.52;
+  cursor: default;
+}
+#vida20 button:hover:not(:disabled) {
+  border-color: var(--accent);
+  box-shadow: 0 2px var(--accent);
+}
+#vida20 :is(.primary, button[aria-pressed='true']) {
+  background: var(--accent);
+  color: white;
+  border-color: var(--accent);
+}
+#vida20 :is(.vHead, .vTools, #vNav, .vLine, .vAnswers) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+#vida20 .vHead,
+#vida20 .vLine {
+  justify-content: space-between;
+}
+#vida20 .vTools {
+  font-size: 0.9em;
+}
+#vida20 #vNav {
+  margin: 15px 0;
+}
+#vida20 #vNav button {
+  flex: auto;
+  font-size: 0.92em;
+}
+#vBoard {
+  display: grid;
+  grid-template-columns: 1.07fr 1fr;
+  gap: 20px;
+  align-items: start;
+}
+#vida20 :is(#vDoc, #vWork) {
+  min-width: 0;
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  padding: clamp(15px, 2.1vw, 26px);
+  box-shadow: 0 7px 22px #14333f09;
+  display: grid;
+  gap: 14px;
+}
+#vida20 #vDoc {
+  overflow: hidden;
+}
+#vida20 .vTicket {
+  background: var(--light);
+  padding: 16px;
+  border-radius: 16px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+#vida20 .vTicket svg {
+  width: 30%;
+  max-width: 128px;
+  flex: none;
+}
+#vida20 .vSlip {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: stretch;
+}
+#vida20 .vSlip > * {
+  padding: 10px 0;
+  border-bottom: 1px dashed #b6c8c8;
+  align-content: center;
+}
+#vida20 .vSlip dd {
+  text-align: right;
+  font-weight: 800;
+}
+#vida20 .vSlip dt {
+  color: #415963;
+}
+#vida20 .vNote,
+#vida20 .vMessage,
+#vida20 .vTip {
+  border-radius: 12px;
+  padding: 13px;
+  font-size: 0.96em;
+  line-height: 1.43;
+  background: #fff2cf;
+  color: #654717;
+}
+#vida20 .vMessage:empty {
+  display: none;
+}
+#vida20 .vMessage.good,
+#vida20 .vSuccess {
+  background: #dff5e7;
+  color: #18533c;
+}
+#vida20 .vSuccess {
+  font-size: 0.88em;
+  border-radius: 12px;
+  padding: 8px 12px;
+}
+#vida20 .vBadge {
+  font-size: 0.82em;
+  font-weight: 800;
+  border-radius: 30px;
+  background: var(--light);
+  color: var(--accent);
+  padding: 7px 12px;
+}
+#vida20 .vInput {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: bold;
+}
+#vida20 .vInput input {
+  width: 100%;
+  min-width: 0;
+  flex: 1;
+  font-size: 1.55em;
+  padding: 8px;
+  text-align: center;
+  border: 2px solid var(--accent);
+}
+#vida20 .vKeys {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 7px;
+}
+#vida20 .vKeys button {
+  background: #f4f7f8;
+  font-size: 1.16em;
+  padding: 6px;
+  min-height: 47px;
+}
+#vida20 .vKeys button:last-child {
+  font-size: 0.95em;
+}
+#vida20 .vAnswers button {
+  flex: 1 1 43%;
+  min-height: 55px;
+}
+#vida20 .vMonth {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 3px;
+  text-align: center;
+}
+#vida20 .vMonth button {
+  padding: 4px;
+  min-width: 0;
+  border-radius: 9px;
+  min-height: 40px;
+}
+#vida20 .vMonth button.mark {
+  background: #ffdf92;
+  color: #553b00;
+}
+#vida20 .vYear {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+#vida20 .vYear button {
+  font-size: 0.86em;
+  padding: 8px 3px;
+}
+#vida20 .vYear span {
+  display: block;
+  font-weight: 500;
+  font-size: 0.86em;
+}
+#vida20 .vYear .miniMonth {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  font-size: 0.62em;
+  margin-top: 5px;
+}
+#vida20 .planrow {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 6px;
+  align-items: center;
+}
+#vida20 .vArt {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  border: 1px solid #c9dceb;
+  border-radius: 15px;
+  background-color: #f3f8fd;
+  background-image: radial-gradient(#cadae7 1px, transparent 1px);
+  background-size: 15px 15px;
+}
+#vida20 .vGrid {
+  display: grid;
+  grid-template-columns: repeat(var(--side), 1fr);
+  gap: 3px;
+  max-width: 370px;
+  width: 100%;
+  margin: auto;
+}
+#vida20 .vGrid button {
+  border-radius: 7px;
+  padding: 0;
+  min-height: 0;
+  aspect-ratio: 1.1;
+  max-height: 54px;
+  width: 100%;
+}
+#vida20 .vGrid button.ink {
+  background: #b4d7fa;
+  color: #10395e;
+  border-color: #487baf;
+}
+#vida20 .vGrid button.blocked {
+  background: #e2ebef;
+}
+#vida20 .vCubeNav button {
+  flex: 1;
+  padding: 5px;
+}
+#vida20 .vFigure {
+  text-align: center;
+  background: var(--light);
+  color: var(--accent);
+  border-radius: 13px;
+  font-size: 1.13em;
+  font-weight: 800;
+  padding: 12px;
+}
+#vida20 details {
+  background: #f7f9fa;
+  padding: 10px 12px;
+  border-radius: 14px;
+}
+#vida20 summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+#vida20 details[open] > * + * {
+  margin-top: 10px;
+}
+#vida20 .vMoney {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+#vida20 .vMoney label {
+  display: grid;
+  gap: 4px;
+  font-size: 0.88em;
+  font-weight: 700;
+}
+#vida20 .vMoney input {
+  width: 100%;
+  min-width: 0;
+}
+#vida20 .vFoot {
+  font-size: 0.9em;
+  color: #435b6b;
+}
+#vida20 .vBrief {
+  padding: 10px;
+  background: #eef5f7;
+  border-radius: 12px;
+}
+html.aula-pdi #vida20 {
+  width: min(1360px, 97%);
+  font-size: 21px;
+}
+@media (max-width: 780px) {
+  #vida20 {
+    font-size: 16px;
+    width: 95%;
+    margin: 12px auto 28px;
+  }
+  #vBoard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  #vida20 #vNav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 3px 1px 9px;
+    margin: 9px 0;
+  }
+  #vida20 #vNav button {
+    flex: none;
+  }
+  #vida20 .vSlip > * {
+    padding: 6px 0;
+  }
+  #vida20 .vTools {
+    gap: 5px;
+  }
+  #vida20 .vTicket {
+    padding: 10px;
+  }
+  #vida20 :is(#vDoc, #vWork) {
+    gap: 10px;
+    border-radius: 17px;
+  }
+  #vida20 .vMonth button {
+    min-height: 38px;
+  }
+  #vida20 .vGrid button {
+    aspect-ratio: 1;
+  }
+}
+@media (max-width: 400px) {
+  #vida20 .vYear {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+#vida20 #vPicker {
+  display: none;
+}
+html.aula-dua-text #vida20 {
+  font-size: 20px;
+}
+html.aula-dua-spacing #vida20 :is(p, h2, dd, dt) {
+  letter-spacing: 0.05em;
+  line-height: 1.6;
+}
+@media (max-width: 780px) {
+  #vida20 #vNav {
+    display: none;
+  }
+  #vida20 #vPicker {
+    display: block;
+    width: 100%;
+    margin: 12px auto;
+    color: var(--accent);
+    border: 2px solid currentColor;
+  }
+}
+#vida20 .vPanel {
+  margin: 10px 0;
+  border: 1px solid var(--line);
+  background: #fff;
+}
+#vida20 .vPanel canvas {
+  display: block;
+  width: 100%;
+  touch-action: none;
+  border: 1px solid #97aeca;
+  background:
+    linear-gradient(#cddde9 1px, transparent 1px),
+    linear-gradient(90deg, #cddde9 1px, transparent 1px), white;
+  background-size: 3.333% 8.57%;
+}
+#vida20 .vPanel textarea {
+  width: 100%;
+  font-size: 1em;
+  min-height: 75px;
+}
+#vida20 .vPanel input[type='checkbox'] {
+  min-height: 0;
+  width: 20px;
+  height: 20px;
+  vertical-align: middle;
+  margin-right: 6px;
+  accent-color: var(--accent);
+}
+#vida20 .vPath {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--light);
+  border-radius: 12px;
+  padding: 12px;
+}
+#vida20 .vPath span:last-child {
+  padding: 10px;
+  background: white;
+  border-radius: 10px;
+  font-weight: bold;
+  color: var(--accent);
+}
+#vida20 .vProjections {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  text-align: center;
+}
+#vida20 .vHandle {
+  touch-action: none;
+  cursor: grab;
+}
+#vida20 .dragging {
+  background: #ffda88;
+}
+#vida20 .vDrop g {
+  cursor: pointer;
+}
+#vida20 .vDrop g:is(.target, :hover) polygon {
+  stroke: #be4600;
+  stroke-width: 3;
+}
+#vida20 .vCity {
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 2px;
+}
+#vida20 .vCity button {
+  min-height: 0;
+  padding: 0;
+  aspect-ratio: 1;
+  border-radius: 4px;
+  font-size: 0.85em;
+}
+#vida20 [data-tile='1'] {
+  background: #ffd096;
+}
+#vida20 [data-tile='2'] {
+  background: #9ee3bc;
+}
+#vida20 [data-tile='3'] {
+  background: #334a5a;
+  color: white;
+}
+#vida20 .vReceipt,
+#vida20 .vPass {
+  border: 1px dashed #7b8b92;
+  border-radius: 8px;
+  padding: 12px;
+  background: #fffdf6;
+  font-variant-numeric: tabular-nums;
+}
+#vida20 .vPass {
+  border-left: 7px solid #197166;
+  background: linear-gradient(115deg, #eff9f6, white);
+}
+#vida20 .vPass:after {
+  content: '';
+  grid-column: 1/-1;
+  width: 90px;
+  height: 20px;
+  margin-top: 8px;
+  background: repeating-linear-gradient(
+    90deg,
+    #18333f 0 2px,
+    transparent 2px 4px,
+    #18333f 4px 5px,
+    transparent 5px 8px
+  );
+}
+#vida20 .vRoute {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: linear-gradient(#2c8676, #2c8676) center/100% 4px no-repeat;
+}
+#vida20 .vRoute strong {
+  border: 2px solid #2c8676;
+  border-radius: 22px;
+  padding: 6px;
+  background: #f1fff8;
+  font-size: 0.86em;
+}
+#vida20 .vPlot {
+  display: grid;
+  max-width: 320px;
+  gap: 2px;
+}
+#vida20 .vPlot span {
+  text-align: center;
+  background: #e4f2dc;
+  color: #31754e;
+  font-size: 1.2em;
+  border-radius: 5px;
+}
+#vida20 .vRoutes button[disabled] {
+  opacity: 0.85;
+}
+#vida20 .vClock {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 1.13em;
+  color: #674681;
+}
+#vida20 .vClock svg {
+  width: 95px;
+}
+#vida20 .vHours,
+#vida20 .vSchool {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(62px, 1fr));
+  gap: 4px;
+}
+#vida20 .vSchool {
+  max-height: 350px;
+  overflow: auto;
+}
+#vida20 :is(.vHours, .vSchool) button {
+  font-size: 0.85em;
+  padding: 3px;
+}
+#vida20 .vHours [data-busy='1'] {
+  background: #e8ddff;
+  border-color: #976bc1;
+}
+#vida20 .vHours [data-busy='2'] {
+  background: #ffdfdc;
+  border-color: #ab3829;
+}
+#vida20 .vHours .target {
+  outline: 3px solid #502982;
+}
+#vida20 .vTask {
+  width: 100%;
+  margin-bottom: 3px;
+  text-align: left;
+  font-size: 0.92em;
+}
+#vida20 .vBalances {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+#vida20 .vBalances progress {
+  width: 100%;
+  accent-color: var(--accent);
+}
+#vida20 .vCash {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  align-items: center;
+}
+#vida20 .vCash .vBill {
+  background: #d7efe5;
+  border: 4px double #387561;
+  width: 29%;
+  font-size: 1.1em;
+}
+#vida20 .vCash .vCoin {
+  background: #ffe5a7;
+  border: 4px double #96711c;
+  border-radius: 50%;
+  width: 57px;
+  height: 57px;
+  padding: 0;
+}
+#vida20 .vCash .vCoin:nth-child(n + 9) {
+  background: #f8caba;
+  border-color: #a86a54;
+}
+#vida20 .vLedger {
+  max-height: 300px;
+  overflow: auto;
+}
+#vida20 .vLedger div {
+  border-top: 1px dashed #79958c;
+  padding: 8px 0;
+}
+#vida20 .vFigure {
+  overflow-wrap: anywhere;
+}
+#vida20 .vCalculation {
+  display: block;
+  font-size: 1.16em;
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}

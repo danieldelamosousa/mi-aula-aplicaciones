@@ -35,7 +35,7 @@ const APP_IDS = [
   'pizarra-aula',
   'logica-balanzas',
   'matematicas-manipulativas',
-  'detectives-error'
+  'detectives-error', 'misiones', 'arquitectos'
 ];
 
 const INLINE_BRIDGE = `<script>(function(){'use strict';
@@ -107,6 +107,10 @@ setInterval(()=>{tick();emit('heartbeat',null);},2000);
 function bundleApp(appId) {
   const dir = path.join(APPS_DIR, appId);
   let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  if(html.includes('id="vida20"')){
+    html=html.replace('<link rel="stylesheet" href="/styles/vida.css">',()=>'<style>'+fs.readFileSync(path.join(PUBLIC,'styles/vida.css'),'utf8')+'</style>');
+    for (const file of ['retos','vida']) html=html.replace('<script src="/scripts/'+file+'.js"></script>',()=>'<script>'+fs.readFileSync(path.join(PUBLIC,'scripts',file+'.js'),'utf8')+'</script>');
+  }
   if(html.includes('id="lab20"')){
     html=html.replace('<link rel="stylesheet" href="/styles/lab20.css">',()=>'<style>'+fs.readFileSync(path.join(PUBLIC,'styles/lab20.css'),'utf8')+'</style>');
     for (const file of ['retos','lab20']) html=html.replace('<script src="/scripts/'+file+'.js"></script>',()=>'<script>'+fs.readFileSync(path.join(PUBLIC,'scripts',file+'.js'),'utf8')+'</script>');
@@ -766,7 +770,7 @@ const finalHtml = `<!doctype html>
     // --- State & Storage ---
     const STORE_KEY = 'mi-aula-full-v3';
     const DEFAULT_APPS = [
-      { id: 'mercadito', title: 'El mercadito', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Dinero y cálculo', description: 'Compra, paga y devuelve el cambio con monedas y billetes. Elige el nivel y practica a tu ritmo.', cover: 'market', visible: true, builtIn: true },
+      { id: 'mercadito', title: 'El mercadito', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Dinero y cálculo', description: 'Usa el banco del aula para practicar el ahorro, el presupuesto y las ofertas. Compra, paga y devuelve el cambio con monedas y billetes. Elige el nivel y practica a tu ritmo.', cover: 'market', visible: true, builtIn: true },
       { id: 'palabras', title: 'Taller de palabras', area: 'Lengua', cycle: '2.º ciclo', unit: 'Léxico y vocabulario', description: 'Subraya prefijos y sufijos, forma palabras derivadas y practica polisémicas, sinónimos, aumentativos, diminutivos, compuestas y gentilicios.', cover: 'words', visible: true, builtIn: true },
       { id: 'ortografia', title: 'Taller de ortografía', area: 'Lengua', cycle: '2.º ciclo', unit: 'Ortografía', description: 'Ruta de acentuación DUA, tildes, mayúsculas, puntos, letras dudosas y signos (comas y dos puntos en listas).', cover: 'ortho', visible: true, builtIn: true },
       { id: 'calculadora', title: 'Calculadora bloqueada', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Cálculo mental', description: 'Alcanza el número objetivo con sumas, restas y multiplicaciones sin usar las teclas bloqueadas. Retos aleatorios de 2 y 3 cifras.', cover: 'calc', visible: true, builtIn: true },
@@ -778,7 +782,7 @@ const finalHtml = `<!doctype html>
       { id: 'calculo-mental', title: 'Cálculo mental exprés', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Cálculo mental', description: 'Entrena estrategias de cálculo mental en tres niveles con trucos visuales paso a paso, teclado táctil u opciones y repaso de fallos.', cover: 'mental', visible: true, builtIn: true },
       { id: 'operaciones-caja', title: 'Operaciones y división en caja', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Operaciones', description: 'Sumas y restas con préstamo en columna, multiplicación por 1 y 2 cifras, división española en caja con resto y pruebas de la operación.', cover: 'ops-box', visible: true, builtIn: true },
       { id: 'dictados', title: 'Taller de dictados con audio', area: 'Lengua', cycle: '2.º ciclo', unit: 'Ortografía', description: 'Dictados interactivos con voz normal o lenta, signos dictados, tres modos DUA (huecos, guiado y completo) y corrección palabra a palabra.', cover: 'dictation', visible: true, builtIn: true },
-      { id: 'reloj-medidas', title: 'Taller de reloj y medidas', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Medida', description: 'Lee y pon la hora en relojes analógicos, calcula duraciones y practica conversiones con escalera visual DUA y forma compleja e incompleja.', cover: 'clock-measure', visible: true, builtIn: true },
+      { id: 'reloj-medidas', title: 'Taller de reloj y medidas', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Medida', description: 'Organiza Mi agenda con calendarios, fechas y horarios. Lee y pon la hora en relojes analógicos, calcula duraciones y practica conversiones con escalera visual DUA y forma compleja e incompleja.', cover: 'clock-measure', visible: true, builtIn: true },
       { id: 'fracciones-decimales', title: 'Fracciones, decimales y porcentajes', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Fracciones', description: 'Colorea y compara fracciones con barras y círculos manipulativos, calcula la fracción de una cantidad, opera decimales cotidianos y porcentajes.', cover: 'fractions', visible: true, builtIn: true },
       { id: 'geometria-robot', title: 'Geometría y el robot de las flechas', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Geometría', description: 'Traza y programa rutas con el robot de las flechas, dibuja simetrías en cuadrícula y practica perímetros, rectas, ángulos y figuras.', cover: 'geo-robot', visible: true, builtIn: true },
       { id: 'taller-escritura', title: 'Taller de escritura guiada', area: 'Lengua', cycle: '2.º ciclo', unit: 'Expresión escrita', description: 'Entrena conectores y lenguaje figurado (dobles sentidos), y redacta 8 tipologías textuales (cuento, noticia, entrevista, receta, cartel, reseña, carta y descripción).', cover: 'writing', visible: true, builtIn: true },
@@ -786,6 +790,8 @@ const finalHtml = `<!doctype html>
       { id: 'graficos-datos', title: 'Gráficos, tablas y probabilidad', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Estadística', description: 'Interpreta gráficos de barras, pictogramas con clave, tablas de doble entrada, gráficos de líneas y moda, y sucesos de probabilidad.', cover: 'charts', visible: true, builtIn: true },
       { id: 'pizarra-aula', title: 'Pizarra de aula y estaciones', area: 'Aula y PDI', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'PDI y estaciones', description: 'Temporizador visual silencioso, semáforo de voz, rotaciones de estaciones multinivel, generador justo de parejas y tríos con roles y pizarra por turnos sin tablets.', cover: 'pdi-board', coverType: 'pdi-board', visible: true, builtIn: true },
       { id: 'matematicas-manipulativas', title: 'Matemáticas manipulativas', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Elige regletas, ábaco o bloques multibase para construir números y calcular.', coverType: 'matematicas-manipulativas', position: 21, visible: true, builtIn: true },
+  { id: 'misiones', title: 'Misiones de la vida cotidiana', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas competenciales', description: 'Resuelve quince misiones con billetes, menús, recetas y presupuestos.', coverType: 'misiones', position: 23, visible: true, builtIn: true },
+  { id: 'arquitectos', title: 'Arquitectos', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas competenciales', description: 'Construye con cubos, descubre vistas y dibuja planos a escala.', coverType: 'arquitectos', position: 24, visible: true, builtIn: true },
   { id: 'detectives-error', title: 'Detectives del error', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Decide si el cálculo está bien. Si hay un error, corrígelo y explica por qué.', coverType: 'detectives-error', position: 22, visible: true, builtIn: true },
       { id: 'logica-balanzas', title: 'Club de lógica y balanzas', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Lógica y patrones', description: 'Descubre valores en balanzas visuales equilibradas, ordena vitrinas con pistas de solución única y averigua la regla secreta de patrones y máquinas matemáticas.', cover: 'logic-scales', coverType: 'logic-scales', visible: true, builtIn: true }
     ];

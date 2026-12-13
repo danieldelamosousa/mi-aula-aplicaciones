@@ -468,3 +468,137 @@ for (const topic of window.Retos.labTopics['detectives-error']) {
   }
 }
 console.log('✓ Detectives · 3200 casos, equilibrio y variedad en las cuatro operaciones');
+
+{
+  const {lifeTopics,life,weekdays}=window.Retos;
+  let count=0;
+  for(const [app,list] of Object.entries(lifeTopics))for(const [m,topic] of list.entries()){
+    assert.ok(topics[app].includes(topic));
+    for(let level=1;level<=4;level++)for(let i=0;i<50;i++){
+      const s=life(app,topic,level,i,827);
+      assert.ok(s.rows.length&&s.steps.length);
+      for(const step of s.steps){
+        assert.ok(step.q&&step.h);
+        if(step.options){
+          assert.ok(step.options.includes(step.a));
+          assert.equal(step.options.length,new Set(step.options).size);
+        }else assert.match(step.a,/^\d+$/);
+      }
+      const answers=s.steps.map(x=>x.a);
+      if(app==='misiones'){
+        assert.ok(answers.length>=3);
+        if(m===0){
+          const [n,bus,ticket,cap]=s.rows.map(r=>parseInt(r[1]));
+          const cost=bus+ticket*n;
+          assert.deepEqual(answers.slice(0,3),[String(n*ticket),String(cost),cost<=cap?'Sí':'No']);
+        }
+      }
+      if(app==='arquitectos'){
+        assert.equal(s.grid.length,s.size**2);
+        assert.ok(s.grid.every(v=>v>=0&&v<=5));
+        if(m===2)assert.equal(+answers[0],s.grid.reduce((a,b)=>a+Math.max(0,b-1),0));
+      }
+      if(app==='reloj-medidas'&&m===0){
+        const {year,month,day}=s.calendar;
+        assert.equal(answers[0],weekdays[(new Date(Date.UTC(year,month,day)).getUTCDay()+6)%7]);
+        assert.equal(+answers.at(-1),new Date(Date.UTC(year,month+1,0)).getUTCDate());
+      }
+      if(app==='mercadito'&&m===0){
+        const [start,income,cost,last]=s.rows.map(r=>parseInt(r[1].replace(/^[+−] /,'')));
+        assert.equal(+answers.at(-1),start+income-cost+last);
+      }
+      count++;
+    }
+  }
+  console.log('✓ Matemáticas competenciales ·',count,'situaciones en cuatro niveles');
+}
+
+{
+  const {lifeTopics, life, weekdays} = window.Retos;
+  const sample = (app, topic, i, level) => life(app, lifeTopics[app][topic], level, i, 100);
+  const minutes = value => {
+    const [h,m] = value.split(':').map(Number);
+    return 60*h+m;
+  };
+  const schedules = new Set(), conflicts = new Set(), offers = new Set();
+  for(let level=1;level<=4;level++) for(let i=0;i<100;i++){
+    const plan = sample('reloj-medidas',3,i,level);
+    if(level===3) schedules.add(JSON.stringify(plan.rows));
+    assert.equal(plan.rows[weekdays.indexOf(plan.steps[0].a)][1],'Libre');
+    if(level>=3) assert.equal(plan.rows[weekdays.indexOf(plan.steps[2].a)][1],plan.steps[1].a);
+    const clash = sample('reloj-medidas',4,i,level);
+    const [[a,b],[c,d]] = clash.rows.map(([,slot])=>slot.split(' – ').map(minutes));
+    const overlap = Math.max(0, Math.min(b,d)-Math.max(a,c));
+    conflicts.add(Math.sign(c-b));
+    assert.equal(clash.steps[0].a,overlap?'Sí':'No');
+    assert.equal(+clash.steps[1].a,overlap);
+    if(level>=2) assert.equal(+clash.steps[2].a,Math.max(0,c-b));
+    const shops = sample('mercadito',3,i,level);
+    const [items,price,bundle] = shops.rows.map(([,v])=>parseInt(v));
+    const difference = items*price-bundle;
+    offers.add(Math.sign(difference));
+    assert.equal(shops.steps[1].a,difference===0?'Cuestan igual':difference<0?'Tienda A':'Tienda B');
+    const party = sample('misiones',1,i,level);
+    const [guests,slices,cakes] = party.rows.map(([,v])=>parseInt(v));
+    assert.equal(+party.steps.at(-1).a,cakes*slices-guests);
+    const meal = sample('misiones',2,i,level);
+    const [sandwich,water,fruit,people,paid] = meal.rows.map(([,v])=>parseInt(v));
+    assert.equal(+meal.steps[2].a,paid-people*(sandwich+(meal.note.includes('fruta')?fruit:water)));
+  }
+  assert.ok(schedules.size>=70);
+  assert.equal(conflicts.size,3);
+  assert.equal(offers.size,3);
+  console.log('✓ Agenda, ofertas y misiones · horarios distintos, límites, empates, reparto y cambio');
+}
+{
+  const {lifeTopics,life}=window.Retos;
+  assert.equal(lifeTopics.misiones.length,15);
+  for(const name of lifeTopics.misiones.slice(7)) for(let level=1;level<=4;level++)for(let i=0;i<30;i++){
+    const [a,b]=[false,true].map(route=>life('misiones',name,level,i,731,route));
+    assert.notDeepEqual(a.rows,b.rows);
+    for(const s of [a,b]) for(const step of s.steps){
+      assert.ok(step.options?step.options.includes(step.a):/^\d+$/.test(step.a));
+    }
+  }
+  console.log('✓ Quince misiones · 1920 recorridos de las ocho misiones con decisiones');
+}
+{
+  const {schoolDays,life,lifeTopics} = window.Retos;
+  const days=schoolDays('2028-02-26','2028-03-03',['2028-02-28','2028-02-26']);
+  assert.equal(days.length,7);
+  assert.equal(days.filter(d=>d.lesson).length,4);
+  assert.equal(days[3].iso,'2028-02-29');
+  assert.equal(schoolDays('2027-12-31','2028-01-02').length,3);
+  assert.equal(schoolDays('2028-03-02','2028-03-01').length,0);
+  for(let i=0;i<60;i++){
+    const s=life('reloj-medidas',lifeTopics['reloj-medidas'][7],3,i,42);
+    assert.equal(s.steps[0].a,s.calendar.year===2028?'Sí':'No');
+  }
+  console.log('✓ Calendario escolar · intervalos inclusivos, fines de semana, festivos y año bisiesto');
+}
+{
+  const {lifeTopics,life,monthPlan}=window.Retos;
+  for(let level=1;level<=4;level++)for(let i=0;i<100;i++){
+    const plan=monthPlan(level,133,i);
+    assert.deepEqual(monthPlan(level,133,i),plan);
+    assert.equal(new Set(plan.weeks.map(w=>w.event)).size,4);
+    const reserve=plan.budget-plan.weeks.reduce((sum,w)=>sum+w.fixed+w.unexpected,0);
+    assert.ok(reserve>=plan.goal);
+    assert.ok(reserve-plan.weeks.reduce((sum,w)=>sum+w.price,0)<plan.goal);
+    const offer=life('mercadito',lifeTopics.mercadito[6],level,i,133);
+    const [[,promo],[,qty],[,cost]]=offer.rows;
+    const price=parseInt(cost);
+    let total=0;
+    for(let j=1;j<=qty;j++){
+      if(promo==='2 × 1' && j%2===0 ||promo==='3 × 2' && j%3===0)continue;
+      total+=promo==='Segunda unidad al 50 %'&&j%2===0?price/2:price;
+    }
+    assert.equal(+offer.steps[2].a,total);
+    const units=life('mercadito',lifeTopics.mercadito[7],level,i,133);
+    units.rows.forEach(([,text],j)=>{
+      const [quantity,cost]=text.match(/\d+/g).map(Number);
+      assert.equal(+units.steps[j].a,cost/quantity);
+    });
+  }
+  console.log('✓ Banco · 400 meses viables, promociones por grupos y precio unitario');
+}

@@ -36,7 +36,7 @@
     if(app==='lectura')window.Aula.readingSupport=p;
     preferences=p;guideTotal=p.count||0;
     const lvl=p.level;
-    if(!attemptCount)window.mathLabSupport?.(p);
+    if(!attemptCount){window.mathLabSupport?.(p);window.vidaSupport?.(p);}
     if(lvl && !attemptCount){
       const tier=lvl<3?'facil':lvl===3?'medio':'dificil';
       const grade=lvl<3?'inicial':lvl;
@@ -1254,7 +1254,7 @@
 
     // Retain original controls, keyboard handlers and individual adaptations.
     const [mainTools,actions]=bar.querySelectorAll('.aula-group');
-    if(free && !document.getElementById('lab20') && !['guia','ruta','lectura'].includes(app)){
+    if(free && !['arquitectos','misiones'].includes(app) && !document.getElementById('lab20') && !['guia','ruta','lectura'].includes(app)){
       const pieces=document.createElement('button');
       pieces.type='button';pieces.id='aula-pieces';pieces.hidden=true;
       pieces.textContent='Piezas';pieces.title='Practicar con piezas sin registro';

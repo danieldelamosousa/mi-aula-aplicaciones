@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Misiones de la vida cotidiana · Mi aula</title>
+    <link rel="stylesheet" href="/styles/vida.css">
+  </head>
+  <body class="vidaPage">
+    <script src="/registro.js"></script>
+    <section id="vida20" data-app="misiones">
+      <div class="vHead">
+        <div>
+          <small>MATEMÁTICAS &nbsp; / &nbsp; TALLER</small>
+          <h1 data-aula-read="1">Misiones de la vida cotidiana</h1>
+        </div>
+        <div class="vTools">
+          <label
+            >Ritmo
+            <select id="vLevel">
+              <option value="1">Primeros pasos</option>
+              <option value="2">Con calma</option>
+              <option value="3" selected>En marcha</option>
+              <option value="4">Desafío</option>
+            </select></label
+          >
+          <button id="vPrint">Imprimir</button>
+        </div>
+      </div>
+      <nav id="vNav" aria-label="Contenidos"></nav>
+      <div id="vBoard">
+        <section id="vDoc"></section>
+        <section id="vWork"></section>
+      </div>
+    </section>
+    <script src="/scripts/retos.js"></script>
+    <script src="/scripts/vida.js"></script>
+  </body>
+</html>
