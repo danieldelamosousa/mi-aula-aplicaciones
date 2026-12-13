@@ -197,19 +197,26 @@ const csrfRes2 = await onRequest({
 });
 assert.equal(csrfRes2.status, 403);
 
+// Las nueve tarjetas tienen sesión y código propios, aunque compartan ejercicios.
+for(const id of ['banco-aula','mi-agenda','numeros-romanos','laboratorio-palabras','constructor-oraciones','detectives-lengua','de-palabras-a-texto','detectives-lectura','ruta-acentuacion']){
+  const batch=await call('sessions/batch',{app:id,groups:[['Test B']]},'POST',201);
+  const {token,code}=batch.sessions[0];
+  const info=await call('sessions/info?token='+token);
+  assert.equal(info.app,id);
+  assert.equal(info.appTitle,BUILT_IN_APPS.find(a=>a.id===id).title);
+  const redirect=await onRequestGet({env:{DB},params:{code},request:new Request(url+'/codigo/'+code)});
+  assert.equal(redirect.headers.get('location'),url+'/apps/'+id+'/?aula=1#sesion='+token);
+}
+console.log('✓ Las nueve tarjetas conservan su identidad en sesiones y enlaces QR');
+
 // Security: CSV formula injection protection in export.csv
-const fSess = await call('sessions', { app: 'ortografia', students: ['Test A'], workshop:'diptongo-o-hiato' }, 'POST', 201);
-assert.equal((await call('sessions/info?token='+fSess.token)).workshop,'diptongo-o-hiato');
+const fSess = await call('sessions', { app: 'ortografia', students: ['Test A'] }, 'POST', 201);
 await call('events', {
   token: fSess.token,
   events: [{ id: 'csv-f1', kind: 'attempt', taskId: 'f1', mode: 'Tildes', level: '3.º', prompt: 'P', answer: '=SUM(A1:A2)', correct: false, activeMs: 1000 }]
 }, 'POST');
 const exportedCsv = await call('teacher/export.csv');
 assert.ok(exportedCsv.includes("'=SUM(A1:A2)"), 'CSV export must neutralize leading formula characters');
-
-const workshopBatch=await call('sessions/batch',{app:'matematicas-manipulativas',groups:[['Test B']],workshop:'abaco'},'POST',201);
-const workshopLink=await call('sessions/resolve?code='+workshopBatch.sessions[0].code);
-assert.equal((await call('sessions/info?token='+workshopLink.url.split('#sesion=')[1])).workshop,'abaco');
 
 // Cascade student rename: students + sessions + planning (profile, mark) + student-report
 const renameRes = await call('teacher/students/rename', { from: 'Test A', to: 'Test A Renovado' }, 'POST');

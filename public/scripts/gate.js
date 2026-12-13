@@ -5,10 +5,7 @@
   }catch{}
 
   const $ = id => document.getElementById(id);
-  const query = new URLSearchParams(location.search);
-  const appId = query.get('app');
-  const workshop=window.AulaCatalog?.workshops[appId]?.find?.(item=>item.id===query.get('taller'));
-  const suffix=workshop?'&taller='+encodeURIComponent(workshop.id):'';
+  const appId = new URLSearchParams(location.search).get('app');
 
   let roster = [];
   let selectedStudents = new Set();
@@ -123,18 +120,18 @@
         location.replace('/');
         return;
       }
-      document.title = `${workshop?.name||app.title} · ${data.aulaName || 'Mi aula'}`;
-      $('appTitle').textContent = workshop?.name||app.title;
+      document.title = `${app.title} · ${data.aulaName || 'Mi aula'}`;
+      $('appTitle').textContent = app.title;
       document.querySelector('.gate-main').dataset.subject=/lengua/i.test(app.area)?'lengua':'mates';
-      $('appArea').textContent = [app.area, app.cycle, workshop?app.title:app.unit].filter(Boolean).join(' · ');
-      $('appDesc').textContent = workshop?'Elige cómo entrar en el taller.':app.description;
+      $('appArea').textContent = [app.area, app.cycle, app.unit].filter(Boolean).join(' · ');
+      $('appDesc').textContent = app.description;
     } catch {
       showMessage('No se pudo cargar la información de la aplicación.', true);
     }
   }
 
   $('freeBtn').addEventListener('click', () => {
-    location.href = `/apps/${encodeURIComponent(appId)}/?libre=1${suffix}`;
+    location.href = `/apps/${encodeURIComponent(appId)}/?libre=1`;
   });
 
   async function loadClassroomProfile() {
@@ -247,7 +244,7 @@
       const res = await fetch('/api/sessions', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ app: appId, students, workshop:workshop?.id })
+        body: JSON.stringify({ app: appId, students })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'No se pudo preparar la sesión.');
@@ -364,14 +361,14 @@
       const res = await fetch('/api/sessions/batch', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ app: appId, groups, workshop:workshop?.id })
+        body: JSON.stringify({ app: appId, groups })
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'No se pudo preparar el lote de códigos QR.');
 
       $('preparedPanel').hidden = true;
       $('batchPanel').hidden = false;
-      $('batchTitle').textContent = `${workshop?.name||data.appTitle} · ${data.sessions.length} ${data.sessions.length === 1 ? 'código QR' : 'códigos QR'}`;
+      $('batchTitle').textContent = `${data.appTitle} · ${data.sessions.length} ${data.sessions.length === 1 ? 'código QR' : 'códigos QR'}`;
       $('batchSummary').textContent = mode === 'pairs'
         ? `Organizado en ${data.sessions.length} parejas/grupos (${students.length} participantes). Válidos durante ${data.ttlHours} horas.`
         : `Un código individual para cada participante (${data.sessions.length}). Válidos durante ${data.ttlHours} horas.`;
@@ -386,7 +383,7 @@
 
         const appTag = document.createElement('div');
         appTag.className = 'batch-card-app';
-        appTag.textContent = workshop?.name||data.appTitle;
+        appTag.textContent = data.appTitle;
 
         const who = document.createElement('div');
         who.className = 'batch-card-students';

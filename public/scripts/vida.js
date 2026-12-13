@@ -10,7 +10,7 @@
   const arch = app === 'arquitectos',
     bank = app === 'mercadito',
     agenda = app === 'reloj-medidas',
-    extra = bank || agenda;
+    extra = (bank || agenda) && !root.dataset.directory;
   const topicList = Retos.lifeTopics[app];
   let seed = Math.floor(Math.random() * 1e6);
   let selected = 0,
@@ -71,11 +71,11 @@
   const progress = node('p', panel, '', 'vFoot');
   const scope =
     'vida3:' +
-    app +
+    (root.dataset.directory || app) +
     ':' +
     (location.search.includes('libre=1')
       ? 'libre'
-      : sessionStorage.getItem('aula-token:' + app) || 'local');
+      : sessionStorage.getItem('aula-token:' + (root.dataset.directory || app)) || 'local');
   const read = (key, fallback) => {
     try {
       return JSON.parse(sessionStorage.getItem(scope + key)) ?? fallback;

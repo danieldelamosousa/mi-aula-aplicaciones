@@ -238,13 +238,10 @@ export async function onRequest(context) {
       const expiresAt = new Date(now.getTime() + ttlHours * 3600 * 1000).toISOString();
       const nowIso = now.toISOString();
 
-      const insert=db.prepare(
+      await db.prepare(
         `INSERT INTO sessions (token, code, app_id, app_title, students_json, created_at, expires_at, last_activity_at, ended_at, active_ms)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, 0)`
-      ).bind(token, code, appRow.id, appRow.title, JSON.stringify(students), nowIso, expiresAt, nowIso);
-      if(typeof body.workshop==='string' && /^[a-z0-9-]{1,70}$/.test(body.workshop)){
-        await db.batch([insert,plans.writePlan(db,'workshop',token,body.workshop)]);
-      }else await insert.run();
+      ).bind(token, code, appRow.id, appRow.title, JSON.stringify(students), nowIso, expiresAt, nowIso).run();
 
       return jsonResponse({
         token,
@@ -336,9 +333,6 @@ export async function onRequest(context) {
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, NULL, 0)`
           ).bind(token, code, appRow.id, appRow.title, JSON.stringify(students), nowIso, expiresAt, nowIso)
         );
-        if(typeof body.workshop==='string' && /^[a-z0-9-]{1,70}$/.test(body.workshop)){
-          stmts.push(plans.writePlan(db,'workshop',token,body.workshop));
-        }
         created.push({
           token,
           code,
@@ -402,7 +396,6 @@ export async function onRequest(context) {
         app: session.app_id,
         appTitle: session.app_title,
         students,
-        workshop:await plans.cloudStore(db).get('workshop',token),
         plan:await plans.cloudStore(db).get('session',token),
         comfort:students.length===1 ? plans.reading(await plans.cloudStore(db).get('profile',students[0]),session.app_id) : undefined,
         expiresAt: session.expires_at,
@@ -880,7 +873,7 @@ export async function onRequest(context) {
         if (!exists) return jsonResponse({ error: 'Sesión no encontrada.' }, 404);
         await db.batch([
           db.prepare('DELETE FROM events WHERE session_token = ?').bind(token),
-          db.prepare("DELETE FROM planning WHERE kind IN ('exclude','session','pulse','control','workshop') AND ref=?").bind(token),
+          db.prepare("DELETE FROM planning WHERE kind IN ('exclude','session','pulse','control') AND ref=?").bind(token),
           db.prepare('DELETE FROM sessions WHERE token = ?').bind(token)
         ]);
         return jsonResponse({ ok: true });

@@ -1,5 +1,14 @@
 (() => {
   const apps=[
+  {"id": "banco-aula","title": "El banco del aula","area": "Matemáticas","builtIn": true},
+  {"id": "mi-agenda","title": "Mi agenda","area": "Matemáticas","builtIn": true},
+  {"id": "numeros-romanos","title": "Números romanos","area": "Matemáticas","builtIn": true},
+  {"id": "laboratorio-palabras","title": "Laboratorio de palabras","area": "Lengua","builtIn": true},
+  {"id": "constructor-oraciones","title": "Constructor de oraciones","area": "Lengua","builtIn": true},
+  {"id": "detectives-lengua","title": "Detectives de Lengua","area": "Lengua","builtIn": true},
+  {"id": "de-palabras-a-texto","title": "De palabras a texto","area": "Lengua","builtIn": true},
+  {"id": "detectives-lectura","title": "Detectives de lectura","area": "Lengua","builtIn": true},
+  {"id": "ruta-acentuacion","title": "Ruta de acentuación","area": "Lengua","builtIn": true},
   {"id": "misiones", "title": "Misiones de la vida cotidiana", "area": "Matemáticas", "builtIn": true},
   {"id": "arquitectos", "title": "Arquitectos", "area": "Matemáticas", "builtIn": true},
   { "id": "matematicas-manipulativas", title: 'Matemáticas manipulativas', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Elige regletas, ábaco o bloques multibase para construir números y calcular.', coverType: 'matematicas-manipulativas', position: 21, builtIn:true },

@@ -36,7 +36,16 @@ const APP_IDS = [
   'pizarra-aula',
   'logica-balanzas',
   'matematicas-manipulativas',
-  'detectives-error', 'misiones', 'arquitectos'
+  'detectives-error', 'misiones', 'arquitectos',
+  'banco-aula',
+  'mi-agenda',
+  'numeros-romanos',
+  'laboratorio-palabras',
+  'constructor-oraciones',
+  'detectives-lengua',
+  'de-palabras-a-texto',
+  'detectives-lectura',
+  'ruta-acentuacion'
 ];
 
 const INLINE_BRIDGE = `<script>(function(){'use strict';
@@ -140,13 +149,12 @@ function bundleApp(appId) {
   // Replace /registro.js with inline postMessage bridge
   html = html.replace(/<script\s+src="\/registro\.js"(?:\s+data-app="[a-z-]+")?\s*><\/script>/i, () => INLINE_BRIDGE);
 
-  if (catalog.workshops[appId]?.some(w=>w.kind==='pieces')) {
-    const subject=catalog.blocks.lengua.some(group=>group.ids.includes(appId))?'lengua':'mates';
+  if (['palabras','clases-palabras','ortografia','taller-escritura'].includes(appId)) {
     const css=fs.readFileSync(path.join(PUBLIC,'styles/practica.css'),'utf8').replace(/^@import.*$/m,'');
     const workshop=fs.readFileSync(path.join(PUBLIC,'scripts/taller.js'),'utf8');
     html=html.replace('</head>',()=>'<style>'+css+'</style></head>').replace('</body>',()=>
       '<button id="aula-pieces" data-record="yes" hidden type="button" class="open-language-pieces">Piezas</button>'+
-      '<script>document.documentElement.dataset.activity='+JSON.stringify(appId)+';document.documentElement.dataset.subject='+JSON.stringify(subject)+';</script><script>'+workshop+'</script></body>');
+      '<script>document.documentElement.dataset.activity='+JSON.stringify(appId)+';document.documentElement.dataset.subject="lengua";</script><script>'+workshop+'</script></body>');
   }
   if(appId==='expresion-oral'){
     const inlineImages=text=>text.replace(/assets\/[a-zA-Z0-9_/-]+\.webp/g,file=>{
@@ -158,6 +166,11 @@ function bundleApp(appId) {
       html=html.replace('<script src="'+src+'"></script>',()=>'<script>'+inlineImages(fs.readFileSync(path.join(dir,src),'utf8'))+'</script>');
     }
   }
+  // Las tarjetas independientes utilizan los mismos recursos que las actividades integradas.
+  html=html.replace(/<link rel="stylesheet" href="(\/(?:apps|styles)\/[-a-z0-9/]+\.css)">/g,
+    (_,file)=>'<style>'+fs.readFileSync(path.join(PUBLIC,file),'utf8').replace(/^@import.*$/m,'')+'</style>');
+  html=html.replace(/<script src="(\/(?:apps|scripts)\/[-a-z0-9/]+\.js)"><\/script>/g,
+    (_,file)=>'<script>'+fs.readFileSync(path.join(PUBLIC,file),'utf8')+'</script>');
   return Buffer.from(html, 'utf8').toString('base64');
 }
 
@@ -698,8 +711,6 @@ const finalHtml = `<!doctype html>
     const MERCADITO_COVER_URI = 'data:image/webp;base64,${mercaditoCoverB64}';
     const EMBEDDED_APPS = ${JSON.stringify(embeddedApps)};
 
-    const workshopMap = ${JSON.stringify(catalog.workshops)};
-    const openWorkshop = ${catalog.openWorkshop.toString()};
     function decodeAppHtml(id) {
       const b64 = EMBEDDED_APPS[id];
       if (!b64) return '';
@@ -816,7 +827,16 @@ const finalHtml = `<!doctype html>
   { id: 'misiones', title: 'Misiones de la vida cotidiana', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas competenciales', description: 'Resuelve quince misiones con billetes, menús, recetas y presupuestos.', coverType: 'misiones', position: 23, visible: true, builtIn: true },
   { id: 'arquitectos', title: 'Arquitectos', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas competenciales', description: 'Construye con cubos, descubre vistas y dibuja planos a escala.', coverType: 'arquitectos', position: 24, visible: true, builtIn: true },
   { id: 'detectives-error', title: 'Detectives del error', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Matemáticas manipulativas', description: 'Decide si el cálculo está bien. Si hay un error, corrígelo y explica por qué.', coverType: 'detectives-error', position: 22, visible: true, builtIn: true },
-      { id: 'logica-balanzas', title: 'Club de lógica y balanzas', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Lógica y patrones', description: 'Descubre valores en balanzas visuales equilibradas, ordena vitrinas con pistas de solución única y averigua la regla secreta de patrones y máquinas matemáticas.', cover: 'logic-scales', coverType: 'logic-scales', visible: true, builtIn: true }
+      { id: 'logica-balanzas', title: 'Club de lógica y balanzas', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º', '4.º'], unit: 'Lógica y patrones', description: 'Descubre valores en balanzas visuales equilibradas, ordena vitrinas con pistas de solución única y averigua la regla secreta de patrones y máquinas matemáticas.', cover: 'logic-scales', coverType: 'logic-scales', visible: true, builtIn: true },
+      { id: 'banco-aula', title: 'El banco del aula', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Dinero y ahorro', description: 'Gestiona tu cuenta, organiza un presupuesto y compara ofertas.', coverType: 'banco-aula', position: 25, builtIn: true, visible: true, badge: '🏦' },
+      { id: 'mi-agenda', title: 'Mi agenda', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Tiempo y calendario', description: 'Organiza horarios, planifica la semana y resuelve conflictos de fechas.', coverType: 'mi-agenda', position: 26, builtIn: true, visible: true, badge: '📅' },
+      { id: 'numeros-romanos', title: 'Números romanos', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Numeración', description: 'Lee y escribe números romanos con una tabla de ayuda.', coverType: 'numeros-romanos', position: 27, builtIn: true, visible: true, badge: 'XIV' },
+      { id: 'laboratorio-palabras', title: 'Laboratorio de palabras', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Morfología', description: 'Combina bases, prefijos y sufijos y descubre qué palabras puedes formar.', coverType: 'laboratorio-palabras', position: 28, builtIn: true, visible: true, badge: '🧪' },
+      { id: 'constructor-oraciones', title: 'Constructor de oraciones', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Gramática', description: 'Amplía el sujeto y el predicado y observa cómo cambia el verbo.', coverType: 'constructor-oraciones', position: 29, builtIn: true, visible: true, badge: '🚂' },
+      { id: 'detectives-lengua', title: 'Detectives de Lengua', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Revisión de oraciones', description: 'Revisa concordancia, ortografía, significado y puntuación. También hay frases correctas.', coverType: 'detectives-lengua', position: 30, builtIn: true, visible: true, badge: '🔍' },
+      { id: 'de-palabras-a-texto', title: 'De palabras a texto', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Expresión escrita', description: 'Crea oraciones, enlaza párrafos y escucha o imprime tu texto.', coverType: 'de-palabras-a-texto', position: 31, builtIn: true, visible: true, badge: '✏️' },
+      { id: 'detectives-lectura', title: 'Detectives de lectura', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Comprensión lectora', description: 'Investiga pistas, interpreta emociones y lee entre líneas en siete talleres.', coverType: 'detectives-lectura', position: 32, builtIn: true, visible: true, badge: '📖' },
+      { id: 'ruta-acentuacion', title: 'Ruta de acentuación', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Ortografía', description: 'Recorre seis etapas desde las sílabas hasta las tildes diacríticas.', coverType: 'ruta-acentuacion', position: 33, builtIn: true, visible: true, badge: '🧭' }
     ];
 
     function defaultState() {
@@ -909,6 +929,7 @@ const finalHtml = `<!doctype html>
 
     // --- PORTAL ---
     function coverHtml(app) {
+      if(app.builtIn && app.badge)return '<div class="cover" style="display:grid;place-items:center;font-size:3rem;background:#edf3ff">'+esc(app.badge)+'</div>';
       switch (app.cover) {
         case 'market': return \`<div class="cover cover-market"><div class="awning"></div><img src="\${MERCADITO_COVER_URI}" alt=""><span class="price-tag">19,95 €</span></div>\`;
         case 'words': return \`<div class="cover cover-words"><span class="word-piece pre">des</span><span class="word-piece root">orden</span><span class="word-piece suf">…</span><span class="cover-cap">Descubre · Subraya · Crea</span></div>\`;
@@ -982,7 +1003,7 @@ const finalHtml = `<!doctype html>
         if (!onlyFavs && selectedArea && a.area !== selectedArea) return false;
         if (!terms.length) return true;
         const block = a.builtIn && groups.find(group=>group.slice(1).includes(a.id));
-        const txt = norm([a.title, a.description, a.area, a.cycle, a.unit, block ? block[0] : '', a.builtIn ? keywords[a.id] : '', a.builtIn ? workshopMap[a.id]?.map(w=>w.name).join(' ') : ''].join(' '));
+        const txt = norm([a.title, a.description, a.area, a.cycle, a.unit, block ? block[0] : '', a.builtIn ? keywords[a.id] : ''].join(' '));
         return terms.every(t => txt.includes(t));
       }).sort((a, b) => (favSet.has(a.id) ? 0 : 1) - (favSet.has(b.id) ? 0 : 1));
 
@@ -1023,19 +1044,7 @@ const finalHtml = `<!doctype html>
         if(!cards.length)continue;
         const section=document.createElement('section'),title=document.createElement('h2');
         title.className='text-lg font-bold mb-3';title.textContent=name;
-        section.append(title,...cards);
-        const tools=document.createElement('div');
-        tools.className='flex flex-wrap gap-2 my-3';
-        const entries=ids.filter(id=>blockCards.has(id)).flatMap(id=>(workshopMap[id]||[]).map(w=>({id,w})));
-        const matches=entries.filter(({w})=>terms.every(t=>norm(w.name).includes(t)));
-        for(const {id,w} of matches.length?matches:entries){
-          const button=document.createElement('button');
-          button.type='button';button.textContent=w.name+' →';
-          button.className='px-3 py-2 border rounded-xl font-semibold text-sm';
-          button.onclick=()=>openGate(id,w.id);
-          tools.append(button);
-        }
-        section.append(tools);$('appsGrid').append(section);
+        section.append(title,...cards);$('appsGrid').append(section);
       }
     }
 
@@ -1048,21 +1057,19 @@ const finalHtml = `<!doctype html>
     }
 
     // --- GATE (/abrir) ---
-    let currentWorkshop;
-    function openGate(appId,workshopId) {
+    function openGate(appId) {
       const app = db.apps.find(a => a.id === appId);
       if (!app) return;
       db.recents = [appId, ...db.recents.filter(x => x !== appId)].slice(0, 4);
       saveState();
 
       currentGateApp = app;
-      currentWorkshop = workshopMap[app.id]?.find(w=>w.id===workshopId);
       gateCourse = '';
       gateSelected = new Set();
       preparedSession = null;
 
       $('gateArea').textContent = [app.area, app.cycle, app.unit].filter(Boolean).join(' · ');
-      $('gateTitle').textContent = currentWorkshop?.name||app.title;
+      $('gateTitle').textContent = app.title;
       $('gateDesc').textContent = app.description;
       $('gateStudentsPanel').hidden = true;
       $('gatePreparedPanel').hidden = true;
@@ -1110,7 +1117,6 @@ const finalHtml = `<!doctype html>
         id: 'ses-' + Date.now().toString(36),
         code: genCode(),
         app: currentGateApp.id,
-        workshop: currentWorkshop?.id,
         appTitle: currentGateApp.title,
         students: [...students],
         createdAt: new Date().toISOString(),
@@ -1157,13 +1163,8 @@ const finalHtml = `<!doctype html>
       }
       $('runEndBtn').textContent = session ? 'Terminar sesión' : 'Cambiar de modo';
 
-      const item=workshopMap[app.id]?.find(w=>w.id===(session?session.workshop:currentWorkshop?.id));
       let html = decodeAppHtml(app.id);
-      if(!session)html=html.replace('id="aula-pieces" data-record="yes"','id="aula-pieces" data-record="no"');
-      if(item){
-        const code='('+openWorkshop.toString()+')('+JSON.stringify(item)+')';
-        html=html.replace('</body>',()=>'<script>document.addEventListener("DOMContentLoaded",()=>{'+code+'})</'+'script></body>');
-      }
+      if(session)html=html.replace('id="aula-pieces" hidden','id="aula-pieces" data-record="yes" hidden');
       $('appFrame').srcdoc = html;
     }
 

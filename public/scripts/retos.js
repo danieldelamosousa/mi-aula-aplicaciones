@@ -293,7 +293,15 @@
     }
     return out;
   }
-  const topics={...labTopics,misiones:lifeTopics.misiones,arquitectos:lifeTopics.arquitectos,
+  const topics={...labTopics,
+    'banco-aula':lifeTopics.mercadito,'mi-agenda':lifeTopics['reloj-medidas'],
+    'numeros-romanos':['Números romanos'],
+    'laboratorio-palabras':['Prefijos','Familias de palabras','Diminutivos'],
+    'constructor-oraciones':['Sustantivos','Adjetivos','Verbos y conjugación'],
+    'detectives-lengua':['Tildes','Mayúsculas','Palabras con b y v','Palabras con h'],
+    'de-palabras-a-texto':['Conectores de orden','Conectores de causa'],
+    'detectives-lectura':['Inferencias breves'],'ruta-acentuacion':['Tildes'],
+    misiones:lifeTopics.misiones,arquitectos:lifeTopics.arquitectos,
     lectura:(window.Lecturas||[]).map(b=>b.title),
     mercadito:['Compra','Cambio',...lifeTopics.mercadito],palabras:['Familias de palabras','Prefijos','Sinónimos','Diminutivos','Antónimos'],
     ortografia:['Tildes','Mayúsculas'],'taller-lengua-u3':['Sinónimos','Diminutivos'],
@@ -459,8 +467,9 @@
       return {q:entry.q,correct:entry.answer,hint:entry.hint,options:shuffle([entry.answer,...shuffle([...entry.wrong]).slice(0,p.choices-1)])};
     }
     let material;
-    if(lifeTopics[p.app]?.includes(t)){
-      const scene=life(p.app,t,l,index,seed,index%2===1);
+    const lifeApp=p.app==='banco-aula'?'mercadito':p.app==='mi-agenda'?'reloj-medidas':p.app;
+    if(lifeTopics[lifeApp]?.includes(t)){
+      const scene=life(lifeApp,t,l,index,seed,index%2===1);
       const step=scene.steps[index%scene.steps.length];
       q=[scene.title,...scene.rows.map(pair=>pair.join(' · ')),scene.note,step.q+(step.unit?' ('+step.unit+')':'')].filter(Boolean).join(' / ');
       hint=step.h;
@@ -480,6 +489,32 @@
       q=({Prefijos:'Añade des- a ',Antónimos:'Significado contrario a ',Sinónimos:'Mismo significado que ',Diminutivos:'Haz pequeña la palabra ', 'Familias de palabras':'De la familia de '})[t]+word;
       answer=result;pool=pairs.map(v=>v[1]);hint=t==='Antónimos'?'Busca el significado opuesto.':t==='Sinónimos'?'Busca una palabra que tenga el mismo significado.':'Fíjate en el inicio y en el final de cada palabra.';visual=word.toUpperCase();
     } else switch(t){
+      case 'Números romanos':{
+        answer=1+rnd([0,20,99,500,2000][l]);
+        let rest=answer;
+        visual='';
+        for(const [value,symbol] of [[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']]){
+          while(rest>=value){visual+=symbol;rest-=value;}
+        }
+        q='¿Qué número representa '+visual+'?';
+        hint='I vale 1, V vale 5, X vale 10, L vale 50, C vale 100, D vale 500 y M vale 1000.';
+        break;
+      }
+      case 'Inferencias breves':{
+        const clues=[
+          ['devuelve un cuento y busca otro en las estanterías','la biblioteca'],
+          ['elige una barra de pan recién hecho','la panadería'],
+          ['espera el tren junto al andén','la estación'],
+          ['se pone el gorro de baño y entra en el agua por la escalera','la piscina'],
+          ['compra palomitas y espera a que empiece la película','el cine'],
+          ['observa los cuadros de una exposición con una guía','el museo'],
+          ['pide un sello para enviar una carta','la oficina de correos'],
+          ['se sienta ante un espejo y pide que le corten el flequillo','la peluquería']
+        ];
+        const [clue,place]=row(clues);
+        q=row(['Leo','Marta','Carlos','Sol','Eva','Daniel','Luna'])+' '+clue+'. ¿Dónde está probablemente?';
+        answer=place;pool=clues.map(pair=>pair[1]);hint='Piensa en qué lugar se realiza esa acción.';break;
+      }
       case 'Tablas':case 'Grupos iguales':case 'Sumas repetidas':
         q=t==='Tablas'?x+' × '+y:t==='Grupos iguales'?y+' bolsas con '+x+' canicas cada una. ¿Cuántas hay?':Array(y).fill(x).join(' + ');
         answer=x*y;hint='Suma '+x+' un total de '+y+' veces.';visual=Array(y).fill('●'.repeat(x)).join('  ·  ');break;

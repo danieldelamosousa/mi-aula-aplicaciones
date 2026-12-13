@@ -123,8 +123,17 @@ En Piezas, dentro de Palabras, Clases de palabras, Ortografía y Escritura, se p
 
 Las creaciones abiertas se mantienen en memoria por curso mientras la página sigue abierta. Se puede imprimir antes de salir. No se envían ni se puntúan. La creación libre utiliza 3.º por defecto. Los retos cerrados en sesión registrada conservan el seguimiento de intentos y pistas. El audio requiere síntesis de voz del dispositivo.
 
-## Directorio de talleres
+## Tarjetas independientes de la fase 21.1
 
-El directorio muestra accesos independientes bajo las apps de cada bloque. En los bloques con más de ocho accesos se muestran seis inicialmente. El filtro **Solo talleres** despliega la lista completa, admite búsquedas y se puede compartir con `/?talleres=1`, `/?talleres=1&area=Lengua` o `/?talleres=1&area=Matem%C3%A1ticas`. Se mantienen las 24 aplicaciones del catálogo.
+El directorio reúne 33 aplicaciones. Cada tarjeta dispone de su propio identificador para enlaces, favoritos, sesiones y QR. Los accesos internos anteriores siguen disponibles. Abrir una actividad desde su aplicación original conserva la sesión de esa aplicación.
 
-Cada taller tiene una clave local a su aplicación en `public/scripts/catalogo.js`. Por ejemplo, `/abrir?app=matematicas-manipulativas&taller=abaco` conserva la elección de práctica libre o sesión de aula. Las sesiones individuales y de grupo guardan la clave para poder reabrir el taller desde un QR o código. Las tareas guiadas conservan su propio itinerario. Los favoritos, el historial y los resultados siguen asociados a la aplicación original. Los borradores de creación libre se mantienen solo en la página abierta.
+| Bloque | Tarjetas añadidas |
+| --- | --- |
+| Numeración y fracciones | Números romanos |
+| Medidas, dinero y vida cotidiana | El banco del aula y Mi agenda |
+| Palabras y gramática | Laboratorio de palabras, Constructor de oraciones y Detectives de Lengua |
+| Ortografía y dictados | Ruta de acentuación |
+| Lectura | Detectives de lectura |
+| Escritura | De palabras a texto |
+
+Grupos iguales y sumas repetidas se mantiene en Penaltis de las tablas. Las creaciones libres del Laboratorio, el Constructor y De palabras a texto no se puntúan ni se envían al registro. Sus sesiones de aula identifican la tarjeta utilizada. En las tareas dirigidas se ofrecen ejercicios cerrados de práctica relacionados con cada tarjeta.

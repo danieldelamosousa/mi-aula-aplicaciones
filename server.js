@@ -700,7 +700,6 @@ const server = http.createServer(async (req, res) => {
         code,
         app: appObj.id,
         appTitle: appObj.title,
-        workshop: typeof body.workshop==='string' && /^[a-z0-9-]{1,70}$/.test(body.workshop) ? body.workshop : undefined,
         students,
         createdAt: now.toISOString(),
         expiresAt: expiresAt.toISOString(),
@@ -789,7 +788,6 @@ const server = http.createServer(async (req, res) => {
           code,
           app: appObj.id,
           appTitle: appObj.title,
-          workshop: typeof body.workshop==='string' && /^[a-z0-9-]{1,70}$/.test(body.workshop) ? body.workshop : undefined,
           students,
           createdAt: nowIso,
           expiresAt,
@@ -851,7 +849,6 @@ const server = http.createServer(async (req, res) => {
         app: session.app,
         appTitle: session.appTitle,
         students: session.students,
-        workshop:session.workshop,
         plan:session.plan, comfort:session.students.length===1 ? plans.reading(plans.localStore(db,saveDb).get('profile',session.students[0]),session.app) : undefined,
         expiresAt: session.expiresAt,
         endedAt: session.endedAt

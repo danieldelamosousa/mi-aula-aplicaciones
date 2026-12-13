@@ -326,8 +326,16 @@
     if(!success)return [Math.max(0,level-1),0];
     return streak>=1?[Math.min(max,level+1),0]:[level,streak+1];
   }
-  if(typeof module!=='undefined' && module.exports){module.exports={freeModes,gradedChallenge,compose,editorBanks,wordLab,challenge,adapt,shuffle,languageModes,languageChallenge};return;}
-  const app=document.documentElement.dataset.activity;
+  if(typeof module!=='undefined' && module.exports){module.exports={gradedChallenge,compose,editorBanks,wordLab,challenge,adapt,shuffle,languageModes,languageChallenge};return;}
+  const card=document.documentElement.dataset.activity;
+  const direct={
+    'laboratorio-palabras':'palabras',
+    'constructor-oraciones':'clases-palabras',
+    'detectives-lengua':'clases-palabras',
+    'de-palabras-a-texto':'taller-escritura'
+  }[card];
+  const app=direct||card;
+  const detective=card==='detectives-lengua';
   const launch=document.getElementById('aula-pieces');
   if(!launch || !challenge(app,0))return;
   const dialog=document.createElement('dialog');
@@ -353,7 +361,8 @@
   const speech='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   action('read').hidden=!speech;
   let round,tiles,chosen=[],level=1,streak=0,misses=0,helped=false,done=false;
-  const modes=languageModes[app],tracked=launch.dataset.record==='yes';
+  const modes=detective?languageModes[app].filter(m=>m.startsWith('Detectives')):languageModes[app];
+  const tracked=direct ? new URLSearchParams(location.search).has('aula')||launch.dataset.record==='yes' : launch.dataset.record==='yes';
   let previous='',section=null,entry=launch;
   // La composición admite varias soluciones. Solo los retos cerrados reciben nota.
   let course,studio,creation='',printCreation,readCreation,challengeNodes;
@@ -453,7 +462,7 @@
     const actions=part(studio,'div','','tools');
     if(speech)button(actions,writing?'Escuchar texto':'Escuchar',speak);
     button(actions,lab?'Quitar afijos':'Reiniciar oración',resetCreation);
-    button(actions,'Volver a los retos',()=>{section.selectedIndex=0;next()});
+    if(!direct)button(actions,'Volver a los retos',()=>{section.selectedIndex=0;next()});
     dialog.scrollTop=0;
   }
   const taskName=()=>section?'Piezas · '+section.value:'Piezas';
@@ -462,8 +471,8 @@
     el('#piece-title').textContent=tracked?'Piezas · sesión registrada':'Piezas · práctica libre';
     const choices=document.createElement('div');choices.className='tools';
     section=document.createElement('select');section.setAttribute('aria-label','Taller de Lengua');
-    modes.forEach(name=>section.add(new Option(name,name)));
-    if(freeModes[app])section.add(new Option(freeModes[app],freeModes[app]));
+    if(!direct||detective)modes.forEach(name=>section.add(new Option(name,name)));
+    if(!detective&&freeModes[app])section.add(new Option(freeModes[app],freeModes[app]));
     course=document.createElement('select');course.setAttribute('aria-label','Curso de práctica');
     course.add(new Option('Curso automático',''));
     for(let i=0;i<4;i++)course.add(new Option((i+1)+'.º de Primaria',String(i)));
@@ -489,13 +498,13 @@
       page.print();
     };
     choices.append(section,course,print);el('.scene').before(choices);
-    if(freeModes[app]){
+    if(!direct&&freeModes[app]){
       const create=document.createElement('button');
       create.type='button';create.className='create-now';create.textContent=freeModes[app];
       create.onclick=()=>{section.value=freeModes[app];next()};
       choices.append(create);
     }
-    const host=document.querySelector(({palabras:'main .hero','clases-palabras':'#welcomeView .welcome-lead',ortografia:'main .hero','taller-escritura':'.mode-pills'})[app]);
+    const host=!direct&&document.querySelector(({palabras:'main .hero','clases-palabras':'#welcomeView .welcome-lead',ortografia:'main .hero','taller-escritura':'.mode-pills'})[app]);
     if(host){
       const shortcut=document.createElement('button');shortcut.type='button';shortcut.className='open-language-pieces';
       shortcut.textContent=({palabras:'Letras, familias y laboratorio','clases-palabras':'Detectives y oraciones',ortografia:'Practicar con piezas','taller-escritura':'3. Construir textos'})[app]+' ↗';
@@ -585,7 +594,7 @@
       creation=section.value===freeModes[app]?section.value:'';
       for(const node of challengeNodes)node.hidden=!!creation;
       studio.hidden=!creation;
-      if(freeModes[app])el('.create-now').hidden=!!creation;
+      if(!direct&&freeModes[app])el('.create-now').hidden=!!creation;
       if(creation){
         if(tracked)Aula.activate(previous);
         course.options[0].textContent='Por defecto · 3.º';
@@ -607,12 +616,12 @@
       if(round.answer.length>1&&tiles.every((t,i)=>t===round.answer[i]))tiles.reverse();
       dialog.classList.toggle('story',['Ordenar párrafos','Textos breves'].includes(section.value));
       el('.guide').textContent=round.answer.length===1?'Elige una opción y comprueba tu respuesta.':'Toca o arrastra por orden. Toca una pieza colocada para quitarla.';
-    }
-    if(tracked){
+      if(tracked){
         Aula.activate(taskName());
         const prompt=round.print||round.prompt;
-        Aula.begin(taskName(),['Ordenar párrafos','Textos breves'].includes(section?.value)?prompt+' '+tiles.join(' / '):prompt,(!course||course.value===''?'Automático':(Number(course.value)+1)+'.º')+' · Ritmo '+(level+1));
-        if(modes&&!level)Aula.hint(taskName());
+        Aula.begin(taskName(),['Ordenar párrafos','Textos breves'].includes(section.value)?prompt+' '+tiles.join(' / '):prompt,(course.value===''?'Automático':(Number(course.value)+1)+'.º')+' · Ritmo '+(level+1));
+        if(!level)Aula.hint(taskName());
+      }
     }
     const scene=el('.scene');
     scene.innerHTML=round.art;
@@ -664,6 +673,17 @@
   pace.onchange=()=>{level=pace.value==='auto'?1:Number(pace.value);streak=0;next();};
   dialog.addEventListener('keydown',e=>e.stopPropagation());
   dialog.onclose=()=>{if(speech)speechSynthesis.cancel();if(tracked)Aula.activate(previous);entry.focus();};
+  if(direct){
+    document.querySelector('.direct-studio').append(dialog);
+    dialog.classList.add('direct-panel');
+    action('close').hidden=true;
+    section.hidden=!detective;
+    el('#piece-title').textContent=detective?'Elige qué quieres revisar':'Crea a tu ritmo';
+    if(!detective)course.value='2';
+    dialog.show();
+    next();
+    return;
+  }
   launch.hidden=false;
   function openWorkshop(trigger){
     entry=trigger;
@@ -671,9 +691,5 @@
     if(trigger!==launch&&section&&section.selectedIndex&&!creation){section.selectedIndex=0;round=null;streak=0}
     dialog.showModal();if(!round||creation)next();else if(tracked)Aula.activate(taskName());
   }
-  launch.openWorkshop=name=>{
-    if(section && name)section.value=name;
-    openWorkshop(launch);
-  };
   launch.onclick=()=>openWorkshop(launch);
 })();

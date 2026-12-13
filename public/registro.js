@@ -6,7 +6,7 @@
   skin.rel='stylesheet';skin.href='/styles/practica.css';
   document.head.append(skin);
   document.documentElement.dataset.activity=app;
-  const language=['lectura','palabras','ortografia','taller-lengua-u3','clases-palabras','expresion-oral','dictados','taller-escritura'].includes(app);
+  const language=['detectives-lectura','laboratorio-palabras','constructor-oraciones','detectives-lengua','de-palabras-a-texto','ruta-acentuacion','lectura','palabras','ortografia','taller-lengua-u3','clases-palabras','expresion-oral','dictados','taller-escritura'].includes(app);
   document.documentElement.dataset.subject=language?'lengua':'mates';
   const params = new URLSearchParams(location.search);
   const free = params.get('libre') === '1';
@@ -33,7 +33,7 @@
   let ready = app !== 'guia';
   let autoSpeak = false, preferences=null;
   function adaptGame(p){
-    if(app==='lectura')window.Aula.readingSupport=p;
+    if(['lectura','detectives-lectura'].includes(app))window.Aula.readingSupport=p;
     preferences=p;guideTotal=p.count||0;
     const lvl=p.level;
     if(!attemptCount){window.mathLabSupport?.(p);window.vidaSupport?.(p);}
@@ -1256,27 +1256,16 @@
     // Retain original controls, keyboard handlers and individual adaptations.
     const [mainTools,actions]=bar.querySelectorAll('.aula-group');
     const languagePieces=['palabras','ortografia','clases-palabras','taller-escritura'].includes(app);
-    let requestedWorkshop=free?params.get('taller'):null;
-    function loadScript(src){
-      return new Promise(resolve=>{
-        const script=document.createElement('script');
-        script.onload=()=>resolve(true);
-        script.onerror=()=>resolve(false);
-        script.src=src;document.head.append(script);
-      });
-    }
-    function installPieces(){
+    if((free||languagePieces) && !['arquitectos','misiones','banco-aula','mi-agenda','numeros-romanos','detectives-lectura','ruta-acentuacion'].includes(app) && !document.getElementById('aula-pieces') && !document.getElementById('lab20') && !['guia','ruta','lectura'].includes(app)){
       const pieces=document.createElement('button');
       pieces.type='button';pieces.id='aula-pieces';pieces.hidden=true;
       pieces.textContent='Piezas';pieces.title=free?'Practicar con piezas sin registro':'Practicar con piezas en esta sesión';
       pieces.dataset.record=free?'no':'yes';
       pieces.setAttribute('aria-haspopup','dialog');
       mainTools.append(pieces);
-      return loadScript('/scripts/taller.js');
-    }
-    let piecesReady;
-    if((free||languagePieces) && !['arquitectos','misiones'].includes(app) && !document.getElementById('lab20') && !['guia','ruta','lectura'].includes(app)){
-      piecesReady=installPieces();
+      const script=document.createElement('script');
+      script.src='/scripts/taller.js';
+      document.head.append(script);
     }
     const settings=document.createElement('details');
     settings.id='aula-settings';
@@ -1351,7 +1340,7 @@
       observer.observe(document.body,{subtree:true,childList:true,attributes:true,attributeFilter:['hidden','disabled','class','aria-disabled']});
     }
     // Space-saving controls for the two workshops with separate tool rows.
-    const tools=app==='ortografia'?document.querySelector('header .dua-bar'):app==='expresion-oral'?document.querySelector('header .topbar-tools'):null;
+    const tools=['ortografia','ruta-acentuacion'].includes(app)?document.querySelector('header .dua-bar'):app==='expresion-oral'?document.querySelector('header .topbar-tools'):null;
     if(tools){
       const drawer=document.createElement('details');
       drawer.className='aula-extra';
@@ -1482,7 +1471,6 @@
           const info = await res.json();
           currentCode=info.code;
           activePlan=info.plan;
-          if(!activePlan&&!info.endedAt&&info.app===app)requestedWorkshop=info.workshop;
           if(activePlan&&!info.endedAt){
             const passport=document.createElement('button');
             passport.type='button';passport.textContent='Mi pasaporte';
@@ -1614,14 +1602,6 @@
           if(p) window.startGuide(p,token);
           else document.getElementById('guide').textContent='No se pudo abrir la tarea. Comprueba la conexión y vuelve a entrar con tu código.';
         }
-      }
-    }
-
-    if(requestedWorkshop && await loadScript('/scripts/catalogo.js')){
-      const item=window.AulaCatalog.workshops[app]?.find?.(entry=>entry.id===requestedWorkshop);
-      if(item){
-        if(item.kind==='pieces')await (piecesReady||installPieces());
-        window.AulaCatalog.openWorkshop(item);
       }
     }
 
