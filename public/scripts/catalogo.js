@@ -30,12 +30,12 @@
     arquitectos:'volumen construcción cuerpos geométricos',
     'logica-balanzas':'razonamiento series patrones',
     'graficos-datos':'azar estadística',
-    palabras:'letras sílabas familias léxicas antónimos contrarios raíces morfología polisemia diminutivos',
-    'clases-palabras':'detectives gramaticales concordancia colores sujeto predicado tren oraciones',
+    palabras:'letras sílabas familias léxicas antónimos contrarios raíces morfología laboratorio de palabras polisemia diminutivos',
+    'clases-palabras':'detectives gramaticales significado puntuación amplía la oración concordancia colores sujeto predicado tren oraciones',
     ortografia:'diptongo hiato sílaba tónica acentuación separa clasifica',
     dictados:'escucha audio revisión',
     lectura:'biblioteca comprensión detectives',
-    'taller-escritura':'párrafos cohesión orden secuencias conectores redacción',
+    'taller-escritura':'de palabras a texto párrafos cohesión orden secuencias conectores redacción',
     'expresion-oral':'hablar conversación teatro'
   };
   const catalog = {blocks, keywords};
