@@ -507,31 +507,30 @@
   }
 
   // Una tarjeta de acceso por app, dentro del bloque pedagógico que le corresponde.
-  const languageBlocks = [
-    {name:'Palabras y gramática',ids:['palabras','clases-palabras']},
-    {name:'Ortografía y dictados',ids:['ortografia','dictados']},
-    {name:'Lectura',ids:['lectura']},
-    {name:'Escritura',ids:['taller-escritura']},
-    {name:'Expresión oral',ids:['expresion-oral']}
-  ];
-  const languageTerms={
-    palabras:'letras sílabas familias léxicas antónimos contrarios raíces morfología polisemia diminutivos',
-    'clases-palabras':'detectives gramaticales concordancia colores sujeto predicado tren oraciones',
-    ortografia:'diptongo hiato sílaba tónica acentuación separa clasifica',
-    dictados:'escucha audio revisión',
-    lectura:'biblioteca comprensión detectives',
-    'taller-escritura':'párrafos cohesión orden secuencias conectores redacción',
-    'expresion-oral':'hablar conversación teatro'
-  };
-  const blockOf=app=>app.builtIn&&languageBlocks.find(block=>block.ids.includes(app.id));
-  function appendLanguage(container,apps){
+  const {blocks, keywords} = window.AulaCatalog || {blocks:{}, keywords:{}};
+  const blockOf = app => app.builtIn && blocks[areaSlug(app.area)]?.find(block => block.ids.includes(app.id));
+  function appendBlocks(container, apps, area){
     const layout=document.createElement('div');
-    layout.className='language-blocks';
-    for (const [i,block] of languageBlocks.entries()){
+    layout.className='subject-blocks '+area+'-blocks';
+    const shortcuts=document.createElement('nav');
+    shortcuts.className='block-shortcuts';
+    shortcuts.setAttribute('aria-label','Ir a un bloque de Matemáticas');
+    for (const [i,block] of blocks[area].entries()){
       const items=apps.filter(a=>blockOf(a)===block);
       if(!items.length)continue;
       const section=document.createElement('section');
-      section.className='language-block'+(items.length>1?' paired':'');
+      section.className='subject-block '+area+'-block'+(items.length>1?' paired':'')+(items.length===3?' triple':'');
+      if(area==='mates'){
+        section.tabIndex=-1;
+        const jump=document.createElement('button');
+        jump.type='button';
+        jump.textContent=block.name;
+        jump.onclick=()=>{
+          section.focus({preventScroll:true});
+          section.scrollIntoView({block:'start'});
+        };
+        shortcuts.append(jump);
+      }
       section.setAttribute('aria-label',block.name);
       const heading=document.createElement('h3');
       const badge=document.createElement('span');
@@ -548,6 +547,7 @@
       }
       section.append(heading,cards);layout.append(section);
     }
+    if(shortcuts.children.length>2)container.append(shortcuts);
     if(layout.children.length)container.append(layout);
     const others=apps.filter(a=>!blockOf(a));
     if(others.length){
@@ -571,8 +571,9 @@
     const hasQuery = $('searchInput').value.trim().length > 0;
     const shouldGroup = !selectedArea && !onlyFavorites && !hasQuery && !selectedUnit;
 
-    if (filtered.every(a=>areaSlug(a.area)==='lengua')){
-      appendLanguage(container,sortFavFirst(filtered));return;
+    const area=areaSlug(filtered[0].area);
+    if (blocks[area] && filtered.every(a=>areaSlug(a.area)===area)){
+      appendBlocks(container,sortFavFirst(filtered),area);return;
     }
     if (!shouldGroup) {
       const grid = document.createElement('div');
@@ -588,7 +589,7 @@
       {
         key: 'mates',
         title: 'Matemáticas',
-        subtitle: 'Cálculo, operaciones en caja, problemas, medidas, fracciones, geometría y gráficos',
+        subtitle: 'Elige un bloque para ir directamente a sus actividades.',
         icon: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><line x1="8" y1="8" x2="16" y2="8"/><line x1="8" y1="13" x2="10" y2="13"/><line x1="14" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="10" y2="17"/><line x1="14" y1="17" x2="16" y2="17"/></svg>',
         items: filtered.filter(a => areaSlug(a.area) === 'mates')
       },
@@ -624,8 +625,8 @@
         <span class="area-section-count">${grp.items.length} ${grp.items.length === 1 ? 'app' : 'apps'}</span>
       `;
 
-      if(grp.key==='lengua'){
-        section.append(head);appendLanguage(section,grp.items);container.append(section);continue;
+      if(blocks[grp.key]){
+        section.append(head);appendBlocks(section,grp.items,grp.key);container.append(section);continue;
       }
       const grid = document.createElement('div');
       grid.className = 'apps-grid';
@@ -649,7 +650,7 @@
       if (selectedCourse && !matchesCourse(app, selectedCourse)) return false;
       if (selectedUnit && (app.unit || '').trim() !== selectedUnit) return false;
       if (!terms.length) return true;
-      const haystack = normalize([app.title, app.description, app.area, app.cycle, app.unit,blockOf(app)?.name,app.builtIn?languageTerms[app.id]:''].join(' '));
+      const haystack = normalize([app.title, app.description, app.area, app.cycle, app.unit,blockOf(app)?.name,app.builtIn?keywords[app.id]:''].join(' '));
       return terms.every(term => haystack.includes(term));
     });
 

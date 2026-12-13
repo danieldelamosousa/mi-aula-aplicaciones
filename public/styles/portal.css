@@ -1783,32 +1783,41 @@ html.portal-dark .fav-btn {
 }
 
 /* Lengua · cinco bloques, con accesos y favoritos independientes. */
-.language-blocks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;margin:12px 0 24px}
-.language-block{grid-column:span 2;display:flex;flex-direction:column;min-width:0;background:var(--lengua-soft,var(--surface));border:1px solid var(--border);border-radius:24px;padding:13px}
-.language-block.paired{grid-column:span 3}
-.language-block:only-child{grid-column:1/-1;max-width:740px}
-.language-block h3{display:flex;gap:10px;align-items:center;font-size:1.13rem;margin:0 0 12px;color:var(--ink)}
-.language-block h3 span{font-size:.77rem;letter-spacing:.04em;border-radius:12px;color:#fff;background:#6945a7;padding:7px 9px}
+.subject-blocks{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:18px;margin:12px 0 24px}
+.subject-block{grid-column:span 2;display:flex;flex-direction:column;min-width:0;background:var(--lengua-soft,var(--surface));border:1px solid var(--border);border-radius:24px;padding:13px}
+.subject-block.paired{grid-column:span 3}
+.subject-block:only-child{grid-column:1/-1;max-width:740px}
+.subject-block h3{display:flex;gap:10px;align-items:center;font-size:1.13rem;margin:0 0 12px;color:var(--ink)}
+.subject-block h3 span{font-size:.77rem;letter-spacing:.04em;border-radius:12px;color:#fff;background:#6945a7;padding:7px 9px}
 .block-activities{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:10px;flex:1}
-.language-block .card-meta{display:none}
-.language-block .card-details{padding:14px}
-.language-block h4{font-size:1.05rem;line-height:1.23;color:var(--ink);margin:0 0 6px}
-.language-block .card-desc{font-size:.94rem}
-.language-block .card-cover.illustrated{height:128px}
-.language-block .card-action{flex-wrap:wrap;gap:6px}
+.subject-block .card-meta{display:none}
+.subject-block .card-details{padding:14px}
+.subject-block h4{font-size:1.05rem;line-height:1.23;color:var(--ink);margin:0 0 6px}
+.subject-block .card-desc{font-size:.94rem}
+.subject-block .card-cover.illustrated{height:128px}
+.subject-block .card-action{flex-wrap:wrap;gap:6px}
+.mates-block{background:var(--mates-soft);scroll-margin-top:100px}
+.mates-block h3 span{background:#315ca4}
+.subject-block.triple{grid-column:1/-1}
+.block-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0 0}
+.block-shortcuts button{font:inherit;font-weight:650;font-size:.92rem;cursor:pointer;background:var(--surface);color:var(--mates);border:1px solid var(--border);padding:10px 14px;border-radius:20px;min-height:44px}
+.block-shortcuts button:is(:hover,:focus-visible){background:var(--mates-soft);border-color:currentColor}
 @media(max-width:980px){
- .language-blocks{grid-template-columns:repeat(2,minmax(0,1fr))}
- .language-block{grid-column:span 1}
- .language-block.paired{grid-column:span 2}
+ .subject-blocks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .subject-block{grid-column:span 1}
+ .subject-block.paired{grid-column:span 2}
 }
-@media(max-width:620px){
- .language-blocks{display:flex;flex-direction:column;gap:12px}
+@media(max-width:760px){
+ .block-shortcuts{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .block-shortcuts button{padding:7px;border-radius:14px;font-size:.87rem}
+ .mates-block{scroll-margin-top:120px}
+ .subject-blocks{display:flex;flex-direction:column;gap:12px}
  .block-activities{grid-auto-flow:row}
- .language-block .card-link{display:grid;grid-template-columns:27% 1fr}
- .language-block .card-cover.illustrated{height:100%;min-height:110px}
- .language-block .card-details{padding:11px}
- .language-block h4{padding-right:31px}
- .language-block .fav-btn{top:5px;right:5px}
- .language-block .duration-label{display:none}
- .language-block .card-action{margin-top:5px;padding-top:5px}
+ .subject-block .card-link{display:grid;grid-template-columns:27% 1fr}
+ .subject-block .card-cover.illustrated{height:100%;min-height:110px}
+ .subject-block .card-details{padding:11px}
+ .subject-block h4{padding-right:31px}
+ .subject-block .fav-btn{top:5px;right:5px}
+ .subject-block .duration-label{display:none}
+ .subject-block .card-action{margin-top:5px;padding-top:5px}
 }
