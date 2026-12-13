@@ -6,9 +6,22 @@
   skin.rel='stylesheet';skin.href='/styles/practica.css';
   document.head.append(skin);
   document.documentElement.dataset.activity=app;
-  const language=['detectives-lectura','laboratorio-palabras','constructor-oraciones','detectives-lengua','de-palabras-a-texto','ruta-acentuacion','lectura','palabras','ortografia','taller-lengua-u3','clases-palabras','expresion-oral','dictados','taller-escritura'].includes(app);
+  const language=['laboratorio-lectura','detectives-lectura','laboratorio-palabras','constructor-oraciones','detectives-lengua','de-palabras-a-texto','ruta-acentuacion','lectura','palabras','ortografia','taller-lengua-u3','clases-palabras','expresion-oral','dictados','taller-escritura'].includes(app);
   document.documentElement.dataset.subject=language?'lengua':'mates';
   const params = new URLSearchParams(location.search);
+  // Capture before removing the session token from the address bar.
+  if (params.has('actividad') && app !== 'guia') {
+    const script = document.createElement('script');
+    script.src='/scripts/catalogo.js';
+    script.onload=()=>{
+      const item=window.AulaCatalog.shortcuts[app]?.find?.(x=>x.key===params.get('actividad'));
+      if (!item) return;
+      const open=()=>document.querySelector(item.selector)?.click();
+      if(document.readyState==='complete') open();
+      else window.addEventListener('load',open,{once:true});
+    };
+    document.head.append(script);
+  }
   const free = params.get('libre') === '1';
   const DUA_TEXT_KEY = 'mi-aula:dua-text';
   const DUA_SPACING_KEY = 'mi-aula:dua-spacing';
@@ -34,6 +47,8 @@
   let autoSpeak = false, preferences=null;
   function languageSteps(){
     switch(app){
+      case 'laboratorio-lectura':
+        return ['Mira el texto.', 'Lee sin prisa y respeta las pausas.', 'Vuelve a leer para entenderlo.'];
       case 'detectives-lectura':case 'lectura':
         return ['Lee la pregunta.', 'Busca una frase que te dé una pista.', 'Comprueba que apoya tu respuesta.'];
       case 'ortografia':case 'ruta-acentuacion':case 'dictados':
@@ -49,6 +64,7 @@
   let applyingProfile=false;
   function adaptGame(p){
     if(['lectura','detectives-lectura'].includes(app))window.Aula.readingSupport=p;
+    if(app==='laboratorio-lectura') window.applyFluencyProfile?.(p);
     preferences=p;guideTotal=p.count||0;
     const lvl=p.level;
     if(!attemptCount){window.mathLabSupport?.(p);window.vidaSupport?.(p);}
@@ -152,7 +168,7 @@
       return;
     }
     sessionStorage.setItem('aula-token:' + app, token);
-    history.replaceState(null, '', location.pathname + '?aula=1');
+    history.replaceState(null, '', location.pathname + '?aula=1' + (params.has('actividad') ? '&actividad='+encodeURIComponent(params.get('actividad')) : ''));
     storeKey = 'aula-pendiente:' + token;
     try {
       const saved = JSON.parse(localStorage.getItem(storeKey) || '{}');

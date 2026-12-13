@@ -5,7 +5,11 @@
   }catch{}
 
   const $ = id => document.getElementById(id);
-  const appId = new URLSearchParams(location.search).get('app');
+  const query = new URLSearchParams(location.search);
+  const appId = query.get('app');
+  const activity = window.AulaCatalog?.shortcuts?.[appId]?.find?.(item => item.key === query.get('actividad'));
+  const suffix = activity ? '&actividad=' + encodeURIComponent(activity.key) : '';
+  const qrSuffix = suffix.replace('&','?');
 
   let roster = [];
   let selectedStudents = new Set();
@@ -121,7 +125,7 @@
         return;
       }
       document.title = `${app.title} · ${data.aulaName || 'Mi aula'}`;
-      $('appTitle').textContent = app.title;
+      $('appTitle').textContent = activity ? app.title + ' · ' + activity.label : app.title;
       document.querySelector('.gate-main').dataset.subject=/lengua/i.test(app.area)?'lengua':'mates';
       $('appArea').textContent = [app.area, app.cycle, app.unit].filter(Boolean).join(' · ');
       $('appDesc').textContent = app.description;
@@ -131,7 +135,7 @@
   }
 
   $('freeBtn').addEventListener('click', () => {
-    location.href = `/apps/${encodeURIComponent(appId)}/?libre=1`;
+    location.href = `/apps/${encodeURIComponent(appId)}/?libre=1${suffix}`;
   });
 
   async function loadClassroomProfile() {
@@ -249,8 +253,8 @@
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || 'No se pudo preparar la sesión.');
 
-      const directLink = `${location.origin}/apps/${encodeURIComponent(appId)}/?aula=1#sesion=${encodeURIComponent(data.token)}`;
-      const shortLink = `${location.origin}/codigo/${encodeURIComponent(data.code)}`;
+      const directLink = `${location.origin}/apps/${encodeURIComponent(appId)}/?aula=1${suffix}#sesion=${encodeURIComponent(data.token)}`;
+      const shortLink = `${location.origin}/codigo/${encodeURIComponent(data.code)}${qrSuffix}`;
 
       if (!shareMode) {
         sessionStorage.setItem('aula-token:' + appId, data.token);
@@ -377,7 +381,7 @@
       grid.replaceChildren();
 
       for (const s of data.sessions) {
-        const shortLink = `${location.origin}${s.shortUrl}`;
+        const shortLink = `${location.origin}${s.shortUrl}${qrSuffix}`;
         const card = document.createElement('article');
         card.className = 'batch-card';
 
@@ -412,7 +416,7 @@
 
         const openLink = document.createElement('a');
         openLink.className = 'btn btn-ghost btn-sm';
-        openLink.href = s.directUrl;
+        openLink.href = s.directUrl.replace('#sesion=',suffix + '#sesion=');
         openLink.textContent = 'Abrir →';
 
         actions.append(copyBtn, openLink);

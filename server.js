@@ -576,7 +576,9 @@ const server = http.createServer(async (req, res) => {
         res.end();
         return;
       }
-      const dest = `/apps/${encodeURIComponent(session.plan ? 'guia' : session.app)}/?aula=1#sesion=${encodeURIComponent(session.token)}`;
+      const activity = parsedUrl.searchParams.get('actividad');
+      const suffix = activity ? '&actividad=' + encodeURIComponent(activity) : '';
+      const dest = `/apps/${encodeURIComponent(session.plan ? 'guia' : session.app)}/?aula=1${suffix}#sesion=${encodeURIComponent(session.token)}`;
       res.writeHead(302, { Location: dest });
       res.end();
       return;

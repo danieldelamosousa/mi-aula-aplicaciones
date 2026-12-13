@@ -3127,7 +3127,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       document.querySelectorAll('.tab-btn').forEach(b => {
         b.setAttribute('aria-selected', String(b.dataset.tab === tab));
       });
-      loadCurrentActivity();
+      if (currentLevel) loadCurrentActivity();
     }
 
     function currentItem() {

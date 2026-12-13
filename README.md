@@ -21,7 +21,7 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   - Control de visibilidad de aplicaciones y alta de recursos externos.
   - Exportación a CSV (compatible con Excel/LibreOffice) e impresión limpia.
 - `public/registro.js` — Puente `window.Aula` compatible con todas las aplicaciones integradas, con barra superior de estado, cronómetro activo, contador de aciertos, pantalla completa y cola offline.
-- `public/apps/` — Las 24 aplicaciones interactivas integradas, organizadas por bloques de contenido y limpias de scripts externos:
+- `public/apps/` — Las 34 aplicaciones interactivas integradas, organizadas por bloques de contenido y limpias de scripts externos:
   1. `mercadito` — El mercadito
   2. `palabras` — Taller de palabras (prefijos, sufijos, polisémicas, sinónimos, aumentativos, diminutivos, compuestas y gentilicios)
   3. `ortografia` — Taller de ortografía (Ruta DUA, tildes, mayúsculas, puntos, letras dudosas y signos en listas)
@@ -46,6 +46,16 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   22. `detectives-error` — Detectives del error
   23. `misiones` — Misiones de la vida cotidiana
   24. `arquitectos` — Arquitectos
+  25. `banco-aula` — El banco del aula
+  26. `mi-agenda` — Mi agenda
+  27. `numeros-romanos` — Números romanos
+  28. `laboratorio-palabras` — Laboratorio de palabras
+  29. `constructor-oraciones` — Constructor de oraciones
+  30. `detectives-lengua` — Detectives de Lengua
+  31. `de-palabras-a-texto` — De palabras a texto
+  32. `detectives-lectura` — Detectives de lectura
+  33. `ruta-acentuacion` — Ruta de acentuación
+  34. `laboratorio-lectura` — Laboratorio de lectura
 
 ## Fase 20.2 · Matemáticas competenciales
 
@@ -125,7 +135,7 @@ Las creaciones abiertas se mantienen en memoria por curso mientras la página si
 
 ## Tarjetas independientes de la fase 21.1
 
-El directorio reúne 33 aplicaciones. Cada tarjeta dispone de su propio identificador para enlaces, favoritos, sesiones y QR. Los accesos internos anteriores siguen disponibles. Abrir una actividad desde su aplicación original conserva la sesión de esa aplicación.
+El directorio reúne 34 aplicaciones. Cada tarjeta dispone de su propio identificador para enlaces, favoritos, sesiones y QR. Los accesos internos anteriores siguen disponibles. Abrir una actividad desde su aplicación original conserva la sesión de esa aplicación.
 
 | Bloque | Tarjetas añadidas |
 | --- | --- |
@@ -137,3 +147,15 @@ El directorio reúne 33 aplicaciones. Cada tarjeta dispone de su propio identifi
 | Escritura | De palabras a texto |
 
 Grupos iguales y sumas repetidas se mantiene en Penaltis de las tablas. Las creaciones libres del Laboratorio, el Constructor y De palabras a texto no se puntúan ni se envían al registro. Sus sesiones de aula identifican la tarjeta utilizada. En las tareas dirigidas se ofrecen ejercicios cerrados de práctica relacionados con cada tarjeta.
+
+## Buscar una actividad concreta
+
+Las tarjetas muestran accesos internos cuando la consulta coincide con una actividad o sus sinónimos. Prueba «grupos iguales», «perímetro», «poesía» o «lectura eco». El nombre de la tarjeta abre la app como siempre. El enlace inferior selecciona el taller tras elegir cómo trabajar. Si la app requiere elegir nivel, la selección se mantiene al entrar.
+
+Los enlaces y los QR generados desde esa pantalla conservan el parámetro `actividad`. Introducir solo el código de sesión abre la aplicación general. El HTML autónomo incluye los términos de búsqueda y abre la aplicación general. Para añadir un acceso, declara la clave, el texto, los sinónimos y el control correspondiente en `public/scripts/catalogo.js`.
+
+## Laboratorio de lectura
+
+En Lengua → Lectura hay ocho talleres de cinco lecturas con cuatro niveles de complejidad. Se puede escuchar el modelo con la síntesis de voz del dispositivo o leerlo en pareja. La ventana destaca una parte del texto y permite avanzar sin límite de tiempo.
+
+En una sesión de aula, la autoevaluación o valoración acompañada se consulta en el detalle de respuestas. Las preguntas de comprensión registran sus intentos aparte. No se graba audio ni se califica automáticamente la lectura oral. Las tareas dirigidas ofrecen ejercicios cerrados de sílabas y entonación. En práctica libre el resumen corresponde únicamente a la ronda actual.

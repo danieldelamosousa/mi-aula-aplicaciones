@@ -67,13 +67,24 @@ async function runTests() {
   }));
 
   // 3. Inline <script> syntax + registro.js + DUA hooks across all built-in apps
+  suites.push(test('Accesos internos · rutas únicas y actividades de lectura', () => {
+    const { shortcuts } = require('../public/scripts/catalogo.js');
+    for (const [id,items] of Object.entries(shortcuts)) {
+      assert.ok(core.BUILT_IN_APP_MAP.has(id));
+      assert.equal(new Set(items.map(item=>item.key)).size,items.length);
+      assert.ok(items.every(item=>item.label && item.selector && /^[a-z0-9-]+$/.test(item.key)));
+    }
+    assert.equal(shortcuts['laboratorio-lectura'].length,8);
+    assert.equal(shortcuts['penaltis-tablas'][0].selector,'#tab-sums');
+  }));
+
   suites.push(test('All built-in apps exist, parse cleanly, wire registro.js & data-aula-read, and are precached in sw.js', () => {
     const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
     const standaloneText = fs.readFileSync(path.join(ROOT, 'build-standalone.js'), 'utf8');
 
-    assert.equal(core.BUILT_IN_APPS.length,33);
+    assert.equal(core.BUILT_IN_APPS.length,34);
     assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Matemáticas').length,19);
-    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Lengua').length,13);
+    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Lengua').length,14);
     assert.equal(core.BUILT_IN_APP_MAP.has('taller-multiplicacion'),false);
     assert.ok(fs.readFileSync(path.join(ROOT,'public/apps/penaltis-tablas/index.html'),'utf8').includes('id="tab-sums"'));
     assert.ok(!fs.readFileSync(path.join(ROOT,'public/index.html'),'utf8').includes('id="workshopView"'));
@@ -651,6 +662,10 @@ async function runTests() {
       assert.strictEqual(batchRes.status, 201);
       const batchData = await batchRes.json();
       assert.strictEqual(batchData.sessions.length, 2);
+
+      const shortcut = await fetch(base + batchData.sessions[0].shortUrl + '?actividad=tema-1', {redirect:'manual'});
+      assert.equal(shortcut.status,302);
+      assert.ok(shortcut.headers.get('location').includes('?aula=1&actividad=tema-1#sesion='));
 
       // Record events for Lucía G. (including formula-like answer to test CSV neutralization)
       const evRes = await fetch(`${base}/api/events`, {

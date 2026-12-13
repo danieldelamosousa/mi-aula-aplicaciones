@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Laboratorio de lectura · Mi aula</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#163951;--paper:#fff;--line:#c8dfdc;--green:#00675e;--soft:#e1f4ec;--back:#f2f7f5}
+.aula-dark{--ink:#effff9;--paper:#172e31;--line:#436462;--green:#84edcb;--soft:#21464a;--back:#0e2024}
+body{margin:0;background:var(--back);color:var(--ink);font:1rem/1.5 system-ui,sans-serif}
+main{width:min(1080px,94%);margin:1.6rem auto 4rem}
+h1,h2,p{margin:0}h1{font-size:clamp(1.55rem,4vw,2.2rem);letter-spacing:-.04em}
+header,.row,.tools{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.7rem}
+small{color:var(--green);font-weight:800;letter-spacing:.11em}
+button,select,summary{font:inherit;font-weight:650;color:inherit;cursor:pointer}
+button,select{min-height:46px;background:var(--paper);border:1px solid var(--line);border-radius:13px;padding:.6rem .9rem;max-width:100%}
+button:enabled:hover,button[aria-pressed=true]{background:var(--soft);border-color:var(--green);color:var(--green)}
+:focus-visible{outline:3px solid #e98925;outline-offset:3px}
+button:disabled{opacity:.5;cursor:default}
+.layout{display:grid;grid-template-columns:215px minmax(0,1fr);gap:1.2rem;margin-top:1.25rem}
+nav{display:grid;align-content:start;gap:.45rem}
+nav button{text-align:left}nav button span{font-size:.83em;color:var(--green);margin-right:.6rem}
+nav button[aria-pressed=true]{box-shadow:inset 4px 0 var(--green)}
+section{background:var(--paper);border:1px solid var(--line);border-radius:24px;padding:clamp(.85rem,3vw,1.8rem);min-width:0}
+h2{font-size:1.38rem}#guide{margin:.5rem 0 1rem}
+#page{position:relative;display:grid;align-content:center;min-height:220px;background:var(--soft);border-radius:18px;padding:2.6rem 1rem 2rem;text-align:center;overflow-wrap:anywhere}
+#page svg{position:absolute;top:0;right:6%;width:35px}
+#text{font-size:clamp(1.65rem,3.8vw,2.45rem);font-weight:600;line-height:1.75;letter-spacing:.025em}
+#text span{border-radius:7px;padding:.07em}
+#text .focus{background:#ffdf81;color:#142e42;box-shadow:0 3px #d38929}
+#text .muted{opacity:.36}
+.tools{justify-content:center;margin:.9rem 0}
+#next,.primary,button.primary:enabled:hover{background:#00675e;color:white;border-color:#00675e}
+#next{padding-inline:1.35rem}
+#status{font-weight:650;color:var(--green);text-align:center}
+details,#question{border-top:1px solid var(--line);margin:1rem 0;padding-top:.85rem}
+#ratings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.75rem 0}
+#ratings select{display:block;width:100%}
+#count{font-variant-numeric:tabular-nums;font-weight:700;color:var(--green)}
+#dots{display:flex;gap:6px}#dots i{height:8px;width:25px;border-radius:8px;background:var(--line)}#dots i.on{background:var(--green)}
+input{width:1.15em;height:1.15em;vertical-align:middle;accent-color:#00675e}
+[hidden]{display:none!important}
+@media(max-width:740px){.layout{grid-template-columns:minmax(0,1fr);gap:.75rem}nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{font-size:.9rem;padding:.4rem;overflow-wrap:anywhere}nav button span{display:none}main{margin-top:.65rem}#page{min-height:165px}.tools{gap:.4rem}#ratings{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<script src="/registro.js"></script>
+<main>
+<header><div><small>LENGUA · FLUIDEZ</small><h1>Laboratorio de lectura</h1></div>
+<label>Ritmo de trabajo <select id="level"><option value="1">Primeros pasos</option><option value="2">Con calma</option><option value="3" selected>En marcha</option><option value="4">Desafío</option></select></label></header>
+<div class="layout">
+<nav id="modes" aria-label="Talleres de lectura"></nav>
+<section aria-labelledby="title">
+<div class="row"><h2 id="title"></h2><span id="count"></span></div>
+<p id="guide"></p>
+<div id="page">
+<svg viewBox="0 0 40 42" aria-hidden="true"><path fill="#007466" d="M0 0h40v42L20 30 0 42Z"/><path fill="#ffdd83" d="m20 5 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z"/></svg>
+<p id="text" data-aula-read aria-live="polite"></p>
+<div id="track" class="tools" hidden><button id="backWord" aria-label="Palabra anterior">←</button><span id="word"></span><button id="nextWord" aria-label="Palabra siguiente">→</button></div>
+</div>
+<div class="tools">
+<button id="listen">▷ Escuchar</button>
+<label><input type="checkbox" id="slow"> Despacio</label>
+<label><input type="checkbox" id="window"> Ventana de lectura</label>
+</div>
+<div class="tools"><button id="prev">← Atrás</button><button id="advance">Avanzar →</button><button id="repeat">Volver a leer</button></div>
+<p id="status" role="status"></p>
+<div id="question" hidden><strong id="prompt"></strong><div id="options" class="tools"></div><p id="result" role="status"></p></div>
+<details id="review"><summary>¿Cómo ha ido la lectura?</summary>
+<p>Marca solo lo que hayas podido valorar. La lectura se observa en persona, sin grabar la voz.</p>
+<label>Valoración de <select id="who"><option>Autoevaluación</option><option>Lectura acompañada</option></select></label>
+<div id="ratings"></div><button id="save">Anotar valoración</button> <span id="saved" role="status"></span>
+</details>
+<div class="row"><div id="dots" aria-hidden="true"></div><button id="next">Siguiente lectura →</button></div>
+<div id="summary" hidden><h2>Ronda completada</h2><p id="total"></p><button class="primary" id="again">Nueva ronda</button></div>
+</section>
+</div>
+</main>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const modes = {
+    silabas:['Sílabas','Lee cada sílaba y después la palabra completa.'],
+    palabras:['Palabras frecuentes','Lee las palabras de izquierda a derecha. Vuelve a leerlas sin detenerte.'],
+    inventadas:['Pseudopalabras','Estas palabras son inventadas. Lee lo que pone, aunque te recuerde a otra palabra.'],
+    crece:['Frases progresivas','Añade una parte y vuelve a leer la frase desde el principio.'],
+    grupos:['Grupos de palabras','Lee juntas las palabras destacadas. Haz una pausa al final de cada grupo.'],
+    eco:['Lectura eco','Escucha un fragmento o pide a alguien que lo lea. Después repítelo con la misma entonación.'],
+    repite:['Lectura repetida','Lee tres veces. Primero cuida las palabras, después las pausas y al final el sentido.'],
+    voz:['Entonación','Lee la misma idea de tres formas. Observa los signos y cambia la voz.']
+  };
+  const syllables = [
+    'lu-na ma-no ca-sa me-sa so-pa pa-to pi-la nu-be',
+    'ca-mi-no pa-lo-ma ma-le-ta co-mi-da bo-ta te-la pe-lo-ta ca-mi-sa',
+    'pla-to tri-go bra-zo bos-que flo-res cre-ma gru-po pra-do',
+    'a-ven-tu-ra he-li-cóp-te-ro bi-ci-cle-ta te-les-co-pio co-co-dri-lo mar-ga-ri-ta pri-ma-ve-ra ca-ra-me-lo'
+  ];
+  const words = [
+    'mi tu la su yo con una el en por de al sol pan luz',
+    'antes casa patio luego cada mira uno para solo como este desde bajo aquí amiga',
+    'cuando siempre también mientras nunca después tiempo otro donde juntos entre ahora todavía cerca lejos',
+    'entonces quizá alrededor casi solamente aunque también enseguida aquella durante cualquier temprano demasiado tampoco mientras'
+  ];
+  const invented = [
+    'mipu tulo fepa nusa lomi penu sadi mufa toli',
+    'piluna someta fenulo lutima pemiso naluca mopira tinusa falemo',
+    'pluné brifo glupa crelón frupe tralín bliso pruma clofe',
+    'grapiluna blintero estrapino frandelón trumelina cruspeta glanifero clopetín plumarejo'
+  ];
+  // Each line contains phrasing, a literal comprehension check and two distractors.
+  const stories = [
+    [
+      'Lola|mira|la luna|¿Qué mira Lola?|La luna|El sol|El mar',
+      'Pablo|come|una pera|¿Qué come Pablo?|Una pera|Pan|Uvas',
+      'El gato|duerme|en la cama|¿Dónde duerme el gato?|En la cama|En la mesa|En el patio',
+      'Una rana|salta|al río|¿Adónde salta la rana?|Al río|Al lago|Al mar',
+      'La niña|pinta|un sol|¿Qué pinta la niña?|Un sol|Un pez|Una flor',
+      'El perro|busca|su pelota|¿Qué busca el perro?|Su pelota|Su manta|Su palo'
+    ],[
+      'Una nube gris|tapa la luna|esta noche|¿Qué se ha puesto delante de la luna?|Una nube|Un árbol|Una montaña',
+      'Elena y su primo|montan en bici|junto al río|¿Por dónde van en bici?|Junto al río|Por el patio|Por la plaza',
+      'Un ratón pequeño|sale de su casa|al caer la tarde|¿Cuándo sale el ratón?|Por la tarde|Por la mañana|A mediodía',
+      'La gata blanca|esconde un ovillo|debajo del sofá|¿Qué esconde la gata?|Un ovillo|Una pelota|Un lazo',
+      'El abuelo|guarda las llaves|en una caja azul|¿De qué color es la caja?|Azul|Roja|Verde',
+      'El sábado|visitaremos el museo|con la clase|¿Qué día iremos al museo?|El sábado|El lunes|El viernes'
+    ],[
+      'La bibliotecaria|colocó una lupa|junto al mapa|para buscar pueblos pequeños|¿Para qué sirve la lupa aquí?|Para localizar pueblos|Para dibujar el mapa|Para leer un cuento',
+      'El tren de la tarde|cruzó el puente|antes de llegar|a Zaragoza|¿Qué cruzó el tren?|Un puente|Un túnel|Un bosque',
+      'Martín y su hermana|plantaron semillas|en una maceta|del balcón|¿Dónde dejaron la maceta?|En el balcón|En clase|En el patio',
+      'El equipo azul|decidió entrenar|en el gimnasio|porque llovía|¿Por qué entrenó a cubierto?|Por la lluvia|Por el calor|Por el viento',
+      'El domingo|preparamos bocadillos|para la excursión|a la montaña|¿Qué preparamos para comer?|Bocadillos|Fruta|Sopa',
+      'Una ardilla|escondió tres nueces|bajo las raíces|de un pino|¿Cuántas nueces escondió?|Tres|Dos|Cuatro'
+    ],[
+      'Cuando dejó de llover,|las golondrinas|salieron de sus nidos|para buscar insectos|¿Qué buscaban las golondrinas?|Insectos|Ramitas|Semillas',
+      'Aunque el sendero era largo,|la clase llegó al refugio|antes de que anocheciera|gracias al mapa|¿Qué les ayudó a llegar?|El mapa|La linterna|Una brújula',
+      'Al abrir el viejo cuaderno,|Inés descubrió una postal|que su abuela había enviado|desde Huesca|¿Quién envió la postal?|La abuela|Inés|Una amiga',
+      'Mientras esperábamos el autobús,|el guía nos explicó|cómo se habían formado|las montañas del valle|¿De qué habló el guía?|Del origen de las montañas|Del horario|De las aves',
+      'Para evitar que las plantas se secaran,|los vecinos recogieron agua de lluvia|en un depósito|junto al huerto|¿Para qué recogieron el agua?|Para regar|Para beber|Para lavar ropa',
+      'Después de consultar el horario,|el grupo adelantó la salida|para poder visitar el castillo|antes de comer|¿Qué querían visitar?|El castillo|El puerto|La estación'
+    ]
+  ];
+  let mode='crece', index=0, step=0, pass=0, parts=[], check=[], deck=[], answered=false;
+  let cursor=0;
+  let correct=0, checks=0, notes=0, touched=false;
+  const ratings=['Precisión','Pausas','Entonación','Comprensión'].map(name=>{
+    const label=document.createElement('label');
+    label.textContent=name;
+    const field=document.createElement('select');
+    for(const value of ['Sin valorar','Con ayuda','En progreso','Con autonomía']) field.add(new Option(value));
+    label.append(field);
+    $('ratings').append(label);
+    return {name,field};
+  });
+  for (const [key,[name]] of Object.entries(modes)) {
+    const button=document.createElement('button');
+    button.dataset.mode=key;
+    const number=document.createElement('span');
+    number.textContent=String($('modes').children.length+1).padStart(2,'0');
+    button.append(number,name);
+    button.onclick=()=>{if(mode!==key){mode=key;reset();}};
+    $('modes').append(button);
+  }
+  function shuffle(list){
+    for(let i=list.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [list[i],list[j]]=[list[j],list[i]];
+    }
+    return list;
+  }
+  function reset(){
+    index=correct=checks=notes=0;
+    const l=Number($('level').value)-1;
+    const bank={silabas:syllables,palabras:words,inventadas:invented}[mode];
+    deck=shuffle(bank?bank[l].split(' '):[...stories[l]]);
+    if(mode==='palabras'||mode==='inventadas'){
+      const list=deck;
+      deck=Array.from({length:5},(_,i)=>[0,1,2].map(j=>list[(i*3+j)%list.length]).join('|'));
+    }
+    document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+    $('title').textContent=modes[mode][0];
+    $('guide').textContent=modes[mode][1];
+    $('summary').hidden=true;
+    for(const el of $('summary').parentNode.children) el.hidden=el===$('summary');
+    start();
+  }
+  function start(){
+    window.speechSynthesis?.cancel();
+    cursor=step=pass=0;
+    answered=false;
+    parts=deck[index].split('|');
+    check=parts.length>3 ? parts.splice(-4) : [];
+    if(mode==='silabas') parts=parts[0].split('-');
+    $('options').replaceChildren();
+    $('question').hidden=true;
+    $('review').open=false;
+    $('saved').textContent=$('result').textContent='';
+    for(const {field} of ratings){field.selectedIndex=0;field.disabled=false;}
+    $('who').disabled=$('save').disabled=false;
+    $('count').textContent='Lectura '+(index+1)+' de 5';
+    $('dots').replaceChildren(...Array.from({length:5},(_,i)=>{
+      const dot=document.createElement('i');
+      if(i<=index)dot.className='on';
+      return dot;
+    }));
+    $('next').textContent=index===4?'Terminar ronda':'Siguiente lectura →';
+    Aula.activate(modes[mode][0]);
+    Aula.begin(modes[mode][0],parts.join(mode==='silabas'?'':' '),$('level').value);
+    paint();
+  }
+  function segments(){
+    if(mode==='voz'){
+      const line=parts.join(' ');
+      return [[line+'.','¿'+line+'?','¡'+line+'!'][pass]];
+    }
+    if(mode==='silabas'&&step===parts.length)return [parts.join('')];
+    if(mode==='crece')return [parts.slice(0,step+1).join(' ')+(step===parts.length-1?'.':'')];
+    return parts.map((p,i)=>p+(check.length&&i===parts.length-1?'.':''));
+  }
+  function paint(){
+    const units=segments();
+    const guided=['grupos','eco','silabas'].includes(mode)||$('window').checked;
+    const track=$('window').checked && units.length===1 && units[0].includes(' ');
+    const visible=track ? units[0].split(' ') : units;
+    $('track').hidden=!track;
+    if(track){
+      cursor=Math.min(cursor,visible.length-1);
+      $('backWord').disabled=cursor===0;
+      $('nextWord').disabled=cursor===visible.length-1;
+      $('word').textContent='Palabra '+(cursor+1)+' de '+visible.length;
+    }
+    const limit=mode==='silabas'?parts.length:mode==='crece'?parts.length-1:
+      mode==='voz'||mode==='repite'?2:units.length-1;
+    $('text').replaceChildren();
+    visible.forEach((unit,i)=>{
+      const s=document.createElement('span');
+      s.textContent=unit;
+      if(guided && visible.length>1) s.className=i===(track?cursor:step)?'focus':$('window').checked?'muted':'';
+      if(i)$('text').append(mode==='silabas'?' · ':' ');
+      $('text').append(s);
+    });
+    const pos=['voz','repite'].includes(mode)?pass:step;
+    $('prev').disabled=pos===0;
+    $('advance').hidden=pos>=limit;
+    $('advance').textContent=({crece:'Ampliar frase',voz:'Cambiar la voz',repite:'Siguiente pasada',eco:'Siguiente eco',silabas:step===limit-1?'Unir sílabas':'Otra sílaba'}[mode]||'Avanzar')+' →';
+    $('status').textContent=mode==='voz'?['Cuenta algo.','Haz una pregunta.','Expresa sorpresa.'][pass]:
+      mode==='repite'?['1 de 3 · Lee con precisión.','2 de 3 · Cuida las pausas.','3 de 3 · Dale expresión.'][pass]:
+      mode==='eco'?'Escucha y repite la parte marcada.':mode==='inventadas'?'Estas palabras no tienen significado.':'';
+    $('next').disabled=pos<limit && ['crece','repite','voz','eco','silabas','grupos'].includes(mode);
+    $('question').hidden=!check.length || $('next').disabled;
+    if(!$('question').hidden && !$('options').children.length) ask();
+  }
+  function ask(){
+    $('question').hidden=false;
+    $('prompt').textContent=check[0];
+    $('options').replaceChildren();
+    const key='Comprensión · '+modes[mode][0];
+    let first=true;
+    for(const value of shuffle(check.slice(1))){
+      const button=document.createElement('button');
+      button.textContent=value;
+      button.onclick=()=>{
+        if(answered)return;
+        if(first){
+          Aula.begin(key,parts.join(' ')+'. '+check[0],$('level').value);
+          first=false;
+        }
+        touched=true;
+        const ok=value===check[1];
+        if(!$('result').textContent){ checks++; if(ok)correct++; }
+        Aula.activate(key);
+        Aula.attempt(key,ok,value);
+        Aula.activate(modes[mode][0]);
+        $('result').textContent=ok?'¡Bien! Has encontrado la respuesta.':'Vuelve a leer y busca una pista.';
+        button.disabled=true;
+        answered=ok;
+        if(ok)for(const b of $('options').children)b.disabled=true;
+      };
+      $('options').append(button);
+    }
+  }
+  function move(delta){
+    touched=true;
+    cursor=0;
+    window.speechSynthesis?.cancel();
+    if(mode==='voz'||mode==='repite')pass+=delta;
+    else step+=delta;
+    paint();
+  }
+  $('advance').onclick=()=>move(1);
+  $('prev').onclick=()=>move(-1);
+  $('repeat').onclick=()=>{step=pass=0;move(0);};
+  $('window').onchange=()=>{cursor=0;paint();};
+  $('nextWord').onclick=()=>{cursor++;paint();};
+  $('backWord').onclick=()=>{cursor--;paint();};
+  $('listen').onclick=()=>{
+    touched=true;
+    const fallback=()=>$('status').textContent='Sin audio disponible. Pide a alguien que lea primero y repite después.';
+    if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return fallback();
+    speechSynthesis.cancel();
+    const units=segments();
+    const line=mode==='eco'||($('window').checked&&units.length>1)?units[step]:units.join(mode==='silabas'?', ':' ');
+    const voice=new SpeechSynthesisUtterance(line);
+    voice.lang='es-ES';
+    voice.rate=$('slow').checked ? 0.68 : 0.92;
+    voice.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))fallback();};
+    speechSynthesis.speak(voice);
+    Aula.hint(modes[mode][0]);
+  };
+  $('save').onclick=()=>{
+    const entries=ratings.filter(r=>r.field.selectedIndex).map(r=>r.name+' · '+r.field.value);
+    if(!entries.length){$('saved').textContent='Elige al menos un aspecto.';return;}
+    touched=true;
+    notes++;
+    Aula.written(modes[mode][0],[$('who').value,...entries].join(' / '));
+    $('saved').textContent='Valoración anotada en esta ronda.';
+    for(const {field} of ratings)field.disabled=true;
+    $('who').disabled=$('save').disabled=true;
+  };
+  $('next').onclick=()=>{
+    touched=true;
+    if(!$('save').disabled)Aula.written(modes[mode][0],'Lectura recorrida · Sin valoración oral');
+    if(++index<5)return start();
+    window.speechSynthesis?.cancel();
+    for(const el of $('summary').parentNode.children)el.hidden=el!==$('summary');
+    $('total').textContent='5 lecturas recorridas · '+notes+' valoraciones.'+
+      (checks?' Comprensión al primer intento: '+correct+' de '+checks+' preguntas contestadas.':'');
+    $('again').focus();
+  };
+  $('again').onclick=reset;
+  $('level').onchange=()=>{touched=true;reset();};
+  window.applyFluencyProfile=p=>{
+    if(touched)return;
+    if(p.simple)$('window').checked=true;
+    if(p.level&&Number($('level').value)!==p.level){$('level').value=p.level;reset();}
+    else paint();
+  };
+  reset();
+})();
+</script>
+</body>
+</html>
