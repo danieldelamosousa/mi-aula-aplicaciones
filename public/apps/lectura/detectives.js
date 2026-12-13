@@ -280,6 +280,8 @@
     }
     if(inline)return play({name:groups[inline.skill].name,items:[inline]},0);
     if(plan?.workshop)return play(groups[Number(plan.workshop)-1],Number(plan.round||1)-1);
+    const selected=groups.find(g=>g.name===config.workshop);
+    if(selected)return rounds(selected);
     home();
   };
 })();

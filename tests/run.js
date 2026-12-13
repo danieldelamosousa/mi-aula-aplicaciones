@@ -55,7 +55,21 @@ async function runTests() {
   }));
 
   suites.push(test('Catálogo · cada app de Matemáticas y Lengua aparece exactamente una vez en su área', () => {
-    const {blocks} = require('../public/scripts/catalogo.js');
+    const {blocks,workshops} = require('../public/scripts/catalogo.js');
+    const {languageModes,freeModes,challenge}=require('../public/scripts/taller.js');
+    for(const [app,entries] of Object.entries(workshops)){
+      assert.ok(core.BUILT_IN_APP_MAP.has(app));
+      assert.equal(entries.length,new Set(entries.map(w=>w.id)).size);
+      for(const entry of entries){
+        assert.match(entry.id,/^[a-z0-9-]{1,70}$/);
+        if(entry.kind==='pieces')assert.ok(challenge(app,0));
+      }
+    }
+    for(const [app,modes] of Object.entries(languageModes)){
+      for(const name of [...modes,freeModes[app]].filter(Boolean)){
+        assert.ok(workshops[app].some(w=>w.kind==='pieces'&&w.target===name),name);
+      }
+    }
     for (const [key, area, count] of [['mates','Matemáticas',6],['lengua','Lengua',5]]) {
       const expected = core.BUILT_IN_APPS.filter(app => app.area === area).map(app => app.id);
       assert.equal(blocks[key].length, count);

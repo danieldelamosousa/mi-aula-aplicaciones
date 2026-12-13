@@ -326,7 +326,7 @@
     if(!success)return [Math.max(0,level-1),0];
     return streak>=1?[Math.min(max,level+1),0]:[level,streak+1];
   }
-  if(typeof module!=='undefined' && module.exports){module.exports={gradedChallenge,compose,editorBanks,wordLab,challenge,adapt,shuffle,languageModes,languageChallenge};return;}
+  if(typeof module!=='undefined' && module.exports){module.exports={freeModes,gradedChallenge,compose,editorBanks,wordLab,challenge,adapt,shuffle,languageModes,languageChallenge};return;}
   const app=document.documentElement.dataset.activity;
   const launch=document.getElementById('aula-pieces');
   if(!launch || !challenge(app,0))return;
@@ -607,12 +607,12 @@
       if(round.answer.length>1&&tiles.every((t,i)=>t===round.answer[i]))tiles.reverse();
       dialog.classList.toggle('story',['Ordenar párrafos','Textos breves'].includes(section.value));
       el('.guide').textContent=round.answer.length===1?'Elige una opción y comprueba tu respuesta.':'Toca o arrastra por orden. Toca una pieza colocada para quitarla.';
-      if(tracked){
+    }
+    if(tracked){
         Aula.activate(taskName());
         const prompt=round.print||round.prompt;
-        Aula.begin(taskName(),['Ordenar párrafos','Textos breves'].includes(section.value)?prompt+' '+tiles.join(' / '):prompt,(course.value===''?'Automático':(Number(course.value)+1)+'.º')+' · Ritmo '+(level+1));
-        if(!level)Aula.hint(taskName());
-      }
+        Aula.begin(taskName(),['Ordenar párrafos','Textos breves'].includes(section?.value)?prompt+' '+tiles.join(' / '):prompt,(!course||course.value===''?'Automático':(Number(course.value)+1)+'.º')+' · Ritmo '+(level+1));
+        if(modes&&!level)Aula.hint(taskName());
     }
     const scene=el('.scene');
     scene.innerHTML=round.art;
@@ -671,5 +671,9 @@
     if(trigger!==launch&&section&&section.selectedIndex&&!creation){section.selectedIndex=0;round=null;streak=0}
     dialog.showModal();if(!round||creation)next();else if(tracked)Aula.activate(taskName());
   }
+  launch.openWorkshop=name=>{
+    if(section && name)section.value=name;
+    openWorkshop(launch);
+  };
   launch.onclick=()=>openWorkshop(launch);
 })();

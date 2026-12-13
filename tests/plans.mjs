@@ -198,13 +198,18 @@ const csrfRes2 = await onRequest({
 assert.equal(csrfRes2.status, 403);
 
 // Security: CSV formula injection protection in export.csv
-const fSess = await call('sessions', { app: 'ortografia', students: ['Test A'] }, 'POST', 201);
+const fSess = await call('sessions', { app: 'ortografia', students: ['Test A'], workshop:'diptongo-o-hiato' }, 'POST', 201);
+assert.equal((await call('sessions/info?token='+fSess.token)).workshop,'diptongo-o-hiato');
 await call('events', {
   token: fSess.token,
   events: [{ id: 'csv-f1', kind: 'attempt', taskId: 'f1', mode: 'Tildes', level: '3.º', prompt: 'P', answer: '=SUM(A1:A2)', correct: false, activeMs: 1000 }]
 }, 'POST');
 const exportedCsv = await call('teacher/export.csv');
 assert.ok(exportedCsv.includes("'=SUM(A1:A2)"), 'CSV export must neutralize leading formula characters');
+
+const workshopBatch=await call('sessions/batch',{app:'matematicas-manipulativas',groups:[['Test B']],workshop:'abaco'},'POST',201);
+const workshopLink=await call('sessions/resolve?code='+workshopBatch.sessions[0].code);
+assert.equal((await call('sessions/info?token='+workshopLink.url.split('#sesion=')[1])).workshop,'abaco');
 
 // Cascade student rename: students + sessions + planning (profile, mark) + student-report
 const renameRes = await call('teacher/students/rename', { from: 'Test A', to: 'Test A Renovado' }, 'POST');

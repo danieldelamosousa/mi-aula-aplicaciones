@@ -122,3 +122,9 @@ En Piezas, dentro de Palabras, Clases de palabras, Ortografía y Escritura, se p
 - **De palabras a texto** permite añadir oraciones a párrafos editables, escuchar el borrador e imprimirlo. La guía pasa de dos partes en 1.º a cuatro en 4.º.
 
 Las creaciones abiertas se mantienen en memoria por curso mientras la página sigue abierta. Se puede imprimir antes de salir. No se envían ni se puntúan. La creación libre utiliza 3.º por defecto. Los retos cerrados en sesión registrada conservan el seguimiento de intentos y pistas. El audio requiere síntesis de voz del dispositivo.
+
+## Directorio de talleres
+
+El directorio muestra accesos independientes bajo las apps de cada bloque. En los bloques con más de ocho accesos se muestran seis inicialmente. El filtro **Solo talleres** despliega la lista completa, admite búsquedas y se puede compartir con `/?talleres=1`, `/?talleres=1&area=Lengua` o `/?talleres=1&area=Matem%C3%A1ticas`. Se mantienen las 24 aplicaciones del catálogo.
+
+Cada taller tiene una clave local a su aplicación en `public/scripts/catalogo.js`. Por ejemplo, `/abrir?app=matematicas-manipulativas&taller=abaco` conserva la elección de práctica libre o sesión de aula. Las sesiones individuales y de grupo guardan la clave para poder reabrir el taller desde un QR o código. Las tareas guiadas conservan su propio itinerario. Los favoritos, el historial y los resultados siguen asociados a la aplicación original. Los borradores de creación libre se mantienen solo en la página abierta.

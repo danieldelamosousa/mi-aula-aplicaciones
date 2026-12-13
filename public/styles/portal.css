@@ -1821,3 +1821,27 @@ html.portal-dark .fav-btn {
  .subject-block .duration-label{display:none}
  .subject-block .card-action{margin-top:5px;padding-top:5px}
 }
+
+/* Los talleres son enlaces del directorio, independientes de la tarjeta de la app. */
+.workshop-directory{margin-top:14px;min-width:0;--accent:var(--mates)}
+.lengua-block .workshop-directory{--accent:var(--lengua)}
+.lengua-blocks .block-activities,.mates-blocks .block-activities{flex:0 0 auto}
+.workshop-directory h4{font-size:.92rem;margin:0 0 8px}
+.workshop-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:7px}
+.workshop-links a,.workshop-directory summary{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:44px;border:1px solid var(--border);border-radius:13px;background:var(--surface);padding:9px 12px;color:var(--ink);font-weight:700;font-size:.94rem;line-height:1.26;text-decoration:none;cursor:pointer}
+.workshop-links a::after{content:'→';color:var(--accent)}
+.workshop-directory summary{margin:7px 0;background:transparent;color:var(--accent);border-color:transparent}
+.workshop-directory summary::after{content:'+'}
+.workshop-directory details[open] summary::after{content:'−'}
+.workshop-directory :is(a,summary):is(:hover,:focus-visible){border-color:var(--accent);color:var(--accent)}
+.lengua-block{scroll-margin-top:100px}
+.language-nav button{color:var(--lengua)}
+@media(max-width:760px){
+ .subject-block .workshop-directory h4{padding:0}
+ .workshop-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .workshop-links a{font-size:.87rem;overflow-wrap:anywhere;padding:9px}
+}
+.directory-options{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px}
+#workshopView[hidden],.workshops-only .workshop-directory h4{display:none}
+#catalogo .directory-options .result-count:not(.sr-only),.workshops-only .workshop-directory{margin:0}
+#workshopView[aria-pressed=true]::before{content:'✓'}

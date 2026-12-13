@@ -15,6 +15,7 @@
 
   let allApps = [];
   let selectedArea = '';
+  let workshopsOnly = new URLSearchParams(location.search).get('talleres')==='1';
   let selectedCourse = '';
   let selectedUnit = '';
   let onlyFavorites = false;
@@ -296,6 +297,7 @@
       btn.addEventListener('click', () => {
         onlyFavorites = false;
         selectedArea = area;
+        if(area && !blocks[areaSlug(area)])workshopsOnly=false;
         applyFilters();
       });
       container.append(btn);
@@ -381,6 +383,7 @@
     const params = new URLSearchParams();
     const q = $('searchInput').value.trim();
     if (q) params.set('q', q);
+    if(workshopsOnly)params.set('talleres','1');
     if (onlyFavorites) params.set('fav', '1');
     else if (selectedArea) params.set('area', selectedArea);
     if (selectedCourse) params.set('curso', selectedCourse);
@@ -507,20 +510,56 @@
   }
 
   // Una tarjeta de acceso por app, dentro del bloque pedagógico que le corresponde.
-  const {blocks, keywords} = window.AulaCatalog || {blocks:{}, keywords:{}};
+  const {blocks, keywords, workshops={}} = window.AulaCatalog || {blocks:{}, keywords:{}};
   const blockOf = app => app.builtIn && blocks[areaSlug(app.area)]?.find(block => block.ids.includes(app.id));
+  function appendWorkshops(section,items){
+    const query=normalize($('searchInput').value).split(/\s+/).filter(Boolean);
+    const entries=items.flatMap(app=>(workshops[app.id]||[]).map(item=>({app,item})));
+    if(!entries.length)return;
+    const matches=entries.filter(({item})=>query.every(word=>normalize(item.name).includes(word)));
+    const visible=query.length&&matches.length?matches:entries;
+    const panel=document.createElement('div');
+    panel.className='workshop-directory';
+    const title=document.createElement('h4');
+    title.textContent='Talleres';
+    panel.append(title);
+    const grid=document.createElement('div');
+    grid.className='workshop-links';
+    panel.append(grid);
+    // Muestra un acceso de cada app antes del resto de opciones del bloque.
+    const first=items.map(app=>visible.find(entry=>entry.app===app)).filter(Boolean);
+    const sorted=[...first,...visible.filter(entry=>!first.includes(entry))];
+    for(const {app,item} of sorted){
+      const a=document.createElement('a');
+      a.href=getAppHref(app)+'&taller='+encodeURIComponent(item.id);
+      a.title=app.title;
+      a.textContent=item.name;
+      a.addEventListener('click',()=>recordRecent(app.id));
+      grid.append(a);
+    }
+    if(!workshopsOnly&&!query.length&&sorted.length>8){
+      const more=document.createElement('details');
+      const label=document.createElement('summary');
+      label.textContent='Ver '+(sorted.length-6)+' talleres más';
+      more.ontoggle=()=>{label.textContent=more.open?'Ver menos talleres':'Ver '+(sorted.length-6)+' talleres más'};
+      const rest=document.createElement('div');rest.className='workshop-links';
+      rest.append(...[...grid.children].slice(6));
+      more.append(label,rest);panel.append(more);
+    }
+    section.append(panel);
+  }
   function appendBlocks(container, apps, area){
     const layout=document.createElement('div');
     layout.className='subject-blocks '+area+'-blocks';
     const shortcuts=document.createElement('nav');
-    shortcuts.className='block-shortcuts';
-    shortcuts.setAttribute('aria-label','Ir a un bloque de Matemáticas');
+    shortcuts.className=area==='lengua'?'block-shortcuts language-nav':'block-shortcuts';
+    shortcuts.setAttribute('aria-label','Ir a un bloque de '+(area==='mates'?'Matemáticas':'Lengua'));
     for (const [i,block] of blocks[area].entries()){
       const items=apps.filter(a=>blockOf(a)===block);
       if(!items.length)continue;
       const section=document.createElement('section');
       section.className='subject-block '+area+'-block'+(items.length>1?' paired':'')+(items.length===3?' triple':'');
-      if(area==='mates'){
+      {
         section.tabIndex=-1;
         const jump=document.createElement('button');
         jump.type='button';
@@ -539,13 +578,17 @@
       heading.append(badge,block.name);
       const cards=document.createElement('div');
       cards.className='block-activities';
-      for(const app of items.sort((a,b)=>Number(favorites.has(b.id))-Number(favorites.has(a.id))||block.ids.indexOf(a.id)-block.ids.indexOf(b.id))){
+      items.sort((a,b)=>Number(favorites.has(b.id))-Number(favorites.has(a.id))||block.ids.indexOf(a.id)-block.ids.indexOf(b.id));
+      if(!workshopsOnly)for(const app of items){
         const card=buildCard(app);
         const title=card.querySelector('.card-details h2');
         const sub=document.createElement('h4');sub.textContent=title.textContent;title.replaceWith(sub);
         cards.append(card);
       }
-      section.append(heading,cards);layout.append(section);
+      section.append(heading);
+      if(!workshopsOnly)section.append(cards);
+      appendWorkshops(section,items);
+      layout.append(section);
     }
     if(shortcuts.children.length>2)container.append(shortcuts);
     if(layout.children.length)container.append(layout);
@@ -575,7 +618,7 @@
     if (blocks[area] && filtered.every(a=>areaSlug(a.area)===area)){
       appendBlocks(container,sortFavFirst(filtered),area);return;
     }
-    if (!shouldGroup) {
+    if (!shouldGroup && !hasQuery && !onlyFavorites && !workshopsOnly) {
       const grid = document.createElement('div');
       grid.className = 'apps-grid';
       for (const app of sortFavFirst(filtered)) {
@@ -626,7 +669,13 @@
       `;
 
       if(blocks[grp.key]){
-        section.append(head);appendBlocks(section,grp.items,grp.key);container.append(section);continue;
+        section.append(head);
+        appendBlocks(section,grp.items,grp.key);
+        if(workshopsOnly){
+          const count=section.querySelectorAll('.workshop-links a').length;
+          head.querySelector('.area-section-count').textContent=count+(count===1?' taller':' talleres');
+        }
+        container.append(section);continue;
       }
       const grid = document.createElement('div');
       grid.className = 'apps-grid';
@@ -645,12 +694,13 @@
     const terms = normalize(rawQuery).split(/\s+/).filter(Boolean);
 
     const filtered = allApps.filter(app => {
+      if(workshopsOnly && (!app.builtIn||!workshops[app.id]?.length))return false;
       if (onlyFavorites && !favorites.has(app.id)) return false;
       if (!onlyFavorites && selectedArea && app.area !== selectedArea) return false;
       if (selectedCourse && !matchesCourse(app, selectedCourse)) return false;
       if (selectedUnit && (app.unit || '').trim() !== selectedUnit) return false;
       if (!terms.length) return true;
-      const haystack = normalize([app.title, app.description, app.area, app.cycle, app.unit,blockOf(app)?.name,app.builtIn?keywords[app.id]:''].join(' '));
+      const haystack = normalize([app.title, app.description, app.area, app.cycle, app.unit,blockOf(app)?.name,app.builtIn?keywords[app.id]:'',app.builtIn?workshops[app.id]?.map(w=>w.name).join(' '):''].join(' '));
       return terms.every(term => haystack.includes(term));
     });
 
@@ -665,20 +715,24 @@
     const favPill = $('favFilterPill');
     if (favPill) favPill.setAttribute('aria-pressed', String(onlyFavorites));
 
-    const n = filtered.length;
+    const n = workshopsOnly?$('appsGrid').querySelectorAll('.workshop-links a').length:filtered.length;
+    $('workshopView').setAttribute('aria-pressed',String(workshopsOnly));
+    $('workshopView').hidden=!!selectedArea&&!blocks[areaSlug(selectedArea)];
+    $('appsGrid').classList.toggle('workshops-only',workshopsOnly);
     const parts = [];
     if (onlyFavorites) parts.push('favoritas');
     else if (selectedArea) parts.push(`de ${selectedArea}`);
     if (selectedCourse) parts.push(`${selectedCourse}.º`);
     if (selectedUnit) parts.push(selectedUnit);
     const suffix = parts.length ? ' · ' + parts.join(' · ') : '';
-    $('resultCount').textContent = `${n} ${n === 1 ? 'aplicación' : 'aplicaciones'}${suffix}`;
+    const units=workshopsOnly?['taller','talleres']:['aplicación','aplicaciones'];
+    $('resultCount').textContent = `${n} ${units[n===1?0:1]}${suffix}`;
     $('emptyState').hidden = n !== 0;
     const emptyFav=onlyFavorites&&!favorites.size;
     $('emptyState').querySelector('h2').textContent=emptyFav?'Tus favoritas aparecerán aquí':'No encontramos esa actividad';
     $('emptyState').querySelector('p').textContent=emptyFav?'Pulsa la estrella de una actividad para guardarla.':'Prueba con otras palabras o quita los filtros activos.';
     $('advanced').classList.toggle('has-filter',!!(selectedCourse||selectedUnit));
-    $('resultCount').classList.toggle('sr-only',!suffix&&!$('searchInput').value);
+    $('resultCount').classList.toggle('sr-only',!workshopsOnly&&!suffix&&!$('searchInput').value);
     syncUrlWithFilters();
   }
 
@@ -847,6 +901,10 @@
   });
 
   // Search & extra filter controls
+  $('workshopView').addEventListener('click',()=>{
+    workshopsOnly=!workshopsOnly;
+    applyFilters();
+  });
   $('searchInput').addEventListener('input', applyFilters);
   if ($('unitSelect')) {
     $('unitSelect').addEventListener('change', e => {
@@ -860,6 +918,7 @@
     $('searchInput').focus();
   });
   $('clearFiltersBtn').addEventListener('click', () => {
+    workshopsOnly=false;
     selectedArea = '';
     selectedCourse = '';
     selectedUnit = '';

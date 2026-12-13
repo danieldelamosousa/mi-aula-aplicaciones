@@ -1256,16 +1256,27 @@
     // Retain original controls, keyboard handlers and individual adaptations.
     const [mainTools,actions]=bar.querySelectorAll('.aula-group');
     const languagePieces=['palabras','ortografia','clases-palabras','taller-escritura'].includes(app);
-    if((free||languagePieces) && !['arquitectos','misiones'].includes(app) && !document.getElementById('lab20') && !['guia','ruta','lectura'].includes(app)){
+    let requestedWorkshop=free?params.get('taller'):null;
+    function loadScript(src){
+      return new Promise(resolve=>{
+        const script=document.createElement('script');
+        script.onload=()=>resolve(true);
+        script.onerror=()=>resolve(false);
+        script.src=src;document.head.append(script);
+      });
+    }
+    function installPieces(){
       const pieces=document.createElement('button');
       pieces.type='button';pieces.id='aula-pieces';pieces.hidden=true;
       pieces.textContent='Piezas';pieces.title=free?'Practicar con piezas sin registro':'Practicar con piezas en esta sesión';
       pieces.dataset.record=free?'no':'yes';
       pieces.setAttribute('aria-haspopup','dialog');
       mainTools.append(pieces);
-      const script=document.createElement('script');
-      script.src='/scripts/taller.js';
-      document.head.append(script);
+      return loadScript('/scripts/taller.js');
+    }
+    let piecesReady;
+    if((free||languagePieces) && !['arquitectos','misiones'].includes(app) && !document.getElementById('lab20') && !['guia','ruta','lectura'].includes(app)){
+      piecesReady=installPieces();
     }
     const settings=document.createElement('details');
     settings.id='aula-settings';
@@ -1471,6 +1482,7 @@
           const info = await res.json();
           currentCode=info.code;
           activePlan=info.plan;
+          if(!activePlan&&!info.endedAt&&info.app===app)requestedWorkshop=info.workshop;
           if(activePlan&&!info.endedAt){
             const passport=document.createElement('button');
             passport.type='button';passport.textContent='Mi pasaporte';
@@ -1602,6 +1614,14 @@
           if(p) window.startGuide(p,token);
           else document.getElementById('guide').textContent='No se pudo abrir la tarea. Comprueba la conexión y vuelve a entrar con tu código.';
         }
+      }
+    }
+
+    if(requestedWorkshop && await loadScript('/scripts/catalogo.js')){
+      const item=window.AulaCatalog.workshops[app]?.find?.(entry=>entry.id===requestedWorkshop);
+      if(item){
+        if(item.kind==='pieces')await (piecesReady||installPieces());
+        window.AulaCatalog.openWorkshop(item);
       }
     }
 

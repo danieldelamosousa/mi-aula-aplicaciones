@@ -140,12 +140,13 @@ function bundleApp(appId) {
   // Replace /registro.js with inline postMessage bridge
   html = html.replace(/<script\s+src="\/registro\.js"(?:\s+data-app="[a-z-]+")?\s*><\/script>/i, () => INLINE_BRIDGE);
 
-  if (['palabras','clases-palabras','ortografia','taller-escritura'].includes(appId)) {
+  if (catalog.workshops[appId]?.some(w=>w.kind==='pieces')) {
+    const subject=catalog.blocks.lengua.some(group=>group.ids.includes(appId))?'lengua':'mates';
     const css=fs.readFileSync(path.join(PUBLIC,'styles/practica.css'),'utf8').replace(/^@import.*$/m,'');
     const workshop=fs.readFileSync(path.join(PUBLIC,'scripts/taller.js'),'utf8');
     html=html.replace('</head>',()=>'<style>'+css+'</style></head>').replace('</body>',()=>
       '<button id="aula-pieces" data-record="yes" hidden type="button" class="open-language-pieces">Piezas</button>'+
-      '<script>document.documentElement.dataset.activity='+JSON.stringify(appId)+';document.documentElement.dataset.subject="lengua";</script><script>'+workshop+'</script></body>');
+      '<script>document.documentElement.dataset.activity='+JSON.stringify(appId)+';document.documentElement.dataset.subject='+JSON.stringify(subject)+';</script><script>'+workshop+'</script></body>');
   }
   if(appId==='expresion-oral'){
     const inlineImages=text=>text.replace(/assets\/[a-zA-Z0-9_/-]+\.webp/g,file=>{
@@ -697,6 +698,8 @@ const finalHtml = `<!doctype html>
     const MERCADITO_COVER_URI = 'data:image/webp;base64,${mercaditoCoverB64}';
     const EMBEDDED_APPS = ${JSON.stringify(embeddedApps)};
 
+    const workshopMap = ${JSON.stringify(catalog.workshops)};
+    const openWorkshop = ${catalog.openWorkshop.toString()};
     function decodeAppHtml(id) {
       const b64 = EMBEDDED_APPS[id];
       if (!b64) return '';
@@ -979,7 +982,7 @@ const finalHtml = `<!doctype html>
         if (!onlyFavs && selectedArea && a.area !== selectedArea) return false;
         if (!terms.length) return true;
         const block = a.builtIn && groups.find(group=>group.slice(1).includes(a.id));
-        const txt = norm([a.title, a.description, a.area, a.cycle, a.unit, block ? block[0] : '', a.builtIn ? keywords[a.id] : ''].join(' '));
+        const txt = norm([a.title, a.description, a.area, a.cycle, a.unit, block ? block[0] : '', a.builtIn ? keywords[a.id] : '', a.builtIn ? workshopMap[a.id]?.map(w=>w.name).join(' ') : ''].join(' '));
         return terms.every(t => txt.includes(t));
       }).sort((a, b) => (favSet.has(a.id) ? 0 : 1) - (favSet.has(b.id) ? 0 : 1));
 
@@ -1020,7 +1023,19 @@ const finalHtml = `<!doctype html>
         if(!cards.length)continue;
         const section=document.createElement('section'),title=document.createElement('h2');
         title.className='text-lg font-bold mb-3';title.textContent=name;
-        section.append(title,...cards);$('appsGrid').append(section);
+        section.append(title,...cards);
+        const tools=document.createElement('div');
+        tools.className='flex flex-wrap gap-2 my-3';
+        const entries=ids.filter(id=>blockCards.has(id)).flatMap(id=>(workshopMap[id]||[]).map(w=>({id,w})));
+        const matches=entries.filter(({w})=>terms.every(t=>norm(w.name).includes(t)));
+        for(const {id,w} of matches.length?matches:entries){
+          const button=document.createElement('button');
+          button.type='button';button.textContent=w.name+' →';
+          button.className='px-3 py-2 border rounded-xl font-semibold text-sm';
+          button.onclick=()=>openGate(id,w.id);
+          tools.append(button);
+        }
+        section.append(tools);$('appsGrid').append(section);
       }
     }
 
@@ -1033,19 +1048,21 @@ const finalHtml = `<!doctype html>
     }
 
     // --- GATE (/abrir) ---
-    function openGate(appId) {
+    let currentWorkshop;
+    function openGate(appId,workshopId) {
       const app = db.apps.find(a => a.id === appId);
       if (!app) return;
       db.recents = [appId, ...db.recents.filter(x => x !== appId)].slice(0, 4);
       saveState();
 
       currentGateApp = app;
+      currentWorkshop = workshopMap[app.id]?.find(w=>w.id===workshopId);
       gateCourse = '';
       gateSelected = new Set();
       preparedSession = null;
 
       $('gateArea').textContent = [app.area, app.cycle, app.unit].filter(Boolean).join(' · ');
-      $('gateTitle').textContent = app.title;
+      $('gateTitle').textContent = currentWorkshop?.name||app.title;
       $('gateDesc').textContent = app.description;
       $('gateStudentsPanel').hidden = true;
       $('gatePreparedPanel').hidden = true;
@@ -1093,6 +1110,7 @@ const finalHtml = `<!doctype html>
         id: 'ses-' + Date.now().toString(36),
         code: genCode(),
         app: currentGateApp.id,
+        workshop: currentWorkshop?.id,
         appTitle: currentGateApp.title,
         students: [...students],
         createdAt: new Date().toISOString(),
@@ -1139,7 +1157,13 @@ const finalHtml = `<!doctype html>
       }
       $('runEndBtn').textContent = session ? 'Terminar sesión' : 'Cambiar de modo';
 
-      const html = decodeAppHtml(app.id);
+      const item=workshopMap[app.id]?.find(w=>w.id===(session?session.workshop:currentWorkshop?.id));
+      let html = decodeAppHtml(app.id);
+      if(!session)html=html.replace('id="aula-pieces" data-record="yes"','id="aula-pieces" data-record="no"');
+      if(item){
+        const code='('+openWorkshop.toString()+')('+JSON.stringify(item)+')';
+        html=html.replace('</body>',()=>'<script>document.addEventListener("DOMContentLoaded",()=>{'+code+'})</'+'script></body>');
+      }
       $('appFrame').srcdoc = html;
     }
 
