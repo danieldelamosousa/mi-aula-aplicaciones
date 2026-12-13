@@ -1290,6 +1290,9 @@
       pieces.setAttribute('aria-haspopup','dialog');
       mainTools.append(pieces);
       const script=document.createElement('script');
+      script.onload=()=>{
+        if(preferences?.level && !attemptCount)window.workshopSupport?.(preferences.level);
+      };
       script.src='/scripts/taller.js';
       document.head.append(script);
     }

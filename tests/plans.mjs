@@ -280,6 +280,14 @@ assert.equal(schedule([answer(0,false),answer(0,true)],when).length,1);
 assert.equal(schedule([answer(0,true)],when).length,0);
 assert.equal(schedule([answer(0,false),answer(0,true,'2')],when).length,1);
 assert.deepEqual(schedule([{...answer(0,false),mode:'tiros',prompt:'7 × 6 = ?'}],when)[0].product,[7,6]);
+const facts = [
+  {...answer(0,false,'a'),mode:'tiros',prompt:'7 × 6 = ?'},
+  {...answer(0,false,'b'),mode:'tiros',prompt:'2 × 3 = ?'},
+  {...answer(0,false,'c'),mode:'Tablas',prompt:'7 × 6'},
+];
+assert.deepEqual(schedule(facts,when).map(x=>[x.product,x.misses]),[[[7,6],2],[[2,3],1]]);
+const recoveredFact={...answer(1,true),session:'b',mode:'Tablas',prompt:'7 × 6'};
+assert.deepEqual(schedule([...facts,recoveredFact],when+86400000).map(x=>x.product),[[2,3]]);
 assert.equal(schedule([{...answer(0,false),mode:'Patrones y series'}],when)[0].topic,'Patrones y reglas');
 assert.equal(schedule([answer(0,true),{...answer(1,true,'2'),session:'b'}],when+3*86400000).length,0);
 assert.equal(schedule([answer(0,true),{...answer(1,true,'2'),session:'b'}],when+4*86400000).length,1);
@@ -305,6 +313,15 @@ assert.equal(round.plan.items.length,6);
 await call('events',{token:sheet.id,events:[{kind:'attempt',taskId:'bank-'+stored.id+'-10-1',mode:'Suma',id:'bank-b',correct:false}]},'POST');
 const retry=await qr('daily',{count:6,topics:[{topic:'Suma',app:'calculo-mental'}],adaptive:true});
 assert.ok(retry.plan.items.some(i=>i.id===stored.id&&i.q==='4 + 3'));
+await call('events',{token:sheet.id,events:facts.map((fact,i)=>({
+  kind:'attempt',taskId:'fact-'+i,id:'fact-'+i,mode:fact.mode,prompt:fact.prompt,correct:false,
+}))},'POST');
+const drill={count:3,topics:[{topic:'Tablas',app:'penaltis-tablas'}]};
+const coached=await qr('daily',{...drill,adaptive:true});
+assert.equal(coached.plan.items.length,3);
+assert.deepEqual(coached.plan.items.find(i=>i.reinforce).product,[7,6]);
+assert.ok(coached.plan.items.some(i=>i.product?.join('x')==='2x3'&&!i.reinforce));
+assert.ok(!(await qr('daily',drill)).plan.items.some(i=>i.reinforce));
 await plan({kind:'exclude',key:sheet.id,value:true});
 const without=await qr('daily',{count:6,topics:[{topic:'Suma',app:'calculo-mental'}],adaptive:true});
 assert.ok(!without.plan.items.some(i=>i.id===stored.id));

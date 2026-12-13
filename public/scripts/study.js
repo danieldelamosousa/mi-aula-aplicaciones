@@ -127,7 +127,7 @@ window.mountStudy = (root, people, apps, request) => {
     const adaptive = check(
       host,
       daily
-        ? 'Ajustar dificultad durante la práctica'
+        ? 'Ajustar dificultad y reforzar contenidos con errores repetidos'
         : 'Reducir opciones tras varios errores',
       '',
       true,
