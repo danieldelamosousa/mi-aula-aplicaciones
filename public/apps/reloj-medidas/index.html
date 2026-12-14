@@ -1128,7 +1128,17 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   .wrap { padding: 14px 12px 36px; }
 }
 </style>
-<link rel="stylesheet" href="/styles/vida.css"></head>
+<link rel="stylesheet" href="/styles/vida.css"><style>
+#freeClockScreen{text-align:center}
+.free-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;margin:.6em 0}
+.free-layout{display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px}
+#freeClock{width:100%;height:auto;max-height:62dvh;aspect-ratio:1;touch-action:none;cursor:grab;margin:auto;display:block}
+#freeDigital{font-size:clamp(34px,5vw,76px);font-variant-numeric:tabular-nums}
+#freeWords,#freeDelta{font-size:clamp(17px,1.8vw,30px);font-weight:bold;margin:6px 0}
+#freeJumps{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#freeJumps button{padding:5px;font-weight:800;min-height:44px}
+@media(max-width:700px){.free-layout{grid-template-columns:1fr;gap:0}#freeClock{max-width: min(78vw,35dvh)}#freeClockScreen{padding:8px}.free-layout p{margin:4px 0}}
+</style></head>
 <body data-level="facil">
   <header class="top">
     <div class="top-inner">
@@ -1182,6 +1192,31 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       </div>
     </section>
 
+    <section id="freeClockScreen" class="card-shell" hidden>
+      <div class="free-row"><h2>Reloj libre</h2><button class="btn" id="freeBack">Volver a los retos</button></div>
+      <div class="free-layout">
+        <svg id="freeClock" viewBox="0 0 260 260" class="clock-svg" role="img"></svg>
+        <div>
+          <p>Arrastra una aguja o usa los botones.</p>
+          <div class="free-row">
+            <button class="mode-chip" id="freeHour">Hora</button>
+            <button class="mode-chip" id="freeMinute">Minutos</button>
+            <button class="mode-chip" id="freeMarks">Marcas de 5</button>
+          </div>
+          <div id="freeReadout" aria-live="polite">
+            <strong id="freeDigital"></strong>
+            <p id="freeWords"></p>
+          </div>
+          <div class="free-row">
+            <button class="btn" id="freeFormat">Usar 12 h</button>
+            <button class="btn" id="freeHide">Ocultar lectura</button>
+          </div>
+          <div id="freeJumps"></div>
+          <div class="free-row"><button class="btn" id="freeStart">Marcar inicio</button><button class="btn" id="freeReset">Reiniciar</button></div>
+          <p id="freeDelta" role="status"></p>
+        </div>
+      </div>
+    </section>
     <!-- PRACTICE WORKSPACE -->
     <section id="practiceScreen" hidden>
       <div class="practice-modes">
@@ -3331,7 +3366,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
 
     function renderAnalogClock(hour, minute, opts = {}) {
-      const svg = $('clockSvg');
+      const svg = opts.svg || $('clockSvg');
       svg.replaceChildren();
       const interactive = !!opts.interactive;
       svg.classList.toggle('interactive', interactive);
@@ -3822,6 +3857,58 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
 
     // ---- UI SYNC ----
+    const freeSvg=$('freeClock');
+    let minutes=9*60, baseline=null, twelve=false, marks=true, concealed=false;
+    const wrapped=t=>((t%1440)+1440)%1440;
+    function drawFree(){
+      const time=wrapped(minutes), h=Math.floor(time/60), m=time%60;
+      renderAnalogClock(h,m,{svg:freeSvg,interactive:true,showMinMarks:marks});
+      $('freeDigital').textContent=twelve?formatTime12(h,m)+(h<12?' a. m.':' p. m.'):formatTime24(h,m);
+      $('freeWords').textContent=timeToSpanish(h,m);
+      $('freeReadout').hidden=concealed;
+      $('freeHide').textContent=concealed?'Mostrar lectura':'Ocultar lectura';
+      $('freeFormat').textContent=twelve?'Usar 24 h':'Usar 12 h';
+      $('freeMarks').setAttribute('aria-pressed',String(marks));
+      $('freeHour').setAttribute('aria-pressed',String(activeClockHand==='hour'));
+      $('freeMinute').setAttribute('aria-pressed',String(activeClockHand==='minute'));
+      const delta=minutes-baseline, n=Math.abs(delta);
+      $('freeDelta').textContent=baseline===null?'':'Desde las '+formatTime24(Math.floor(wrapped(baseline)/60),wrapped(baseline)%60)+' · '+(delta<0?'Retroceso':'Avance')+' de '+Math.floor(n/60)+' h y '+n%60+' min';
+    }
+    for(const jump of [-60,-15,-5,-1,60,15,5,1]){
+      const btn=document.createElement('button');
+      btn.className='btn';
+      btn.textContent=(jump<0?'−':'+')+(Math.abs(jump)===60?'1 h':Math.abs(jump)+' min');
+      btn.onclick=()=>{minutes+=jump;drawFree()};
+      $('freeJumps').append(btn);
+    }
+    $('freeBack').onclick=()=>showScreen('welcomeScreen');
+    $('freeHide').onclick=()=>{concealed=!concealed;drawFree()};
+    $('freeFormat').onclick=()=>{twelve=!twelve;drawFree()};
+    $('freeMarks').onclick=()=>{marks=!marks;drawFree()};
+    $('freeStart').onclick=()=>{baseline=minutes;drawFree()};
+    $('freeReset').onclick=()=>{minutes=540;baseline=null;drawFree()};
+    $('freeHour').onclick=()=>{activeClockHand='hour';drawFree()};
+    $('freeMinute').onclick=()=>{activeClockHand='minute';drawFree()};
+    function moveFree(e){
+      const rect=freeSvg.getBoundingClientRect();
+      const dx=e.clientX-rect.left-rect.width/2, dy=e.clientY-rect.top-rect.height/2;
+      if(Math.hypot(dx,dy)<12)return;
+      const hour=activeClockHand==='hour', period=hour?12:60;
+      const offset=hour && e.type==="pointermove" ? wrapped(minutes)%60/60 : 0;
+      const tick=Math.round(Math.atan2(dx,-dy)*period/(2*Math.PI)-offset);
+      const current=hour?Math.floor(minutes/60):minutes;
+      const step=((tick-current+period/2)%period+period)%period-period/2;
+      minutes+=step*(hour?60:1);
+      drawFree();
+    }
+    freeSvg.onpointerdown=e=>{
+      if(!e.isPrimary)return;
+      freeSvg.setPointerCapture(e.pointerId);
+      const hand=e.target.closest('[data-hand]');
+      if(hand){activeClockHand=hand.dataset.hand;drawFree();}
+      else moveFree(e);
+    };
+    freeSvg.onpointermove=e=>{if(freeSvg.hasPointerCapture(e.pointerId))moveFree(e)};
     function renderModeChips() {
       ['welcomeModeGrid', 'practiceModeGrid'].forEach(gridId => {
         const grid = $(gridId);
@@ -3843,6 +3930,19 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           });
           grid.append(btn);
         });
+        if(gridId==='welcomeModeGrid'){
+          const free=document.createElement('button');
+          free.className='mode-chip';
+          free.dataset.mode='reloj-libre';
+          free.textContent='Reloj libre';
+          free.onclick=()=>{
+            activeClockHand='minute';
+            showScreen('freeClockScreen');
+            drawFree();
+            $('freeClockScreen').scrollIntoView({block:'start'});
+          };
+          grid.append(free);
+        }
       });
     }
 
@@ -3871,7 +3971,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
 
     function showScreen(id) {
-      ['welcomeScreen', 'practiceScreen', 'summaryScreen'].forEach(s => {
+      ['welcomeScreen', 'practiceScreen', 'summaryScreen','freeClockScreen'].forEach(s => {
         $(s).hidden = s !== id;
       });
     }

@@ -67,7 +67,7 @@
   modes('calculo-mental',[['cadenas','Cadenas de operaciones'],['amigos','Amigos del 10, 100 y 1000'],['trucos','Sumas y restas con truco'],['dobles','Dobles y mitades'],['series','Series y saltos'],['estimacion','Estimación y redondeo']]);
   modes('fracciones-decimales',[['colorear','Colorea y lee fracciones'],['comparar','Comparar fracciones'],['operar','Sumar y restar fracciones'],['cantidad','Fracción de una cantidad'],['decimales','Decimales y porcentajes']]);
   modes('operaciones-caja',[['suma','Sumas en columna'],['resta','Restas en columna','préstamo llevadas'],['multiplicar','Multiplicar en columna','multiplicación'],['division','División en caja','dividir'],['prueba','Prueba de la resta y división']]);
-  modes('reloj-medidas',[['leer-reloj','Leer el reloj'],['poner-hora','Poner la hora'],['duracion','Duración y horarios'],['escalera','Escalera de medidas','unidades metros litros gramos'],['compleja','Comparar y estimar medidas']]);
+  modes('reloj-medidas',[['reloj-libre','Reloj libre','agujas tiempo transcurrido'],['leer-reloj','Leer el reloj'],['poner-hora','Poner la hora'],['duracion','Duración y horarios'],['escalera','Escalera de medidas','unidades metros litros gramos'],['compleja','Comparar y estimar medidas']]);
   function topics(app, list) {
     list.forEach((label,i)=>add(app,'tema-'+i,label,'','#vNav button:nth-child('+(i+1)+')'));
   }

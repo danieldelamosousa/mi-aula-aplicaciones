@@ -647,6 +647,7 @@
     }
   }
   function calendar() {
+    let firstDate=null, lastDate=null;
     let { year, month, day } = scene.calendar,
       annual = false;
     const panel = node('div', doc);
@@ -669,6 +670,30 @@
         annual = !annual;
         draw();
       });
+      const tools = line(panel);
+      btn(tools,'Volver al reto',()=>{
+        ({year,month}=scene.calendar);
+        annual=false;
+        draw();
+      });
+      const range=btn(tools,firstDate===null?'Contar días':'Borrar selección',()=>{
+        firstDate=firstDate===null?false:null;
+        lastDate=null;
+        annual=false;
+        draw();
+      });
+      range.setAttribute('aria-pressed',String(firstDate!==null));
+      const info=node('p',panel,'','vFoot');
+      info.setAttribute('role','status');
+      if(firstDate===false)info.textContent='Toca la fecha de inicio. Puedes cambiar de mes.';
+      else if(firstDate!==null){
+        const from=Retos.dateText(new Date(firstDate));
+        if(lastDate===null)info.textContent='Desde '+from+'. Elige el segundo día.';
+        else{
+          const days=Math.abs(lastDate-firstDate)/86400000;
+          info.textContent=from+' ↔ '+Retos.dateText(new Date(lastDate))+' · '+days+(days===1?' día transcurrido':' días transcurridos')+' · '+(days+1)+(days?' días contando ambos extremos':' día contando ambos extremos');
+        }
+      } else info.hidden=true;
       const grid = node('div', panel, '', annual ? 'vYear' : 'vMonth');
       grid.style.marginTop = '9px';
       if (annual) {
@@ -691,6 +716,12 @@
         for (let i = 1; i <= count(year, month); i++) {
           const date = new Date(Date.UTC(year, month, i));
           const b = btn(grid, i, () => {
+            if(firstDate!==null){
+              if(firstDate===false||lastDate!==null){firstDate=+date;lastDate=null;}
+              else lastDate=+date;
+              draw();
+              return;
+            }
             grid
               .querySelectorAll('button')
               .forEach((other) =>
@@ -701,6 +732,15 @@
               ', ' +
               Retos.dateText(date);
           });
+          if(typeof firstDate==='number'){
+            const edge=+date===firstDate||+date===lastDate;
+            b.setAttribute('aria-pressed',String(edge));
+            if(edge)b.style.outline='3px solid #12589c';
+            else if(lastDate!==null&&+date>Math.min(firstDate,lastDate)&&+date<Math.max(firstDate,lastDate)){
+              b.style.background='#cff4e5';
+              b.style.color='#134639';
+            }
+          }
           if (
             i === day &&
             year === scene.calendar.year &&

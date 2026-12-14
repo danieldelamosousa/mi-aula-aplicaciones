@@ -692,6 +692,11 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
           <button class="mode-btn" id="modeDirectBtn" type="button" aria-pressed="false">Modo directo</button>
         </div>
         <div class="toolbar-right">
+          <label id="countLabel" class="tool-btn" hidden>Operaciones
+            <select id="stepCount" style="font:inherit;color:inherit;background:transparent;border:none;min-height:32px">
+              <option value="0">Todas</option><option value="1">Una</option><option value="2">Dos</option>
+            </select>
+          </label>
           <button class="tool-btn" id="onlyHardBtn" type="button" aria-pressed="false" hidden>🎯 Datos que sobran</button>
           <button class="tool-btn warn-pill" id="reviewMissedBtn" type="button" hidden>Repasar fallos (0)</button>
           <button class="tool-btn" id="openCustomBtn" type="button">✏️ Crear problema</button>
@@ -851,6 +856,40 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
     function pickBillFor(cost) {
       const bills = [20, 50, 100, 200];
       return bills.find(b => b > cost) || (Math.ceil((cost + 10) / 50) * 50);
+    }
+
+    // En 3.º, dos cálculos breves enlazados con una pregunta intermedia.
+    function linkedProblem(kind) {
+      const library = kind === 'libros';
+      const packs = kind === 'paquetes';
+      const a = packs ? randInt(3,8) : randInt(32,64);
+      const b = packs ? randInt(3,9) : randInt(12,26);
+      const c = randInt(2,8);
+      const first = packs?'×':library?'+':'−';
+      const second = library || packs?'−':'+';
+      const subtotal = packs?a*b:library?a+b:a-b;
+      const answer = second==='+'?subtotal+c:subtotal-c;
+      const unit = library?'libros':packs?'lápices':'personas';
+      const lines = library
+        ? [`En la biblioteca hay <strong>${a} libros</strong> y llegan <strong>${b} libros nuevos</strong>.`,`Después se prestan <strong>${c} libros</strong>.`]
+        : packs
+          ? [`La clase tiene <strong>${a} paquetes</strong> de <strong>${b} lápices</strong> cada uno.`,`Se guardan <strong>${c} lápices</strong> de reserva.`]
+          : [`En un autobús de la línea <strong>15</strong> viajan <strong>${a} personas</strong>.`,`En una parada bajan <strong>${b}</strong> y suben <strong>${c}</strong>.`];
+      const middle=library?'¿Cuántos libros hay antes del préstamo?':packs?'¿Cuántos lápices hay en total?':'¿Cuántas personas quedan al bajar el grupo?';
+      const question=library?'¿Cuántos libros quedan en la biblioteca?':packs?'¿Cuántos lápices quedan para repartir?':'¿Cuántas personas viajan al salir de la parada?';
+      const op=first+' y '+second;
+      const chips = (library?[a+' libros',b+' nuevos',c+' prestados']:packs?[a+' paquetes',b+' por paquete',c+' de reserva']:[a+' personas',b+' bajan',c+' suben']).map(text=>({text,useful:true}));
+      if(kind==='bus')chips.push({text:'Línea 15',useful:false});
+      return {
+        id:'g3-enlace-'+kind,hard:kind==='bus',topic:'Dos operaciones · '+kind,
+        lines,question,chips,op,
+        scheme:{type:'two',stepA:'1.º '+middle,stepB:'2.º '+question},
+        opOptions:[['+ y −','Sumar y restar'],['− y +','Restar y sumar'],['× y −','Multiplicar y restar']].map(([val,desc])=>({val,sym:val,desc})),
+        steps:[{label:middle,expr:`${a} ${first} ${b} =`,ans:subtotal},{label:question,expr:`${subtotal} ${second} ${c} =`,promptExpr:`□ ${second} ${c} =`,ans:answer}],
+        answer,starter:kind==='bus'?'SOLUCIÓN: Viajan ___':'SOLUCIÓN: Quedan ___',
+        unitCorrect:answer+' '+unit,unitOptions:[answer+' '+unit,answer+' euros',answer+' cajas'],
+        hint1:middle,hint2:`Primero calcula ${a} ${first} ${b}. Después usa el resultado para calcular el último cambio.`
+      };
     }
 
     const PROBLEM_GENERATORS = {
@@ -1175,6 +1214,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
       ],
 
       '3': [
+        ...['libros','paquetes','bus'].map(kind=>()=>linkedProblem(kind)),
         () => {
           const [a, b] = pickCarryAdd(145, 485, 115, 365);
           const ans = a + b;
@@ -2333,11 +2373,10 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
       return problem;
     }
 
-    function generateDeck(lvl, onlyHard = false) {
+    function generateDeck(lvl, onlyHard = false, count = 0) {
       const built = shuffle(PROBLEM_GENERATORS[lvl]).map(fn => enrichChips(fn(), lvl));
-      if (!onlyHard) return built;
-      const hardOnly = built.filter(p => p.hard);
-      return hardOnly.length ? hardOnly : built;
+      const matches = built.filter(p=>(!onlyHard||p.hard)&&(!count||p.steps.length===count));
+      return matches.length ? matches : built;
     }
 
     const LEVEL_LABELS = {
@@ -2453,7 +2492,9 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
       $('welcomeView').hidden = true;
       $('workView').hidden = false;
       updateHardBtn();
-      deck = generateDeck(lvl, onlyDistractors);
+      $('countLabel').hidden=lvl==='inicial';
+      if(lvl==='inicial') $('stepCount').value='0';
+      deck = generateDeck(lvl, onlyDistractors, +$('stepCount').value);
       index = 0;
       totalShown = 1;
       solvedCount = 0;
@@ -2726,7 +2767,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
                 <div class="eq-card">
                   <div class="eq-label">${escapeHtml(st.label)}</div>
                   <div class="eq-row">
-                    <span>${escapeHtml(st.expr)}</span>
+                    <span>${escapeHtml(st.promptExpr || st.expr)}</span>
                     <input type="text" inputmode="numeric" class="num-input ${idx === activeInputIdx ? 'active' : ''}" data-step-input="${idx}" value="${escapeHtml(stepInputs[idx] || '')}" aria-label="${escapeHtml(st.label)}">
                   </div>
                 </div>
@@ -2966,17 +3007,22 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
       index++;
       totalShown++;
       if (index >= deck.length) {
-        deck = generateDeck(currentLevel, onlyDistractors);
+        deck = generateDeck(currentLevel, onlyDistractors, +$('stepCount').value);
         index = 0;
       }
       loadProblem();
     }
 
+    $('stepCount').onchange=()=>{
+      deck=generateDeck(currentLevel,onlyDistractors,+$('stepCount').value);
+      index=0;
+      loadProblem();
+    };
     $('onlyHardBtn').addEventListener('click', () => {
       if (!currentLevel || currentLevel === 'inicial') return;
       onlyDistractors = !onlyDistractors;
       updateHardBtn();
-      deck = generateDeck(currentLevel, onlyDistractors);
+      deck = generateDeck(currentLevel, onlyDistractors, +$('stepCount').value);
       index = 0;
       loadProblem();
     });

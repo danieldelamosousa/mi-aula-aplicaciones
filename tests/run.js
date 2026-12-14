@@ -253,8 +253,8 @@ async function runTests() {
     );
   }));
 
-  // 4. Stress-test procedural problem generator in taller-problemas (48 templates x 50 runs = 2,400 instances)
-  suites.push(test('Taller de problemas procedural generator + false options + distinct colors (48 templates × 50 runs = 2,400 problems)', () => {
+  // 4. Stress-test procedural problem generator in taller-problemas (51 templates x 50 runs = 2,550 instances)
+  suites.push(test('Taller de problemas procedural generator + false options + distinct colors (51 templates × 50 runs = 2,550 problems)', () => {
     const html = fs.readFileSync(path.join(ROOT, 'public/apps/taller-problemas/index.html'), 'utf8');
     // Distinct colors for Nivel inicial (blue) vs 3.º (green) vs 4.º (amber)
     assert.ok(html.includes('body[data-level="inicial"]'), 'Missing dedicated Nivel inicial color theme');
@@ -271,6 +271,11 @@ async function runTests() {
     const shuffleDef = 'function shuffle(arr){const c=[...arr];for(let i=c.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[c[i],c[j]]=[c[j],c[i]];}return c;}\n';
     const snippet = shuffleDef + html.slice(startIdx, endIdx) + '\n({ PROBLEM_GENERATORS, enrichChips });';
     const { PROBLEM_GENERATORS: generators, enrichChips } = vm.runInNewContext(snippet);
+    const generateDeck=vm.runInNewContext(shuffleDef+html.slice(startIdx,endIdx)+';generateDeck');
+    for(const lvl of ['3','4'])for(const count of [1,2])for(const hard of [false,true]){
+      const deck=generateDeck(lvl,hard,count);
+      assert.ok(deck.length && deck.every(p=>p.steps.length===count && (!hard || p.hard)));
+    }
 
     let totalGenerated = 0;
     let totalTemplates = 0;
@@ -327,9 +332,9 @@ async function runTests() {
         assert.ok(distinctAnswers.size >= 3, `Template in ${lvl} should produce varied answers across runs`);
       }
     }
-    assert.strictEqual(totalTemplates, 48, 'Expected 48 problem templates');
-    assert.strictEqual(hardTemplates, 8, 'Expected 8 hard distractor templates');
-    assert.strictEqual(totalGenerated, 2400, 'Expected 2,400 verified generated problems');
+    assert.strictEqual(totalTemplates, 51, 'Expected 51 problem templates');
+    assert.strictEqual(hardTemplates, 9, 'Expected 9 hard distractor templates');
+    assert.strictEqual(totalGenerated, 2550, 'Expected 2,550 verified generated problems');
   }));
 
   // 4b. Stress-test procedural generator in calculo-mental (3 levels × 8 modes × 3 tiers × 30 runs = 2,160 challenges)

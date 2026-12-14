@@ -77,7 +77,30 @@
   const total = () =>
     state.reduce((s, n, i) => s + n * (rods ? 1 : 10 ** i), 0);
   let bag = [];
+  // Cada caso fallado queda pendiente hasta resolverlo de nuevo sin errores.
+  const pending = new Map();
+  let replay = false, missed = false;
+  function refreshReview(){
+    if(!detect)return;
+    $('reviewCases').hidden = !done || !pending.size;
+    $('reviewCases').textContent = 'Repasar casos ('+pending.size+')';
+  }
+  if(detect) $('reviewCases').onclick=()=>{
+    if(!done || !pending.size)return;
+    const [item] = pending.values();
+    task=item.task;
+    topic=item.topic;
+    mode=item.mode;
+    $('pace').value=item.level;
+    replay=true;
+    missed=done=false;
+    showTask();
+    clean();
+    Aula.activate(topic);
+    Aula.begin(topic, 'Repaso · '+$('goal').textContent,'Nivel '+item.level);
+  };
   function newTask() {
+    replay = missed = false;
     done = false;
     const mixed = detect && mode === 4;
     if (mixed && !bag.length) {
@@ -102,7 +125,8 @@
     Aula.begin(topic, $('goal').textContent, 'Nivel ' + level);
   }
   function showTask() {
-    $('turn').textContent = 'Reto ' + index + ' · ' + labels[mode];
+    refreshReview();
+    $('turn').textContent = (replay?'Repaso':'Reto ' + index) + ' · ' + labels[mode];
     [...$('modes').children].forEach((b, i) =>
       b.setAttribute('aria-pressed', String(mode === i)),
     );
@@ -145,9 +169,15 @@
     updateScore();
   }
   function record(ok, answer, why) {
+    if(detect&&!ok){
+      missed=true;
+      pending.delete(task);
+      pending.set(task,{task,topic,mode,level:$('pace').value});
+    }
     Aula.attempt(topic, ok, answer);
     if (ok) {
-      score++;
+      if(!replay)score++;
+      if(replay&&!missed)pending.delete(task);
       updateScore();
       end('¡Lo has conseguido! ' + why, true);
     } else {
@@ -157,6 +187,7 @@
   }
   function end(message, ok) {
     done = true;
+    refreshReview();
     mat
       .querySelectorAll('button')
       .forEach((b) => b.setAttribute('aria-disabled', 'true'));
