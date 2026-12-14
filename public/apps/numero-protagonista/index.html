@@ -157,7 +157,7 @@
   @media(max-width:480px){main,.top-inner{width:calc(100% - 1.25rem)}.course-grid{grid-template-columns:1fr;gap:.55rem}.course{min-height:70px}.sun-board{grid-template-columns:repeat(2,minmax(0,1fr))}.sun-board .sun{grid-row:1;grid-column:1/-1;width:88px;min-width:0;margin:.65rem auto .45rem}.sun-fields{grid-row:2}.number-banner{gap:.35rem}.card{border-radius:17px}}
   @media(max-width:360px){.top-inner{gap:.35rem}.brand{gap:.35rem;font-size:.88rem}.top button{font-size:.83rem;padding-inline:.45rem}.round-point{font-size:.84rem}.number-caption{font-size:.9rem}}
 </style>
-</head>
+<style>@media(max-width:650px){.intro .art{display:none}.intro h1{font-size:2rem}.intro-copy{padding:1rem}.workspace .actions{position:sticky;bottom:0;background:white;z-index:4;padding:6px}.workspace .card{padding:10px}.workspace .keypad{gap:4px}}</style></head>
 <body>
 <script src="/registro.js"></script>
 <header class="top">
@@ -189,31 +189,7 @@
     </div>
   </section>
 
-  <section id="roman-screen" class="card" hidden aria-labelledby="roman-heading" style="max-width:760px;margin:0 auto;">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-      <h2 id="roman-heading" tabindex="-1" style="margin:0;">Números romanos (I – M)</h2>
-      <div style="display:flex;gap:6px;flex-wrap:wrap;" id="roman-levels">
-        <button type="button" class="secondary" data-rlvl="1" style="min-height:38px;padding:6px 12px;">Básico (I–XX)</button>
-        <button type="button" class="primary" data-rlvl="2" style="min-height:38px;padding:6px 12px;">Medio (I–C)</button>
-        <button type="button" class="secondary" data-rlvl="3" style="min-height:38px;padding:6px 12px;">Avanzado (hasta MM)</button>
-      </div>
-    </div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;background:#f0f5ff;border:1px solid #d5e2fb;border-radius:12px;padding:10px 12px;margin-bottom:14px;font-size:.9rem;">
-      <span><strong>I</strong>=1</span><span><strong>V</strong>=5</span><span><strong>X</strong>=10</span><span><strong>L</strong>=50</span><span><strong>C</strong>=100</span><span><strong>D</strong>=500</span><span><strong>M</strong>=1000</span>
-      <span style="color:#4b628c;">· Si una letra menor va a la izquierda, resta (IV=4, IX=9, XL=40, XC=90, CD=400, CM=900).</span>
-    </div>
-    <p id="roman-prompt" class="instructions" data-aula-read="1" style="font-weight:800;font-size:1.15rem;"></p>
-    <div id="roman-big" style="font-size:clamp(2rem,5vw,3rem);font-weight:900;letter-spacing:.08em;text-align:center;padding:16px;background:#f8faff;border:2px solid #d5e2fb;border-radius:16px;margin:10px 0 16px;color:#173e92;"></div>
-    <div id="roman-options" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;"></div>
-    <p id="roman-feedback" class="feedback" role="status" hidden></p>
-    <div class="actions" style="margin-top:14px;">
-      <button type="button" class="secondary" id="roman-hint-btn">💡 Pista</button>
-      <div class="actions-right">
-        <button type="button" class="secondary" id="roman-reveal-btn">Ver solución</button>
-        <button type="button" class="primary" id="roman-next-btn" hidden>Siguiente reto →</button>
-      </div>
-    </div>
-  </section>
+  <section id="roman-screen" class="card" hidden aria-labelledby="roman-heading" style="max-width:760px;margin:0 auto;"></section>
 
   <section class="workspace" id="workspace" hidden aria-labelledby="activity-title">
     <div class="number-banner">
@@ -331,10 +307,11 @@ function drawNumber(key, minimum) {
 }
 
 function placesForGrade(grade) {
-  return placeValues.slice(grade === 2 ? 3 : grade === 3 ? 2 : 0);
+  return placeValues.slice(-String(session.target).length);
 }
 
 function gradeLabelText(grade) {
+  if(session.config.size)return session.config.size+" cifras";
   return grade === 2 ? "Nivel inicial (3 cifras)" : grade + ".º de Primaria";
 }
 
@@ -352,14 +329,15 @@ function speakText(text) {
   } catch {}
 }
 
-function start(grade) {
+function start(grade, config = {}) {
   const minVal = grade === 2 ? 100 : grade === 3 ? 1000 : 100000;
   session = {
     grade,
-    target: drawNumber(grade, minVal),
+    target: config.value || drawNumber(config.size ? "size"+config.size : grade, config.size ? 10**(config.size-1) : minVal),
+    config, route:config.route || activityNames.map((_,i)=>i),
     sunTarget: drawNumber("sun", grade === 2 ? 20 : 100),
-    step: 0,
-    dictation: false,
+    step: config.route?.[0] ?? 0,
+    dictation: !!config.dictation,
     pages: activityNames.map(() => ({values: {}, solved: false})),
     scale: 10
   };
@@ -482,10 +460,11 @@ function renderActivity() {
   $("hint").textContent = layout.hint;
   $("help").open = false;
   $("help").hidden = activePage.solved;
-  $("progress-label").textContent = "Actividad " + (step + 1) + " de " + activityNames.length;
+  $("progress-label").textContent = "Actividad " + (session.route.indexOf(step)+1) + " de " + session.route.length;
   $("completed-label").textContent = solvedCount + (solvedCount === 1 ? " completada" : " completadas");
-  $("meter").innerHTML = pages.map((page, index) =>
-    '<span class="' + (index === step ? "current" : page.solved ? "done" : "") + '"></span>').join("");
+  $("meter").style.gridTemplateColumns="repeat("+session.route.length+",1fr)";
+  $("meter").innerHTML = session.route.map(index =>
+    '<span class="' + (index === step ? "current" : pages[index].solved ? "done" : "") + '"></span>').join("");
 
   if (step === 0) {
     const speakBtn = $("speak-number");
@@ -516,10 +495,10 @@ function renderActivity() {
     input.readOnly = activePage.solved;
   }
   renderKeypad(step, activePage.solved);
-  $("previous").hidden = step === 0;
+  $("previous").hidden = step === session.route[0];
   $("check").hidden = activePage.solved;
   $("next").hidden = !activePage.solved;
-  $("next").textContent = step === activityNames.length - 1 ? "Terminar" : "Siguiente actividad";
+  $("next").textContent = step === session.route.at(-1) ? "Terminar" : "Siguiente actividad";
   if (activePage.solved) showFeedback("success", "Actividad completada.");
   else clearFeedback();
   const mode = activityModes[step];
@@ -580,14 +559,14 @@ function buildActivity(step, places, target) {
       };
     }
     case 5: {
-      const rays = Array.from({length: 6}, (_, index) => field("ray-" + (index + 1), "Operación " + (index + 1), {
+      const rays = Array.from({length: session.config.rays || 6}, (_, index) => field("ray-" + (index + 1), "Operación " + (index + 1), {
         max: 65, placeholder: index === 0 ? "Ej. 100 + 20 + 5" : ""
       }));
       return {
-        instruction: "Escribe seis operaciones distintas que den el número del centro. Puedes usar +, −, × o ÷ (también con varios sumandos).",
-        html: '<div class="sun-board"><div class="sun-fields">' + rays.slice(0, 3).join("") +
+        instruction: "Escribe " + rays.length + " operaciones distintas que den el número del centro. Signos permitidos · " + (session.config.signs || "+ − × ÷") + ".",
+        html: '<div class="sun-board"><div class="sun-fields">' + rays.slice(0, Math.ceil(rays.length/2)).join("") +
           '</div><div class="sun" aria-label="' + session.sunTarget + '">' + numberFormat(session.sunTarget) +
-          '</div><div class="sun-fields">' + rays.slice(3).join("") + "</div></div>",
+          '</div><div class="sun-fields">' + rays.slice(Math.ceil(rays.length/2)).join("") + "</div></div>",
         hint: "Para encontrar una suma, separa el número en dos o más partes (por ejemplo, centenas + decenas + unidades). Para una resta, suma una cantidad al número y luego réstala."
       };
     }
@@ -633,6 +612,7 @@ function operation(value, target) {
     } else {
       const op = aliases[tokens[i]] ?? tokens[i];
       if (!["+", "-", "*", "/"].includes(op)) return {error: "Usa los signos +, −, × o ÷."};
+      if(session.config.signs && !session.config.signs.includes(op))return {error:"Usa solo los signos elegidos."};
       ops.push(op);
     }
   }
@@ -803,14 +783,14 @@ $("fields").addEventListener("change", event => {
 
 $("previous").addEventListener("click", () => {
   saveAnswers();
-  session.step--;
+  session.step=session.route[session.route.indexOf(session.step)-1];
   renderActivity();
 });
 $("next").addEventListener("click", () => {
-  if (session.step === activityNames.length - 1) {
+  if (session.step === session.route.at(-1)) {
     showScreen("result");
     $("result-number").textContent = numberFormat(session.target);
-    $("result-message").textContent = "Has completado las seis actividades de " + gradeLabelText(session.grade) + ".";
+    $("result-message").textContent = "Has completado el recorrido de " + gradeLabelText(session.grade) + ".";
     const summaryEl = $("result-summary");
     const rounded = Math.round(session.target / session.scale) * session.scale;
     const rays = Object.values(session.pages[5].values).filter(Boolean);
@@ -823,7 +803,7 @@ $("next").addEventListener("click", () => {
       ["Redondeo", numberFormat(rounded)],
       ["Número sol (" + numberFormat(session.sunTarget) + ")", rays.join(" · ")]
     ];
-    rows.forEach(([label, val]) => {
+    rows.filter((_,i)=>!i||session.route.includes(i+3)).forEach(([label, val]) => {
       const row = document.createElement("div");
       row.className = "result-summary-row";
       const strong = document.createElement("strong");
@@ -837,7 +817,7 @@ $("next").addEventListener("click", () => {
     focusHeading("result-title");
     return;
   }
-  session.step++;
+  session.step=session.route[session.route.indexOf(session.step)+1];
   renderActivity();
 });
 
@@ -860,7 +840,7 @@ $("open-roman").addEventListener("click", () => {
 
 document.querySelectorAll("[data-grade]").forEach(button =>
   button.addEventListener("click", () => { $("roman-screen").hidden = true; start(Number(button.dataset.grade)); }));
-$("new-number").addEventListener("click", () => start(session.grade));
+$("new-number").addEventListener("click", () => start(session.grade,{...session.config,value:null}));
 $("back-home").addEventListener("click", goHome);
 $("change-grade").addEventListener("click", () => {
   if (!$("roman-screen").hidden) { goHome(); return; }
@@ -872,6 +852,6 @@ $("leave-dialog").addEventListener("close", event => {
   if (event.currentTarget.returnValue === "leave") goHome();
 });
 </script>
-<script src="/scripts/romanos.js"></script>
-</body>
+<script src="/scripts/aula23.js"></script><script src="/scripts/romanos.js"></script>
+<script src="/scripts/numero23.js"></script></body>
 </html>
