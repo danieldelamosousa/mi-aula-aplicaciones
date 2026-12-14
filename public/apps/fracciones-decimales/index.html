@@ -1029,7 +1029,7 @@ button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
   }
 }
 </style>
-</head>
+<style>@media(max-width:700px){#welcomeScreen .welcome-lead,.pick-card span{display:none!important}#welcomeScreen .level-cards{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}#welcomeScreen .pick-card{min-height:48px;padding:5px;text-align:center}#welcomeScreen .mode-grid{grid-template-columns:repeat(2,minmax(0,1fr))}#welcomeScreen .mode-chip{font-size:15px;padding:5px}#welcomeScreen h1{font-size:1.55rem}#practiceScreen .status-bar{gap:3px;padding:5px}#practiceScreen svg{max-height:24dvh}#practiceScreen .card-shell,#welcomeScreen{padding:10px}}</style></head>
 <body data-level="facil">
   <header class="top">
     <div class="top-inner">
@@ -1077,10 +1077,11 @@ button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
       <p class="section-label">2. Elige qué practicar</p>
       <div id="welcomeModeGrid" class="mode-grid" role="group" aria-label="Modos de práctica"></div>
 
+      <details id="mix23"><summary style="cursor:pointer;padding:8px">Elegir contenidos del reto mixto</summary></details>
       <div class="setup-footer">
         <div class="calm-note" data-aula-read="3">
           <span>🌿</span>
-          <span>Rondas de 10 retos a tu ritmo · Sin reloj · Pistas visuales paso a paso</span>
+          <label>Retos por ronda <select id="size23" style="font:inherit;padding:8px"><option>5</option><option selected>10</option><option>15</option></select></label>
         </div>
         <button id="startRoundBtn" class="btn btn-primary btn-lg" type="button">Empezar ronda →</button>
       </div>
@@ -1088,9 +1089,9 @@ button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
 
     <!-- PRACTICE WORKSPACE -->
     <section id="practiceScreen" hidden>
-      <div class="practice-modes">
+      <details class="practice-modes"><summary style="cursor:pointer;padding:8px">Cambiar de actividad</summary>
         <div id="practiceModeGrid" class="mode-grid" role="group" aria-label="Cambiar modo de práctica"></div>
-      </div>
+      </details>
 
       <div class="status-bar">
         <div class="status-left">
@@ -1277,10 +1278,11 @@ button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
       { key: 'comparar', label: 'Comparar fracciones', icon: '⚖️' },
       { key: 'operar', label: 'Sumar y restar fracciones', icon: '➕' },
       { key: 'cantidad', label: 'Fracción de una cantidad', icon: '🧺' },
-      { key: 'decimales', label: 'Decimales y porcentajes', icon: '💯' }
+      { key: 'decimales', label: 'Decimales', icon: '🔢' },
+      { key: 'porcentajes', label: 'Porcentajes', icon: '💯' }
     ];
 
-    const CONCRETE_MODES = ['colorear', 'comparar', 'operar', 'cantidad', 'decimales'];
+    const CONCRETE_MODES = ['colorear', 'comparar', 'operar', 'cantidad', 'decimales', 'porcentajes'];
 
     const MODE_MAP = Object.fromEntries(PRACTICE_MODES.map(m => [m.key, m]));
 
@@ -1836,13 +1838,6 @@ button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
     function buildDecimalesChallenge(levelKey) {
       const cfg = LEVELS[levelKey];
       const modeLabel = MODE_MAP.decimales.label;
-      const r = Math.random();
-
-      // ~45% Percentages, ~55% Everyday Decimals
-      if (r < 0.45) {
-        return buildPercentChallenge(levelKey);
-      }
-
       if (levelKey === 'facil') {
         // Subtype A: Read a tenth decimal from 10-part unit bar (includes 0,5 = mitad)
         if (Math.random() < 0.42) {
@@ -2079,7 +2074,7 @@ button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
 
     function buildPercentChallenge(levelKey) {
       const cfg = LEVELS[levelKey];
-      const modeLabel = MODE_MAP.decimales.label;
+      const modeLabel = MODE_MAP.porcentajes.label;
       let pct, total;
 
       if (levelKey === 'facil') {
@@ -2150,7 +2145,7 @@ button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
         id: `pct-${levelKey}-${pct}of${total}`,
         levelKey,
         levelName: cfg.name,
-        modeKey: 'decimales',
+        modeKey: 'porcentajes',
         modeLabel,
         kind: 'percent',
         inputType: 'keypad',
@@ -2181,6 +2176,7 @@ button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
         case 'comparar': return buildCompararChallenge(lvl);
         case 'operar': return buildOperarChallenge(lvl);
         case 'cantidad': return buildCantidadChallenge(lvl);
+        case 'porcentajes': return buildPercentChallenge(lvl);
         case 'decimales': return buildDecimalesChallenge(lvl);
         default: return buildColorearChallenge(lvl);
       }
@@ -2198,7 +2194,7 @@ button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
 
     const $ = id => document.getElementById(id);
     const SVG_NS = 'http://www.w3.org/2000/svg';
-    const ROUND_SIZE = 10;
+    let ROUND_SIZE = 10;
 
     // ---- APP STATE ----
     let levelKey = 'facil';
@@ -2219,6 +2215,19 @@ button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
     let typedValue = '';
     let selectedSegments = new Set();
     let modeDeck = [];
+    function mixedDeck() {
+      const topics=Array.from($('mix23').querySelectorAll('input:checked'),el=>el.value);
+      return shuffle(topics.length?topics:CONCRETE_MODES);
+    }
+    for(const mode of CONCRETE_MODES){
+      const label=document.createElement('label');
+      label.style.cssText='display:inline-flex;align-items:center;gap:6px;padding:8px';
+      const box=document.createElement('input');
+      box.type='checkbox';box.value=mode;box.checked=true;
+      box.onchange=()=>{if(!$('mix23').querySelector('input:checked'))box.checked=true;};
+      label.append(box,MODE_MAP[mode].label);
+      $('mix23').append(label);
+    }
     let missedItems = [];
     let reviewQueue = [];
     let modeStats = {};
@@ -2845,6 +2854,7 @@ button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
 
     // ---- RENDERING ----
     function renderModeGrids() {
+      $('mix23').hidden=modeKey!=='mixto';
       ['welcomeModeGrid', 'practiceModeGrid'].forEach(gridId => {
         const grid = $(gridId);
         grid.replaceChildren();
@@ -2859,6 +2869,7 @@ button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
             modeKey = m.key;
             renderModeGrids();
             if (gridId === 'practiceModeGrid' && roundActive) {
+              grid.closest("details").open=false;
               startRound(false);
             }
           });
@@ -3148,7 +3159,7 @@ button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
       let targetMode = modeKey;
       if (modeKey === 'mixto') {
         if (!modeDeck.length) {
-          modeDeck = shuffle([...CONCRETE_MODES, ...CONCRETE_MODES]);
+          modeDeck = mixedDeck();
         }
         targetMode = modeDeck.shift();
       }
@@ -3434,6 +3445,7 @@ button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
     // ---- ROUND LIFECYCLE ----
     function startRound(isReview = false) {
       stopSpeech();
+      if (!isReview) ROUND_SIZE = Number($('size23').value);
       roundActive = true;
       reviewMode = isReview;
       completedCount = 0;
@@ -3443,7 +3455,7 @@ button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
       bestStreak = 0;
       modeStats = {};
       recentIds = [];
-      modeDeck = shuffle([...CONCRETE_MODES, ...CONCRETE_MODES]);
+      modeDeck = mixedDeck();
 
       if (isReview) {
         reviewQueue = missedItems.slice();
@@ -3641,5 +3653,5 @@ button:focus-visible, input:focus-visible, [tabindex="0"]:focus-visible {
     }
   })();
   </script>
-</body>
+<script src="/scripts/aula23.js"></script><script src="/scripts/fraccion23.js"></script></body>
 </html>

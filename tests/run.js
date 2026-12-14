@@ -511,21 +511,22 @@ async function runTests() {
     assert.strictEqual(count, 540);
   }));
 
-  suites.push(test('Fracciones, decimales y porcentajes generator (3 levels × 6 modes × 30 runs = 540 challenges)', () => {
+  suites.push(test('Fracciones, decimales y porcentajes generator (3 levels × 7 modes × 30 runs = 630 challenges)', () => {
     const gen = loadGenerator('fracciones-decimales', '({ LEVELS, PRACTICE_MODES, generateChallenge });');
     assert.deepStrictEqual(Object.values(gen.LEVELS).map(l => l.name), ['Fácil', 'Medio', 'Difícil']);
-    assert.strictEqual(gen.PRACTICE_MODES.length, 6);
+    assert.strictEqual(gen.PRACTICE_MODES.length, 7);
     let count = 0;
     for (const lvl of Object.keys(gen.LEVELS)) {
       for (const m of gen.PRACTICE_MODES) {
         for (let i = 0; i < 30; i++) {
           const c = gen.generateChallenge(lvl, m.key);
+          if (m.key !== "mixto") assert.strictEqual(c.modeKey,m.key);
           assert.ok(c && typeof c === 'object' && !JSON.stringify(c).includes('NaN'), `Invalid challenge in ${lvl}/${m.key}`);
           count++;
         }
       }
     }
-    assert.strictEqual(count, 540);
+    assert.strictEqual(count, 630);
   }));
 
   suites.push(test('Geometría y el robot de las flechas generator (3 levels × 5 modes × 40 runs = 600 challenges)', () => {
