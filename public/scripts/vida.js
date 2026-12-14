@@ -415,6 +415,140 @@
       '</svg>'
     );
   }
+  // Dibujar solo los datos del enunciado. Cada marco representa un grupo.
+  const illustrations = {
+    book: '<rect x="7" y="5" width="38" height="51" rx="4" fill="#ecf7ff"/><rect x="7" y="2" width="38" height="50" rx="4" fill="#3983c8"/><path d="M14 3v48" stroke="#154e87"/><path d="M3 10h8M3 20h8M3 30h8M3 40h8" stroke-linecap="round" stroke-width="3"/><rect x="20" y="12" width="20" height="14" rx="2" fill="#fff"/><path d="M24 17h12m-12 4h8" stroke-width="1"/>',
+    milk: '<path d="M16 8h16v6q0 3 6 8v29q0 5-5 5H15q-5 0-5-5V22q6-5 6-8Z" fill="white"/><rect x="14" y="3" width="20" height="7" rx="2" fill="#2265ad"/><path d="M10 26h28v20H10Z" fill="#b9e8ff"/><text x="24" y="40" text-anchor="middle" fill="#153d60" stroke="none" font-size="13" font-weight="800">1 L</text>',
+    seat: '<rect x="7" y="8" width="34" height="36" rx="9" fill="#e17160"/><rect x="4" y="32" width="40" height="17" rx="5" fill="#ffb193"/><path d="M10 49v6m28-6v6" stroke-width="4"/>',
+  };
+  function picture(parent, kind, count = 1) {
+    const strip = node('span', parent, '', 'vObjects');
+    strip.setAttribute('aria-hidden', 'true');
+    for (let i = 0; i < count; i++) {
+      const item = node('span', strip, '', 'vObject');
+      if (illustrations[kind]) {
+        item.innerHTML = '<svg viewBox="0 0 48 60" fill="none" stroke="#21445a" stroke-width="1.8">' + illustrations[kind] + '</svg>';
+      } else item.textContent = kind;
+    }
+    return strip;
+  }
+
+  function visualData() {
+    if (!bank && app !== 'misiones') return;
+    const value = i => scene.rows[i][1];
+    const num = i => parseInt(value(i), 10);
+    const panel = node('div', doc, '', 'vExamples');
+    const card = (title, kind, count, label) => {
+      const box = node('div', panel, '', 'vExample');
+      node('strong', box, title);
+      const group = picture(box, kind, count);
+      if (label) node('span', box, label, 'vCaption');
+      return group;
+    };
+    if (bank) {
+      switch (selected) {
+        case 0:
+          card('Entra dinero', '📥', 1, value(1) + ' y ' + value(3));
+          card('Sale dinero', '📤', 1, value(2));
+          break;
+        case 1:
+          card('En mi hucha', '🐷', 1, value(0));
+          card('Cada semana', '🪙', 1, '+ ' + value(2));
+          card('Mi meta', '🚲', 1, value(1));
+          break;
+        case 2: case 5:
+          card('Necesito', '🚌', 1, value(1));
+          card('Reservo', '🔒', 1, value(2));
+          card('Opcional', '🎮', 1, value(3));
+          break;
+        case 3:
+          card('Tienda A · 1 cuaderno', 'book', 1, value(1) + ' por unidad');
+          card('Tienda B · lote de ' + num(0), 'book', num(0), value(2) + ' por todo el lote');
+          break;
+        case 4:
+          card('Antes', '🎒', 1, value(0));
+          card('Se descuenta', '🏷️', 1, value(1));
+          break;
+        case 6: {
+          const size = value(0) === '3 × 2' ? 3 : 2;
+          const half = value(0).includes('50');
+          const group = card('Un grupo · ' + value(0), 'book', size,
+            'Si sobra algún cuaderno, se paga entero.');
+          Array.from(group.children).forEach((item, i) => {
+            const reduced = i === size - 1;
+            node('b', item, reduced ? (half ? 'Mitad' : 'Gratis') : 'Pago');
+            if (reduced) item.classList.add('vReduced');
+          });
+          group.removeAttribute('aria-hidden');
+          break;
+        }
+        case 7:
+          for (const i of [0, 1]) {
+            const count = num(i);
+            card('Paquete ' + (i ? 'B' : 'A') + ' · ' + count + ' cuadernos',
+              'book', count, value(i).split(' por ')[1] + ' por el paquete');
+          }
+      }
+      return;
+    }
+    switch (selected) {
+      case 0:
+        card('Todo el grupo', '🚌', 1, value(1));
+        card('Cada viajero', '🎟️', 1, value(2));
+        break;
+      case 1: card('Una tarta 🎂', '🍰', num(1), value(1) + ' raciones'); break;
+      case 2: card('Pedido de una persona', scene.note.includes('fruta') ? '🥖 + 🍎' : '🥖 + 💧', 1, value(3) + ' personas'); break;
+      case 3: card('Un equipo', '👕', num(1), value(1) + ' jugadores'); break;
+      case 13: {
+        const tomatoes = value(0).includes('Tomates');
+        card('En cada metro cuadrado', tomatoes ? '🍅' : '🥬', tomatoes ? 2 : 4, value(0));
+        break;
+      }
+      case 4: {
+        const grid = card('Largo · ' + value(0), '', 0, 'Ancho · ' + value(1));
+        grid.classList.add('vRectangle');
+        grid.style.aspectRatio = num(0) + ' / ' + num(1);
+        grid.style.backgroundSize = (100 / num(0)) + '% ' + (100 / num(1)) + '%';
+        break;
+      }
+      case 5:
+        card('En la estación', '🚉', 1, value(0));
+        card('Salida', '🚆', 1, value(1));
+        card('Llegada', '🏁', 1, value(2));
+        break;
+      case 6:
+        card('Una jarra · ' + value(0) + ' raciones', '🍌', num(1), value(1) + ' plátanos + ' + value(2) + ' de leche');
+        break;
+      case 7: card(value(0), '🎟️', num(1), 'Un pase por persona · ' + value(3)); break;
+      case 8: {
+        const tent = value(0).startsWith('Tiendas');
+        card(tent ? '⛺ Una tienda' : '🏠 Una cabaña', '🛏️', tent ? 2 : 4, tent ? '2 plazas' : '4 plazas');
+        break;
+      }
+      case 9:
+        card('1 pack de leche', 'milk', 2, '2 botellas de 1 L · ' + value(2) + ' el pack');
+        card('Necesitas', '🛒', 1, value(1) + ' de leche');
+        break;
+      case 10:
+        card('Una pareja', value(0).includes('gatos') ? '🐱' : '🐶', 2, '1 L de agua al día');
+        card('Por animal', '🥣', 1, value(2));
+        break;
+      case 11:
+        card('Una venta', value(0).includes('fruta') ? '🍎' : '📿', 1, value(2));
+        card('Gasto total', '🧾', 1, value(3));
+        break;
+      case 12:
+        for (const i of [1, 2]) card(scene.rows[i][0], '🚌', 1, value(i));
+        break;
+      case 14: {
+        const seats = card('Una fila · ' + value(1) + ' butacas', 'seat', num(1), value(0) + ' filas en la sala');
+        seats.style.flexWrap = 'nowrap';
+        break;
+      }
+    }
+  }
+
+
   function ticket() {
     doc.replaceChildren();
     const cover = node('div', doc, '', 'vTicket'),
@@ -468,6 +602,7 @@
       const route = node('div', doc, '', 'vRoute');
       scene.map.forEach((name) => node('strong', route, name));
     }
+    visualData();
     const slip = mark(node('dl', doc, '', 'vSlip'));
     if (!bank && !agenda) {
       slip.classList.add(
@@ -481,9 +616,26 @@
         for (let i = 0; i < w * h; i++) node('span', plot, '✤');
       }
     }
+    const mission = app === 'misiones';
+    if (mission) {
+      const guide = node('p', doc, 'Toca los datos que necesitas para resolver cada paso.', 'vNote');
+      slip.before(guide);
+    }
     for (const [a, b] of scene.rows) {
-      node('dt', slip, a);
-      node('dd', slip, b);
+      const title = node('dt', slip, a);
+      const value = node('dd', slip, mission ? '' : b);
+      if (!mission) continue;
+      const toggle = btn(value, b, () => {
+        const on = toggle.getAttribute('aria-pressed') !== 'true';
+        toggle.setAttribute('aria-pressed', String(on));
+        title.style.backgroundColor = on ? '#fff1aa' : '';
+        toggle.textContent = (on ? '✓ ' : '') + b;
+      });
+      toggle.setAttribute('aria-label', a + ' · ' + b);
+      toggle.setAttribute('aria-pressed', 'false');
+      toggle.style.cssText = 'width:100%;padding:6px;overflow-wrap:anywhere;white-space:normal';
+      title.style.cursor = 'pointer';
+      title.onclick = () => toggle.click();
     }
     if (scene.note) mark(node('p', doc, scene.note, 'vNote'));
     if (agenda && (selected < 2 || selected >= 6)) calendar();
@@ -2209,6 +2361,35 @@
       limit = field('Gasto semanal máximo (€)', budget),
       amount = field('Importe (€)', 500);
     const actions = tool(work);
+    const plan = node('details', work);
+    node('summary', plan, '¿Cuánto tardaré en ahorrar?').style.cssText = 'cursor:pointer;font-weight:800;padding:12px 0';
+    const weekly = field('Ahorro semanal (€)', 200);
+    node('div', plan, '', 'vMoney').append(weekly.parentElement);
+    const journey = node('div', plan, '', 'vExamples');
+    const forecast = node('p', plan, '', 'vNote');
+    forecast.setAttribute('role', 'status');
+    function estimate(sum) {
+      journey.replaceChildren();
+      if (!weekly.validity.valid || !target.validity.valid) {
+        forecast.textContent = 'Escribe una meta y un ahorro semanal válidos.';
+        return;
+      }
+      const missing = Math.max(0, cents(target) - sum);
+      const weeks = Math.ceil(missing / cents(weekly));
+      for (const [symbol, label, amount] of [['🐷', 'Tengo', sum], ['🪙', 'Cada semana', cents(weekly)], ['🎯', 'Mi meta', cents(target)]]) {
+        const box = node('div', journey, '', 'vExample');
+        node('strong', box, label);
+        picture(box, symbol);
+        node('span', box, euros(amount), 'vCaption');
+      }
+      forecast.textContent = !weeks ? 'Ya has alcanzado tu meta.' :
+        'Te faltan ' + euros(missing) + '. Si guardas ' + euros(cents(weekly)) +
+        ' cada semana, llegarás en ' + weeks + (weeks === 1 ? ' semana.' : ' semanas.') +
+        ' La última semana bastará con ' + euros(missing - (weeks - 1) * cents(weekly)) + '.';
+    }
+    const preview = () => estimate(historyList.reduce((sum, n) => sum + n, 2000));
+    weekly.addEventListener('input', preview);
+    target.addEventListener('input', preview);
     status();
     function draw() {
       slip.replaceChildren();
@@ -2222,6 +2403,7 @@
         node('dt', slip, v > 0 ? 'Ingreso' : 'Gasto');
         node('dd', slip, (v > 0 ? '+' : '') + euros(v));
       });
+      estimate(sum);
       balance.textContent = 'Saldo · ' + euros(sum);
       message(
         (sum >= goal
@@ -2342,15 +2524,19 @@
           arch && selected === 0 ? s.grid : s.steps.map((step) => step.a),
         );
       const last = round && scene ? signature(scene) : null;
+      // El enlace de muestra empieza con un lote de dos en los cuatro ritmos.
+      const showPair = bank && selected === 3 && !round &&
+        new URLSearchParams(location.search).get('ejemplo') === 'lotes';
+      const firstSeed = showPair ? 1107 : seed;
       for (let retry = 0; retry < 20; retry++) {
         scene = Retos.life(
           app,
           topicList[selected],
           +level.value,
           round,
-          seed + retry * 104729,
+          firstSeed + retry * 104729,
         );
-        scene.origin = seed + retry * 104729;
+        scene.origin = firstSeed + retry * 104729;
         scene.branch = 0;
         if (signature(scene) !== last) break;
       }
@@ -2474,6 +2660,10 @@
     if (extra) document.body.classList.add('vActive');
     if (!opened) {
       opened = true;
+      const example = new URLSearchParams(location.search).get('ejemplo');
+      if (bank && example === 'lotes') selected = 3;
+      if (app === 'misiones' && example === 'leche') selected = 9;
+      picker.value = selected;
       start();
     } else Aula.activate(scene?.topic || 'Mi cuenta');
   }
