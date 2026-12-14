@@ -133,7 +133,7 @@
         const link=document.createElement('a');
         link.className='btn';
         link.href='/apps/penaltis-tablas/?libre=1&actividad=duelo';
-        link.textContent='Duelo PDI · 2 jugadores →';
+        link.textContent='Duelo PDI · 2 a 4 jugadores →';
         $('appDesc').after(link);
         if(activity?.key==='duelo'){
           $('appDesc').textContent='Dos porterías en la misma pantalla. Gol +1 y fallo −1. Sin registro individual.';

@@ -171,7 +171,6 @@
  try{const saved=JSON.parse(localStorage.getItem('blockedCalculatorConfigV2'));if(saved&&Object.hasOwn(core.operations,saved.operations)&&[1,2,3,4].includes(saved.maxOps)){config.operations=saved.operations;config.maxOps=saved.maxOps;}}catch{}
  const svg=id=>`<svg aria-hidden="true"><use href="#${id}"/></svg>`;
  function updateStageNote(){
-  if(puzzle.custom){$('stageNote').textContent='Reto de clase · En el siguiente reto volverás a tu nivel.';return;}
   $('stageNote').textContent=config.level==='auto'?(progressSolved<5?`Modo progresivo · ${progressSolved} de 5 retos resueltos para pasar a 3 cifras. Saltar un reto no sube el nivel.`:'Modo progresivo · ¡Ya trabajas con 3 cifras! Sigue practicando a tu ritmo.'):'Nivel fijo · Cambia la dificultad en Ajustes cuando lo necesites.';
  }
  function message(text,type=''){const box=$('feedback');box.className='feedback '+type;box.querySelector('p').textContent=text;box.querySelector('span').textContent=type==='success'?'✓':type==='retry'?'↻':'✦';}
@@ -193,9 +192,9 @@
    button.addEventListener('click',()=>press(key));$('keypad').append(button);
   });
  }
- function newPuzzle(custom=null){
-  activeConfig=custom || core.challengeConfig(config,progressSolved);
-  puzzle=custom || core.generate(activeConfig,Math.random,recentTargets);recentTargets.push(puzzle.target);recentTargets=recentTargets.slice(-20);
+ function newPuzzle(){
+  activeConfig=core.challengeConfig(config,progressSolved);
+  puzzle=core.generate(activeConfig,Math.random,recentTargets);recentTargets.push(puzzle.target);recentTargets=recentTargets.slice(-20);
   expression='';won=false;hint=0;attempts=0;round++;foundPaths=[];
   window.Aula?.begin(
    'calculo',
@@ -241,13 +240,12 @@
  function check(){
   if(won)return;
   const answer=core.validate(expression,puzzle);
-  const repeated=answer.ok&&foundPaths.includes(expression);
-  if(!repeated&&core.evaluate(expression)) window.Aula?.attempt('calculo',answer.ok,formatExpression(expression));
+  if(core.evaluate(expression)) window.Aula?.attempt('calculo',answer.ok,formatExpression(expression));
   if(answer.result!==undefined){
    attempts++;
    $('result').textContent='= '+answer.result.toLocaleString('es-ES');
   }
-  if(repeated){
+  if(answer.ok&&foundPaths.includes(expression)){
    message('Ese camino ya lo habías encontrado. Prueba con otras operaciones o números distintos.','retry');
    return;
   }
@@ -257,7 +255,7 @@
    foundPaths.push(expression);
    won=true;
    if(isFirstPath){
-    if(!puzzle.custom&&config.level==='auto')progressSolved++;
+    if(config.level==='auto')progressSolved++;
     history.unshift({target:puzzle.target,expressions:[expression],result:answer.result,attempts,hints:hint});
    }else if(history[0]&&history[0].target===puzzle.target){
     history[0].expressions.push(expression);
@@ -268,7 +266,7 @@
    $('nextBtn').innerHTML='Siguiente reto '+svg('arrow');
    if(!isFirstPath){
     message(`¡Fantástico! Ya has descubierto ${foundPaths.length} caminos distintos para llegar a ${puzzle.target}.`,'success');
-   }else if(!puzzle.custom&&config.level==='auto'&&progressSolved===5){
+   }else if(config.level==='auto'&&progressSolved===5){
     message('¡Conseguidos los primeros cinco! En el siguiente reto pasamos a 3 cifras.','success');
    }
    celebrate();
@@ -311,15 +309,13 @@
  function celebrate(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<35;i++){const bit=document.createElement('i');bit.className='confetti-bit';bit.style.left=Math.random()*100+'%';bit.style.background=['#f7d66d','#3d8870','#a2ba87','#e6a37a'][i%4];bit.style.animationDelay=Math.random()*.4+'s';$('confetti').append(bit);setTimeout(()=>bit.remove(),2400);}}
  $('clearBtn').onclick=()=>{if(won)return;expression='';drawExpression();$('result').textContent='Un nuevo camino, el mismo objetivo.';message('Empieza de nuevo. Puedes probar todas las veces que quieras.');};
  $('backBtn').onclick=()=>{if(won)return;expression=expression.slice(0,-1);drawExpression();$('result').textContent='Pulsa = para comprobar';};
- $('hintBtn').onclick=showHint;$('revealBtn').onclick=revealSolution;$('altPathBtn').onclick=startAnotherPath;$('nextBtn').onclick=()=>newPuzzle();
+ $('hintBtn').onclick=showHint;$('revealBtn').onclick=revealSolution;$('altPathBtn').onclick=startAnotherPath;$('nextBtn').onclick=newPuzzle;
  $('settingsBtn').onclick=()=>{const form=$('settingsForm');form.elements.level.value=config.level;form.elements.operations.value=config.operations;form.elements.maxOps.value=String(config.maxOps);$('settingsDialog').showModal();};
  $('settingsForm').onsubmit=event=>{event.preventDefault();const data=new FormData(event.currentTarget),level=data.get('level');if(config.level!=='auto'&&level==='auto')progressSolved=0;config={level,operations:data.get('operations'),maxOps:Number(data.get('maxOps'))};try{localStorage.setItem('blockedCalculatorConfigV2',JSON.stringify({operations:config.operations,maxOps:config.maxOps}));}catch{}$('settingsDialog').close();newPuzzle();};
  $('helpBtn').onclick=()=>$('helpDialog').showModal();
  document.querySelectorAll('[data-close]').forEach(button=>button.onclick=()=>button.closest('dialog').close());
  $('historyBtn').onclick=()=>{$('history').hidden=!$('history').hidden;$('historyBtn').setAttribute('aria-expanded',String(!$('history').hidden));};
  document.addEventListener('keydown',event=>{if(document.querySelector('dialog[open]')||/^(INPUT|SELECT|TEXTAREA)$/.test(event.target.tagName)||event.ctrlKey||event.metaKey||event.altKey)return;const key=['x','X','×'].includes(event.key)?'*':event.key;if(/^\d$/.test(key)||['+','-','*','='].includes(key)){event.preventDefault();press(key);}else if(key==='Enter'&&(event.target.tagName!=='BUTTON')){event.preventDefault();press('=');}else if(key==='Backspace'){event.preventDefault();$('backBtn').click();}else if(key==='Escape'){$('clearBtn').click();}});
- document.addEventListener('reto24',event=>newPuzzle(event.detail));
  renderHistory();newPuzzle();
 })();
-</script><script src="/scripts/aula23.js"></script><script src="/scripts/calculo24.js"></script>
-</body></html>
+</script></body></html>

@@ -573,6 +573,62 @@
   #duel .duel-end{align-content:safe center}
   @media(max-width:850px){#duel-clock:not([hidden])~.duel-rule{display:none}.duel-tools{gap:4px}#duel .duel-bar strong{display:none}}
   @media(max-width:540px){#duel .duel-tools button{font-size:13px;padding:5px}#duel .duel-totals div{font-size:16px}.duel-bar{justify-content:space-evenly}}
+  /* Mantener el color de cada jugador incluso en un desempate parcial. */
+  #duel [data-side="0"]{--team:#88deff;--stripe:#14364b}
+  #duel [data-side="1"]{--team:#ffbb88;--stripe:#542e29}
+  #duel [data-side="2"]{--team:#99efb1;--stripe:#144735}
+  #duel [data-side="3"]{--team:#dbc0ff;--stripe:#443065}
+  #duel-colors{display:flex;justify-content:center;gap:12px;margin:6px 0}
+  #duel-colors span{color:var(--team);font-weight:800}
+  #duel .duel-totals [data-side]{background:var(--stripe);color:var(--team);min-width:0}
+  #duel .duel-totals .leading{outline:3px solid var(--team)}
+  #duel-totals[data-size="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #duel-fields[data-size="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #duel-fields[data-size="4"]{grid-template-rows:repeat(2,minmax(0,1fr))}
+  #duel-fields:not([data-size="2"]) .duel-side{padding:1dvh 1vw}
+  #duel-fields:not([data-size="2"]) .duel-net{gap:1dvh .7vw;padding:1.2dvh .8vw}
+  #duel-fields:not([data-size="2"]) .duel-net button{font-size:clamp(20px,min(3.8vw,6dvh),70px)}
+  #duel-fields[data-size="3"] .duel-problem{font-size:min(6vw,11dvh)}
+  #duel-fields[data-size="3"] .duel-msg{font-size:min(2vw,4dvh)}
+  #duel-fields[data-size="4"] .duel-score{font-size:clamp(16px,1.8vw,36px);flex-direction:row;gap:3px}
+  #duel-fields[data-size="4"] .duel-score small{margin-top:1px}
+  #duel-fields[data-size="4"] output{font-size:clamp(22px,4dvh,46px);border-radius:10px}
+  #duel-fields[data-size="4"] .duel-record{font-size:clamp(12px,1.9dvh,24px);margin:0}
+  #duel-fields[data-size="4"] .duel-problem{font-size:clamp(22px,5dvh,70px)}
+  #duel-fields[data-size="4"] .duel-net{height:46%}
+  #duel-fields[data-size="4"] .duel-msg{font-size:clamp(13px,2.4dvh,32px);max-width:90%}
+  #duel-fields[data-size="4"] .duel-side:after{display:none}
+  #duel-fields[data-size="4"] .duel-ball{position:absolute;bottom:1dvh;left:2%;width:3.6dvh}
+  @media(max-width:720px),(max-height:520px){
+    #duel-fields:not([data-size="2"]) .duel-ball{display:none}
+    #duel-fields:not([data-size="2"]) .duel-score{font-size:15px;gap:2px}
+    #duel-fields:not([data-size="2"]) output{font-size:20px;min-width:0;padding:4px}
+    #duel-fields:not([data-size="2"]) .duel-record{font-size:12px}
+    #duel-fields:not([data-size="2"]) .duel-problem{font-size:24px}
+    #duel-fields:not([data-size="2"]) .duel-msg{font-size:13px;min-height:2.9em;display:grid;place-items:center;padding:2px 6px;white-space:pre-line}
+    #duel-fields:not([data-size="2"]) .duel-net{border-width:3px;gap:6px;padding:4px 3px 6px}
+    #duel-fields:not([data-size="2"]) .duel-net button{font-size:20px;border-radius:8px;border-width:2px;box-shadow:0 3px #001c2044}
+  }
+  @media(max-width:720px) and (orientation:portrait){
+    #duel-fields[data-size="3"]{grid-template-columns:1fr;grid-template-rows:repeat(3,minmax(0,1fr));min-height:495px}
+    #duel-fields[data-size="3"] .duel-side{display:grid;grid-template-columns:40% 60%;grid-template-rows:auto auto 1fr auto;justify-items:center}
+    #duel-fields[data-size="3"] .duel-net{grid-area:1/2/5/3;height:95%}
+    #duel-fields[data-size="3"] .duel-score{flex-direction:column}
+    #duel-fields:not([data-size="2"]) .duel-score small{font-size:11px}
+    #duel-fields:not([data-size="2"]) .duel-net{grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,1fr)}
+    #duel-fields:not([data-size="2"]) .duel-net button:nth-child(4){grid-column:span 2}
+    #duel-fields:not([data-size="2"]) .duel-net button:last-child{grid-column:2/span 2}
+    #duel-fields[data-size="4"]{min-height:494px}
+    #duel-fields[data-size="4"] .duel-net{height:51%}
+    #duel-totals[data-size="3"]{grid-template-columns:1fr}
+    #duel .duel-totals ul{grid-template-columns:1fr}
+  }
+  @media(max-height:520px) and (orientation:landscape){
+    #duel-fields[data-size="4"]{grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:1fr}
+    #duel-fields:not([data-size="2"]) .duel-score{flex-direction:column}
+    #duel-fields:not([data-size="2"]) .duel-net{height:47%}
+    #duel-fields:not([data-size="2"]) .duel-net button{font-size:clamp(14px,2.5vw,22px)}
+  }
 </style>
 </head>
 <body>
@@ -587,7 +643,7 @@
       </div>
     </div>
     <div class="mast-actions">
-      <button class="stats-btn" id="duel-open" type="button">Duelo PDI · 2 jugadores</button>
+      <button class="stats-btn" id="duel-open" type="button">Duelo PDI · 2 a 4 jugadores</button>
       <button class="stats-btn" id="open-stats" type="button">Mapa de tablas</button>
       <button class="restart" id="restart" type="button">Reiniciar</button>
     </div>
@@ -716,9 +772,9 @@
     <p>Resuelve cada multiplicación desde Penaltis o desde Sumas repetidas: ambos modos están sincronizados.</p>
   </div>
 </main>
-<dialog id="duel" aria-label="Duelo de penaltis para dos jugadores">
+<dialog id="duel" aria-label="Duelo de penaltis para dos, tres o cuatro jugadores">
   <div class="duel-bar">
-    <strong>Penaltis · 1 contra 1</strong>
+    <strong>Duelo de penaltis</strong>
     <span id="duel-clock" role="timer" hidden></span>
     <div class="duel-rule"><b>Gol +1</b> &nbsp;·&nbsp; <em>Fallo −1</em></div>
     <div class="duel-tools">
@@ -729,14 +785,16 @@
   </div>
   <div id="duel-lobby" class="duel-lobby">
     <h2>Duelo de penaltis</h2>
-    <p>Azul juega a la izquierda y naranja a la derecha. Tocad la respuesta en vuestra portería. Podéis tirar a la vez.</p>
+    <p>Elegid vuestro color y tocad la respuesta en vuestra portería. Podéis tirar a la vez.</p>
+    <div class="duel-pick" id="duel-count-pick" role="group" aria-label="Jugadores"><strong>Jugadores</strong></div>
+    <div id="duel-colors" aria-live="polite"></div>
     <div class="duel-switch" role="group" aria-label="Tipo de duelo">
       <button id="duel-classic">Tanda clásica</button>
       <button id="duel-timed">Contrarreloj</button>
     </div>
-    <fieldset id="duel-duration" hidden><legend>Segundos para los dos</legend><div class="duel-pick" id="duel-seconds"></div></fieldset>
+    <fieldset id="duel-duration" hidden><legend>Segundos para todos</legend><div class="duel-pick" id="duel-seconds"></div></fieldset>
     <fieldset id="duel-attempts"><legend>Tiros por jugador</legend><div class="duel-pick" id="duel-length"></div></fieldset>
-    <fieldset><legend>Tablas para los dos</legend>
+    <fieldset><legend>Tablas para todos</legend>
       <div class="duel-pick" id="duel-tables"></div>
       <div class="duel-actions"><button id="duel-all">Todas</button><button id="duel-clear">Quitar todas</button></div>
     </fieldset>
@@ -1817,7 +1875,7 @@
   continueButton.addEventListener('click', advanceRound);
 
   document.addEventListener('keydown', (event) => {
-    if (document.querySelector('dialog.t23[open]') || byId('duel').open || shotSettings.open || statsDialog.open || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+    if (byId('duel').open || shotSettings.open || statsDialog.open || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
     if (activeTab === 0) {
       if (phase !== 'ready') return;
       if (!/^[1-5]$/.test(event.key)) return;
@@ -1884,10 +1942,10 @@
   tray.addEventListener('pointercancel', cancelDrag);
   tray.addEventListener('lostpointercapture', cancelDrag);
 
-  // Una misma tanda en dos órdenes. El turno individual y su registro quedan intactos.
-  function duelRounds(tables, length) {
+  // Una misma tanda en órdenes independientes. El turno individual y su registro quedan intactos.
+  function duelRounds(tables, length, size = 2) {
     const pool = multiplicationPairs(10, tables);
-    const rounds = [[], []];
+    const rounds = Array.from({length:size},()=>[]);
     while (rounds[0].length < length) {
       const pairs = shuffled(pool).slice(0, length - rounds[0].length);
       for (const list of rounds) {
@@ -1898,8 +1956,11 @@
         list.push(...batch);
       }
     }
-    if (rounds[0][0] === rounds[1][0]) {
-      [rounds[1][0], rounds[1][1]] = [rounds[1][1], rounds[1][0]];
+    const openings = new Set();
+    for(const list of rounds){
+      const index = list.findIndex(pair => !openings.has(pair));
+      if(index > 0) [list[0],list[index]] = [list[index],list[0]];
+      openings.add(list[0]);
     }
     return rounds.map(items => items.map(({a,b}) => shotQuestion(a,b)));
   }
@@ -1917,7 +1978,9 @@
     const start = byId('duel-start');
     const full = byId('duel-full');
     const exit = byId('duel-exit');
-    const names = ['Azul', 'Naranja'];
+    const names = ['Azul', 'Naranja', 'Verde', 'Violeta'];
+    let size = 2;
+    let leaders = [];
     let selected = new Set(challengeTables);
     let length = 10;
     let players = [];
@@ -1932,6 +1995,14 @@
     let ownsFullscreen = false;
 
     function sync() {
+      for(const b of byId('duel-count-pick').querySelectorAll('button'))
+        b.setAttribute('aria-pressed',String(Number(b.value)===size));
+      byId('duel-colors').replaceChildren(...names.slice(0,size).map((name,side)=>{
+        const tag=document.createElement('span');
+        tag.dataset.side=side;
+        tag.textContent=name;
+        return tag;
+      }));
       for (const b of byId('duel-tables').children)
         b.setAttribute('aria-pressed', String(selected.has(Number(b.value))));
       for (const b of byId('duel-length').children)
@@ -1955,6 +2026,7 @@
       b.onclick = () => { action(); sync(); };
       byId(row).append(b);
     }
+    for(const n of [2,3,4]) option('duel-count-pick',n,()=>{size=n;});
     byId('duel-classic').onclick = () => { timed=false; sync(); };
     byId('duel-timed').onclick = () => { timed=true; sync(); };
     for (const n of [30,60,90]) option('duel-seconds', n, () => { seconds=n; });
@@ -2047,7 +2119,7 @@
       overlay.hidden = false;
       countdown.classList.remove('paused');
       byId('duel-caption').textContent = tiebreak ? 'Desempate · 3 tiros por jugador' :
-        racing() ? 'Contrarreloj · '+ Math.ceil(remaining/1000)+' segundos' : 'Azul a la izquierda · Naranja a la derecha';
+        racing() ? 'Contrarreloj · '+ Math.ceil(remaining/1000)+' segundos' : players.map(p=>names[p.side]).join(' · ');
       byId('duel-resume-actions').hidden = true;
       tick();
       clearInterval(ticker);
@@ -2067,7 +2139,7 @@
       overlay.hidden = false;
       countdown.classList.add('paused');
       countdown.textContent = 'Pausa';
-      byId('duel-caption').textContent = 'El marcador se conserva para los dos.';
+      byId('duel-caption').textContent = 'Los marcadores se conservan.';
       byId('duel-resume-actions').hidden = false;
       byId('duel-resume').focus();
     }
@@ -2147,22 +2219,23 @@
           {transform:'translate('+x+'px,'+(y+(ok?5:55))+'px) rotate(410deg) scale(.55)',opacity:0}
         ],{duration:540,easing:'ease-out'});
       }
-      // En contrarreloj la corrección dura lo mismo para los dos resultados.
+      // En contrarreloj la corrección dura lo mismo para todos los resultados.
       p.nextAt = performance.now() + (racing() ? 850 : ok ? 820 : 1450);
     }
     function player(round, side) {
       const panel = byId('duel-player').content.firstElementChild.cloneNode(true);
       const get = selector => panel.querySelector(selector);
+      panel.dataset.side=side;
       panel.setAttribute('aria-label','Jugador ' + names[side]);
       get('.duel-score span').textContent = names[side];
-      const p = {round, index:0, goals:0, streak:0, best:0, errors:new Set(),
+      const p = {round, side, index:0, goals:0, streak:0, best:0, errors:new Set(),
         record:get('.duel-record'), buttons:[], progress:get('small'),
         points:get('output'), problem:get('.duel-problem'), ball:get('svg'), message:get('.duel-msg')};
       p.points.textContent = '0';
       p.points.setAttribute('aria-label','Puntos de ' + names[side]);
       for (let i=0;i<5;i++) {
         const b = document.createElement('button');
-        // La PDI puede enviar dos punteros, pero solo un clic de ratón sintetizado.
+        // La PDI puede enviar varios punteros, pero solo un clic de ratón sintetizado.
         b.addEventListener('pointerdown', e => {
           if (e.pointerType === 'mouse' || e.button !== 0) return;
           e.preventDefault();
@@ -2187,7 +2260,9 @@
       show(fields);
       // El bloqueo entre tiros impone un máximo de un tiro cada 850 ms.
       const count = racing() ? Math.ceil(remaining/850)+1 : target();
-      players = duelRounds([...selected],count).map(player);
+      const sides = extra ? leaders : Array.from({length:size},(_,i)=>i);
+      fields.dataset.size=sides.length;
+      players=duelRounds([...selected],count,sides.length).map((round,i)=>player(round,sides[i]));
       ready();
     }
     function breakdown(p) {
@@ -2196,12 +2271,17 @@
     }
     function finishMatch() {
       stopClock();
-      const diff = score(players[0]) - score(players[1]);
-      byId('duel-winner').textContent = diff === 0 ? '¡Empate!' : '¡Gana ' + names[diff > 0 ? 0 : 1] + '!';
-      byId('duel-tie').hidden = diff !== 0;
+      const best = Math.max(...players.map(score));
+      leaders = players.filter(p=>score(p)===best).map(p=>p.side);
+      const tied = leaders.length>1;
+      byId('duel-winner').textContent = tied
+        ? 'Empate · '+ leaders.map(i=>names[i]).join(' · ')
+        : '¡Gana '+names[leaders[0]]+'!';
+      byId('duel-tie').hidden = !tied;
       const totals = byId('duel-totals');
       totals.replaceChildren();
-      players.forEach((p,i) => {
+      totals.dataset.size=players.length;
+      players.forEach(p => {
         const summary = document.createElement('div');
         const points = document.createElement('b');
         const detail = document.createElement('small');
@@ -2209,7 +2289,9 @@
         detail.textContent = breakdown(p);
         const streak=document.createElement('small');
         streak.textContent='Mejor racha · '+p.best;
-        summary.append(names[i],points,detail,streak);
+        summary.dataset.side=p.side;
+        if(leaders.includes(p.side))summary.className='leading';
+        summary.append(names[p.side],points,detail,streak);
         if(p.errors.size) {
           const details=document.createElement('details');
           const label=document.createElement('summary');
@@ -2239,6 +2321,5 @@
   startGame(false);
 })();
 </script>
-<script src="/scripts/aula23.js"></script><script src="/scripts/calculo24.js"></script>
 </body>
 </html>

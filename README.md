@@ -21,7 +21,7 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   - Control de visibilidad de aplicaciones y alta de recursos externos.
   - Exportación a CSV (compatible con Excel/LibreOffice) e impresión limpia.
 - `public/registro.js` — Puente `window.Aula` compatible con todas las aplicaciones integradas, con barra superior de estado, cronómetro activo, contador de aciertos, pantalla completa y cola offline.
-- `public/apps/` — Las 34 aplicaciones interactivas integradas, organizadas por bloques de contenido y limpias de scripts externos:
+- `public/apps/` — Las 35 aplicaciones interactivas integradas, organizadas por bloques de contenido y limpias de scripts externos:
   1. `mercadito` — El mercadito
   2. `palabras` — Taller de palabras (prefijos, sufijos, polisémicas, sinónimos, aumentativos, diminutivos, compuestas y gentilicios)
   3. `ortografia` — Taller de ortografía (Ruta DUA, tildes, mayúsculas, puntos, letras dudosas y signos en listas)
@@ -31,7 +31,7 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   7. `taller-problemas` — Taller de problemas paso a paso (con filtro «Datos que sobran»)
   8. `clases-palabras` — Clases de palabras, verbos y oraciones (con taller unificado de conjugación, tiempos verbales y modalidad)
   9. `expresion-oral` — Taller de Expresión Oral
-  10. `calculo-mental` — Cálculo mental exprés (con ×10/×100/×1.000 y propiedades asociativa y conmutativa)
+  10. `calculo-mental` — Cálculo mental exprés (con cadenas de operaciones de 2 a 4 pasos, ×10/×100/×1.000 y propiedades asociativa y conmutativa)
   11. `operaciones-caja` — Operaciones y división en caja
   12. `dictados` — Taller de dictados con audio
   13. `reloj-medidas` — Taller de reloj y medidas
@@ -56,6 +56,7 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   32. `detectives-lectura` — Detectives de lectura
   33. `ruta-acentuacion` — Ruta de acentuación
   34. `laboratorio-lectura` — Laboratorio de lectura
+  35. `entrenamiento-tablas` — Entrenamiento de tablas (producto, factor oculto, división inversa y mezcla)
 
 ## Fase 20.2 · Matemáticas competenciales
 
@@ -135,7 +136,7 @@ Las creaciones abiertas se mantienen en memoria por curso mientras la página si
 
 ## Tarjetas independientes de la fase 21.1
 
-El directorio reúne 34 aplicaciones. Cada tarjeta dispone de su propio identificador para enlaces, favoritos, sesiones y QR. Los accesos internos anteriores siguen disponibles. Abrir una actividad desde su aplicación original conserva la sesión de esa aplicación.
+El directorio reúne 35 aplicaciones. Cada tarjeta dispone de su propio identificador para enlaces, favoritos, sesiones y QR. Los accesos internos anteriores siguen disponibles. Abrir una actividad desde su aplicación original conserva la sesión de esa aplicación.
 
 | Bloque | Tarjetas añadidas |
 | --- | --- |
@@ -168,12 +169,12 @@ El historial local prioriza entradas pendientes y luego recupera las menos recie
 
 ## Duelo de penaltis en la PDI
 
-Desde Penaltis de las tablas, elige **Duelo PDI · 2 jugadores**. También puedes buscar «duelo» en el directorio. La pantalla se divide en dos porterías. El azul juega a la izquierda y el naranja a la derecha. Si la PDI reconoce varios puntos táctiles, los dos pueden tirar a la vez.
+Desde Penaltis de las tablas, elige **Duelo PDI · 2 a 4 jugadores**. Selecciona el número de participantes. Cada color identifica una portería y su marcador. En una PDI multitáctil se puede jugar a la vez.
 
-Elige una o varias tablas y pulsa «Empezar duelo». Los dos jugadores empiezan tras la misma cuenta atrás. Cada gol suma un punto y cada fallo resta uno, incluso por debajo de cero.
+Elige una o varias tablas y pulsa «Empezar duelo». El grupo empieza tras la misma cuenta atrás. Cada gol suma un punto y cada fallo resta uno, incluso por debajo de cero.
 
-- **Tanda clásica**. Ambos reciben las mismas multiplicaciones en distinto orden y disponen de 5, 10 o 20 tiros sin límite de tiempo.
+- **Tanda clásica**. Todos reciben las mismas multiplicaciones en distinto orden y disponen de 5, 10 o 20 tiros sin límite de tiempo.
 - **Contrarreloj**. Dura 30, 60 o 90 segundos. Gana la puntuación más alta cuando acaba el tiempo. Los aciertos y los errores se muestran durante el mismo intervalo.
-- **Pausa**. Detiene el juego para ambos y permite continuar tras otra cuenta atrás o abandonar la partida. Se activa también si se oculta la página.
+- **Pausa**. Detiene el juego para todos y permite continuar tras otra cuenta atrás o abandonar la partida. Se activa también si se oculta la página.
 
-El resumen muestra goles, fallos, puntos, mejor racha y una lista desplegable de operaciones falladas con sus soluciones. En caso de empate, se puede disputar una tanda nueva de tres tiros por persona. La revancha recupera la configuración inicial. Los resultados son locales y no se añaden a los informes individuales.
+El resumen muestra goles, fallos, puntos, mejor racha y una lista desplegable de operaciones falladas con sus soluciones. Si hay empate en cabeza, solo quienes comparten el primer puesto disputan la tanda extra de tres tiros por persona. La revancha recupera la configuración inicial. Los resultados son locales y no se añaden a los informes individuales.

@@ -119,10 +119,14 @@ async function runTests() {
     const key=q=>q.a+'x'+q.b;
     for(const n of [3,5,10,20,37,72,107])for(const tables of [[1],[7],[10],[3,5,9],[1,2,3,4,5,6,7,8,9,10]]){
       for(let i=0;i<30;i++){
-        const [left,right]=build(tables,n);
+        const rounds=build(tables,n,2+i%3);
+        assert.equal(rounds.length,2+i%3);
+        const [left,right]=rounds;
+        assert.equal(new Set(rounds.map(r=>key(r[0]))).size,Math.min(rounds.length,n));
         assert.notEqual(key(left[0]),key(right[0]));
         assert.deepStrictEqual(left.map(key).sort(),right.map(key).sort());
-        for(const round of [left,right]){
+        for(const round of rounds){
+          assert.deepStrictEqual(left.map(key).sort(),round.map(key).sort());
           assert.equal(round.length,n);
           assert.equal(new Set(round.map(key)).size,Math.min(n,tables.length*10));
           for(const q of round){
@@ -152,8 +156,8 @@ async function runTests() {
     const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
     const standaloneText = fs.readFileSync(path.join(ROOT, 'build-standalone.js'), 'utf8');
 
-    assert.equal(core.BUILT_IN_APPS.length,34);
-    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Matemáticas').length,19);
+    assert.equal(core.BUILT_IN_APPS.length,35);
+    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Matemáticas').length,20);
     assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Lengua').length,14);
     assert.equal(core.BUILT_IN_APP_MAP.has('taller-multiplicacion'),false);
     assert.ok(fs.readFileSync(path.join(ROOT,'public/apps/penaltis-tablas/index.html'),'utf8').includes('id="tab-sums"'));
@@ -328,66 +332,8 @@ async function runTests() {
     assert.strictEqual(totalGenerated, 2400, 'Expected 2,400 verified generated problems');
   }));
 
-  suites.push(test('Cadenas, estrategias y entrenamiento inverso · resultados y límites', () => {
-    const source = fs.readFileSync(path.join(ROOT, 'public/scripts/calculo24.js'), 'utf8');
-    const tasks = [];
-    let seed = 23;
-    const rand = (lo, hi) => {
-      assert.ok(hi >= lo);
-      seed = (seed * 16807) % 2147483647;
-      return lo + seed % (hi - lo + 1);
-    };
-    vm.runInNewContext(source, {
-      document: {
-        getElementById: name => ['duel-open','setupCalmBtn'].includes(name),
-        querySelector: () => null, createElement: () => ({}), head: { append() {} }
-      },
-      Taller23: {
-        rand, shuffle: items => items,
-        mount: (_, buttons, render) => buttons.forEach((_, i) => render({}, i)),
-        quiz: (_, settings, make) => tasks.push(make)
-      }
-    });
-    assert.strictEqual(tasks.length, 3);
-    const [chain, strategy, tables] = tasks;
-    for (let level = 0; level < 3; level++) {
-      const max = [20,100,1000][level];
-      for (let kind = 0; kind < 3; kind++) {
-        const get = id => ({ value: id === '#level24' ? level : kind });
-        for (let i=0; i<100; i++) {
-          const q = chain(get);
-          let value = Number(q.prompt.match(/\d+/)[0]);
-          const steps = q.record.split(' → ');
-          assert.strictEqual(steps.length, kind + 2);
-          for (const step of steps) {
-            const [op,n] = step.split(' ');
-            value = ({'+':value+Number(n),'−':value-n,'×':value*n,'÷':value/n})[op];
-            assert.ok(Number.isInteger(value) && value>=0 && value<=max);
-          }
-          assert.strictEqual(value, q.answer);
-          const s = strategy(get);
-          assert.strictEqual(s.answer, s.main.split(' + ').map(Number).reduce((a,b)=>a+b));
-          assert.ok(s.answer<=max);
-        }
-      }
-    }
-    for (let table=1; table<=10; table++) {
-      const facts = new Set();
-      for (let i=0; i<10; i++) {
-        const q=tables(id=>({value:id==='#table24'?table:3}),i);
-        const [a,b,product]=q.solution.match(/\d+/g).map(Number);
-        assert.strictEqual(a,table);
-        assert.strictEqual(product,a*b);
-        assert.strictEqual(q.answer,i%3===0?product:b);
-        facts.add(b);
-      }
-      assert.strictEqual(facts.size,10);
-    }
-  }));
-
-
-  // 4b. Stress-test procedural generator in calculo-mental (3 levels × 7 modes × 3 tiers × 30 runs = 1,890 challenges)
-  suites.push(test('Cálculo mental exprés procedural generator (3 levels × 7 modes × 3 tiers × 30 runs = 1,890 challenges)', () => {
+  // 4b. Stress-test procedural generator in calculo-mental (3 levels × 8 modes × 3 tiers × 30 runs = 2,160 challenges)
+  suites.push(test('Cálculo mental exprés procedural generator (3 levels × 8 modes × 3 tiers × 30 runs = 2,160 challenges)', () => {
     const html = fs.readFileSync(path.join(ROOT, 'public/apps/calculo-mental/index.html'), 'utf8');
     const startMarker = '/* === GENERATOR_START === */';
     const endMarker = '/* === GENERATOR_END === */';
@@ -412,8 +358,8 @@ async function runTests() {
     assert.strictEqual(gen.LEVELS.dificil.defaultFormat, 'keypad');
     assert.strictEqual(gen.LEVELS.dificil.optionsCount, 4);
 
-    // 7 modes + Fácil label override for potencias10
-    assert.strictEqual(gen.PRACTICE_MODES.length, 7, 'Expected 7 practice modes');
+    // 8 modes + Fácil label override for potencias10
+    assert.strictEqual(gen.PRACTICE_MODES.length, 8, 'Expected 8 practice modes');
     assert.strictEqual(gen.getModeLabel('potencias10', 'facil'), 'Sumar y restar 10');
     assert.strictEqual(gen.getModeLabel('potencias10', 'medio'), '×10, ×100 y :10');
 
@@ -424,7 +370,19 @@ async function runTests() {
         const distinctAnswers = new Set();
         for (const tier of [-1, 0, 1]) {
           for (let run = 0; run < 30; run++) {
-            const c = gen.generateChallenge(lvl, mode.key, tier);
+            const length = 2 + run%3;
+            const c = gen.generateChallenge(lvl, mode.key, tier, length);
+            if(mode.key==='cadenas'){
+              const parts=c.expr.split(' → ');
+              assert.strictEqual(parts.length,length+2);
+              let value=Number(parts[0]);
+              for(const token of parts.slice(1,-1)){
+                const [op,n]=token.split(' ');
+                value=({'+':value+Number(n),'−':value-n,'×':value*n,'÷':value/n})[op];
+                assert.ok(Number.isInteger(value)&&value>=0&&value<=({facil:20,medio:100,dificil:1000})[lvl]);
+              }
+              assert.strictEqual(value,c.answer);
+            }
             totalGenerated++;
             assert.strictEqual(c.levelName, cfg.name);
             assert.ok(Number.isInteger(c.answer) && c.answer >= 0 && c.answer <= cfg.maxVal,
@@ -460,7 +418,7 @@ async function runTests() {
         assert.ok(distinctAnswers.size >= 4, `Mode ${mode.key} in ${lvl} should produce varied answers`);
       }
     }
-    assert.strictEqual(totalGenerated, 1890, 'Expected 1,890 verified mental-math challenges');
+    assert.strictEqual(totalGenerated, 2160, 'Expected 2,160 verified mental-math challenges');
   }));
 
   // 4c. Stress-test procedural generators of the 5 new apps

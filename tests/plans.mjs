@@ -31,6 +31,13 @@ for(const app of BUILT_IN_APPS) for(const topic of topics[app.id]){
     total++;
   }
 }
+for(const topic of topics['entrenamiento-tablas']){
+  for(let i=0;i<10;i++){
+    const challenge=make({app:'entrenamiento-tablas',topic,choices:4,level:3,tables:[7]},i,10);
+    assert.ok(challenge.q.includes('7'));
+    assert.equal(challenge.correct,String((i+1)*(topic==='Producto'?7:1)));
+  }
+}
 // Verify variety on connectors and probability (no single repeated item)
 for(const [appId,topic] of [['taller-escritura','Conectores de orden'],['taller-escritura','Conectores de causa'],['graficos-datos','Sucesos de azar']]){
   const qs=new Set(Array.from({length:10},(_,i)=>make({app:appId,topic,choices:4,level:4},i,1).q));
