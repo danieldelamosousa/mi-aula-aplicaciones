@@ -59,7 +59,7 @@
   add('matematicas-manipulativas','grupos','Regletas · Grupos iguales','sumas repetidas','#modes button:nth-child(3)');
   add('penaltis-tablas','duelo','Duelo PDI · 2 a 4 jugadores','competición competitivo dos jugadores fútbol goles penaltis','#duel-open');
   modes('matematicas-manipulativas',[['abaco','Ábaco'],['bloques-base','Bloques multibase','base diez'],['regletas','Regletas · Trenes']],'tool');
-  modes('graficos-datos',[['barras','Gráfico de barras'],['pictograma','Pictograma'],['tabla','Tabla de datos','doble entrada'],['lineas','Líneas y moda'],['probabilidad','Probabilidad','azar sucesos']]);
+  modes('graficos-datos',[['crear','Construye gráficos'],['encuesta','Encuesta de aula'],['bolsa','Experimenta con la bolsa'],['barras','Gráfico de barras'],['pictograma','Pictograma'],['tabla','Tabla de datos','doble entrada'],['lineas','Líneas y moda'],['probabilidad','Probabilidad','azar sucesos']]);
   modes('logica-balanzas',[['scales','Balanzas','equilibrio'],['patterns','Patrones y máquinas','reglas series'],['vitrinas','Vitrinas y pistas']],'tab');
   modes('clases-palabras',[['agree','Concordancia'],['sentence','Oraciones','sujeto predicado'],['tense','Tiempos verbales'],['conjugate','Conjugación','conjugar verbos'],['modality','Modalidad oracional'],['classify','Clasifica palabras','sustantivos adjetivos pronombres']],'tab');
   modes('expresion-oral',[['recita','Recita','poesía poemas recitación'],['roleplay','Role-play','teatro dramatización'],['tabu','Palabras prohibidas'],['dados','Dados de historias'],['describe','Describe y adivina','descripción']],'view');
