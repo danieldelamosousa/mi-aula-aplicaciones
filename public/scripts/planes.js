@@ -145,7 +145,7 @@
       if(reading&&+f.count.value>5)f.count.value=5;
       f.count.max=reading?5:50;
       options(f.topic,(window.Retos.topics[f.app.value]||[]).map(t=>[t,t]));
-      $('tablesRow').hidden=!['penaltis-tablas','taller-multiplicacion'].includes(f.app.value);
+      $('tablesRow').hidden=!['penaltis-tablas','entrenamiento-tablas','taller-multiplicacion'].includes(f.app.value);
       f.tables.disabled=$('tablesRow').hidden;
     };
     let suggested='';

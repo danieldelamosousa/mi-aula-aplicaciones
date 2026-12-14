@@ -1,5 +1,5 @@
 // Service Worker para Mi aula · Aplicaciones (PWA + modo offline completo en el aula)
-const CACHE_NAME = 'mi-aula-v52';
+const CACHE_NAME = 'mi-aula-v53';
 const PRECACHE_URLS = [
   '/',
   '/abrir',
@@ -56,6 +56,7 @@ const PRECACHE_URLS = [
   '/apps/calculadora/',
   '/apps/numero-protagonista/',
   '/apps/penaltis-tablas/',
+  '/apps/entrenamiento-tablas/',
   '/apps/taller-problemas/',
   '/apps/clases-palabras/',
   '/apps/expresion-oral/',

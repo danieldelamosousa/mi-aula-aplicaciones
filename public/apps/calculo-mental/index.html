@@ -464,6 +464,9 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   word-break: break-word;
 }
 
+.chain-length{display:flex;flex-wrap:wrap;gap:6px;flex-basis:100%;justify-content:center}
+.chain-length .mode-chip{min-height:44px;padding:6px 12px}
+.challenge-expr.chain-expr{font-size:clamp(22px,3.8vw,42px);line-height:1.55;word-break:normal;text-wrap:balance}
 /* Visual Hint Box */
 .hint-box {
   margin-top: 16px;
@@ -1080,6 +1083,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       { key: 'trucos', label: 'Sumas y restas con truco' },
       { key: 'dobles', label: 'Dobles y mitades' },
       { key: 'potencias10', label: '×10, ×100 y :10', facilLabel: 'Sumar y restar 10' },
+      { key: 'cadenas', label: 'Cadenas de operaciones' },
       { key: 'series', label: 'Series y saltos' },
       { key: 'estimacion', label: 'Estimación y redondeo' }
     ];
@@ -2118,11 +2122,43 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       };
     }
 
-    function generateChallenge(levelKey, modeKey, adaptiveTier = 0) {
+    function chainChallenge(cfg, count) {
+      const max = {facil:20, medio:100, dificil:1000}[cfg.key];
+      const start = randInt(2,max-2);
+      let value = start;
+      const moves = [], steps = [], spoken = [];
+      const verbs = {'+':'suma','−':'resta','×':'multiplica por','÷':'divide entre'};
+      for(let i=0;i<count;i++){
+        const options = [];
+        if(value<max) options.push(['+',randInt(1,Math.min(max-value,max/4))]);
+        if(value>0) options.push(['−',randInt(1,Math.min(value,max/4))]);
+        if(value>0 && value<=max/2) options.push(['×',2]);
+        if(value>0 && value%2===0) options.push(['÷',2]);
+        const [op,n] = pick(options);
+        const before = value;
+        value = op==='+' ? value+n : op==='−' ? value-n : op==='×' ? value*n : value/n;
+        moves.push(op+' '+n);
+        spoken.push(verbs[op]+' '+n);
+        steps.push(before+' '+op+' '+n+' = '+value);
+      }
+      return {
+        instruction:'Sigue las flechas de izquierda a derecha',
+        expr:[start,...moves,'?'].join(' → '),
+        speechText:'Empieza en '+start+'. '+spoken.join('. Después, ')+'. ¿Dónde llegas?',
+        answer:value,
+        distractors:[value+1,value-1,value+2,value-2],
+        hintSteps:['Empieza en '+start, ...moves.slice(0,-1).map(m=>'Haz '+m), 'Aplica el último paso'],
+        solutionText:steps.join(' · '),
+        visual:{type:'chain',first:steps[0]}
+      };
+    }
+
+    function generateChallenge(levelKey, modeKey, adaptiveTier = 0, chainLength = 3) {
       const cfg = LEVELS[levelKey] || LEVELS.facil;
       const strategyKey = modeKey === 'mixto' ? pick(STRATEGY_KEYS) : modeKey;
       let raw;
-      if (cfg.key === 'facil') raw = genFacil(strategyKey, adaptiveTier);
+      if (strategyKey === 'cadenas') raw = chainChallenge(cfg,chainLength);
+      else if (cfg.key === 'facil') raw = genFacil(strategyKey, adaptiveTier);
       else if (cfg.key === 'medio') raw = genMedio(strategyKey, adaptiveTier);
       else raw = genDificil(strategyKey, adaptiveTier);
 
@@ -2151,6 +2187,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
     let levelKey = 'facil';
     let modeKey = 'mixto';
+    let chainLength = 3;
     let paceMode = 'calm'; // 'calm' | 'timed'
     let inputFormat = 'options'; // 'options' | 'keypad'
     let adaptiveTier = 0; // -1, 0, 1
@@ -2228,6 +2265,25 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           btn.setAttribute('aria-pressed', String(modeKey === m.key));
           btn.addEventListener('click', () => selectMode(m.key, box === $('practiceModeGrid')));
           box.append(btn);
+        }
+        if(modeKey==='cadenas'){
+          const row=document.createElement('div');
+          row.className='chain-length';
+          row.setAttribute('role','group');
+          row.setAttribute('aria-label','Longitud de la cadena');
+          for(const n of [2,3,4]){
+            const button=document.createElement('button');
+            button.className='mode-chip';
+            button.textContent=n+' pasos';
+            button.setAttribute('aria-pressed',String(n===chainLength));
+            button.onclick=()=>{
+              if(chainLength===n)return;
+              chainLength=n;
+              selectMode('cadenas',box===$('practiceModeGrid'));
+            };
+            row.append(button);
+          }
+          box.append(row);
         }
       }
     }
@@ -2324,6 +2380,11 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         return;
       }
 
+      if (visual.type === 'chain') {
+        box.hidden=false;
+        box.textContent='Primer paso · '+visual.first;
+        return;
+      }
       if (visual.type === 'tenframe') {
         let cells = '';
         for (let i = 0; i < 10; i++) {
@@ -2471,7 +2532,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     function nextProceduralChallenge() {
       let candidate = null;
       for (let i = 0; i < 8; i++) {
-        candidate = generateChallenge(levelKey, modeKey, adaptiveTier);
+        candidate = generateChallenge(levelKey, modeKey, adaptiveTier, chainLength);
         if (!recentExprs.includes(candidate.expr)) break;
       }
       recentExprs.push(candidate.expr);
@@ -2515,7 +2576,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       }
 
       $('challengeInstruction').textContent = currentChallenge.instruction;
-      $('challengeExpr').textContent = currentChallenge.expr;
+      $('challengeExpr').classList.toggle('chain-expr',currentChallenge.strategyKey==='cadenas');
+      $('challengeExpr').textContent = currentChallenge.expr.replace(/([+−×÷]) (?=\d)/g, currentChallenge.strategyKey==='cadenas'?'$1\u00a0':'$&');
 
       $('hintBox').hidden = true;
       $('hintSteps').replaceChildren();

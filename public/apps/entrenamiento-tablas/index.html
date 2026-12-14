@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="es" data-activity="entrenamiento-tablas" data-subject="mates">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Entrenamiento de tablas · Mi aula</title>
+<style>
+body{background:#edf5fa;color:#143755;font-family:system-ui;margin:0;padding:0 10px 20px}
+main{width:min(100%,850px);margin:auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px auto}
+h1{font-size:clamp(20px,3vw,34px);line-height:1.13;text-align:left;margin:0}
+header small{display:block;color:#12654f;font-size:12px;letter-spacing:.08em;text-align:left;margin-bottom:4px}
+.t23 .sheet23{box-shadow:0 10px 30px #153d5910}
+.t23 .sheet23 details{max-width:380px;margin:auto}
+.t23 .sheet23 summary{min-height:36px;font-size:.92em}
+.t23 .sheet23 .big23{color:#1453a4}
+.t23 .pad24{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:380px;margin:10px auto}
+.t23 .pad24 button{font-size:1.22em;min-height:44px;padding:4px}
+.t23 .pad24 button:last-child{background:#1255aa;color:white}
+.t23 .pitch24{display:grid;gap:5px;margin:12px auto;width:min(100%,360px);padding:10px;background:#d7f6e8;border-radius:16px}
+.t23 .pitch24 span{aspect-ratio:1;border-radius:50%;background:#167452;width:min(100%,22px);margin:auto}
+.t23 .pitch24 span:nth-child(even){background:#214d8a}
+.t23 .pitch24[hidden]{display:none}
+@media(max-width:540px){main.t23{font-size:15px}.t23 .sheet23 h2{font-size:19px}.t23 .sheet23{margin:6px auto}.t23 .pad24{gap:4px;margin:6px auto}.t23 .row23 select{font-size:14px}}
+</style></head>
+<body>
+<script src="/registro.js"></script>
+<main class="t23"><header><div><small>CÁLCULO MENTAL</small><h1 data-aula-read="1">Entrenamiento de tablas</h1></div><button id="pdi" aria-pressed="false">PDI</button></header>
+<div id="trainer"></div></main>
+<script src="/scripts/aula23.js"></script>
+<script>
+(()=>{
+const {quiz,shuffle}=Taller23;
+const root=document.getElementById('trainer');
+const zoom=document.getElementById('pdi');
+zoom.onclick=()=>zoom.setAttribute('aria-pressed',root.closest('main').classList.toggle('pdi23'));
+  const select = (key, label, items) =>
+    `<select id="${key}" aria-label="${label}">${items.map((s, i) => `<option value="${i}">${s}</option>`).join('')}</select>`;
+  function keypad($) {
+    const input = $('#answer23');
+    input.inputMode = 'none';
+    input.maxLength = 6;
+    const grid = document.createElement('div');
+    grid.className = 'pad24';
+    const check = $('#check23');
+    input.onfocus = () => input.select();
+    check.parentNode.after(grid);
+    for (const key of ['7', '8', '9', '4', '5', '6', '1', '2', '3', '⌫', '0']) {
+      const btn = document.createElement('button');
+      btn.textContent = key;
+      if (key === '⌫') btn.setAttribute('aria-label', 'Borrar cifra');
+      btn.onclick = () => {
+        input.value =
+          key === '⌫'
+            ? input.value.slice(0, -1)
+            : (input.value + key).slice(0, 6);
+      };
+      grid.append(btn);
+    }
+    check.textContent = '✓';
+    check.setAttribute('aria-label', 'Comprobar');
+    grid.append(check);
+  }
+      let deck = [],
+        last = '';
+      const topics = [
+        'Producto',
+        'Factor oculto',
+        'División inversa',
+        'Mezcla',
+      ];
+      quiz(
+        root,
+        select('kind24', 'Actividad', topics) +
+          select('table24', 'Tabla', [
+            'Todas las tablas',
+            ...Array.from({ length: 10 }, (_, i) => 'Tabla del ' + (i + 1)),
+          ]),
+        ($, turn) => {
+          const table = +$('#table24').value,
+            k = +$('#kind24').value,
+            kind = k === 3 ? turn % 3 : k;
+          if (!deck.length || last !== table || turn === 0) {
+            deck = shuffle(
+              Array.from({ length: table ? 10 : 100 }, (_, i) => [
+                table || Math.floor(i / 10) + 1,
+                (i % 10) + 1,
+              ]),
+            );
+            last = table;
+          }
+          const [a, b] = deck.pop(),
+            product = a * b;
+          const main = [
+            a + ' × ' + b + ' = □',
+            a + ' × □ = ' + product,
+            product + ' ÷ ' + a + ' = □',
+          ][kind];
+          const answer = kind === 0 ? product : b;
+          return {
+            topic: topics[kind],
+            level: 'Tabla del ' + a,
+            main,
+            prompt: kind
+              ? 'Encuentra el número que falta'
+              : 'Escribe el resultado',
+            answer,
+            html: `<details><summary>Ver grupos de ${a}</summary><div class="pitch24" style="grid-template-columns:repeat(${a},1fr)">${'<span></span>'.repeat(product)}</div></details>`,
+            setup: ($) => {
+              keypad($);
+              $('#work23 details').ontoggle = (e) => {
+                if (e.target.open && !$('#hint23').disabled)
+                  $('#hint23').click();
+              };
+            },
+            hints: kind
+              ? [
+                  'Piensa cuántos grupos de ' + a + ' necesitas.',
+                  'Cuenta de ' + a + ' en ' + a + ' hasta ' + product + '.',
+                  a +
+                    ' × ' +
+                    (b - 1) +
+                    ' = ' +
+                    (product - a) +
+                    '. Falta un grupo.',
+                ]
+              : [
+                  'Suma ' + a + ' un total de ' + b + ' veces.',
+                  'Usa la multiplicación anterior.',
+                  a +
+                    ' × ' +
+                    (b - 1) +
+                    ' = ' +
+                    (product - a) +
+                    '. Suma ' +
+                    a +
+                    '.',
+                ],
+            solution:
+              a +
+              ' × ' +
+              b +
+              ' = ' +
+              product +
+              ' · ' +
+              product +
+              ' ÷ ' +
+              a +
+              ' = ' +
+              b,
+          };
+        },
+        'Entrenamiento de tablas',
+      );
+
+})();
+</script></body></html>

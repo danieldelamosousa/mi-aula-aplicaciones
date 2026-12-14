@@ -218,6 +218,11 @@
           rect(55,94,72,13,6,gold)+dot(68,109,9,ink)+dot(113,109,9,ink)+
           path('M207 120V53L174 65L207 78',pink)+spark(161,33);
         break;
+      case 'tablas':
+        bg='#d6f4ee';
+        art=group('translate(16 18) rotate(-5 66 40)',bubble('#fffdf5',label(60,48,'7 × ?',28)))+
+          group('translate(128 60) rotate(5 66 40)',bubble('#fffdf5',label(60,48,'42 ÷ 6',24)))+spark(184,25);
+        break;
       case 'mental':
         bg='#fff0c8';
         art=group('translate(39 37) rotate(-6 66 40)',bubble('#fffdf5',label(60,48,'38 + 9',28)))+
@@ -468,6 +473,7 @@
     calculadora: 'Llega al número con las teclas disponibles.',
     'numero-protagonista': 'Lee, descompón y redondea un número.',
     'taller-multiplicacion': 'Forma grupos iguales y multiplica.',
+    'entrenamiento-tablas': 'Escribe productos, factores ocultos y divisiones inversas.',
     'penaltis-tablas': 'Practica las tablas o juega un duelo de penaltis en la PDI.',
     'taller-problemas': 'Elige los datos y resuelve el problema.',
     'calculo-mental': 'Calcula de cabeza paso a paso.',

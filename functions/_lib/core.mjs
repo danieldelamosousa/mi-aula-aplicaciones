@@ -58,6 +58,17 @@ export const BUILT_IN_APPS = [
     position: 5
   },
   {
+    id: 'entrenamiento-tablas',
+    title: 'Entrenamiento de tablas',
+    area: 'Matemáticas',
+    cycle: '2.º ciclo',
+    courses: ['3.º', '4.º'],
+    unit: 'Tablas',
+    description: 'Escribe el producto, busca el factor oculto y practica la división inversa con las tablas del 1 al 10.',
+    coverType: 'tablas',
+    position: 35
+  },
+  {
     id: 'penaltis-tablas',
     title: 'Penaltis de las tablas',
     area: 'Matemáticas',

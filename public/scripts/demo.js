@@ -48,6 +48,12 @@
     "builtIn": true
   },
   {
+    "id": "entrenamiento-tablas",
+    "title": "Entrenamiento de tablas",
+    "area": "Matemáticas",
+    "builtIn": true
+  },
+  {
     "id": "penaltis-tablas",
     "title": "Penaltis de las tablas",
     "area": "Matemáticas",

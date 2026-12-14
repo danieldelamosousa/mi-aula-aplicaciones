@@ -3,7 +3,7 @@
   const blocks = {
     mates: [
       {name:'Numeración y fracciones',ids:['numero-protagonista','numeros-romanos','matematicas-manipulativas','fracciones-decimales']},
-      {name:'Cálculo mental y tablas',ids:['calculo-mental','penaltis-tablas','calculadora']},
+      {name:'Cálculo mental y tablas',ids:['calculo-mental','penaltis-tablas','entrenamiento-tablas','calculadora']},
       {name:'Operaciones y problemas',ids:['operaciones-caja','detectives-error','taller-problemas']},
       {name:'Medidas, dinero y vida cotidiana',ids:['reloj-medidas','mi-agenda','mercadito','banco-aula','misiones']},
       {name:'Geometría y espacio',ids:['geometria-robot','arquitectos']},
@@ -27,6 +27,7 @@
     'ruta-acentuacion':'sílaba tónica diptongo hiato',
     'numero-protagonista':'unidades decenas centenas millares aproximación',
     'matematicas-manipulativas':'ábacos base diez decenas centenas material manipulativo',
+    'entrenamiento-tablas':'producto factor oculto división inversa multiplicar tablas sin opciones',
     'penaltis-tablas':'multiplicar multiplicaciones',
     'operaciones-caja':'llevadas divisiones multiplicaciones algoritmo vertical',
     'detectives-error':'errores corregir suma resta multiplicación división',
@@ -56,14 +57,14 @@
   }
   add('penaltis-tablas','sumas','Sumas repetidas','grupos iguales aros balones','#tab-sums');
   add('matematicas-manipulativas','grupos','Regletas · Grupos iguales','sumas repetidas','#modes button:nth-child(3)');
-  add('penaltis-tablas','duelo','Duelo PDI · 2 jugadores','competición competitivo dos jugadores fútbol goles penaltis','#duel-open');
+  add('penaltis-tablas','duelo','Duelo PDI · 2 a 4 jugadores','competición competitivo dos jugadores fútbol goles penaltis','#duel-open');
   modes('matematicas-manipulativas',[['abaco','Ábaco'],['bloques-base','Bloques multibase','base diez'],['regletas','Regletas · Trenes']],'tool');
   modes('graficos-datos',[['barras','Gráfico de barras'],['pictograma','Pictograma'],['tabla','Tabla de datos','doble entrada'],['lineas','Líneas y moda'],['probabilidad','Probabilidad','azar sucesos']]);
   modes('logica-balanzas',[['scales','Balanzas','equilibrio'],['patterns','Patrones y máquinas','reglas series'],['vitrinas','Vitrinas y pistas']],'tab');
   modes('clases-palabras',[['agree','Concordancia'],['sentence','Oraciones','sujeto predicado'],['tense','Tiempos verbales'],['conjugate','Conjugación','conjugar verbos'],['modality','Modalidad oracional'],['classify','Clasifica palabras','sustantivos adjetivos pronombres']],'tab');
   modes('expresion-oral',[['recita','Recita','poesía poemas recitación'],['roleplay','Role-play','teatro dramatización'],['tabu','Palabras prohibidas'],['dados','Dados de historias'],['describe','Describe y adivina','descripción']],'view');
   modes('geometria-robot',[['robot','Robot de las flechas','rutas'],['simetria','Simetría en cuadrícula'],['perimetros','Perímetros'],['figuras','Rectas, ángulos y figuras']]);
-  modes('calculo-mental',[['amigos','Amigos del 10, 100 y 1000'],['trucos','Sumas y restas con truco'],['dobles','Dobles y mitades'],['series','Series y saltos'],['estimacion','Estimación y redondeo']]);
+  modes('calculo-mental',[['cadenas','Cadenas de operaciones'],['amigos','Amigos del 10, 100 y 1000'],['trucos','Sumas y restas con truco'],['dobles','Dobles y mitades'],['series','Series y saltos'],['estimacion','Estimación y redondeo']]);
   modes('fracciones-decimales',[['colorear','Colorea y lee fracciones'],['comparar','Comparar fracciones'],['operar','Sumar y restar fracciones'],['cantidad','Fracción de una cantidad'],['decimales','Decimales y porcentajes']]);
   modes('operaciones-caja',[['suma','Sumas en columna'],['resta','Restas en columna','préstamo llevadas'],['multiplicar','Multiplicar en columna','multiplicación'],['division','División en caja','dividir'],['prueba','Prueba de la resta y división']]);
   modes('reloj-medidas',[['leer-reloj','Leer el reloj'],['poner-hora','Poner la hora'],['duracion','Duración y horarios'],['escalera','Escalera de medidas','unidades metros litros gramos'],['compleja','Comparar y estimar medidas']]);

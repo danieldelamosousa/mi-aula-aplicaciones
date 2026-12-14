@@ -307,10 +307,11 @@
     mercadito:['Compra','Cambio',...lifeTopics.mercadito],palabras:['Familias de palabras','Prefijos','Sinónimos','Diminutivos','Antónimos'],
     ortografia:['Tildes','Mayúsculas'],'taller-lengua-u3':['Sinónimos','Diminutivos'],
     calculadora:['Sumando oculto','Factor oculto'],'numero-protagonista':['Decenas','Unidades'],
+    'entrenamiento-tablas':['Producto','Busca el factor','División inversa'],
     'taller-multiplicacion':['Grupos iguales','Tablas'],'penaltis-tablas':['Tablas','Sumas repetidas','Grupos iguales'],
     'taller-problemas':['Añadir','Quitar'],'clases-palabras':['Sustantivos','Adjetivos','Verbos y conjugación'],
     'expresion-oral':['Describir en voz alta','Narrar en voz alta'],
-    'calculo-mental':['Suma','Resta'],'operaciones-caja':['Multiplicar','Dividir'],
+    'calculo-mental':['Suma','Resta','Cadenas de operaciones'],'operaciones-caja':['Multiplicar','Dividir'],
     dictados:['Palabras con b y v','Palabras con h'],'reloj-medidas':['Horas a minutos','Metros a centímetros',...lifeTopics['reloj-medidas']],
     'fracciones-decimales':['Mitad','Cuarta parte'],'geometria-robot':['Perímetro','Pasos del robot'],
     'taller-escritura':['Conectores de orden','Conectores de causa'],
@@ -537,6 +538,14 @@
         q=row(['Leo','Marta','Carlos','Sol','Eva','Daniel','Luna'])+' '+clue+'. ¿Dónde está probablemente?';
         answer=place;pool=clues.map(pair=>pair[1]);hint='Piensa en qué lugar se realiza esa acción.';break;
       }
+      case 'Producto':
+        q=x+' × '+y+' = □';answer=x*y;hint='Suma '+x+' un total de '+y+' veces.';break;
+      case 'Busca el factor':case 'División inversa':
+        q=t==='Busca el factor'?x+' × □ = '+x*y:x*y+' ÷ '+x+' = □';
+        answer=y;hint='Cuenta de '+x+' en '+x+' hasta '+x*y+'.';pool=[1,2,3,4,5,6,7,8,9,10];break;
+      case 'Cadenas de operaciones':
+        q=a+' → + '+c+' → − '+b+' → □';answer=a+c-b;
+        hint='Empieza en '+a+', suma '+c+' y después resta '+b+'.';break;
       case 'Tablas':case 'Grupos iguales':case 'Sumas repetidas':
         q=t==='Tablas'?x+' × '+y:t==='Grupos iguales'?y+' bolsas con '+x+' canicas cada una. ¿Cuántas hay?':Array(y).fill(x).join(' + ');
         answer=x*y;hint='Suma '+x+' un total de '+y+' veces.';visual=Array(y).fill('●'.repeat(x)).join('  ·  ');break;
