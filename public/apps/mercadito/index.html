@@ -902,7 +902,9 @@ function renderTicket(){
  $('progress').textContent=difficulty.value!=='auto'?'Práctica de nivel fijo':ticket.level===4?'Nivel avanzado':Math.min(3,automaticWins-(ticket.level-1)*3)+' de 3 tickets resueltos';
  $('lines').innerHTML=ticket.lines.map(({id,unit,qty,amount})=>{
   const detail=qty>1?'<small>'+qty+' uds. × '+euro(unit)+'</small>':'';
-  return '<tr><td>'+products[id][0]+detail+'</td><td>'+euro(amount)+'</td></tr>';
+  const images = '<div style="display:flex;gap:3px;margin:3px 0" aria-hidden="true">'+
+   ('<img src="'+photos[id]+'" alt="" style="width:32px;height:32px;border-radius:6px;object-fit:contain">').repeat(qty)+'</div>';
+  return '<tr><td>'+images+products[id][0]+detail+'</td><td>'+euro(amount)+'</td></tr>';
  }).join('');
  $('changeAnswer').textContent=g.solved?euro(g.target):'? €';
  $('bill').textContent=euro(ticket.bill);$('paid').textContent=euro(sum(ticket.tender));$('tender').innerHTML=ticket.tender.map(piece).join('');
@@ -977,10 +979,14 @@ function comparePayment(g){
  for(const v of new Set(alternative)){
   const group=document.createElement('span');
   group.style.cssText='display:grid;justify-items:center;gap:4px;font-weight:700';
-  group.innerHTML=piece(v);
-  group.firstElementChild.style.width=v<500?'40px':'84px';
+  const copies=alternative.filter(x=>x===v).length;
+  const images=document.createElement('span');
+  images.style.cssText='display:flex;align-items:center;gap:3px';
+  images.innerHTML=piece(v).repeat(copies);
+  for(const image of images.children)image.style.width=v<500?'38px':Math.min(80,200/copies)+'px';
+  group.append(images);
   const label=document.createElement('span');
-  label.textContent=alternative.filter(x=>x===v).length+' × '+euro(v);
+  label.textContent=copies+' × '+euro(v);
   group.append(label);
   row.append(group);
  }

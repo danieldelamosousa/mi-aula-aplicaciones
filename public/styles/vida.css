@@ -678,3 +678,60 @@ html.aula-dua-spacing #vida20 :is(p, h2, dd, dt) {
   margin-top: 8px;
   font-variant-numeric: tabular-nums;
 }
+
+/* Un marco por unidad de compra, por grupo o por tramo del recorrido. */
+#vida20 .vExamples {
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  min-width:0;
+  align-self:start;
+}
+#vida20 .vExample {
+  flex:1 1 105px;
+  min-width:0;
+  padding:10px 6px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:space-between;
+  gap:7px;
+  border-radius:14px;
+  border:1px solid #aecdc6;
+  background:#f4faf8;
+  text-align:center;
+  font-size:15px;
+  line-height:1.3;
+}
+#vida20 .vObjects {
+  display:flex;
+  justify-content:center;
+  gap:3px;
+  align-items:center;
+  flex-wrap:wrap;
+  max-width:100%;
+}
+#vida20 .vObject {
+  display:grid;
+  min-width:0;
+  font-size:29px;
+  text-align:center;
+  place-items:center;
+  line-height:1.3;
+}
+#vida20 .vObject svg {width:39px;max-width:100%;height:auto}
+#vida20 .vObject b {font-size:14px;padding:3px 6px;border-radius:7px;background:#dce7f8;color:#183a67}
+#vida20 .vReduced b, #vida20 .vCaption {
+  font-size:14px;
+  font-weight:800;
+  padding:4px 7px;
+  border-radius:8px;
+  background:#ffe5a0;
+  color:#533605;
+}
+#vida20 .vRectangle {
+  width:min(125px,85%);
+  background-color:#d6efeb;
+  background-image:linear-gradient(to right,#377970 1px,transparent 1px),linear-gradient(to bottom,#377970 1px,transparent 1px);
+  border:1px solid #377970;
+}

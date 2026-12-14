@@ -596,6 +596,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 .dpad-right { grid-column: 3; grid-row: 2; }
 .dpad-down { grid-column: 2; grid-row: 3; }
 
+.robot-guide {text-align:center;font-size:.93rem;line-height:1.35;margin:6px 0 12px}
+.robot-guide div {display:flex;align-items:center;justify-content:center;margin:5px auto}
+.robot-guide span {display:grid;place-items:center;width:34px;height:34px;font-size:21px;border:1px solid #78a7a5;background:white}
+.robot-guide b {font-size:26px;margin:0 12px}
 .prog-controls {
   display: flex;
   flex-wrap: wrap;
@@ -3646,6 +3650,15 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
 
     // ---- ROBOT TRACE WORKSPACE ----
+    function robotGuide(program) {
+      return `<div class="robot-guide">
+        <strong>Ejemplo · Una flecha, una casilla</strong>
+        <div aria-label="Ejemplo de un paso a la derecha" role="img">
+          <span>🤖</span><span></span><b>→</b><span></span><span>🤖</span>
+        </div>
+        ${program ? 'Añade flechas. Prueba cada paso y pulsa «Probar ruta».' : 'Sigue las flechas en orden. Toca la casilla de llegada.'}
+      </div>`;
+    }
     function renderRobotTraceWorkspace(ch) {
       const ws = $('workspaceArea');
       const colsClass = ch.options.length === 4 ? 'cols-4' : '';
@@ -3662,6 +3675,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           <div>
             <div class="arrow-seq-box">
               <p class="arrow-seq-title">Instrucciones del robot (${ch.arrows.length} pasos)</p>
+              ${robotGuide(false)}
               <div class="arrow-chips" id="traceArrowChips"></div>
             </div>
             <p class="section-label">Elige la casilla final</p>
@@ -3805,6 +3819,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           <div>
             <div class="arrow-seq-box">
               <p class="arrow-seq-title" id="progCountTitle">Tu programa (0 pasos)</p>
+              ${robotGuide(true)}
               <div class="arrow-chips" id="progChips"></div>
             </div>
             <div class="dpad-wrap">
