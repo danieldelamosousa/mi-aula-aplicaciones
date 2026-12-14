@@ -520,6 +520,34 @@
     .duel-score output{font-size:28px}.duel-score{font-size:16px}
     .duel-msg{font-size:16px}
   }
+  #duel .duel-lobby{padding-block:1.6vh}
+  #duel .duel-lobby fieldset{margin:1.6vh 0;padding:1.4vh 1vw}
+  #duel .duel-lobby h2{font-size:clamp(28px,5vh,52px)}
+  #duel .duel-lobby p{font-size:clamp(15px,2.4vh,23px)}
+  .duel-switch{display:flex;justify-content:center;gap:8px;margin:1.3vh auto;flex-wrap:wrap}
+  #duel-clock{font:900 clamp(24px,3vw,54px)/1 system-ui;font-variant-numeric:tabular-nums;color:#d5f96d}
+  #duel-clock.urgent{color:#ff987e}
+  #duel .duel-overlay{position:absolute;inset:0;display:grid;place-content:center;text-align:center;background:#091c24;z-index:5;gap:22px;padding:4vw}
+  #duel-count{font-size:clamp(72px,20vmin,240px);line-height:1;font-weight:900;color:var(--lime)}
+  #duel-count.paused{font-size:clamp(30px,6vw,80px)}
+  #duel-caption{font-size:clamp(18px,2.1vw,38px);font-weight:bold;max-width:36em}
+  .duel-history{display:flex;gap:.45vw;justify-content:center;margin:1vh 0 .2vh;width:100%}
+  .duel-history i{display:grid;place-items:center;width:clamp(12px,min(2.4vw,4vh),44px);aspect-ratio:1;border:2px solid #ffffff60;color:white;border-radius:50%;font:900 clamp(11px,min(1.7vw,2.6vh),30px)/1 system-ui;font-style:normal}
+  .duel-history i.live{background:#ffffff33;border-color:white}
+  .duel-history i.goal{background:#d5f96d;color:#132427}
+  .duel-history i.wide{background:#ff948b;color:#290f0f}
+  #duel .duel-totals{margin:2vh 0;align-items:start}
+  #duel .duel-totals div{padding:2vh 2vw;border-radius:22px}
+  .duel-totals small{display:block}
+  .duel-totals details{color:white;font-size:clamp(15px,1.35vw,25px);margin-top:1em}
+  .duel-totals summary{cursor:pointer;padding:12px;border-radius:12px;background:#0003}
+  .duel-totals ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:7px;list-style:none;padding:0}
+  .duel-totals li{border:1px solid #fff5;border-radius:9px;padding:.45em;font-variant-numeric:tabular-nums}
+  #duel .duel-score span:before{content:'';display:inline-block;width:1em;height:1em;margin-right:.35em;vertical-align:-.1em;background:currentColor;clip-path:polygon(0 15%,31% 0,40% 14%,60% 14%,69% 0,100% 15%,95% 44%,81% 39%,81% 100%,19% 100%,19% 39%,5% 44%)}
+  #duel .duel-problem{font-size:clamp(31px,min(7.5vw,10.8vh),150px)}
+  #duel .duel-end{align-content:safe center}
+  @media(max-width:850px){#duel-clock:not([hidden])~.duel-rule{display:none}.duel-tools{gap:4px}#duel .duel-bar strong{display:none}}
+  @media(max-width:540px){#duel .duel-tools button{font-size:13px;padding:5px}#duel .duel-totals div{font-size:16px}.duel-bar{justify-content:space-evenly}}
 </style>
 </head>
 <body>
@@ -666,8 +694,10 @@
 <dialog id="duel" aria-label="Duelo de penaltis para dos jugadores">
   <div class="duel-bar">
     <strong>Penaltis · 1 contra 1</strong>
+    <span id="duel-clock" role="timer" hidden></span>
     <div class="duel-rule"><b>Gol +1</b> &nbsp;·&nbsp; <em>Fallo −1</em></div>
     <div class="duel-tools">
+      <button id="duel-pause" hidden>Pausa</button>
       <button id="duel-full">Pantalla completa</button>
       <button id="duel-exit">Salir</button>
     </div>
@@ -675,28 +705,43 @@
   <div id="duel-lobby" class="duel-lobby">
     <h2>Duelo de penaltis</h2>
     <p>Azul juega a la izquierda y naranja a la derecha. Tocad la respuesta en vuestra portería. Podéis tirar a la vez.</p>
-    <fieldset><legend>Tiros por jugador</legend><div class="duel-pick" id="duel-length"></div></fieldset>
+    <div class="duel-switch" role="group" aria-label="Tipo de duelo">
+      <button id="duel-classic">Tanda clásica</button>
+      <button id="duel-timed">Contrarreloj</button>
+    </div>
+    <fieldset id="duel-duration" hidden><legend>Segundos para los dos</legend><div class="duel-pick" id="duel-seconds"></div></fieldset>
+    <fieldset id="duel-attempts"><legend>Tiros por jugador</legend><div class="duel-pick" id="duel-length"></div></fieldset>
     <fieldset><legend>Tablas para los dos</legend>
       <div class="duel-pick" id="duel-tables"></div>
       <div class="duel-actions"><button id="duel-all">Todas</button><button id="duel-clear">Quitar todas</button></div>
     </fieldset>
     <p id="duel-info" role="status"></p>
     <button class="kickoff" id="duel-start">Empezar duelo</button>
-    <p>Sin límite de tiempo. Los puntos pueden ser negativos. Este duelo no modifica los aciertos individuales.</p>
+    <p>Los fallos pueden dejar el marcador en negativo. Sin registro individual.</p>
+  </div>
+  <div id="duel-overlay" class="duel-overlay" hidden>
+    <div id="duel-caption"></div>
+    <div id="duel-count" role="status"></div>
+    <div class="duel-actions" id="duel-resume-actions" hidden>
+      <button class="kickoff" id="duel-resume">Continuar</button>
+      <button id="duel-abandon">Salir del duelo</button>
+    </div>
   </div>
   <div id="duel-fields" class="duel-fields" hidden></div>
   <div id="duel-end" class="duel-end" hidden>
     <h2 id="duel-winner" role="status"></h2>
     <div id="duel-totals" class="duel-totals"></div>
     <div class="duel-actions">
+      <button id="duel-tie" hidden>Desempate · 3 tiros</button>
       <button class="kickoff" id="duel-again">Revancha</button>
-      <button id="duel-config">Cambiar tablas o tiros</button>
+      <button id="duel-config">Configurar otro duelo</button>
     </div>
   </div>
 </dialog>
 <template id="duel-player">
   <section class="duel-side">
     <div class="duel-score"><div><span></span><small></small></div><output></output></div>
+    <div class="duel-history" aria-hidden="true"></div>
     <div class="duel-problem" aria-live="polite"></div>
     <div class="duel-net"></div>
     <svg class="duel-ball" viewBox="0 0 100 100" aria-hidden="true">
@@ -1851,7 +1896,14 @@
     let selected = new Set(challengeTables);
     let length = 10;
     let players = [];
-    let confirmExit = false;
+    const pause = byId('duel-pause');
+    const overlay = byId('duel-overlay');
+    const countdown = byId('duel-count');
+    const clock = byId('duel-clock');
+    let timed = false, seconds = 60, tiebreak = false;
+    let state = 'idle', ticker, readyAt, deadline, remaining;
+    const racing = () => timed && !tiebreak;
+    const target = () => tiebreak ? 3 : length;
     let ownsFullscreen = false;
 
     function sync() {
@@ -1859,9 +1911,16 @@
         b.setAttribute('aria-pressed', String(selected.has(Number(b.value))));
       for (const b of byId('duel-length').children)
         b.setAttribute('aria-pressed', String(length === Number(b.value)));
+      byId('duel-classic').setAttribute('aria-pressed',String(!timed));
+      byId('duel-timed').setAttribute('aria-pressed',String(timed));
+      byId('duel-duration').hidden = !timed;
+      byId('duel-attempts').hidden = timed;
+      for (const b of byId('duel-seconds').children)
+        b.setAttribute('aria-pressed',String(seconds === Number(b.value)));
       start.disabled = !selected.size;
       byId('duel-info').textContent = selected.size
-        ? length + ' tiros cada uno · Mismas multiplicaciones en distinto orden'
+        ? timed ? seconds + ' segundos · Gana quien sume más puntos al terminar el tiempo'
+          : length + ' tiros cada uno · Mismas multiplicaciones en distinto orden'
         : 'Elige al menos una tabla.';
     }
 
@@ -1871,6 +1930,9 @@
       b.onclick = () => { action(); sync(); };
       byId(row).append(b);
     }
+    byId('duel-classic').onclick = () => { timed=false; sync(); };
+    byId('duel-timed').onclick = () => { timed=true; sync(); };
+    for (const n of [30,60,90]) option('duel-seconds', n, () => { seconds=n; });
     for (const n of [5,10,20]) option('duel-length', n, () => { length = n; });
     for (const n of challengeTables) option('duel-tables', n, () => {
       if (selected.has(n)) selected.delete(n);
@@ -1880,15 +1942,15 @@
     byId('duel-clear').onclick = () => { selected.clear(); sync(); };
 
     function clearMatch() {
-      for (const p of players) clearTimeout(p.timer);
+      stopClock();
       players = [];
       fields.replaceChildren();
     }
     function show(view) {
       for (const other of [lobby,fields,end]) other.hidden = view !== other;
       dialog.scrollTop = 0;
-      confirmExit = false;
-      exit.textContent = 'Salir';
+      pause.hidden = view !== fields;
+      clock.hidden = view !== fields || !racing();
     }
     function configure() {
       clearMatch();
@@ -1907,13 +1969,89 @@
       if (ownsFullscreen && document.fullscreenElement) document.exitFullscreen().catch(()=>{});
       ownsFullscreen = false;
     };
-    function leave() {
-      if (!fields.hidden && !confirmExit) {
-        confirmExit = true;
-        exit.textContent = 'Confirmar salida';
-        return;
+    function stopClock() {
+      state = 'idle';
+      clearInterval(ticker);
+      overlay.hidden = true;
+      fields.inert = false;
+    }
+    function displayTime(ms) {
+      const t = Math.max(0, Math.ceil(ms / 1000));
+      const text = Math.floor(t/60) + ':' + String(t%60).padStart(2,'0');
+      if(clock.textContent !== text) clock.textContent = text;
+      clock.classList.toggle('urgent', t <= 10);
+    }
+    function tick() {
+      const now = performance.now();
+      if (state === 'ready') {
+        if (now < readyAt) {
+          const n = String(Math.ceil((readyAt-now)/1000));
+          if (countdown.textContent !== n) countdown.textContent = n;
+          return;
+        }
+        state = 'playing';
+        deadline = now + remaining;
+        overlay.hidden = true;
+        fields.inert = false;
+        for (const p of players) if (p.delay) p.nextAt = now + p.delay;
       }
-      dialog.close();
+      if(state !== 'playing') return;
+      if(racing()) {
+        displayTime(deadline-now);
+        if(now >= deadline) return finishMatch();
+      }
+      for(const p of players) {
+        if(!p.nextAt || p.nextAt > now) continue;
+        p.nextAt = 0;
+        p.delay = 0;
+        if(racing() || p.index < target()) questionFor(p);
+        else {
+          p.finished = true;
+          p.progress.textContent = 'Tanda completada';
+          p.problem.textContent = '¡Fin!';
+          p.message.textContent = breakdown(p);
+        }
+      }
+      if(players.every(p=>p.finished)) finishMatch();
+    }
+    function ready() {
+      state = 'ready';
+      readyAt = performance.now()+3000;
+      fields.inert = true;
+      overlay.hidden = false;
+      countdown.classList.remove('paused');
+      byId('duel-caption').textContent = tiebreak ? 'Desempate · 3 tiros por jugador' :
+        racing() ? 'Contrarreloj · '+ Math.ceil(remaining/1000)+' segundos' : 'Azul a la izquierda · Naranja a la derecha';
+      byId('duel-resume-actions').hidden = true;
+      tick();
+      clearInterval(ticker);
+      ticker = setInterval(tick,40);
+    }
+    function freeze() {
+      if(state === 'idle' || state === 'paused') return;
+      const now=performance.now();
+      if (state === 'playing') {
+        if(racing() && now >= deadline) return finishMatch();
+        if (racing()) remaining = deadline-now;
+        for(const p of players) if(p.nextAt) p.delay = Math.max(1,p.nextAt-now);
+      }
+      state = 'paused';
+      clearInterval(ticker);
+      fields.inert = true;
+      overlay.hidden = false;
+      countdown.classList.add('paused');
+      countdown.textContent = 'Pausa';
+      byId('duel-caption').textContent = 'El marcador se conserva para los dos.';
+      byId('duel-resume-actions').hidden = false;
+      byId('duel-resume').focus();
+    }
+    pause.onclick = freeze;
+    byId('duel-resume').onclick = ready;
+    byId('duel-abandon').onclick = () => dialog.close();
+    document.addEventListener('visibilitychange',()=>{if(document.hidden) freeze();});
+    function leave() {
+      if (state === 'idle') dialog.close();
+      else freeze();
     }
     exit.onclick = leave;
     dialog.oncancel = e => { e.preventDefault(); leave(); };
@@ -1935,11 +2073,26 @@
     };
 
     function score(p) { return p.goals - (p.index - p.goals); }
+    function markers(p) {
+      const width = racing() ? 10 : Math.min(target(),10);
+      const offset = Math.max(0, p.index - width + (p.locked ? 0 : 1));
+      p.history.replaceChildren();
+      for(let i=offset;i<offset+width;i++){
+        const dot = document.createElement('i');
+        if(i<p.index){
+          dot.className=p.results[i]?'goal':'wide';
+          dot.textContent=p.results[i]?'✓':'×';
+        } else if(i===p.index && !p.locked) dot.className='live';
+        p.history.append(dot);
+      }
+    }
     function questionFor(p) {
       p.locked = false;
       const q = p.round[p.index];
       p.problem.textContent = q.a + ' × ' + q.b;
-      p.progress.textContent = 'Tiro ' + (p.index + 1) + ' de ' + length;
+      markers(p);
+      p.progress.textContent = racing() ? breakdown(p) :
+        (tiebreak?'Desempate · ':'Tiro ') + (p.index + 1) + ' de ' + target();
       p.message.textContent = 'Elige el resultado';
       delete p.message.dataset.ok;
       p.buttons.forEach((b,i) => {
@@ -1949,14 +2102,19 @@
       });
     }
     function kick(p, button) {
-      if (p.locked || fields.hidden || !dialog.open) return;
+      if (state !== 'playing' || p.locked || fields.hidden || !dialog.open) return;
+      if (racing() && performance.now() >= deadline) return finishMatch();
       p.locked = true;
-      confirmExit = false;
-      exit.textContent = 'Salir';
+
       const q = p.round[p.index];
       const ok = Number(button.textContent) === q.product;
       p.index++;
       if (ok) p.goals++;
+      p.results.push(ok);
+      p.streak = ok ? p.streak + 1 : 0;
+      p.best = Math.max(p.best,p.streak);
+      if(!ok) p.errors.add(q.a+' × '+q.b+' = '+q.product);
+      markers(p);
       p.points.textContent = score(p);
       p.message.dataset.ok = String(ok);
       p.message.textContent = (ok ? '¡Gol! +1' : 'Fallo −1') + ' · ' + q.a + ' × ' + q.b + ' = ' + q.product;
@@ -1976,21 +2134,16 @@
           {transform:'translate('+x+'px,'+(y+(ok?5:55))+'px) rotate(410deg) scale(.55)',opacity:0}
         ],{duration:540,easing:'ease-out'});
       }
-      p.timer = setTimeout(() => {
-        if (p.index < length) return questionFor(p);
-        p.finished = true;
-        p.progress.textContent = 'Tanda completada';
-        p.problem.textContent = '¡Fin!';
-        p.message.textContent = breakdown(p);
-        if (players.every(other => other.finished)) finishMatch();
-      }, ok ? 820 : 1450);
+      // En contrarreloj la corrección dura lo mismo para los dos resultados.
+      p.nextAt = performance.now() + (racing() ? 850 : ok ? 820 : 1450);
     }
     function player(round, side) {
       const panel = byId('duel-player').content.firstElementChild.cloneNode(true);
       const get = selector => panel.querySelector(selector);
       panel.setAttribute('aria-label','Jugador ' + names[side]);
       get('.duel-score span').textContent = names[side];
-      const p = {round, index:0, goals:0, buttons:[], progress:get('small'),
+      const p = {round, index:0, goals:0, results:[], streak:0, best:0, errors:new Set(),
+        history:get('.duel-history'), buttons:[], progress:get('small'),
         points:get('output'), problem:get('.duel-problem'), ball:get('svg'), message:get('.duel-msg')};
       p.points.textContent = '0';
       p.points.setAttribute('aria-label','Puntos de ' + names[side]);
@@ -2012,19 +2165,27 @@
       questionFor(p);
       return p;
     }
-    function play() {
+    function play(extra = false) {
       if (!selected.size) return;
       clearMatch();
+      tiebreak = extra;
+      remaining = seconds*1000;
+      displayTime(remaining);
       show(fields);
-      players = duelRounds([...selected],length).map(player);
+      // El bloqueo entre tiros impone un máximo de un tiro cada 850 ms.
+      const count = racing() ? Math.ceil(remaining/850)+1 : target();
+      players = duelRounds([...selected],count).map(player);
+      ready();
     }
     function breakdown(p) {
-      const misses = length - p.goals;
+      const misses = p.index - p.goals;
       return p.goals + (p.goals === 1 ? ' gol' : ' goles') + ' · ' + misses + (misses === 1 ? ' fallo' : ' fallos');
     }
     function finishMatch() {
+      stopClock();
       const diff = score(players[0]) - score(players[1]);
       byId('duel-winner').textContent = diff === 0 ? '¡Empate!' : '¡Gana ' + names[diff > 0 ? 0 : 1] + '!';
+      byId('duel-tie').hidden = diff !== 0;
       const totals = byId('duel-totals');
       totals.replaceChildren();
       players.forEach((p,i) => {
@@ -2033,13 +2194,29 @@
         const detail = document.createElement('small');
         points.textContent = score(p) + (Math.abs(score(p)) === 1 ? ' punto' : ' puntos');
         detail.textContent = breakdown(p);
-        summary.append(names[i],points,detail);
+        const streak=document.createElement('small');
+        streak.textContent='Mejor racha · '+p.best;
+        summary.append(names[i],points,detail,streak);
+        if(p.errors.size) {
+          const details=document.createElement('details');
+          const label=document.createElement('summary');
+          label.textContent='Repasar fallos ('+p.errors.size+')';
+          const list=document.createElement('ul');
+          for(const fact of p.errors){
+            const item=document.createElement('li');
+            item.textContent=fact;
+            list.append(item);
+          }
+          details.append(label,list);
+          summary.append(details);
+        }
         totals.append(summary);
       });
       show(end);
       byId('duel-again').focus({preventScroll:true});
     }
-    start.onclick = byId('duel-again').onclick = play;
+    start.onclick = byId('duel-again').onclick = () => play();
+    byId('duel-tie').onclick = () => play(true);
     byId('duel-config').onclick = configure;
   }
   setupDuel();

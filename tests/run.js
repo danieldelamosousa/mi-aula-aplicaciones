@@ -117,7 +117,7 @@ async function runTests() {
       functions('duelRounds','setupDuel'),'duelRounds'
     ].join('\n'));
     const key=q=>q.a+'x'+q.b;
-    for(const n of [5,10,20])for(const tables of [[1],[7],[10],[3,5,9],[1,2,3,4,5,6,7,8,9,10]]){
+    for(const n of [3,5,10,20,37,72,107])for(const tables of [[1],[7],[10],[3,5,9],[1,2,3,4,5,6,7,8,9,10]]){
       for(let i=0;i<30;i++){
         const [left,right]=build(tables,n);
         assert.notEqual(key(left[0]),key(right[0]));
