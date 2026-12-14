@@ -165,3 +165,9 @@ Cada nivel contiene 150 palabras separadas en sílabas, 300 palabras de uso esco
 Las cinco modalidades de lectura tienen 25 escenas propias cada una. Cada escena combina tres o cuatro variantes con cuatro grados de extensión. Por nivel hay 100 versiones en Frases progresivas, Grupos de palabras y Entonación y 75 en Lectura eco y Lectura repetida. Las rondas no repiten escena y ordenan las lecturas por complejidad aproximada.
 
 El historial local prioriza entradas pendientes y luego recupera las menos recientes. Solo se marca una lectura al avanzar. El navegador separa práctica libre y sesiones de aula identificadas por participante o grupo. El historial de selección no se sincroniza entre dispositivos. Los resultados del aula se siguen enviando al registro docente.
+
+## Duelo de penaltis en la PDI
+
+Desde Penaltis de las tablas, elige **Duelo PDI · 2 jugadores**. También puedes buscar «duelo» en el directorio. La pantalla se divide en dos porterías. El azul juega a la izquierda y el naranja a la derecha. Si la PDI reconoce varios puntos táctiles, los dos pueden tirar a la vez.
+
+Elige una o varias tablas y 5, 10 o 20 tiros por jugador. Las operaciones son las mismas para ambos, en distinto orden y con cinco opciones. Cada gol suma un punto y cada fallo resta uno, incluso por debajo de cero. Sin cronómetro ni eliminación. Tras las dos tandas se muestra el ganador o el empate y se ofrece revancha. El marcador es local y no se añade a los informes individuales.

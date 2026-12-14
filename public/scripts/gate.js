@@ -129,6 +129,18 @@
       document.querySelector('.gate-main').dataset.subject=/lengua/i.test(app.area)?'lengua':'mates';
       $('appArea').textContent = [app.area, app.cycle, app.unit].filter(Boolean).join(' · ');
       $('appDesc').textContent = app.description;
+      if (appId==='penaltis-tablas') {
+        const link=document.createElement('a');
+        link.className='btn';
+        link.href='/apps/penaltis-tablas/?libre=1&actividad=duelo';
+        link.textContent='Duelo PDI · 2 jugadores →';
+        $('appDesc').after(link);
+        if(activity?.key==='duelo'){
+          $('appDesc').textContent='Dos porterías en la misma pantalla. Gol +1 y fallo −1. Sin registro individual.';
+          document.querySelector('.choices').hidden=true;
+          document.querySelector('.choose-title').hidden=true;
+        }
+      }
     } catch {
       showMessage('No se pudo cargar la información de la aplicación.', true);
     }
