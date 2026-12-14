@@ -17,6 +17,47 @@ function test(name, fn) {
 async function runTests() {
   const core = await import('../functions/_lib/core.mjs');
   const suites = [];
+  suites.push(test('Detectives de Lengua · 320 casos con una corrección y una explicación', () => {
+    const sandbox={window:{}};
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT,'public/scripts/casos.js'),'utf8'),sandbox);
+    const cases=sandbox.window.CasosLengua;
+    assert.equal(cases.length,320);
+    assert.equal(new Set(cases.map(c=>c.id)).size,320);
+    assert.equal(new Set(cases.map(c=>c.line)).size,320);
+    for(const c of cases){
+      const parts=c.line.match(/^[^\[\]]*\[([^|\]]+)\|([^\]]+)\][^\[\]]*$/);
+      assert.ok(parts,c.line);
+      assert.notEqual(parts[1],parts[2]);
+      assert.ok(c.topic&&c.why&&!c.line.includes('undefined'));
+      if(c.area===2)assert.ok(c.picture);
+    }
+    for(const grade of [1,2,3,4]){
+      const group=cases.filter(c=>c.grade===grade);
+      assert.equal(group.length,[50,65,95,110][grade-1]);
+      assert.equal(new Set(group.map(c=>c.area)).size,4);
+    }
+  }));
+
+  suites.push(test('Gramática · respuestas disponibles y únicas en los tres talleres nuevos', () => {
+    const html=fs.readFileSync(path.join(ROOT,'public/apps/clases-palabras/index.html'),'utf8');
+    const source=html.slice(html.indexOf('const CATS ='),html.indexOf('/* === GENERATOR_START'))+
+      html.slice(html.indexOf('const grammarTabs='),html.indexOf('function renderGrammar()'));
+    const DATA={};
+    vm.runInNewContext(source,{DATA,shuffle:arr=>arr});
+    for(const tab of ['analysis','morph','transform']){
+      for(const level of ['inicial','3','4']){
+        const deck=DATA[tab][level];
+        assert.equal(deck.length,18);
+        for(const item of deck){
+          assert.ok(item.fields.length && !item.sentence.includes('undefined'));
+          for(const field of item.fields){
+            assert.equal(field.options.filter(x=>x===field.answer).length,1);
+          }
+        }
+      }
+    }
+  }));
+
 
   // 1. JS syntax checks
   suites.push(test('JS syntax check (server, build-standalone, public scripts)', () => {
@@ -28,6 +69,8 @@ async function runTests() {
       'public/scripts/estaciones.js','public/scripts/ruta.js','public/scripts/demo.js',
       'public/scripts/book.js','public/scripts/planes.js','public/scripts/retos.js','public/scripts/guia.js',
       'public/scripts/catalogo.js',
+      'public/scripts/lengua-core.js','public/scripts/casos.js','public/scripts/investigar.js',
+      'public/scripts/construye.js','public/scripts/laboratorio.js',
       'public/scripts/romanos.js',
       'public/scripts/portal.js',
       'public/scripts/gate.js',

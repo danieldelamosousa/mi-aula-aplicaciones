@@ -1,5 +1,5 @@
 // Service Worker para Mi aula · Aplicaciones (PWA + modo offline completo en el aula)
-const CACHE_NAME = 'mi-aula-v55';
+const CACHE_NAME = 'mi-aula-v56';
 const PRECACHE_URLS = [
   '/',
   '/abrir',
@@ -21,7 +21,9 @@ const PRECACHE_URLS = [
   '/scripts/lecturas.js',
   '/scripts/catalogo.js',
   '/scripts/portal.js',
-  '/scripts/taller.js',
+  '/scripts/taller.js', '/styles/lengua-taller.css',
+  '/scripts/lengua-core.js', '/scripts/laboratorio.js', '/scripts/construye.js',
+  '/scripts/casos.js', '/scripts/investigar.js',
   '/scripts/romanos.js', '/scripts/aula23.js', '/scripts/numero23.js', '/scripts/material23.js', '/scripts/fraccion23.js',
   '/apps/banco-aula/',
   '/apps/mi-agenda/',

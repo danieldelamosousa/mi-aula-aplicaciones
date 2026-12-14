@@ -638,6 +638,19 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 @media (max-width: 780px) {
   .level-cards, .sp-split, .conj-person-cols { grid-template-columns: 1fr; }
 }
+.grammarFields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin-top:12px}
+.grammarFields label{font-weight:bold;min-width:0}
+.grammarFields select{width:100%;display:block;font:inherit;color:inherit;background:white;border:2px solid #cdd7ee;border-radius:10px;padding:8px;min-height:44px}
+.grammarFields select[aria-invalid=true]{border-color:#b44a12}
+#workView summary{cursor:pointer;padding:8px}
+@media(max-width:600px){
+  .toolbar,.tabs{width:100%}
+  .tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+  .tabs .tab-btn{font-size:.85rem;padding:5px;min-height:40px;white-space:normal;overflow-wrap:anywhere}
+  .sheet{padding:10px}
+  .actions{gap:5px}
+  .actions .btn{flex:1 1 43%;padding:8px}
+}
 </style>
 </head>
 <body>
@@ -689,7 +702,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
     </section>
 
     <section id="workView" hidden>
-      <div class="legend" id="activeLegend" aria-label="Código de colores DUA"></div>
+      <details><summary>Guía de colores</summary><div class="legend" id="activeLegend" aria-label="Código de colores DUA"></div></details>
 
       <div class="toolbar">
         <div class="tabs" role="tablist" aria-label="Talleres de gramática">
@@ -700,6 +713,9 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
           <button class="tab-btn" role="tab" data-tab="tense" aria-selected="false" type="button">⏳ Tiempos</button>
           <button class="tab-btn" role="tab" data-tab="conjugate" aria-selected="false" type="button">🔤 Conjugación</button>
           <button class="tab-btn" role="tab" data-tab="modality" aria-selected="false" type="button">💬 Modalidad</button>
+          <button class="tab-btn" role="tab" data-tab="analysis" aria-selected="false" type="button">🔎 Analiza</button>
+          <button class="tab-btn" role="tab" data-tab="morph" aria-selected="false" type="button">📝 Morfología</button>
+          <button class="tab-btn" role="tab" data-tab="transform" aria-selected="false" type="button">🔄 Transforma</button>
         </div>
         <div class="toolbar-right">
           <button type="button" class="review-btn" id="reviewMissedBtn" aria-pressed="false" hidden>🔁 Repasar fallos (0)</button>
@@ -2118,7 +2134,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
           // Aquellos alumnos preparan un mural colorido hoy.
           const det1 = gPick(['aquellos', 'estos', 'nuestros']);
           const pNoun = gPick(['alumnos', 'compañeros', 'amigos', 'vecinos']);
-          const v = gPick(['preparan', 'diseñan', 'construyen', 'ordenan']);
+          const v = gPick(['dibujan', 'pintan', 'observan', 'miran']);
           const obj = gPick(LEX.drawables);
           const det2 = gDetForm(LEX.detsInd, obj.g, 's');
           const adj = gInflect(gPick(LEX.adjObject), obj.g, 's');
@@ -2992,9 +3008,159 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       begin() {}, activate() {}, attempt() {}, hint() {}, reveal() {}
     };
 
+    const grammarTabs={analysis:'Analiza',morph:'Morfología',transform:'Transforma'};
+    // Artículo, nombre, adjetivo, verbo, complemento, infinitivo, pasado y futuro.
+    const models=[
+      'La ardilla roja recoge nueces recoger recogió recogerá',
+      'El gato negro busca comida buscar buscó buscará',
+      'La alumna curiosa lee cuentos leer leyó leerá',
+      'El alumno nuevo escribe cartas escribir escribió escribirá',
+      'La cocinera rápida prepara ensaladas preparar preparó preparará',
+      'El jardinero atento riega flores regar regó regará',
+      'La artista famosa pinta paisajes pintar pintó pintará',
+      'El perro pequeño persigue pelotas perseguir persiguió perseguirá',
+      'La gata blanca mira pájaros mirar miró mirará',
+      'El músico famoso toca canciones tocar tocó tocará',
+      'La vecina simpática vende manzanas vender vendió venderá',
+      'El niño alegre canta canciones cantar cantó cantará',
+      'La niña alta dibuja estrellas dibujar dibujó dibujará',
+      'El abuelo tranquilo pela patatas pelar peló pelará',
+      'La maestra divertida cuenta historias contar contó contará',
+      'El panadero experto hornea bollos hornear horneó horneará',
+      'La tortuga verde come hojas comer comió comerá',
+      'El conejo blanco busca zanahorias buscar buscó buscará'
+    ];
+    function grammarDeck(tab,level){
+      const simple=level==='inicial',advanced=level==='4';
+      return shuffle(models).map((model,i)=>{
+        const [d,n,a,v,o,inf,past,future]=model.split(' ');
+        const female=d==='La',plural=tab!=='transform'&&i%3===1;
+        const article=female?'Las':'Los', pronoun=female?'Ella':'Él';
+        const words=plural?[article,n+'s',a+'s',v+'n',o]:[d,n,a,v,o];
+        const time=tab==='morph'&&!simple&&i%4===1 ? Math.floor(i/4)%3 : 0;
+        if(time===1)words[3]=plural?({leer:'leyeron',perseguir:'persiguieron'}[inf]||inf.slice(0,-2)+(inf.endsWith('ar')?'aron':'ieron')):past;
+        if(time===2)words[3]=future+(plural?'n':'');
+        const sentence=words.join(' ')+'.',fields=[];
+        const field=(label,answer,options)=>fields.push({label,answer,options});
+        let prompt,hint;
+        if(tab==='analysis'){
+          prompt='Identifica las palabras y las partes de la oración.';
+          hint='Busca la acción. ¿Quién la realiza? ¿Cómo es?';
+          const classes=['det','sus','adj','ver','sus'];
+          words.forEach((w,j)=>{
+            if(simple&&(j===0||j===4))return;
+            field(w,CATS[classes[j]].name,LEVEL_CATS[level].map(c=>CATS[c].name));
+          });
+          if(!simple){
+            const parts=[words.slice(0,3).join(' '),words.slice(3).join(' ')];
+            field('Sujeto',parts[0],parts);
+            field('Predicado',parts[1],parts);
+            if(advanced){
+              field('Núcleo del sujeto',words[1],words.slice(0,3));
+              field('Núcleo del predicado',words[3],words.slice(3));
+            }
+          }
+        }else if(tab==='morph'){
+          const j=i%(simple?3:4),idx=[1,3,2,0][j];
+          prompt='Analiza «'+words[idx]+'».';
+          hint='Fíjate en qué expresa la palabra y con qué otras concuerda.';
+          field('Clase',CATS[['sus','ver','adj','det'][j]].name,LEVEL_CATS[level].map(c=>CATS[c].name));
+          field('Número',plural?'Plural':'Singular',['Singular','Plural']);
+          if(j!==1){
+            field('Género',female?'Femenino':'Masculino',['Masculino','Femenino']);
+            if(advanced&&j===0)field('Tipo','Común',['Común','Propio']);
+            if(advanced&&j===3)field('Tipo','Artículo',['Artículo','Posesivo','Demostrativo']);
+          }else if(!simple){
+            field('Infinitivo',inf,shuffle([inf,'bailar','salir']));
+            field('Tiempo',['Presente','Pasado','Futuro'][time],['Pasado','Presente','Futuro']);
+            if(advanced)field('Persona','3.ª',['1.ª','2.ª','3.ª']);
+          }
+        }else{
+          const kinds=['Pon el sujeto en plural y ajusta la oración.','Convierte la oración en pregunta.','Cambia el verbo al pasado.','Cambia el verbo al futuro.','Sustituye el sujeto por un pronombre personal.'];
+          const gender={alumna:'alumno',alumno:'alumna',cocinera:'cocinero',jardinero:'jardinera',artista:'artista',gato:'gata',gata:'gato',vecina:'vecino',niño:'niña',niña:'niño',abuelo:'abuela',maestra:'maestro',panadero:'panadera'};
+          if(!simple&&i%6===4&&gender[n]){
+            const other=[female?'El':'La',gender[n],a.replace(/[oa]$/,female?'o':'a')];
+            other.forEach((w,j)=>{if(w!==words[j])field(words[j],w,[words[j],w])});
+            return {sentence,prompt:'Cambia el sujeto a '+(female?'masculino':'femenino')+'.',hint:'Revisa también el artículo y la cualidad.',fields,result:[...other,v,o].join(' ')+'.'};
+          }
+          const k=i%(simple?2:advanced?5:4);
+          prompt=kinds[k];
+          hint=['Revisa artículo, nombre, adjetivo y verbo.','Busca los dos signos de pregunta.','Piensa en ayer.','Piensa en mañana.','Sustituye todo el grupo que realiza la acción.'][k];
+          if(k===0){
+            [article,n+'s',a+'s',v+'n'].forEach((w,j)=>field(words[j],w,[words[j],w]));
+          }else if(k===1){
+            const q='¿'+sentence.slice(0,-1)+'?';
+            field('Nueva oración',q,[sentence,q,'¡'+q.slice(1,-1)+'!']);
+          }else if(k===4)field('Nuevo sujeto',pronoun,['Él','Ella','Ellos','Ellas']);
+          else field('Nuevo verbo',k===2?past:future,[past,v,future]);
+          const result=[article+' '+n+'s '+a+'s '+v+'n '+o+'.',fields[0].answer,
+            [d,n,a,past,o].join(' ')+'.',[d,n,a,future,o].join(' ')+'.',pronoun+' '+v+' '+o+'.'][k];
+          return {sentence,prompt,hint,fields,result};
+        }
+        return {sentence,prompt,hint,fields};
+      });
+    }
+    for(const tab of Object.keys(grammarTabs)){
+      DATA[tab]=Object.fromEntries(Object.keys(LEVEL_LABELS).map(l=>[l,grammarDeck(tab,l)]));
+    }
+    function renderGrammar(){
+      const item=currentItem(),modeName=grammarTabs[currentTab];
+      Aula.activate(modeName);
+      Aula.begin(modeName,item.prompt+' '+item.sentence,LEVEL_LABELS[currentLevel]);
+      const area=$('activityArea');
+      area.innerHTML='<div class="prompt-card"><strong></strong><h2></h2><button class="btn" id="readGrammar">Escuchar</button></div>'+
+        '<div class="grammarFields"></div><div class="actions"><button id="checkBtn" class="btn btn-primary">Comprobar</button><button id="hintBtn" class="btn">Pista</button><button id="revealBtn" class="btn">Ver solución</button><button id="nextBtn" class="btn btn-primary" hidden>Siguiente →</button></div>';
+      area.querySelector('strong').textContent=item.prompt;
+      area.querySelector('h2').textContent=item.sentence;
+      $('readGrammar').onclick=()=>speakText(item.prompt+' '+item.sentence);
+      const inputs=item.fields.map(f=>{
+        const label=document.createElement('label'),select=document.createElement('select');
+        label.textContent=f.label;
+        select.add(new Option('Elige…',''));
+        shuffle(f.options).forEach(o=>select.add(new Option(o,o)));
+        select.onchange=()=>select.removeAttribute('aria-invalid');
+        label.append(select);area.querySelector('.grammarFields').append(label);
+        return select;
+      });
+      $('hintBtn').onclick=()=>{Aula.hint(modeName);setHint(item.hint)};
+      $('revealBtn').onclick=()=>{
+        recordMiss();closeSolution(modeName);
+        inputs.forEach((el,i)=>el.value=item.fields[i].answer);
+        setHint(item.result||item.hint);$('nextBtn').hidden=false;
+      };
+      $('checkBtn').onclick=()=>{
+        if(inputs.some(el=>!el.value))return setFeedback('Completa todos los apartados.','try');
+        const errors=[];
+        inputs.forEach((el,i)=>{
+          const wrong=el.value!==item.fields[i].answer;
+          el.setAttribute('aria-invalid',String(wrong));
+          if(wrong)errors.push(item.fields[i].label);
+        });
+        Aula.attempt(modeName,!errors.length,inputs.map(el=>el.value).join(' · '));
+        if(errors.length){recordMiss();setFeedback('Revisa '+errors.join(', ')+'.','try')}
+        else{addScoreOnce();setFeedback(item.result||'¡Análisis correcto!','good');$('nextBtn').hidden=false}
+      };
+      $('nextBtn').onclick=nextItem;
+    }
+
+
+    const closed=new WeakSet(),positions={};
+    function closeSolution(mode){
+      closed.add(currentItem());
+      solved=true;
+      Aula.reveal(mode);
+    }
+    $('activityArea').addEventListener('click',event=>{
+      if(!solved)return;
+      if(event.target.closest('#nextBtn,[id^="read"],[data-cfilter],#conjRefBtn'))return;
+      event.stopImmediatePropagation();
+    },true);
+    $('activityArea').addEventListener('click',()=>{
+      if(solved)$('activityArea').querySelectorAll('select,button:not(#nextBtn,[id^="read"],[data-cfilter],#conjRefBtn)').forEach(el=>el.disabled=true);
+    });
     let currentLevel = null;
     let currentTab = 'detect';
-    let idxByTab = { detect: 0, classify: 0, agree: 0, sentence: 0, tense: 0, conjugate: 0, modality: 0 };
+    let idxByTab;
     let conjFilter = 'all';
     let showConjRef = false;
     let score = 0;
@@ -3114,7 +3280,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       });
       $('welcomeView').hidden = true;
       $('workView').hidden = false;
-      idxByTab = { detect: 0, classify: 0, agree: 0, sentence: 0, tense: 0, conjugate: 0, modality: 0 };
+      idxByTab = positions[lvl] ??= Object.fromEntries(Object.keys(DATA).map(k=>[k,0]));
       renderLegend();
       loadCurrentActivity();
     }
@@ -3153,7 +3319,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       const list = DATA[currentTab][currentLevel];
       idxByTab[currentTab] += 1;
       if (idxByTab[currentTab] >= list.length) {
-        DATA[currentTab][currentLevel] = generateTabDeck(currentTab, currentLevel, DECK_SIZE);
+        DATA[currentTab][currentLevel] = grammarTabs[currentTab] ? grammarDeck(currentTab,currentLevel) : generateTabDeck(currentTab, currentLevel, DECK_SIZE);
         idxByTab[currentTab] = 0;
       }
       activeItemIdx = idxByTab[currentTab];
@@ -3163,7 +3329,8 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
     function addScoreOnce() {
       if (!solved) {
         solved = true;
-        score++;
+        if (!closed.has(currentItem())) score++;
+        closed.add(currentItem());
         $('scorePill').textContent = `${score} ${score === 1 ? 'acierto' : 'aciertos'}`;
       }
       clearMiss();
@@ -3172,6 +3339,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
     function loadCurrentActivity() {
       const list = DATA[currentTab][currentLevel];
       if (!reviewingMissed) activeItemIdx = idxByTab[currentTab] % list.length;
+      if (!reviewingMissed && closed.has(currentItem())) return nextItem();
       solved = false;
       setFeedback('');
       setHint('');
@@ -3183,6 +3351,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       else if (currentTab === 'tense') renderTense();
       else if (currentTab === 'conjugate') renderConjugate();
       else if (currentTab === 'modality') renderModality();
+      else if (grammarTabs[currentTab]) renderGrammar();
       else renderSentence();
     }
 
@@ -3284,7 +3453,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       $('revealBtn').addEventListener('click', () => {
         if (!solved) recordMiss();
         const expectedWords = item.tokens.filter(t => t[1] === item.target).map(t => t[0]).join(', ');
-        Aula.reveal(modeName);
+        closeSolution(modeName);
         paintSolutionColors();
         setHint(`Solución (${cat.name}): ${expectedWords}.`);
         $('nextBtn').hidden = false;
@@ -3415,7 +3584,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
           if (!solved) recordMiss();
           words.forEach(w => { placedBins[w.id] = w.cat; });
           selectedWordIdx = null;
-          Aula.reveal(modeName);
+          closeSolution(modeName);
           paint();
           setHint(`Solución: ${words.map(w => `${w.text} (${CATS[w.cat].name})`).join(' · ')}.`);
           $('nextBtn').hidden = false;
@@ -3493,7 +3662,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       $('revealBtn').addEventListener('click', () => {
         if (!solved) recordMiss();
         const completed = `${item.before ? item.before + ' ' : ''}${item.correct}${item.after ? ' ' + item.after : ''}`;
-        Aula.reveal(modeName);
+        closeSolution(modeName);
         $('agreeSentence').textContent = completed;
         setHint(`Solución: «${item.correct}» (${item.cue}).`);
         $('nextBtn').hidden = false;
@@ -3510,7 +3679,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
         return;
       }
 
-      const pieces = shuffle(item.tokens.map((t, i) => ({ id: i, text: t[0], cls: t[1] })));
+      const pieces = shuffle(item.tokens.map((t, i) => ({ id: i, text: t[0].replace(/\.$/,''), cls: t[1] })));
       chosenOrder = [];
       const expectedText = item.tokens.map(t => t[0]).join(' ');
       const modeName = 'Construye oraciones';
@@ -3534,10 +3703,10 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 
           <div class="compose-zone" aria-label="Oración construida">
             ${chosenOrder.length
-              ? chosenOrder.map(id => {
+              ? chosenOrder.map((id,index) => {
                   const p = pieces.find(x => x.id === id);
                   const cls = CATS[p.cls] ? ` cls-${p.cls}` : '';
-                  return `<button type="button" class="tok${cls}" data-remove="${p.id}">${escapeHtml(p.text)}</button>`;
+                  return `<button type="button" class="tok${cls}" data-remove="${p.id}">${escapeHtml(p.text)}${index===pieces.length-1?'.':''}</button>`;
                 }).join('')
               : '<span class="compose-placeholder">Toca las fichas de abajo para formar la oración…</span>'}
           </div>
@@ -3592,8 +3761,19 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
             setFeedback('Coloca todas las palabras antes de comprobar.', 'try');
             return;
           }
-          const built = chosenOrder.map(id => pieces.find(x => x.id === id).text).join(' ');
-          const ok = built === expectedText;
+          const built = chosenOrder.map(id => pieces.find(x => x.id === id).text.replace(/\.$/,'')).join(' ')+'.';
+          const variants=[expectedText];
+          if(item.tokens.at(-1)[1]==='adv'){
+            const words=item.tokens.map(([w])=>w.replace(/\.$/,''));
+            const time=words.pop();
+            const verbIndex=item.tokens.findIndex(t=>t[1]==='ver');
+            for(const position of [verbIndex,verbIndex+1]){
+              const alt=words.slice();
+              alt.splice(position,0,time);
+              variants.push(alt.join(' ')+'.');
+            }
+          }
+          const ok = variants.includes(built);
           Aula.attempt(modeName, ok, built);
           if (ok) {
             addScoreOnce();
@@ -3601,7 +3781,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
             $('nextBtn').hidden = false;
           } else {
             recordMiss();
-            setFeedback('El orden todavía no coincide. Fíjate en la mayúscula inicial y en el punto final.', 'try');
+            setFeedback('Revisa el orden. Empieza por el sujeto y busca el verbo.', 'try');
           }
         });
 
@@ -3613,7 +3793,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
         $('revealBtn').addEventListener('click', () => {
           if (!solved) recordMiss();
           chosenOrder = item.tokens.map((_, i) => i);
-          Aula.reveal(modeName);
+          closeSolution(modeName);
           paint();
           setHint(`Solución: ${expectedText}`);
           $('nextBtn').hidden = false;
@@ -3739,7 +3919,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       $('revealBtn').addEventListener('click', () => {
         if (!solved) recordMiss();
         const sujStr = item.words.slice(0, item.subjectEnd).join(' ');
-        Aula.reveal(modeName);
+        closeSolution(modeName);
         showSplit();
         setHint(`Sujeto: «${sujStr}» · Predicado: «${item.words.slice(item.subjectEnd).join(' ')}».`);
         $('nextBtn').hidden = false;
@@ -3841,7 +4021,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 
       $('revealBtn').addEventListener('click', () => {
         if (!solved) recordMiss();
-        Aula.reveal(modeName);
+        closeSolution(modeName);
         setHint(`Solución: el verbo «${item.verb}» está en ${item.ans}. ${item.hint}`);
         $('nextBtn').hidden = false;
       });
@@ -3855,6 +4035,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       let item = baseItem;
       if (!reviewingMissed && conjFilter !== 'all' && item.subkind !== conjFilter) {
         item = genConjugateOne(currentLevel, conjFilter);
+        DATA.conjugate[currentLevel][activeItemIdx] = item;
       }
       const modeName = item.subkind === 'group'
         ? 'Conjugación (-ar, -er, -ir)'
@@ -4088,7 +4269,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 
       $('revealBtn').addEventListener('click', () => {
         if (!solved) recordMiss();
-        Aula.reveal(modeName);
+        closeSolution(modeName);
         if (item.subkind === 'form' && $('conjGap')) {
           $('conjGap').textContent = item.correct;
         }
@@ -4186,7 +4367,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 
       $('revealBtn').addEventListener('click', () => {
         if (!solved) recordMiss();
-        Aula.reveal(modeName);
+        closeSolution(modeName);
         setHint(`Solución: es una oración ${item.ans}. ${item.hint}`);
         $('nextBtn').hidden = false;
       });
