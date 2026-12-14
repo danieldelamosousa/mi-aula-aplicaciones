@@ -468,7 +468,7 @@
     calculadora: 'Llega al número con las teclas disponibles.',
     'numero-protagonista': 'Lee, descompón y redondea un número.',
     'taller-multiplicacion': 'Forma grupos iguales y multiplica.',
-    'penaltis-tablas': 'Resuelve la multiplicación y marca gol.',
+    'penaltis-tablas': 'Practica las tablas o juega un duelo de penaltis en la PDI.',
     'taller-problemas': 'Elige los datos y resuelve el problema.',
     'calculo-mental': 'Calcula de cabeza paso a paso.',
     'operaciones-caja': 'Coloca las cifras y calcula en columna.',

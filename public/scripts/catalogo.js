@@ -56,6 +56,7 @@
   }
   add('penaltis-tablas','sumas','Sumas repetidas','grupos iguales aros balones','#tab-sums');
   add('matematicas-manipulativas','grupos','Regletas · Grupos iguales','sumas repetidas','#modes button:nth-child(3)');
+  add('penaltis-tablas','duelo','Duelo PDI · 2 jugadores','competición competitivo dos jugadores fútbol goles penaltis','#duel-open');
   modes('matematicas-manipulativas',[['abaco','Ábaco'],['bloques-base','Bloques multibase','base diez'],['regletas','Regletas · Trenes']],'tool');
   modes('graficos-datos',[['barras','Gráfico de barras'],['pictograma','Pictograma'],['tabla','Tabla de datos','doble entrada'],['lineas','Líneas y moda'],['probabilidad','Probabilidad','azar sucesos']]);
   modes('logica-balanzas',[['scales','Balanzas','equilibrio'],['patterns','Patrones y máquinas','reglas series'],['vitrinas','Vitrinas y pistas']],'tab');

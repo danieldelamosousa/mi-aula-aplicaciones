@@ -165,3 +165,15 @@ Cada nivel contiene 150 palabras separadas en sílabas, 300 palabras de uso esco
 Las cinco modalidades de lectura tienen 25 escenas propias cada una. Cada escena combina tres o cuatro variantes con cuatro grados de extensión. Por nivel hay 100 versiones en Frases progresivas, Grupos de palabras y Entonación y 75 en Lectura eco y Lectura repetida. Las rondas no repiten escena y ordenan las lecturas por complejidad aproximada.
 
 El historial local prioriza entradas pendientes y luego recupera las menos recientes. Solo se marca una lectura al avanzar. El navegador separa práctica libre y sesiones de aula identificadas por participante o grupo. El historial de selección no se sincroniza entre dispositivos. Los resultados del aula se siguen enviando al registro docente.
+
+## Duelo de penaltis en la PDI
+
+Desde Penaltis de las tablas, elige **Duelo PDI · 2 jugadores**. También puedes buscar «duelo» en el directorio. La pantalla se divide en dos porterías. El azul juega a la izquierda y el naranja a la derecha. Si la PDI reconoce varios puntos táctiles, los dos pueden tirar a la vez.
+
+Elige una o varias tablas y pulsa «Empezar duelo». Los dos jugadores empiezan tras la misma cuenta atrás. Cada gol suma un punto y cada fallo resta uno, incluso por debajo de cero.
+
+- **Tanda clásica**. Ambos reciben las mismas multiplicaciones en distinto orden y disponen de 5, 10 o 20 tiros sin límite de tiempo.
+- **Contrarreloj**. Dura 30, 60 o 90 segundos. Gana la puntuación más alta cuando acaba el tiempo. Los aciertos y los errores se muestran durante el mismo intervalo.
+- **Pausa**. Detiene el juego para ambos y permite continuar tras otra cuenta atrás o abandonar la partida. Se activa también si se oculta la página.
+
+El resumen muestra goles, fallos, puntos, mejor racha y una lista desplegable de operaciones falladas con sus soluciones. En caso de empate, se puede disputar una tanda nueva de tres tiros por persona. La revancha recupera la configuración inicial. Los resultados son locales y no se añaden a los informes individuales.

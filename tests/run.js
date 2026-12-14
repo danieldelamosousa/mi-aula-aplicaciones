@@ -109,6 +109,34 @@ async function runTests() {
     assert.equal(texts.size,1800);
   }));
 
+  suites.push(test('Duelo de penaltis · mismas operaciones, cinco respuestas y tablas elegidas',()=>{
+    const html=fs.readFileSync(path.join(ROOT,'public/apps/penaltis-tablas/index.html'),'utf8');
+    const functions=(a,b)=>html.slice(html.indexOf('function '+a+'('),html.indexOf('function '+b+'('));
+    const build=vm.runInNewContext([
+      functions('shuffled','nextQuestion'),functions('shotQuestion','currentModeLabel'),
+      functions('duelRounds','setupDuel'),'duelRounds'
+    ].join('\n'));
+    const key=q=>q.a+'x'+q.b;
+    for(const n of [3,5,10,20,37,72,107])for(const tables of [[1],[7],[10],[3,5,9],[1,2,3,4,5,6,7,8,9,10]]){
+      for(let i=0;i<30;i++){
+        const [left,right]=build(tables,n);
+        assert.notEqual(key(left[0]),key(right[0]));
+        assert.deepStrictEqual(left.map(key).sort(),right.map(key).sort());
+        for(const round of [left,right]){
+          assert.equal(round.length,n);
+          assert.equal(new Set(round.map(key)).size,Math.min(n,tables.length*10));
+          for(const q of round){
+            assert.ok(tables.includes(q.a) && q.b>=1 && q.b<=10);
+            assert.equal(q.product,q.a*q.b);
+            assert.equal(q.choices.length,5);
+            assert.equal(new Set(q.choices).size,5);
+            assert.ok(q.choices.includes(q.product));
+          }
+        }
+      }
+    }
+  }));
+
   suites.push(test('Accesos internos · rutas únicas y actividades de lectura', () => {
     const { shortcuts } = require('../public/scripts/catalogo.js');
     for (const [id,items] of Object.entries(shortcuts)) {
