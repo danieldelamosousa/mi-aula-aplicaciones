@@ -128,6 +128,9 @@ function bundleApp(appId) {
     for (const file of ['retos','lab20']) html=html.replace('<script src="/scripts/'+file+'.js"></script>',()=>'<script>'+fs.readFileSync(path.join(PUBLIC,'scripts',file+'.js'),'utf8')+'</script>');
   }
 
+  if(appId==='laboratorio-lectura'){
+    html=html.replace('<script src="bank.js"></script>',()=>'<script>'+fs.readFileSync(path.join(dir,'bank.js'),'utf8')+'</script>');
+  }
   if(appId==='lectura'){
     html=html.replace('<link rel="stylesheet" href="reader.css">',()=>'<style>'+fs.readFileSync(path.join(dir,'reader.css'),'utf8')+'</style>');
     for(const src of ['/scripts/lecturas.js','/scripts/retos.js','bank.js','missions.js','detectives.js','reader.js']){

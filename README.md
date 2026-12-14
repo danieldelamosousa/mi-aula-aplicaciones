@@ -156,6 +156,12 @@ Los enlaces y los QR generados desde esa pantalla conservan el parámetro `activ
 
 ## Laboratorio de lectura
 
-En Lengua → Lectura hay ocho talleres de cinco lecturas con cuatro niveles de complejidad. Se puede escuchar el modelo con la síntesis de voz del dispositivo o leerlo en pareja. La ventana destaca una parte del texto y permite avanzar sin límite de tiempo.
+En Lengua → Lectura hay ocho talleres con cuatro niveles y rondas de 5, 10, 15 o 20 ejercicios. Se puede escuchar el modelo con la síntesis de voz del dispositivo o leerlo en pareja. La ventana destaca una parte del texto y permite avanzar sin límite de tiempo.
 
 En una sesión de aula, la autoevaluación o valoración acompañada se consulta en el detalle de respuestas. Las preguntas de comprensión registran sus intentos aparte. No se graba audio ni se califica automáticamente la lectura oral. Las tareas dirigidas ofrecen ejercicios cerrados de sílabas y entonación. En práctica libre el resumen corresponde únicamente a la ronda actual.
+
+Cada nivel contiene 150 palabras separadas en sílabas, 300 palabras de uso escolar (incluyen las 150 anteriores sin separar) y 150 pseudopalabras. Se presentan tres palabras por ejercicio en Palabras frecuentes y en Pseudopalabras sin filtro. Sílabas y Pseudopalabras admiten filtros de directas, inversas, mixtas y trabadas.
+
+Las cinco modalidades de lectura tienen 25 escenas propias cada una. Cada escena combina tres o cuatro variantes con cuatro grados de extensión. Por nivel hay 100 versiones en Frases progresivas, Grupos de palabras y Entonación y 75 en Lectura eco y Lectura repetida. Las rondas no repiten escena y ordenan las lecturas por complejidad aproximada.
+
+El historial local prioriza entradas pendientes y luego recupera las menos recientes. Solo se marca una lectura al avanzar. El navegador separa práctica libre y sesiones de aula identificadas por participante o grupo. El historial de selección no se sincroniza entre dispositivos. Los resultados del aula se siguen enviando al registro docente.

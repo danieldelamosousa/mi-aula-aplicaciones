@@ -21,6 +21,7 @@
     'banco-aula':'mi banco dinero euros ahorro huchas cajero descuentos ofertas gastos',
     'mi-agenda':'horario escolar fechas calendario año bisiesto',
     'detectives-lectura':'inferencias preguntas pistas emociones entre líneas',
+    'laboratorio-lectura':'fluidez lectora sílabas directas inversas mixtas trabadas grupos consonánticos pseudopalabras pronunciación entonación',
     'laboratorio-palabras':'raíz morfología afijos',
     'constructor-oraciones':'amplía la oración sujeto predicado',
     'ruta-acentuacion':'sílaba tónica diptongo hiato',
@@ -72,7 +73,7 @@
   topics('mi-agenda',['Fechas y calendario','Antes y después','Horario escolar','Plan semanal','Conflictos horarios','Tiempo transcurrido','Cambio de año','Año bisiesto']);
   topics('banco-aula',['Movimientos bancarios','Objetivo de ahorro','Presupuesto semanal','Comparar ofertas','Descuentos','Compra responsable','Promociones','Precio por unidad']);
   topics('misiones',['Excursión','Cumpleaños','Restaurante','Torneo','Mi habitación','Viaje en tren','Receta','Parque de atracciones','Campamento','Compra semanal','Protectora de animales','Fiesta del colegio','Viaje por Aragón','Huerto escolar','Cine']);
-  modes('laboratorio-lectura',[['silabas','Sílabas'],['palabras','Palabras frecuentes'],['inventadas','Pseudopalabras','palabras inventadas'],['crece','Frases progresivas'],['grupos','Grupos de palabras','pausas'],['eco','Lectura eco','escuchar imitar'],['repite','Lectura repetida','repetición'],['voz','Entonación','exclamación interrogación']]);
+  modes('laboratorio-lectura',[['silabas','Sílabas','directas inversas mixtas trabadas grupos consonánticos'],['palabras','Palabras frecuentes'],['inventadas','Pseudopalabras','palabras inventadas'],['crece','Frases progresivas'],['grupos','Grupos de palabras','pausas'],['eco','Lectura eco','escuchar imitar'],['repite','Lectura repetida','repetición'],['voz','Entonación','exclamación interrogación']]);
   const catalog = {blocks, keywords, shortcuts};
   if (typeof module !== 'undefined' && module.exports) module.exports = catalog;
   else window.AulaCatalog = catalog;

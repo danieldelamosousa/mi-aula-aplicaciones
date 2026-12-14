@@ -38,7 +38,9 @@ details,#question{border-top:1px solid var(--line);margin:1rem 0;padding-top:.85
 #ratings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.75rem 0}
 #ratings select{display:block;width:100%}
 #count{font-variant-numeric:tabular-nums;font-weight:700;color:var(--green)}
-#dots{display:flex;gap:6px}#dots i{height:8px;width:25px;border-radius:8px;background:var(--line)}#dots i.on{background:var(--green)}
+#inventory{font-size:.87rem;font-weight:600;color:var(--green)}
+#settings{margin-top:.7rem}
+#dots{display:flex;gap:3px;flex:1;min-width:110px;max-width:290px}#dots i{flex:1;max-width:25px;height:8px;border-radius:8px;background:var(--line)}#dots i.on{background:var(--green)}
 input{width:1.15em;height:1.15em;vertical-align:middle;accent-color:#00675e}
 [hidden]{display:none!important}
 @media(max-width:740px){.layout{grid-template-columns:minmax(0,1fr);gap:.75rem}nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{font-size:.9rem;padding:.4rem;overflow-wrap:anywhere}nav button span{display:none}main{margin-top:.65rem}#page{min-height:165px}.tools{gap:.4rem}#ratings{grid-template-columns:1fr}}
@@ -48,11 +50,14 @@ input{width:1.15em;height:1.15em;vertical-align:middle;accent-color:#00675e}
 <script src="/registro.js"></script>
 <main>
 <header><div><small>LENGUA · FLUIDEZ</small><h1>Laboratorio de lectura</h1></div>
-<label>Ritmo de trabajo <select id="level"><option value="1">Primeros pasos</option><option value="2">Con calma</option><option value="3" selected>En marcha</option><option value="4">Desafío</option></select></label></header>
+<label>Nivel <select id="level"><option value="1">Primeros pasos</option><option value="2">Con calma</option><option value="3" selected>En marcha</option><option value="4">Desafío</option></select></label><label>Ronda <select id="size" aria-label="Ejercicios por ronda"><option>5</option><option>10</option><option>15</option><option>20</option></select></label></header>
 <div class="layout">
 <nav id="modes" aria-label="Talleres de lectura"></nav>
 <section aria-labelledby="title">
 <div class="row"><h2 id="title"></h2><span id="count"></span></div>
+<div class="row" id="settings">
+<label id="filter" hidden>Practicar <select id="focus"><option value="">Todas las sílabas</option><option value="directa">Directas · ma</option><option value="inversa">Inversas · al</option><option value="mixta">Mixtas · pan</option><option value="trabada">Trabadas · pla</option></select></label>
+<span id="inventory"></span></div>
 <p id="guide"></p>
 <div id="page">
 <svg viewBox="0 0 40 42" aria-hidden="true"><path fill="#007466" d="M0 0h40v42L20 30 0 42Z"/><path fill="#ffdd83" d="m20 5 3 7 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1Z"/></svg>
@@ -77,6 +82,7 @@ input{width:1.15em;height:1.15em;vertical-align:middle;accent-color:#00675e}
 </section>
 </div>
 </main>
+<script src="bank.js"></script>
 <script>
 (() => {
   const $ = id => document.getElementById(id);
@@ -90,56 +96,42 @@ input{width:1.15em;height:1.15em;vertical-align:middle;accent-color:#00675e}
     repite:['Lectura repetida','Lee tres veces. Primero cuida las palabras, después las pausas y al final el sentido.'],
     voz:['Entonación','Lee la misma idea de tres formas. Observa los signos y cambia la voz.']
   };
-  const syllables = [
-    'lu-na ma-no ca-sa me-sa so-pa pa-to pi-la nu-be',
-    'ca-mi-no pa-lo-ma ma-le-ta co-mi-da bo-ta te-la pe-lo-ta ca-mi-sa',
-    'pla-to tri-go bra-zo bos-que flo-res cre-ma gru-po pra-do',
-    'a-ven-tu-ra he-li-cóp-te-ro bi-ci-cle-ta te-les-co-pio co-co-dri-lo mar-ga-ri-ta pri-ma-ve-ra ca-ra-me-lo'
-  ];
-  const words = [
-    'mi tu la su yo con una el en por de al sol pan luz',
-    'antes casa patio luego cada mira uno para solo como este desde bajo aquí amiga',
-    'cuando siempre también mientras nunca después tiempo otro donde juntos entre ahora todavía cerca lejos',
-    'entonces quizá alrededor casi solamente aunque también enseguida aquella durante cualquier temprano demasiado tampoco mientras'
-  ];
-  const invented = [
-    'mipu tulo fepa nusa lomi penu sadi mufa toli',
-    'piluna someta fenulo lutima pemiso naluca mopira tinusa falemo',
-    'pluné brifo glupa crelón frupe tralín bliso pruma clofe',
-    'grapiluna blintero estrapino frandelón trumelina cruspeta glanifero clopetín plumarejo'
-  ];
-  // Each line contains phrasing, a literal comprehension check and two distractors.
-  const stories = [
-    [
-      'Lola|mira|la luna|¿Qué mira Lola?|La luna|El sol|El mar',
-      'Pablo|come|una pera|¿Qué come Pablo?|Una pera|Pan|Uvas',
-      'El gato|duerme|en la cama|¿Dónde duerme el gato?|En la cama|En la mesa|En el patio',
-      'Una rana|salta|al río|¿Adónde salta la rana?|Al río|Al lago|Al mar',
-      'La niña|pinta|un sol|¿Qué pinta la niña?|Un sol|Un pez|Una flor',
-      'El perro|busca|su pelota|¿Qué busca el perro?|Su pelota|Su manta|Su palo'
-    ],[
-      'Una nube gris|tapa la luna|esta noche|¿Qué se ha puesto delante de la luna?|Una nube|Un árbol|Una montaña',
-      'Elena y su primo|montan en bici|junto al río|¿Por dónde van en bici?|Junto al río|Por el patio|Por la plaza',
-      'Un ratón pequeño|sale de su casa|al caer la tarde|¿Cuándo sale el ratón?|Por la tarde|Por la mañana|A mediodía',
-      'La gata blanca|esconde un ovillo|debajo del sofá|¿Qué esconde la gata?|Un ovillo|Una pelota|Un lazo',
-      'El abuelo|guarda las llaves|en una caja azul|¿De qué color es la caja?|Azul|Roja|Verde',
-      'El sábado|visitaremos el museo|con la clase|¿Qué día iremos al museo?|El sábado|El lunes|El viernes'
-    ],[
-      'La bibliotecaria|colocó una lupa|junto al mapa|para buscar pueblos pequeños|¿Para qué sirve la lupa aquí?|Para localizar pueblos|Para dibujar el mapa|Para leer un cuento',
-      'El tren de la tarde|cruzó el puente|antes de llegar|a Zaragoza|¿Qué cruzó el tren?|Un puente|Un túnel|Un bosque',
-      'Martín y su hermana|plantaron semillas|en una maceta|del balcón|¿Dónde dejaron la maceta?|En el balcón|En clase|En el patio',
-      'El equipo azul|decidió entrenar|en el gimnasio|porque llovía|¿Por qué entrenó a cubierto?|Por la lluvia|Por el calor|Por el viento',
-      'El domingo|preparamos bocadillos|para la excursión|a la montaña|¿Qué preparamos para comer?|Bocadillos|Fruta|Sopa',
-      'Una ardilla|escondió tres nueces|bajo las raíces|de un pino|¿Cuántas nueces escondió?|Tres|Dos|Cuatro'
-    ],[
-      'Cuando dejó de llover,|las golondrinas|salieron de sus nidos|para buscar insectos|¿Qué buscaban las golondrinas?|Insectos|Ramitas|Semillas',
-      'Aunque el sendero era largo,|la clase llegó al refugio|antes de que anocheciera|gracias al mapa|¿Qué les ayudó a llegar?|El mapa|La linterna|Una brújula',
-      'Al abrir el viejo cuaderno,|Inés descubrió una postal|que su abuela había enviado|desde Huesca|¿Quién envió la postal?|La abuela|Inés|Una amiga',
-      'Mientras esperábamos el autobús,|el guía nos explicó|cómo se habían formado|las montañas del valle|¿De qué habló el guía?|Del origen de las montañas|Del horario|De las aves',
-      'Para evitar que las plantas se secaran,|los vecinos recogieron agua de lluvia|en un depósito|junto al huerto|¿Para qué recogieron el agua?|Para regar|Para beber|Para lavar ropa',
-      'Después de consultar el horario,|el grupo adelantó la salida|para poder visitar el castillo|antes de comer|¿Qué querían visitar?|El castillo|El puerto|La estación'
-    ]
-  ];
+  const {readingBank,draw}=window.Fluidez;
+  // Los identificadores son locales. Los nombres de la sesión nunca se escriben en el historial.
+  const memory=new Map();
+  let reader=location.search.includes('aula=1')?'temporal':'libre';
+  let historyKey, history=[], bank=[], focus='';
+  function recall(key){
+    if(memory.has(key))return memory.get(key);
+    try{
+      const data=JSON.parse(localStorage.getItem(key));
+      if(Array.isArray(data))return data.filter(id=>typeof id==='string');
+    }catch{}
+    return [];
+  }
+  function remember(){
+    const ids=deck[index].ids;
+    history=history.filter(id=>!ids.includes(id)).concat(ids);
+    memory.set(historyKey,history);
+    if(reader!=='temporal'){
+      try{localStorage.setItem(historyKey,JSON.stringify(history));}catch{}
+    }
+    showBank();
+  }
+  function showBank(){
+    const seen=new Set(history);
+    const done=bank.filter(item=>seen.has(item.id)).length;
+    $('inventory').textContent=done+' de '+bank.length+' '+(mode==='palabras'?'palabras':mode==='inventadas'?'pseudopalabras':mode==='silabas'?'palabras por sílabas':'textos')+
+      (done===bank.length?' · Repaso':' · En este dispositivo');
+  }
+  window.fluencyReader=async students=>{
+    if(!students?.length || !window.crypto?.subtle)return;
+    const bytes=new TextEncoder().encode(JSON.stringify([...students].sort()));
+    const digest=await crypto.subtle.digest('SHA-256',bytes);
+    if(touched)return;
+    reader=Array.from(new Uint8Array(digest).slice(0,16),n=>n.toString(16).padStart(2,'0')).join('');
+    reset();
+  };
   let mode='crece', index=0, step=0, pass=0, parts=[], check=[], deck=[], answered=false;
   let cursor=0;
   let correct=0, checks=0, notes=0, touched=false;
@@ -170,13 +162,20 @@ input{width:1.15em;height:1.15em;vertical-align:middle;accent-color:#00675e}
   }
   function reset(){
     index=correct=checks=notes=0;
-    const l=Number($('level').value)-1;
-    const bank={silabas:syllables,palabras:words,inventadas:invented}[mode];
-    deck=shuffle(bank?bank[l].split(' '):[...stories[l]]);
-    if(mode==='palabras'||mode==='inventadas'){
-      const list=deck;
-      deck=Array.from({length:5},(_,i)=>[0,1,2].map(j=>list[(i*3+j)%list.length]).join('|'));
-    }
+    const level=Number($('level').value);
+    const count=Number($('size').value);
+    $('filter').hidden=!['silabas','inventadas'].includes(mode);
+    focus=$('filter').hidden?'':$('focus').value;
+    historyKey=['fluidez-v2',reader,mode,level].join(':');
+    history=recall(historyKey);
+    bank=readingBank(mode,level,focus);
+    const width=mode==='palabras'||(mode==='inventadas'&&!focus)?3:1;
+    const items=draw(bank,history,count*width);
+    deck=Array.from({length:count},(_,i)=>{
+      const row=items.slice(i*width,(i+1)*width);
+      return {ids:row.map(item=>item.id),parts:row.flatMap(item=>item.parts),check:row[0].check};
+    });
+    showBank();
     document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
     $('title').textContent=modes[mode][0];
     $('guide').textContent=modes[mode][1];
@@ -188,22 +187,20 @@ input{width:1.15em;height:1.15em;vertical-align:middle;accent-color:#00675e}
     window.speechSynthesis?.cancel();
     cursor=step=pass=0;
     answered=false;
-    parts=deck[index].split('|');
-    check=parts.length>3 ? parts.splice(-4) : [];
-    if(mode==='silabas') parts=parts[0].split('-');
+    ({parts,check}=deck[index]);
     $('options').replaceChildren();
     $('question').hidden=true;
     $('review').open=false;
     $('saved').textContent=$('result').textContent='';
     for(const {field} of ratings){field.selectedIndex=0;field.disabled=false;}
     $('who').disabled=$('save').disabled=false;
-    $('count').textContent='Lectura '+(index+1)+' de 5';
-    $('dots').replaceChildren(...Array.from({length:5},(_,i)=>{
+    $('count').textContent='Lectura '+(index+1)+' de '+deck.length;
+    $('dots').replaceChildren(...Array.from({length:deck.length},(_,i)=>{
       const dot=document.createElement('i');
       if(i<=index)dot.className='on';
       return dot;
     }));
-    $('next').textContent=index===4?'Terminar ronda':'Siguiente lectura →';
+    $('next').textContent=index===deck.length-1?'Terminar ronda':'Siguiente lectura →';
     Aula.activate(modes[mode][0]);
     Aula.begin(modes[mode][0],parts.join(mode==='silabas'?'':' '),$('level').value);
     paint();
@@ -213,6 +210,7 @@ input{width:1.15em;height:1.15em;vertical-align:middle;accent-color:#00675e}
       const line=parts.join(' ');
       return [[line+'.','¿'+line+'?','¡'+line+'!'][pass]];
     }
+    if(mode==='repite')return [parts.join(' ')+'.'];
     if(mode==='silabas'&&step===parts.length)return [parts.join('')];
     if(mode==='crece')return [parts.slice(0,step+1).join(' ')+(step===parts.length-1?'.':'')];
     return parts.map((p,i)=>p+(check.length&&i===parts.length-1?'.':''));
@@ -299,7 +297,7 @@ input{width:1.15em;height:1.15em;vertical-align:middle;accent-color:#00675e}
     if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return fallback();
     speechSynthesis.cancel();
     const units=segments();
-    const line=mode==='eco'||($('window').checked&&units.length>1)?units[step]:units.join(mode==='silabas'?', ':' ');
+    const line=mode==='eco'||($('window').checked&&units.length>1)?units[step]:units.join(mode==='silabas'||mode==='inventadas'||mode==='palabras'?', ':' ');
     const voice=new SpeechSynthesisUtterance(line);
     voice.lang='es-ES';
     voice.rate=$('slow').checked ? 0.68 : 0.92;
@@ -320,20 +318,22 @@ input{width:1.15em;height:1.15em;vertical-align:middle;accent-color:#00675e}
   $('next').onclick=()=>{
     touched=true;
     if(!$('save').disabled)Aula.written(modes[mode][0],'Lectura recorrida · Sin valoración oral');
-    if(++index<5)return start();
+    remember();
+    if(++index<deck.length)return start();
     window.speechSynthesis?.cancel();
     for(const el of $('summary').parentNode.children)el.hidden=el!==$('summary');
-    $('total').textContent='5 lecturas recorridas · '+notes+' valoraciones.'+
+    $('total').textContent=deck.length+' lecturas recorridas · '+notes+' valoraciones.'+
       (checks?' Comprensión al primer intento: '+correct+' de '+checks+' preguntas contestadas.':'');
     $('again').focus();
   };
   $('again').onclick=reset;
-  $('level').onchange=()=>{touched=true;reset();};
+  $('size').onchange=$('focus').onchange=$('level').onchange=()=>{touched=true;reset();};
   window.applyFluencyProfile=p=>{
     if(touched)return;
+    if([5,10,15,20].includes(p.count))$('size').value=p.count;
     if(p.simple)$('window').checked=true;
-    if(p.level&&Number($('level').value)!==p.level){$('level').value=p.level;reset();}
-    else paint();
+    if(p.level)$('level').value=p.level;
+    reset();
   };
   reset();
 })();

@@ -711,7 +711,9 @@
       tick();
       if (speaking) stopSpeech();
       const old = tasks[m];
-      if (old && !old.done && !applyingProfile) enqueue('skip', old);
+      // Switching reading settings before starting is not a skipped oral assessment.
+      if (old && !old.done && !applyingProfile &&
+          (app!=='laboratorio-lectura'||m.startsWith('Comprensión'))) enqueue('skip', old);
       tasks[m] = {
         id: resume?.id || makeId(),
         mode: m,
@@ -1631,6 +1633,7 @@
           }
           if (Array.isArray(info.students) && info.students.length) {
             sessionStudents = info.students;
+            if(app==='laboratorio-lectura')window.fluencyReader?.(sessionStudents);
             const pill = document.getElementById('aula-mode-pill');
             if (pill) pill.textContent = 'En el aula · ' + info.students.join(', ');
           }

@@ -67,6 +67,48 @@ async function runTests() {
   }));
 
   // 3. Inline <script> syntax + registro.js + DUA hooks across all built-in apps
+  suites.push(test('Fluidez · 4200 entradas, filtros, preguntas y rotación de escenas', () => {
+    const { readingBank, draw, patterns } = require('../public/apps/laboratorio-lectura/bank.js');
+    const counts={silabas:150,palabras:300,inventadas:150,crece:100,grupos:100,eco:75,repite:75,voz:100};
+    const texts=new Set();
+    for(const [mode,count] of Object.entries(counts)){
+      const all=new Set();
+      for(let level=1;level<=4;level++){
+        const bank=readingBank(mode,level);
+        assert.equal(bank.length,count);
+        assert.equal(new Set(bank.map(x=>x.id)).size,count);
+        for(const entry of bank){
+          const line=entry.parts.join(' ');
+          assert.ok(!/[*/|;]|undefined| \./.test(line));
+          all.add(line);
+          if(count<150){
+            assert.equal(entry.check.length,4);
+            assert.equal(new Set(entry.check.slice(1)).size,3);
+            if(mode!=='repite'||level!==4)assert.ok(line.includes(entry.check[1]));
+            assert.ok(!texts.has(line));
+            texts.add(line);
+          }
+        }
+        if(['silabas','inventadas'].includes(mode))for(const filter of Object.keys(patterns)){
+          const focused=readingBank(mode,level,filter);
+          assert.equal(new Set(draw(focused,[],20).map(x=>x.id)).size,20,mode+level+filter);
+        }
+        for(const size of [5,10,15,20]){
+          let history=[];
+          for(let round=0;round<=Math.ceil(count/size);round++){
+            const picked=draw(bank,history,size,()=>0.5);
+            assert.equal(new Set(picked.map(x=>x.family)).size,size);
+            const ids=picked.map(x=>x.id);
+            history=history.filter(x=>!ids.includes(x)).concat(ids);
+            assert.equal(history.length,Math.min(count,(round+1)*size));
+          }
+        }
+      }
+      assert.equal(all.size,4*count);
+    }
+    assert.equal(texts.size,1800);
+  }));
+
   suites.push(test('Accesos internos · rutas únicas y actividades de lectura', () => {
     const { shortcuts } = require('../public/scripts/catalogo.js');
     for (const [id,items] of Object.entries(shortcuts)) {
