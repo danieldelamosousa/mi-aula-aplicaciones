@@ -458,6 +458,12 @@
   @media (max-width: 780px) {
     .level-cards { grid-template-columns: 1fr; }
   }
+.clueGuide{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:1.15rem;margin-top:8px}
+.clueGuide input{width:24px;height:24px}
+.clue-item:has(input:checked){background:#e2f5e9}
+.seq-row{flex-wrap:wrap}
+#patKind{max-width:100%}
+@media(max-width:600px){.seq-box{min-width:32px;padding:4px;font-size:1.1rem}.seq-row{gap:4px}.seq-row .machine-arrow{display:none}.opt-btn{font-size:1rem}}
 </style>
 </head>
 <body>
@@ -957,26 +963,28 @@
       return `<svg class="scale-svg" viewBox="0 0 520 128" role="img" aria-label="Balanza equilibrada">
         <rect x="206" y="114" width="108" height="10" rx="5" fill="#245b4b"/>
         <polygon points="260,82 238,116 282,116" fill="#315ca4"/>
+        <g class="beam">
         <line x1="78" y1="84" x2="442" y2="84" stroke="#143833" stroke-width="6" stroke-linecap="round"/>
         <rect x="52" y="73" width="176" height="9" rx="4" fill="#4e655c"/>
         <rect x="292" y="73" width="176" height="9" rx="4" fill="#4e655c"/>
         <circle cx="260" cy="84" r="7" fill="#f6c968" stroke="#143833" stroke-width="2.5"/>
         ${drawItems(sc.leftShapes, sc.leftWeight, 140)}
         ${drawItems(sc.rightShapes, sc.rightWeight, 380)}
+        </g>
       </svg>`;
     }
 
     function renderScales(item) {
       const modeName = 'Balanzas visuales';
       let picked = null;
-      let simplified = false;
+
 
       Aula.activate(modeName);
       Aula.begin(modeName, `Descubre el valor de ${item.targetShape.name}`, LEVEL_LABELS[currentLevel]);
 
       const area = $('activityArea');
       const renderBoard = () => {
-        const list = simplified && item.simplifiedScales ? item.simplifiedScales : item.scales;
+        const list = boards;
         $('scalesWrap').innerHTML = list.map((sc, idx) => `
           <div class="scale-card">
             ${item.scales.length > 1 ? `<div style="font-size:0.82rem;font-weight:800;color:var(--ink-muted);margin-bottom:4px;">Balanza ${idx + 1}</div>` : ''}
@@ -995,7 +1003,7 @@
           <p class="prompt-sub">Los dos platillos pesan exactamente lo mismo. Las figuras iguales tienen el mismo valor.</p>
         </div>
         <div class="scales-wrap" id="scalesWrap"></div>
-        ${item.canSimplify ? `<div style="margin-bottom:10px;"><button type="button" class="btn btn-sm" id="simplifyBtn" aria-pressed="false">✂️ Quitar lo mismo de ambos platillos</button></div>` : ''}
+
         <div class="opts-grid">
           ${item.options.map(v => `<button type="button" class="opt-btn" data-val="${v}" aria-pressed="false">${v}</button>`).join('')}
         </div>
@@ -1006,28 +1014,53 @@
           <button type="button" class="btn btn-primary" id="nextBtn" hidden>Siguiente reto →</button>
         </div>
       `;
-      renderBoard();
+      // Equivalencias de los dos platillos, reversibles y sin cambiar el reto.
+      const history=[];
+      let boards=structuredClone(item.scales);
+      const tools=document.createElement('div');
+      tools.className='actions';
+      $('scalesWrap').after(tools);
+      const redraw=()=>{
+        tools.replaceChildren();
+        const button=(label,fn)=>{
+          const b=document.createElement('button');b.className='btn';b.textContent=label;
+          b.onclick=()=>{if(solved)return;fn();redraw()};tools.append(b);
+        };
+        const first=boards[0],last=boards.at(-1);
+        const change=fn=>{history.push(structuredClone(boards));fn();Aula.hint(modeName)};
+        const active=boards.length===1||first.leftShapes.length>1?first:last;
+        const units=active.leftWeight;
+        if(!active.leftShapes.some(x=>x.id!==active.leftShapes[0].id)){
+          if(units)button('− '+units+' en ambos lados',()=>change(()=>{active.leftWeight=0;active.rightWeight-=units}));
+          if(!units&&active.leftShapes.length>1){
+            const n=active.leftShapes.length;
+            button('Repartir ambos lados entre '+n,()=>change(()=>{active.leftShapes.splice(1);active.rightWeight/=n}));
+          }
+          if(active.rightWeight<99&&units<9)button('+1 en ambos lados',()=>change(()=>{active.leftWeight++;active.rightWeight++}));
+        }else{
+          button('Sustituir '+first.leftShapes[0].icon+' por '+first.rightWeight,()=>change(()=>{
+            last.leftShapes.shift();last.leftWeight=first.rightWeight;
+          }));
+        }
+        if(history.length)button('↶ Deshacer',()=>{boards=history.pop()});
+        renderBoard();
+      };
+      redraw();
+
 
       $('readBtn').addEventListener('click', () => speak(`La balanza está equilibrada. ¿Cuánto vale cada ${item.targetShape.name}?`));
-
-      if ($('simplifyBtn')) {
-        $('simplifyBtn').addEventListener('click', () => {
-          simplified = !simplified;
-          $('simplifyBtn').setAttribute('aria-pressed', String(simplified));
-          $('simplifyBtn').textContent = simplified ? '↩️ Ver balanza original' : '✂️ Quitar lo mismo de ambos platillos';
-          renderBoard();
-        });
-      }
 
       area.querySelectorAll('[data-val]').forEach(btn => {
         btn.addEventListener('click', () => {
           if (solved) return;
+          renderBoard();
           picked = Number(btn.dataset.val);
           area.querySelectorAll('[data-val]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
         });
       });
 
       $('checkBtn').addEventListener('click', () => {
+        if(solved)return;
         if (picked === null) {
           setFeedback('Elige primero un número antes de comprobar.', 'try');
           return;
@@ -1039,7 +1072,12 @@
           setFeedback(`¡Exacto! ${item.solution}`, 'good');
           $('nextBtn').hidden = false;
         } else {
-          setFeedback(`Con ${picked} los platillos no quedan equilibrados. Prueba de nuevo o usa la pista.`, 'try');
+          const scale=area.querySelector('.scale-card:last-child .scale-svg');
+          const heavy=picked>item.answer;
+          scale.querySelector('.beam').setAttribute('transform','rotate('+(heavy?-7:7)+' 260 84)');
+          const reason=heavy?'El lado de las figuras pesa demasiado.':'El lado de las figuras pesa demasiado poco.';
+          scale.setAttribute('aria-label',reason);
+          setFeedback('Con '+picked+' no se equilibran. '+reason,'try');
         }
       });
 
@@ -1049,7 +1087,8 @@
       });
 
       $('revealBtn').addEventListener('click', () => {
-        Aula.reveal(modeName);
+        if(solved)return; solved=true; Aula.reveal(modeName);
+        renderBoard();
         setHint(`Solución: ${item.solution}`);
         $('nextBtn').hidden = false;
       });
@@ -1091,6 +1130,7 @@
         </div>
       `;
 
+      const used=new Set();
       function drawVitrinas(brokenIndices = new Set(), okAll = false) {
         const slotsRow = $('slotsRow');
         slotsRow.replaceChildren();
@@ -1116,6 +1156,8 @@
             }
             drawVitrinas();
           });
+          btn.ondragover=e=>e.preventDefault();
+          btn.ondrop=e=>{e.preventDefault();const id=e.dataTransfer.getData('text/plain');if(!solved&&item.objects.some(o=>o.id===id)){selectedObjId=id;btn.click()}};
           slotsRow.append(btn);
         });
 
@@ -1134,6 +1176,8 @@
             selectedObjId = selectedObjId === o.id ? null : o.id;
             drawVitrinas();
           });
+          btn.draggable=!placed;
+          btn.ondragstart=e=>e.dataTransfer.setData('text/plain',o.id);
           tray.append(btn);
         });
 
@@ -1142,7 +1186,31 @@
         item.clues.forEach((c, ci) => {
           const li = document.createElement('li');
           li.className = `clue-item${brokenIndices.has(ci) ? ' is-broken' : (okAll ? ' is-ok' : '')}`;
-          li.textContent = `${brokenIndices.has(ci) ? '⚠️' : (okAll ? '✓' : '🔹')} ${c.text}`;
+          li.textContent = brokenIndices.has(ci) ? '⚠️ ' : okAll ? '✓ ' : '';
+          for(const piece of c.text.split(/(justo a la derecha|a la izquierda|NO está|está en)/)){
+            if(/^(justo a la derecha|a la izquierda|NO está|está en)$/.test(piece)){
+              const key=document.createElement('u');key.textContent=piece;li.append(key);
+            }else li.append(piece);
+          }
+          const icon=id=>item.byId[id].icon;
+          const diagram=c.type==='leftOf'?icon(c.a)+' … '+icon(c.b):c.type==='nextRight'?icon(c.b)+' | '+icon(c.a):icon(c.a)+(c.type==='pos'?' → ':' ≠ ')+(c.idx+1);
+          const guide=document.createElement('div');
+          guide.className='clueGuide';
+          const mark=document.createElement('input');mark.type='checkbox';mark.checked=used.has(ci);
+          mark.setAttribute('aria-label','Pista '+(ci+1)+' utilizada');
+          mark.onchange=()=>{if(mark.checked)used.add(ci);else used.delete(ci)};
+          const check=document.createElement('button');check.className='btn btn-sm';check.textContent='Comprobar pista';
+          check.onclick=()=>{
+            if(solved)return;
+            if(!slots.includes(c.a)||(c.b&&!slots.includes(c.b))){setFeedback('Coloca los objetos de esta pista.','try');return}
+            Aula.hint(modeName);
+            const ok=evalClue(c,slots);
+            setFeedback(ok?'Cumples esta pista.':'Revisa el orden de esta pista.',ok?'good':'try');
+            li.classList.toggle('is-broken',!ok);
+          };
+          const marked=document.createElement('label');
+          marked.append(mark,' Usada');
+          guide.append(marked,diagram,check);li.append(guide);
           list.append(li);
         });
       }
@@ -1162,6 +1230,7 @@
       });
 
       $('checkBtn').addEventListener('click', () => {
+        if(solved)return;
         if (slots.some(s => !s)) {
           setFeedback('Coloca todos los objetos en las vitrinas antes de comprobar.', 'try');
           return;
@@ -1188,7 +1257,7 @@
       });
 
       $('revealBtn').addEventListener('click', () => {
-        Aula.reveal(modeName);
+        if(solved)return; solved=true; Aula.reveal(modeName);
         item.solution.forEach((id, i) => { slots[i] = id; });
         drawVitrinas(new Set(), true);
         setHint(`Solución: ${item.solutionText}`);
@@ -1198,12 +1267,38 @@
       $('nextBtn').addEventListener('click', loadChallenge);
     }
 
+    let patternKind='mix';
+    function specialPattern(){
+      if(patternKind==='mix')return genPatternChallenge(currentLevel);
+      if(patternKind==='visual'){
+        const symbols=gShuffle(['🔺','🟦','🟢','⭐']);
+        const cycle=currentLevel==='inicial'?[0,1]:currentLevel==='3'?gPick([[0,1,2],[0,0,1]]):gPick([[0,1,2,1],[0,1,0,2],[0,0,1,2]]);
+        const seq=[...cycle,...cycle,...cycle].map(i=>symbols[i]);
+        const end=cycle.length*2+gRand(0,cycle.length-1);
+        return {subkind:'sequence',shown:seq.slice(0,end),answer:seq[end],options:gShuffle(symbols),
+          title:'¿Qué figura continúa la serie?',tip:'Busca el grupo de figuras que se repite.',
+          hint:'Compara los dos primeros grupos de '+cycle.length+' figuras.',solution:'Se repite '+seq.slice(0,cycle.length).join(' ') + '. Sigue '+seq[end]+'.'};
+      }
+      const k=gRand(2,currentLevel==='4'?7:4);
+      const extra=currentLevel==='4'?gRand(1,5):0;
+      const fn=x=>x*k+extra;
+      const rule='× '+k+(extra?' y + '+extra:'');
+      const x=gRand(4,9), y=fn(x), inverse=patternKind==='in', guess=patternKind==='rule';
+      return {subkind:'machine',rows:[1,2,3].map(n=>[n,fn(n)]),targetIn:x,targetOut:y,inverse,guess,
+        title:guess?'¿Qué regla cumple todas las filas?':inverse?'¿Qué número entró en la máquina?':'¿Qué número saldrá?',
+        tip:'Compara las parejas de entrada y salida.',
+        answer:guess?rule:inverse?x:y,options:guess?gShuffle([rule,'+ '+k,'× '+(k+1),'× '+k+' y + '+(extra+1)]):makeNumericOptions(inverse?x:y,4),
+        hint:inverse?'Deshaz las operaciones empezando por la última.':'Prueba la regla con el 1 y compruébala con el 2 y el 3.',
+        solution:'Regla '+rule+'. Entra '+x+' y sale '+y+'.'};
+    }
+
     function renderPatterns(item) {
       const modeName = item.subkind === 'machine' ? 'Máquina de reglas' : 'Patrones y series';
       let picked = null;
 
+      const question=item.title || (item.subkind==='machine'?'¿Qué número saldrá de la máquina?':'¿Qué número continúa la serie?');
       Aula.activate(modeName);
-      Aula.begin(modeName, item.subkind === 'machine' ? `Máquina entrada ${item.targetIn}` : `Serie ${item.shown.join(', ')}`, LEVEL_LABELS[currentLevel]);
+      Aula.begin(modeName, question+' '+(item.rows?JSON.stringify(item.rows)+' '+(item.inverse?item.targetOut:item.targetIn):item.shown.join(', ')), LEVEL_LABELS[currentLevel]);
 
       const visualHtml = item.subkind === 'sequence'
         ? `<div class="seq-row">
@@ -1214,7 +1309,7 @@
             <thead><tr><th>Entra</th><th></th><th>Sale</th></tr></thead>
             <tbody>
               ${item.rows.map(([a, b]) => `<tr><td>${a}</td><td class="machine-arrow">→</td><td>${b}</td></tr>`).join('')}
-              <tr><td>${item.targetIn}</td><td class="machine-arrow">→</td><td id="patGap" style="background:var(--mates-soft);color:var(--mates);">?</td></tr>
+              ${item.guess?'<tr><td colspan="3" id="patGap">Regla desconocida</td></tr>':item.inverse?`<tr><td id="patGap">?</td><td>→</td><td>${item.targetOut}</td></tr>`:`<tr><td>${item.targetIn}</td><td>→</td><td id="patGap">?</td></tr>`}
             </tbody>
           </table>`;
 
@@ -1225,8 +1320,11 @@
             <span class="prompt-eyebrow">${LEVEL_LABELS[currentLevel]} · ${modeName}</span>
             <button type="button" class="btn btn-sm" id="readBtn">🔊 Escuchar</button>
           </div>
-          <p class="prompt-title">${item.subkind === 'machine' ? 'Descubre la regla secreta de la máquina' : '¿Qué número continúa la serie?'}</p>
-          <p class="prompt-sub">${item.subkind === 'machine' ? 'La máquina aplica siempre la misma operación a cada número que entra.' : 'Observa cómo cambia de un número al siguiente.'}</p>
+          <label>Actividad <select id="patKind" class="btn">
+          <option value="mix">Series y máquinas</option><option value="visual">Series de figuras</option>
+          <option value="out">Buscar la salida</option><option value="in">Buscar la entrada</option><option value="rule">Descubrir la regla</option></select></label>
+          <p class="prompt-title">${question}</p>
+          <p class="prompt-sub">${item.tip || 'Observa cómo cambian los números.'}</p>
         </div>
         ${visualHtml}
         <div class="opts-grid">
@@ -1240,22 +1338,21 @@
         </div>
       `;
 
-      $('readBtn').addEventListener('click', () => {
-        speak(item.subkind === 'machine'
-          ? `Descubre qué sale de la máquina cuando entra ${item.targetIn}.`
-          : `¿Qué número sigue en la serie ${item.shown.join(', ')}?`);
-      });
+      $('patKind').value=patternKind;
+      $('patKind').onchange=e=>{patternKind=e.target.value;loadChallenge()};
+      $('readBtn').onclick=()=>speak(question+' '+(item.shown||[]).join(', '));
 
       area.querySelectorAll('[data-val]').forEach(btn => {
         btn.addEventListener('click', () => {
           if (solved) return;
-          picked = Number(btn.dataset.val);
+          picked = typeof item.answer==='number'?Number(btn.dataset.val):btn.dataset.val;
           area.querySelectorAll('[data-val]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
           if ($('patGap')) $('patGap').textContent = String(picked);
         });
       });
 
       $('checkBtn').addEventListener('click', () => {
+        if(solved)return;
         if (picked === null) {
           setFeedback('Elige primero una respuesta antes de comprobar.', 'try');
           return;
@@ -1267,7 +1364,7 @@
           setFeedback(`¡Muy bien! ${item.solution}`, 'good');
           $('nextBtn').hidden = false;
         } else {
-          setFeedback('Comprueba si esa regla funciona con todos los números anteriores.', 'try');
+          setFeedback('Comprueba si la regla funciona en todos los pasos.', 'try');
         }
       });
 
@@ -1277,7 +1374,7 @@
       });
 
       $('revealBtn').addEventListener('click', () => {
-        Aula.reveal(modeName);
+        if(solved)return; solved=true; Aula.reveal(modeName);
         if ($('patGap')) $('patGap').textContent = String(item.answer);
         setHint(`Solución: ${item.solution}`);
         $('nextBtn').hidden = false;
@@ -1290,7 +1387,7 @@
       solved = false;
       setFeedback('');
       setHint('');
-      currentItem = generateLogicChallenge(currentTab, currentLevel);
+      currentItem = currentTab==='patterns'?specialPattern():generateLogicChallenge(currentTab, currentLevel);
       if (currentTab === 'scales') renderScales(currentItem);
       else if (currentTab === 'vitrinas') renderVitrinas(currentItem);
       else renderPatterns(currentItem);

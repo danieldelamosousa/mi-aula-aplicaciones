@@ -180,6 +180,24 @@
     }
     .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
     .btn:disabled { opacity: .55; cursor: default; }
+
+    [hidden]{display:none!important}
+    .workspace>*{min-width:0;overflow-wrap:anywhere}
+    .data-table{width:100%;table-layout:fixed}
+    .data-table :is(td,th){padding:8px 3px;white-space:normal;overflow-wrap:anywhere}
+    #work35 :is(input,select){display:block;font:inherit;width:100%;padding:9px;margin:6px 0;border:1px solid #879bb7;border-radius:10px}
+    #work35 summary{cursor:pointer;font-weight:700;padding:10px 0}
+    #work35 .btn{min-height:44px;margin:3px;white-space:normal;overflow-wrap:anywhere;max-width:100%}
+    #work35 .btn[aria-pressed=true]{background:#194b86;color:white}
+    #work35 .feedback:empty{display:none}
+    .plot35{display:flex;gap:8px;height:145px;border-bottom:2px solid #718096;margin:36px 0 74px;background:repeating-linear-gradient(#dde8ed 0 1px,transparent 1px 10%)}
+    .plot35>div{flex:1;min-width:0;position:relative;text-align:center;font-size:14px}
+    .plot35>div>div{position:absolute;bottom:0;width:100%;line-height:24px;padding-top:0;font-weight:800;color:#142747;text-shadow:0 0 2px white,0 0 4px white;background-clip:content-box;border-radius:7px 7px 0 0}
+    .plot35 strong{position:absolute;top:104%;left:0;width:100%;overflow-wrap:anywhere}
+    .steps35{display:grid;align-items:center;grid-template-columns:1fr 52px 32px 52px}
+    .steps35 output{font-weight:bold;text-align:center}
+    .tokens35{font-size:23px;overflow-wrap:anywhere}
+    @media(max-width:500px){.data-table :is(td,th){font-size:13px}.workspace .card{padding:12px}.app-hero p{display:none}.mode-bar .mode-btn{font-size:14px;padding:8px}}
   </style>
 </head>
 <body>
@@ -202,9 +220,12 @@
       <button class="mode-btn" type="button" data-mode="tabla" aria-pressed="false">📋 Tabla de datos</button>
       <button class="mode-btn" type="button" data-mode="lineas" aria-pressed="false">📈 Líneas y moda</button>
       <button class="mode-btn" type="button" data-mode="probabilidad" aria-pressed="false">🎲 Probabilidad</button>
+      <button class="mode-btn" data-mode="crear">🧩 Construye</button>
+      <button class="mode-btn" data-mode="encuesta">🗳️ Encuesta de aula</button>
+      <button class="mode-btn" data-mode="bolsa">🎲 Experimenta</button>
     </div>
-
-    <div class="workspace">
+    <div class="workspace" id="work35" hidden></div>
+    <div class="workspace" id="quiz35">
       <section class="card visual-box" id="visualBox"></section>
 
       <section class="card" aria-live="polite">
@@ -353,7 +374,8 @@
         const days = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'];
         const base = level === 1 ? 10 : (level === 2 ? 12 : 14);
         const repeated = base + randInt(2, 6);
-        const vals = [repeated, base + randInt(0, 1), repeated, base + randInt(7, 10), base + randInt(1, 3)];
+        const vals = [repeated, repeated, base + randInt(0,1), base + randInt(7,10), base + randInt(11,13)];
+        for(let i=4;i>0;i--){const j=randInt(0,i);[vals[i],vals[j]]=[vals[j],vals[i]]}
         const maxV = Math.max(...vals);
         const minV = Math.min(...vals);
         const maxDay = days[vals.indexOf(maxV)];
@@ -371,7 +393,7 @@
         } else {
           prompt = '¿Qué día se registró la temperatura MÁXIMA de la semana?';
           answer = maxDay;
-          options = days.slice(0, 4).includes(maxDay) ? days.slice(0, 4) : [days[0], days[1], days[2], maxDay];
+          options = [...days];
           hint = 'Mira el punto más alto del gráfico de líneas.';
           explain = `El punto más alto corresponde al ${maxDay} con ${maxV} °C (mínima: ${minV} °C).`;
         }
@@ -379,47 +401,19 @@
       }
 
       // Probabilidad
-      const scenarios = [
-        {
-          balls: ['🔴','🔴','🔴','🔴','🔴','🔴'],
-          target: 'roja',
-          answer: 'Seguro',
-          hint: 'Mira si hay alguna bola de otro color en la bolsa.',
-          explain: 'Todas las bolas son rojas, así que sacar una roja es SEGURO.'
-        },
-        {
-          balls: ['🔵','🔵','🔵','🔵','🔵','🔴'],
-          target: 'azul',
-          answer: 'Muy probable',
-          hint: 'Compara cuántas azules hay frente a las rojas.',
-          explain: 'Hay 5 azules y solo 1 roja, por eso sacar azul es MUY PROBABLE.'
-        },
-        {
-          balls: ['🟢','🟢','🟢','🟢','🟢','🟡'],
-          target: 'amarilla',
-          answer: 'Poco probable',
-          hint: 'Hay muy pocas bolas amarillas en comparación con las verdes.',
-          explain: 'Solo 1 de 6 bolas es amarilla: es POCO PROBABLE.'
-        },
-        {
-          balls: ['🔵','🔵','🟢','🟢','🟢','🔵'],
-          target: 'roja',
-          answer: 'Imposible',
-          hint: 'Busca cuántas bolas rojas hay dentro de la bolsa.',
-          explain: 'No hay ninguna bola roja en la bolsa, así que es IMPOSIBLE.'
-        }
-      ];
-      const sc = pick(scenarios);
-      return {
-        mode,
-        level,
-        balls: sc.balls,
-        prompt: `Si sacas una bola sin mirar, ¿cómo es sacar una bola ${sc.target}?`,
-        answer: sc.answer,
-        options: ['Seguro', 'Muy probable', 'Poco probable', 'Imposible'],
-        hint: sc.hint,
-        explain: sc.explain
-      };
+      const count = 4 + 2*randInt(0,level);
+      const target = pick([0,1,count/2,count-1,count]);
+      const types = [['🔴','roja'],['🔵','azul'],['🟢','verde'],['🟡','amarilla']];
+      const [ball,color] = pick(types);
+      const [other,otherName] = pick(types.filter(x=>x[0]!==ball));
+      const balls=Array.from({length:count},(_,i)=>i<target?ball:other);
+      for(let i=count-1;i>0;i--){const j=randInt(0,i);[balls[i],balls[j]]=[balls[j],balls[i]]}
+      const options=['Imposible','Poco probable','Igual de probable','Muy probable','Seguro'];
+      const answer=options[[0,1,count/2,count-1,count].indexOf(target)];
+      return {mode,level,balls,options,answer,
+        prompt:'¿Cómo es sacar una bola '+color+' sin mirar? Compara con sacar una '+otherName+'.',
+        hint:'Cuenta las bolas de cada color. ¿Hay tantas de un color como del otro?',
+        explain:'Bolas de ese color · '+target+' de '+count+'. '+answer+'.'};
     }
 
     const $ = id => document.getElementById(id);
@@ -435,14 +429,14 @@
       const box = $('visualBox');
       if (ch.mode === 'barras') {
         const maxVal = Math.max(...ch.vals, 10);
-        const step = ch.level === 1 ? 2 : (ch.level === 2 ? 4 : 10);
+        const step = [1,2,5][ch.level-1];
         const top = Math.ceil(maxVal / step) * step;
         const barsSvg = ch.vals.map((v, i) => {
           const x = 68 + i * 82;
           const h = Math.round((v / top) * 150);
           const y = 180 - h;
           return `<rect x="${x}" y="${y}" width="46" height="${h}" rx="7" fill="${COLORS[i]}" />
-            <text x="${x + 23}" y="${y - 6}" text-anchor="middle" font-size="12" font-weight="800" fill="#17283d">${v}</text>
+            <text x="${x + 23}" y="${y - 6}" text-anchor="middle" font-size="12" font-weight="800" fill="#17283d">${ch.level===3&&!usedHint&&!solved?'':v}</text>
             <text x="${x + 23}" y="200" text-anchor="middle" font-size="11.5" font-weight="700" fill="#334155">${ch.theme.items[i]}</text>`;
         }).join('');
         const ticks = [];
@@ -502,7 +496,153 @@
       }
     }
 
+    // Talleres. Cada respuesta evaluable conserva su modo y enunciado.
+    const elem=(tag,parent,text,cls='')=>{
+      const el=document.createElement(tag);el.className=cls;el.textContent=text;parent.append(el);return el;
+    };
+    function action(parent,label,fn) {
+      const b=elem('button',parent,label,'btn');b.type='button';b.onclick=fn;return b;
+    }
+    function stepper(parent,name,count,change) {
+      const row=elem('div',parent,'','steps35');
+      elem('strong',row,name);
+      for(const d of [-1,1]){
+        if(d>0)elem('output',row,count);
+        const b=action(row,d>0?'+':'−',()=>change(d));
+        b.setAttribute('aria-label',(d>0?'Añadir ':'Quitar ')+name);
+        b.disabled=count+d<0||count+d>20;
+      }
+    }
+    function plot(parent,names,vals,limit) {
+      const chart=elem('div',parent,'','plot35');
+      vals.forEach((v,i)=>{
+        const col=elem('div',chart,'');
+        const bar=elem('div',col,'');const label=elem('b',bar,v);label.style.cssText='position:absolute;bottom:100%;left:0;width:100%';
+        bar.style.background=COLORS[i];
+        bar.style.height=(100*v/limit)+'%';
+        elem('strong',col,names[i]);
+      });
+    }
+    const poll={title:'¿Qué fruta prefieres?',names:['Manzana','Plátano','Fresa','Naranja'],votes:[0,0,0,0],history:[]};
+    const bag=[3,2,1],draws=[0,0,0],colors=['🔴 Roja','🔵 Azul','🟢 Verde'];
+    let prediction=null;
+    function workshop(initial='barras'){
+      const root=$('work35');
+      root.replaceChildren();
+      const visual=elem('section',root,'','card');
+      const controls=elem('section',root,'','card');
+      const title=elem('h2',visual,'','visual-title');
+      const help=elem('p',controls,'','q-prompt');
+      const body=elem('div',controls,'');
+      const info=elem('p',controls,'','feedback hint');info.setAttribute('role','status');
+      const actions=elem('div',controls,'','actions');
+      const name=document.querySelector('.mode-btn[aria-pressed=true]').textContent;
+      window.Aula?.activate(name);
+      if(currentMode==='crear'){
+        const theme=pick(THEMES), targets=theme.items.map(()=>randInt(1,4+currentLevel*2));
+        let vals=[0,0,0,0], kind=initial,done=false;
+        const picker=elem('select',visual,'','btn');picker.setAttribute('aria-label','Qué quieres construir');
+        for(const [key,text] of [['barras','Construir barras'],['tabla','Completar tabla'],['pictos','Colocar pictogramas']])picker.add(new Option(text,key));
+        picker.value=kind;
+        const source=elem('div',visual,''),out=elem('div',visual,'');
+        title.textContent=theme.title;
+        function draw(){
+          source.replaceChildren();out.replaceChildren();body.replaceChildren();
+          const pict=kind==='pictos',unit=pict?[1,2,5][currentLevel-1]:1;
+          help.textContent=kind==='tabla'?'Lee las barras y completa la tabla.':pict?'Cada '+theme.icon+' vale '+unit+'. Coloca los iconos necesarios.':'Reproduce los datos de la tabla con las barras.';
+          if(kind==='tabla')plot(source,theme.items,targets,10);
+          else{
+            const table=elem('table',source,'','data-table');
+            theme.items.forEach((x,i)=>{
+              const row=elem('tr',table,'');elem('th',row,x);elem('td',row,targets[i]*unit+' '+theme.unit);
+            });
+          }
+          if(kind==='barras')plot(out,theme.items,vals,10);
+          theme.items.forEach((x,i)=>{
+            stepper(body,x,vals[i],d=>{vals[i]=Math.min(10,vals[i]+d);info.textContent='';draw()});
+            if(pict)elem('div',body,theme.icon.repeat(vals[i])||'·','tokens35');
+            body.querySelectorAll('.steps35')[i].lastChild.disabled=vals[i]>=10;
+          });
+          if(done)body.querySelectorAll('button').forEach(b=>b.disabled=true);
+        }
+        const check=action(actions,'Comprobar',()=>{
+          const i=vals.findIndex((v,j)=>v!==targets[j]);
+          done=i===-1;window.Aula?.attempt(name,done,vals.join(', '));
+          info.textContent=done?'¡Todos los datos coinciden!':'Revisa '+theme.items[i]+'. '+(kind==='pictos'?'Recuerda el valor de cada icono.':vals[i]<targets[i]?'Faltan unidades.':'Sobran unidades.');
+          check.disabled=done;
+          if(done)draw();else body.querySelectorAll('.steps35')[i].style.background='#ffe6b4';
+        });
+        function start(){
+          vals.fill(0);done=false;check.disabled=false;info.textContent='';draw();
+          window.Aula?.begin(name,help.textContent+' '+theme.items.map((n,i)=>n+' '+targets[i]*(kind==='pictos'?[1,2,5][currentLevel-1]:1)).join(', '),String(currentLevel));
+        }
+        picker.onchange=()=>{kind=picker.value;start()};
+        action(actions,'Otros datos',()=>{workshop(kind)});
+        start();return;
+      }
+      if(currentMode==='encuesta'){
+        title.textContent=poll.title;
+        const total=poll.history.length;
+        plot(visual,poll.names,poll.votes,Math.max(5,...poll.votes));
+        elem('strong',visual,'Votos · '+total);
+        help.textContent='Toca tu opción para votar.';
+        poll.names.forEach((x,i)=>action(body,x,()=>{poll.votes[i]++;poll.history.push(i);workshop()}));
+        action(actions,'Deshacer voto',()=>{poll.votes[poll.history.pop()]--;workshop()}).disabled=!total;
+        const form=elem('details',controls,'');
+        elem('summary',form,'Crear otra encuesta');
+        const fields=[poll.title,...poll.names].map((x,i)=>{
+          const field=elem('input',elem('label',form,i?'Opción '+i:'Pregunta'),'');
+          field.value=x;field.maxLength=i?18:90;return field;
+        });
+        action(form,'Empezar con 0 votos',()=>{
+          const [q,...list]=fields.map(f=>f.value.trim());
+          if(!q||list.includes('')||new Set(list.map(s=>s.toLowerCase())).size!==4){info.textContent='Escribe una pregunta y cuatro opciones distintas.';return}
+          Object.assign(poll,{title:q,names:list,votes:[0,0,0,0],history:[]});workshop();
+        });
+        if(total){
+          const max=Math.max(...poll.votes), min=Math.min(...poll.votes);
+          const questions=[['¿Cuántos votos hay?',total],['¿Qué opción tiene más votos?',poll.names.filter((_,i)=>poll.votes[i]===max).join(' y ')],['¿Cuántos votos separan el máximo y el mínimo?',max-min],['¿Hay empate en el primer puesto?',poll.votes.filter(v=>v===max).length>1?'Sí':'No']];
+          for(const [q,a] of questions){const d=elem('details',visual,'');elem('summary',d,q);elem('b',d,a)}
+        }
+        return;
+      }
+      title.textContent='Extracciones con devolución';
+      const total=bag.reduce((a,b)=>a+b),n=draws.reduce((a,b)=>a+b);
+      elem('div',visual,bag.map((v,i)=>colors[i].split(' ')[0].repeat(v)).join(' '),'tokens35');
+      elem('p',visual,total+' bolas · '+n+' extracciones');
+      if(n){
+        plot(visual,colors,draws,Math.max(...draws));
+        const best=Math.max(...draws);
+        const winners=colors.filter((_,i)=>draws[i]===best);
+        elem('p',visual,'Predicción · '+prediction+'. Resultado más frecuente · '+winners.join(' y ')+'.');
+        elem('p',visual,'Tras cada extracción se devuelve la bola. En pocas tiradas puede ganar el color menos probable.');
+      }
+      help.textContent='Prepara la bolsa. ¿Qué color crees que saldrá más veces?';
+      colors.forEach((x,i)=>stepper(body,x,bag[i],d=>{bag[i]+=d;draws.fill(0);prediction=null;workshop()}));
+      const forecast=elem('div',controls,'','actions');
+      [...colors,'Empate'].forEach(x=>{
+        const b=action(forecast,x,()=>{prediction=x;workshop()});
+        b.setAttribute('aria-pressed',String(prediction===x));b.disabled=!!n;
+      });
+      controls.append(info,actions);
+      info.textContent=!total?'Añade alguna bola.':!prediction?'Elige tu predicción antes de extraer.':'Compara las cantidades de la bolsa con los resultados.';
+      for(const count of [1,10,50,100])action(actions,'Sacar '+count,()=>{
+        let i;
+        for(let j=0;j<count;j++){
+          const r=randInt(1,total);
+          i=r<=bag[0]?0:r<=bag[0]+bag[1]?1:2;
+          draws[i]++;
+        }
+        workshop();elem('p',root.querySelector('section'),'Última bola · '+colors[i]);
+      }).disabled=!prediction||!total;
+      action(actions,'Reiniciar experimento',()=>{draws.fill(0);prediction=null;workshop()});
+    }
+
+
     function nextChallenge() {
+      const extra=['crear','encuesta','bolsa'].includes(currentMode);
+      $('work35').hidden=!extra;$('quiz35').hidden=extra;
+      if(extra){workshop();return}
       solved = false;
       usedHint = false;
       challenge = generateDataChallenge(currentMode, currentLevel);
@@ -528,11 +668,8 @@
       });
 
       if (window.Aula) {
-        window.Aula.begin({
-          mode: modeNames[currentMode],
-          level: lvlNames[currentLevel],
-          prompt: challenge.prompt
-        });
+        window.Aula.begin(modeNames[currentMode], challenge.prompt, lvlNames[currentLevel]);
+        challenge.task=modeNames[currentMode];
       }
     }
 
@@ -541,8 +678,8 @@
       const ok = String(val) === String(challenge.answer);
       attempts++;
       if (window.Aula) {
-        window.Aula.activate();
-        window.Aula.attempt({ answer: String(val), correct: ok, assisted: usedHint });
+        window.Aula.activate(challenge.task);
+        window.Aula.attempt(challenge.task,ok,String(val));
       }
       if (ok) {
         solved = true;
@@ -568,10 +705,17 @@
     $('hintBtn').onclick = () => {
       if (solved) return;
       usedHint = true;
+      if(currentMode==='barras')renderVisual(challenge);
+      const box=$('visualBox');
+      if(['tabla','pictograma'].includes(currentMode)){
+        box.querySelectorAll('tbody tr,.picto-row').forEach(row=>{
+          if(challenge.prompt.includes('«'+row.firstElementChild.textContent+'»'))row.style.background='#ffecac';
+        });
+      }
       $('feedbackBox').className = 'feedback hint';
       $('feedbackBox').textContent = `Pista: ${challenge.hint}`;
       $('feedbackBox').hidden = false;
-      if (window.Aula) window.Aula.hint(challenge.hint);
+      if (window.Aula) window.Aula.hint(challenge.task);
     };
 
     $('revealBtn').onclick = () => {
@@ -587,7 +731,7 @@
       $('nextBtn').hidden = false;
       $('hintBtn').disabled = true;
       $('revealBtn').disabled = true;
-      if (window.Aula) window.Aula.reveal(String(challenge.answer));
+      if (window.Aula) window.Aula.reveal(challenge.task);
     };
 
     $('nextBtn').onclick = nextChallenge;

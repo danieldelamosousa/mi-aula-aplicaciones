@@ -1446,7 +1446,7 @@
     );
   }
 
-  function model(parent, cells, n, editor = null, fixed = 0) {
+  function model(parent, cells, n, editor = null, fixed = 0, pair = null) {
     let view = fixed,
       angle = 0;
     const menu = tool(parent);
@@ -1465,6 +1465,12 @@
         view = 0;
         draw();
       });
+    if (pair) pair.push({menu, canvas, follow(v,a) { view=v; angle=a; draw(); }});
+    function sync() {
+      if(pair?.linked) for (const partner of pair)
+        if(partner.menu!==menu)partner.follow(view,angle);
+    }
+    menu.addEventListener('click',sync);
     const index = (r, c) =>
       [
         r * n + c,
@@ -1612,8 +1618,24 @@
         : Array(n * n).fill(0);
     node('small', doc, flat ? 'PLANO · 1 CASILLA = 1 m²' : 'TALLER DE CUBOS');
     mark(node('h2', doc, free ? 'Construcción libre' : scene.topic));
+    const copying = !free && selected === 0;
+    const pair = [];
+    pair.linked = true;
     if (!free && selected < 3) {
-      model(doc, scene.grid, n);
+      const shown = scene.grid.slice();
+      const repaint = model(doc, shown, n, null, 0, copying ? pair : null);
+      if(selected===2){
+        const levels = tool(doc);
+        const max = Math.max(...shown);
+        node('strong',levels,'Explora las capas desde abajo');
+        const views = Array.from({length:max},(_,j)=>btn(levels,j===max-1?'Todas':'Hasta '+(j+1),()=>{
+          shown.forEach((_,i)=>shown[i]=Math.min(j+1,scene.grid[i]));
+          views.forEach((b,k)=>b.setAttribute('aria-pressed',String(j===k)));
+          repaint();
+        }));
+        views.at(-1).setAttribute('aria-pressed','true');
+        node('p',doc,'Vuelve a «Todas» para contar los cubos ocultos de la maqueta completa.','vFoot');
+      }
       const info = node('details', doc);
       node('summary', info, 'Consultar alturas por fila');
       for (const row of scene.rows) node('p', info, row.join(' — '));
@@ -1687,7 +1709,29 @@
           colors,
           handle,
           place: (i) => buttons[i].click(),
-        });
+        },0,copying ? pair : null);
+    if(copying){
+      const lock=btn(pair[0].menu,'Vistas unidas',()=>{
+        pair.linked=!pair.linked;
+        lock.textContent=pair.linked?'Vistas unidas':'Vistas separadas';
+        lock.setAttribute('aria-pressed',String(pair.linked));
+      });
+      lock.setAttribute('aria-pressed','true');
+      const compare=node('div',work,'','vCompare');
+      const reference=node('div',compare);
+      node('strong',reference,'Modelo');
+      const mini=node('div',reference);
+      const mine=node('div',compare);
+      node('strong',mine,'Mi maqueta');
+      mine.append(pair[1].canvas);
+      const copy=()=>mini.innerHTML=pair[0].canvas.innerHTML;
+      copy();
+      pair.forEach(x=>x.menu.addEventListener('click',copy));
+      btn(reference,'Ampliar',e=>{
+        const zoom=compare.classList.toggle('zoom');
+        e.currentTarget.textContent=zoom?'Reducir':'Ampliar';
+      });
+    }
     const output = node('div', doc, '', 'vFigure');
     if (!free) {
       meta();
@@ -1763,6 +1807,61 @@
         draw();
       }
     });
+    let guidance=false, showArea=true, showEdge=false, feedbackGuide;
+    if(copying){
+      feedbackGuide=btn(work,'Ver dónde faltan o sobran cubos',()=>{
+        guidance=!guidance;
+        if(guidance)Aula.hint(scene.topic);
+        feedbackGuide.textContent=guidance?'Ocultar ayuda · + faltan · − sobran · ✓ bien':'Ver dónde faltan o sobran cubos';
+        draw();
+      });
+      feedbackGuide.hidden=true;
+    }
+    let stopTrace=()=>{};
+    if(flat){
+      const track=tool(work);
+      const shade=btn(track,'Superficie',()=>{showArea=!showArea;shade.setAttribute('aria-pressed',String(showArea));draw()});
+      const edge=btn(track,'Perímetro',()=>{showEdge=!showEdge;edge.setAttribute('aria-pressed',String(showEdge));draw()});
+      shade.setAttribute('aria-pressed','true');edge.setAttribute('aria-pressed','false');
+      const counter=node('output',work,'Cada casilla mide 1 m². Cada lado exterior marcado en naranja mide 1 m.');
+      const original=counter.textContent;
+      let timer;
+      const trace=btn(track,'Recorrer lados',()=>{
+        if(timer){draw();return}
+        showEdge=false;edge.setAttribute('aria-pressed','false');draw();
+        const sides=[];
+        for(const i of occupied){
+          const x=i%n,y=Math.floor(i/n),point=y*(n+1)+x;
+          const corners=[point,point+1,point+n+2,point+n+1];
+          [i-n,x===n-1?-1:i+1,i+n,x===0?-1:i-1].forEach((neighbor,d)=>{
+            if(!cells[neighbor])sides.push({i,d,from:corners[d],to:corners[(d+1)%4]});
+          });
+        }
+        if(!sides.length){counter.textContent='Pinta alguna casilla para empezar.';return}
+        trace.textContent='Parar';
+        const total=sides.length;
+        let next=0;
+        function step(){
+          if(!grid.isConnected){stopTrace();return}
+          const {i,d,to}=sides.splice(next,1)[0];
+          const side=['Top','Right','Bottom','Left'][d];
+          buttons[i].style['border'+side]='4px solid #c94909';
+          counter.textContent='Contorno · '+(total-sides.length)+' m';
+          next=Math.max(0,sides.findIndex(s=>s.from===to));
+          if(sides.length)timer=setTimeout(step,300);
+          else{
+            timer=null;trace.textContent='Recorrer lados';
+            showEdge=true;edge.setAttribute('aria-pressed','true');
+          }
+        }
+        step();
+      });
+      stopTrace=()=>{
+        clearTimeout(timer);timer=null;
+        counter.textContent=original;trace.textContent='Recorrer lados';
+      };
+    }
+
     const grid = node('div', work, '', 'vGrid');
     grid.style.setProperty('--side', n);
     const buttons = cells.map((_, i) =>
@@ -1802,6 +1901,7 @@
       ].filter((j) => cells[j]);
     let occupied, perimeter;
     function draw() {
+      stopTrace();
       if (!free && !finished && !advanced && (edits.length || scene.draft)) {
         scene.draft = cells.slice();
         checkpoint();
@@ -1811,9 +1911,24 @@
         b.setAttribute('aria-pressed', String(i + 1 === mode)),
       );
       buttons.forEach((b, i) => {
-        b.classList.toggle('ink', !!cells[i]);
+        b.classList.toggle('ink', !!cells[i] && showArea);
+        if(flat){
+          const sides = [i-n,i%n===n-1?-1:i+1,i+n,i%n===0?-1:i-1];
+          b.style.borderColor = sides.map(j=>showEdge&&cells[i]&&!cells[j]?'#c94909':'#b7cee0').join(' ');
+          b.style.borderWidth = sides.map(j=>showEdge&&cells[i]&&!cells[j]?'4px':'1px').join(' ');
+        }
         b.disabled = finished;
         b.textContent = flat ? ['·', '■', 'B'][cells[i]] : cells[i] || '·';
+        let note='';
+        if(copying){
+          b.style.background='';
+          if(guidance){
+            const diff=scene.grid[i]-cells[i];
+            b.style.background=diff>0?'#ffe19f':diff<0?'#ffc9c9':'#bdebd7';
+            b.textContent+=' '+(diff>0?'+':diff<0?'−':'✓');
+            note=diff>0?' · faltan':diff<0?' · sobran':' · bien';
+          }
+        }
         b.setAttribute(
           'aria-label',
           'Fila ' +
@@ -1823,7 +1938,7 @@
             ', ' +
             (flat
               ? ['vacía', 'jardín', 'banco'][cells[i]]
-              : cells[i] + ' cubos'),
+              : cells[i] + ' cubos'+note),
         );
       });
       occupied = cells.map((v, i) => (v ? i : -1)).filter((i) => i >= 0);
@@ -1935,6 +2050,7 @@
         else {
           solution.hidden = false;
           if (!flat) {
+            if(feedbackGuide)feedbackGuide.hidden=false;
             const i = cells.findIndex((v, j) => v !== example[j]);
             message(
               'Fila ' +

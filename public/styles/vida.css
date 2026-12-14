@@ -735,3 +735,10 @@ html.aula-dua-spacing #vida20 :is(p, h2, dd, dt) {
   background-image:linear-gradient(to right,#377970 1px,transparent 1px),linear-gradient(to bottom,#377970 1px,transparent 1px);
   border:1px solid #377970;
 }
+
+#vida20 .vCompare{display:grid;grid-template-columns:1fr 1fr;gap:6px;position:sticky;top:48px;z-index:3;background:white;text-align:center;padding:5px;border-bottom:1px solid #cadbe8}
+#vida20 .vCompare>div{min-width:0}
+#vida20 .vCompare .vArt{height:clamp(110px,21vh,210px)}
+#vida20 .vCompare button{min-height:32px;padding:4px 10px}
+#vida20 .vCompare.zoom{grid-template-columns:1fr;position:static}
+#vida20 .vCompare.zoom .vArt{height:280px}

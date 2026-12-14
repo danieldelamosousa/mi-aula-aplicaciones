@@ -613,6 +613,40 @@ async function runTests() {
     }
   }));
 
+  suites.push(test('Temperaturas sin empates, azar y banco de léxico por curso', () => {
+    const source = id => fs.readFileSync(path.join(__dirname, '..', 'public','apps',id,'index.html'),'utf8');
+    const chart = source('graficos-datos');
+    const generate = vm.runInNewContext(chart.slice(chart.indexOf('const THEMES'),chart.indexOf('const $ = id'))+';generateDataChallenge');
+    const maxima = new Set();
+    for(let i=0;i<6000;i++){
+      const level=i%3+1;
+      const c=generate('lineas',level);
+      const maximum=Math.max(...c.vals);
+      assert.strictEqual(c.vals.filter(v=>v===maximum).length,1);
+      const day=c.days[c.vals.indexOf(maximum)];
+      maxima.add(day);
+      const repeated=c.vals.filter(v=>c.vals.indexOf(v)!==c.vals.lastIndexOf(v));
+      assert.strictEqual(repeated.length,2);
+      assert.strictEqual(c.answer,c.prompt.includes('MODA')?repeated[0]+' °C':day);
+      assert.ok(c.options.includes(c.answer));
+      const bag=generate('probabilidad',level);
+      assert.ok(bag.options.includes(bag.answer));
+    }
+    assert.strictEqual(maxima.size,5);
+    const words=source('palabras');
+    const entries=vm.runInNewContext(words.slice(words.indexOf('const LEX_DATA='),words.indexOf('const lexTopic='))+';LEX_DATA');
+    assert.strictEqual(new Set(entries.map(x=>x.q)).size,200);
+    for(const entry of entries){
+      assert.ok(entry.opts.includes(entry.ans));
+      assert.strictEqual(new Set(entry.opts).size,entry.opts.length);
+      if(entry.left)assert.strictEqual(entry.left+entry.ans,entry.result);
+    }
+    for(const course of ['3','4']){
+      assert.strictEqual(new Set(entries.filter(x=>!x.course||x.course===course).map(x=>x.cat)).size,10);
+    }
+  }));
+
+
   // 5. Unit tests for core.mjs analytics, pagination & student report
   suites.push(test('core.mjs aggregateDashboard pagination + metrics + weakSpots', () => {
     const now = Date.now();

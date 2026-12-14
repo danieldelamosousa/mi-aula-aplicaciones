@@ -2,15 +2,29 @@
 <html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><link rel="icon" type="image/svg+xml" href="/favicon.svg"><meta name="description" content="Un taller interactivo para descubrir prefijos y sufijos y construir palabras derivadas."><title>Taller de palabras · Lengua</title>
 <style>
 :root{--ink:#173c36;--green:#166451;--paper:#fbfaf5;--blue:#215ecd;--red:#c53845;--line:#dce3d9;--muted:#61716b}*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Arial,Helvetica,sans-serif}button,select{font:inherit}button{cursor:pointer}button,select{min-height:46px}button:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #e9aa3d;outline-offset:4px}header{border-bottom:1px solid var(--line);padding:19px max(24px,calc((100vw - 1150px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fffdf8}.brand{display:flex;align-items:center;gap:12px;font-weight:800;font-size:19px}.brandmark{background:var(--green);color:#fff;display:grid;place-items:center;width:42px;height:42px;border-radius:13px;font-size:23px}.subbrand{font-size:11px;letter-spacing:2px;font-weight:bold;color:var(--muted);margin-top:4px}header button{background:transparent;border:1px solid var(--line);border-radius:99px;padding:0 18px;font-size:14px;color:var(--ink)}main{max-width:1150px;margin:0 auto;padding:30px 24px 36px}.eyebrow{font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--green);font-weight:bold}h1{font-size:clamp(32px,4.5vw,49px);letter-spacing:-2px;line-height:1.08;margin:11px 0 13px}h1 em{font-family:Georgia,serif;font-weight:normal;color:var(--green)}.intro{color:var(--muted);margin:0;font-size:16px;line-height:1.5}.hero{display:flex;align-items:center;justify-content:space-between;gap:30px}.mini-lesson{display:flex;gap:5px;align-items:center;font-size:23px;font-weight:bold;transform:rotate(-3deg);margin-right:35px}.mini-lesson span{padding:17px 12px;border-radius:10px;background:#eaf0e4}.mini-lesson .pre{background:#e4edff;color:var(--blue);border-bottom:4px solid var(--blue)}.mini-lesson .suf{background:#fde8e7;color:var(--red);border-bottom:4px solid var(--red)}.settings{display:flex;gap:15px;align-items:end;flex-wrap:wrap;margin:27px 0 23px}.field{display:flex;flex-direction:column;gap:7px}.field label{font-size:12px;color:var(--muted);font-weight:bold}.field select{border:1px solid #cbd6ce;border-radius:10px;background:#fff;padding:9px 35px 9px 12px;color:var(--ink);max-width:100%}.session{margin-left:auto;text-align:right;font-size:13px;color:var(--muted);line-height:1.7}.session b{color:var(--green);font-size:21px}.layout{display:grid;grid-template-columns:minmax(0,1fr) 263px;gap:22px}.workspace{min-width:0}.tabs{display:flex;gap:4px;background:#e9eee5;border-radius:14px;padding:5px;margin-bottom:18px}.tab{flex:1;border:0;background:transparent;border-radius:10px;padding:13px 8px;color:#53665d;font-weight:bold}.tab.active{background:#fff;color:var(--green);box-shadow:0 2px 5px #173c3610}.tab small{font-size:12px;margin-right:8px;opacity:.65}.card{background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 6px 25px #173c3605}.cardhead{padding:21px 26px 0;display:flex;justify-content:space-between;gap:10px;align-items:center}.tag{font-size:11px;letter-spacing:1.5px;text-transform:uppercase;color:var(--green);font-weight:bold}.counter{font-size:12px;color:var(--muted)}.task{padding:16px 26px 10px}h2{margin:0 0 9px;font-size:24px;letter-spacing:-.6px}.instruction{color:var(--muted);font-size:14px;line-height:1.6;margin:0}.tools{display:flex;gap:9px;margin-top:20px;flex-wrap:wrap}.tool{border:1px solid var(--line);background:white;border-radius:11px;padding:9px 14px;font-size:14px;font-weight:bold;display:flex;gap:8px;align-items:center;color:var(--ink)}.tool svg{width:23px;height:23px;fill:currentColor}.tool.blue{color:var(--blue)}.tool.red{color:var(--red)}.tool.active.blue{background:#e9f0ff;border-color:var(--blue);box-shadow:0 0 0 1px var(--blue)}.tool.active.red{background:#fff0ef;border-color:var(--red);box-shadow:0 0 0 1px var(--red)}.tool.active.erase{background:#eff2eb;border-color:var(--green)}.board{padding:25px 12px 27px;margin:8px 20px 0;text-align:center;background:repeating-linear-gradient(white,white 39px,#edf1ea 40px,white 41px);border-radius:10px;position:relative;min-height:150px;display:flex;flex-direction:column;align-items:center;justify-content:center}.word{display:inline-flex;max-width:100%;justify-content:center;touch-action:none;user-select:none;white-space:nowrap}.letter{font:700 clamp(25px,4.2vw,52px)/1.5 Arial,sans-serif;position:relative;background:none;border:0;border-bottom:5px solid transparent;border-radius:0;padding:0 .025em;margin:0;min-width:.55em;color:#193b35;min-height:0}.letter.mark-blue{border-color:var(--blue)}.letter.mark-red{border-color:var(--red)}.boardhint{font-size:12px;color:#6f7b72;margin-top:18px}.feedback{margin:15px 26px 0;min-height:28px;font-size:14px;line-height:1.5;border-radius:10px}.feedback.filled{padding:13px 15px;background:#fff6e3;color:#72551a}.feedback.good{background:#e9f4e8;color:#245c31}.actions{padding:18px 26px 23px;display:flex;gap:10px;flex-wrap:wrap}.btn{border:1px solid #cdd8cd;background:white;border-radius:11px;padding:12px 18px;color:var(--ink);font-weight:bold;font-size:14px}.btn.primary{background:var(--green);border-color:var(--green);color:white}.btn.next{margin-left:auto}.btn:disabled{opacity:.5;cursor:default}.side{padding-top:0}.note{background:#edf2e8;border:1px solid #dce6d6;border-radius:17px;padding:22px;margin-bottom:16px}.note h3{font-size:16px;margin:0 0 17px}.rule{border-left:3px solid var(--blue);padding-left:13px;margin:18px 0}.rule.suffix{border-color:var(--red)}.rule strong{font-size:14px;color:var(--blue)}.rule.suffix strong{color:var(--red)}.rule p{font-size:13px;line-height:1.6;margin:6px 0;color:#56675b}.rule .example{font-size:21px;color:var(--ink)}.blue-text{color:var(--blue)}.red-text{color:var(--red)}.tip{font-size:12px;color:#5e7163;line-height:1.7;border-top:1px solid #d5dfcf;padding-top:16px;margin-top:18px}.smallcard{padding:17px 20px;border:1px solid var(--line);border-radius:15px;font-size:12px;line-height:1.7;background:white}.smallcard strong{display:block;color:var(--green);margin-bottom:5px}.builder{padding:15px 26px}.clue{font-size:17px;line-height:1.5;padding:14px 18px;background:#f4f6ef;border-radius:12px;margin-bottom:20px}.assembly{display:flex;gap:7px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:92px}.slot{border:2px dashed #cdd8cd;padding:14px 15px;border-radius:12px;min-width:90px;min-height:61px;text-align:center;font-size:23px;color:#6c786d;background:white}.slot.pre{color:var(--blue);border-color:#9fb7e6}.slot.suf{color:var(--red);border-color:#e5a9ae}.root{font-size:30px;font-weight:bold;background:#eaf0e5;padding:16px;border-radius:12px}.bridge{font-size:25px}.choices{margin-top:20px;display:flex;justify-content:center;gap:9px;flex-wrap:wrap}.chip{border:1px solid #d7dfd5;background:white;border-radius:10px;padding:10px 17px;color:var(--ink);font-weight:bold;font-size:18px}.chip.pre{color:var(--blue);background:#f0f5ff}.chip.suf{color:var(--red);background:#fff3f2}.chip.selected{box-shadow:0 0 0 2px currentColor}.formed{margin-top:23px;text-align:center;min-height:45px;font-size:27px;font-weight:bold;overflow-wrap:anywhere}.baseinfo{text-align:center;color:var(--muted);font-size:13px;line-height:1.5;margin-top:14px}.hidden{display:none!important}details{margin-top:22px;font-size:13px;color:var(--muted)}summary{cursor:pointer;font-weight:bold;padding:10px 0}.unitcontent{background:white;border:1px solid var(--line);padding:20px;border-radius:12px;line-height:1.8}.unitcontent a{color:var(--green)}footer{margin-top:24px;display:flex;justify-content:space-between;gap:12px;color:#718076;font-size:11px}.celebrate{font-size:24px;margin-bottom:8px}.speak-btn{border:1px solid #cbd6ce;background:#fff;color:var(--green);border-radius:99px;padding:7px 14px;min-height:38px;font-size:13px;font-weight:bold;margin-top:12px}.speak-btn:hover{background:#eaf4ec;border-color:var(--green)}.btn.review{border-color:#e0b67d;background:#fff6e8;color:#7d4910}.btn.review:hover{background:#ffebd0}.morph-card{margin:10px 26px 0;padding:12px 15px;border-radius:12px;background:#f4f7f1;border:1px solid #d5e0d0;font-size:14px;line-height:1.6}.morph-parts{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:18px;font-weight:bold;margin-bottom:4px}.morph-chip{padding:3px 9px;border-radius:7px;background:#e6ede2}.morph-chip.pre{background:#e4edff;color:var(--blue)}.morph-chip.suf{background:#fde8e7;color:var(--red)}@media(max-width:850px){.layout{grid-template-columns:1fr}.side{display:grid;grid-template-columns:1fr 1fr;gap:14px}.note{margin:0}.mini-lesson{display:none}}@media(max-width:540px){main{padding:22px 14px}.hero{display:block}header{padding:13px 15px}.brand{font-size:16px}.brandmark{width:36px;height:36px}.subbrand{font-size:9px}.settings{gap:11px}.field{flex:1;min-width:130px}.field select{width:100%;font-size:13px}.session{width:100%;text-align:left;margin:0}.side{display:block}.note{margin-bottom:12px}.cardhead,.task{padding-left:18px;padding-right:18px}.actions{padding-left:18px;padding-right:18px}.board{margin-left:8px;margin-right:8px}.letter{font-size:clamp(22px,7vw,38px)}.tool{padding:8px 10px;font-size:12px}.tab{font-size:13px}.tab small{display:none}.builder{padding-left:15px;padding-right:15px}.root{font-size:25px}.slot{min-width:73px;font-size:20px}footer{display:block}h2{font-size:22px}.morph-card{margin-left:18px;margin-right:18px}}
+
+.config35 summary{cursor:pointer;padding:12px 0;font-weight:800}
+.config35 .settings{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+#lex-target{border:2px dashed #48896c;padding:14px;text-align:center;border-radius:14px;font-size:1.35rem;font-weight:800;margin:10px auto}
+#lex-target[hidden]{display:none}
+#lex-choices button{white-space:normal;overflow-wrap:anywhere;max-width:100%}
+#lex-choices button.selected{opacity:1}
+#lex-panel .task{padding:10px}
+#lex-instruction[hidden]{display:none}
+#lex-topic{max-width:100%}
+main .hero{padding:10px 0;margin:6px 0}
+main .hero h1{font-size:clamp(22px,3vw,34px)}
+main .mini-lesson,main .intro,main .eyebrow{display:none}
+@media(max-width:650px){main .hero{display:none}main .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}main .tabs button{padding:6px 3px;font-size:13px;min-width:0}main .cardhead{flex-wrap:wrap;gap:4px}main .workspace{min-width:0}main .task{padding:10px}main .card{padding:10px}}
 </style></head><body><script src="/registro.js"></script>
 <header><div class="brand"><span class="brandmark">Aa</span><div>Taller de palabras<div class="subbrand">LENGUA · SEGUNDO CICLO</div></div></div></header>
 <main><section class="hero"><div><div class="eyebrow">Pequeñas piezas, nuevas palabras</div><h1>Descubre. Subraya. <em>Crea.</em></h1><p class="intro">Juega con las raíces, los prefijos y los sufijos.</p></div><div class="mini-lesson" aria-hidden="true"><span class="pre">des</span><span>orden</span><span class="suf">…</span></div></section>
-<div class="settings"><div class="field"><label for="course">NIVEL</label><select id="course"><option value="3">3.º de Primaria</option><option value="4">4.º de Primaria</option></select></div><div class="field"><label for="kind">PALABRAS</label><select id="kind"><option value="n">Solo sustantivos</option><option value="all">Todas las clases</option></select></div><div class="field"><label for="focus">PRACTICAR</label><select id="focus"><option value="all">Prefijos y sufijos</option><option value="pre">Solo prefijos</option><option value="suf">Solo sufijos</option></select></div><div class="session" aria-live="polite"><b id="score">0</b> palabras resueltas<br>Sin tiempo límite · a tu ritmo</div></div>
-<div class="layout"><section class="workspace"><div class="tabs" role="tablist" aria-label="Actividades"><button id="tab-mark" class="tab active" role="tab" aria-selected="true" aria-controls="mark-panel"><small>01</small> Subraya las piezas</button><button id="tab-build" class="tab" role="tab" aria-selected="false" aria-controls="build-panel"><small>02</small> Construye palabras</button><button id="tab-lex" class="tab" role="tab" aria-selected="false" aria-controls="lex-panel"><small>03</small> Léxico 3.º–4.º</button></div>
-<div class="card"><div class="cardhead"><span class="tag" id="tasktag">Explora la palabra</span><span class="counter" id="counter"></span></div>
+<details class="config35"><summary>Curso y opciones de práctica</summary><div class="settings"><div class="field"><label for="course">NIVEL</label><select id="course"><option value="3">3.º de Primaria</option><option value="4">4.º de Primaria</option></select></div><div class="field"><label for="kind">PALABRAS</label><select id="kind"><option value="n">Solo sustantivos</option><option value="all">Todas las clases</option></select></div><div class="field"><label for="focus">PRACTICAR</label><select id="focus"><option value="all">Prefijos y sufijos</option><option value="pre">Solo prefijos</option><option value="suf">Solo sufijos</option></select></div></div>
+</details><div class="layout"><section class="workspace"><div class="tabs" role="tablist" aria-label="Actividades"><button id="tab-mark" class="tab active" role="tab" aria-selected="true" aria-controls="mark-panel"><small>01</small> Subraya las piezas</button><button id="tab-build" class="tab" role="tab" aria-selected="false" aria-controls="build-panel"><small>02</small> Construye palabras</button><button id="tab-lex" class="tab" role="tab" aria-selected="false" aria-controls="lex-panel"><small>03</small> Léxico 3.º–4.º</button></div>
+<div class="card"><div class="cardhead"><span aria-live="polite">✓ <b id="score">0</b></span><span class="tag" id="tasktag">Explora la palabra</span><span class="counter" id="counter"></span></div>
 <div id="mark-panel" role="tabpanel" aria-labelledby="tab-mark"><div class="task"><h2 id="mark-title" data-aula-read="1">¿Qué parte se ha añadido?</h2><p class="instruction" id="mark-instruction" data-aula-read="2"></p><div class="tools" aria-label="Elige una herramienta"><button class="tool blue active" id="blue" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m3 17 12-12 4 4L7 21H3zm13-13 2-2q1-1 2 0l2 2q1 1 0 2l-2 2z"/></svg>Prefijo · azul</button><button class="tool red" id="red" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m3 17 12-12 4 4L7 21H3zm13-13 2-2q1-1 2 0l2 2q1 1 0 2l-2 2z"/></svg>Sufijo · rojo</button><button class="tool erase" id="erase" aria-pressed="false">▱ Goma</button></div></div><div class="board" id="board"><div class="word" id="word" aria-label="Palabra para subrayar"></div><button type="button" class="speak-btn" id="speak-mark">🔊 Escuchar palabra</button><div class="boardhint">Desliza el lápiz, toca cada letra o usa flechas ← → y Espacio.</div></div></div>
 <div id="build-panel" role="tabpanel" aria-labelledby="tab-build" class="hidden"><div class="task"><h2 data-aula-read="1">Una raíz, una palabra nueva</h2><p class="instruction" data-aula-read="2">Lee la pista y elige la pieza que necesitas.</p></div><div class="builder"><div class="clue" id="clue" data-aula-read="3"></div><div style="text-align:center;margin:-10px 0 12px"><button type="button" class="speak-btn" id="speak-build" style="margin-top:0">🔊 Escuchar pista</button></div><div class="assembly" id="assembly"></div><div class="baseinfo" id="baseinfo" data-aula-read="4"></div><div class="choices" id="choices" aria-label="Piezas disponibles"></div><div class="formed" id="formed" aria-live="polite"></div></div></div>
-<div id="lex-panel" role="tabpanel" aria-labelledby="tab-lex" class="hidden"><div class="task"><h2 id="lex-title" data-aula-read="1">Léxico y vocabulario (3.º y 4.º)</h2><p class="instruction" id="lex-instruction" data-aula-read="2">Polisémicas, sinónimos, antónimos, familias, aumentativos, diminutivos, compuestas, gentilicios, palabra intrusa, superlativos y rimas.</p><label for="lex-topic">Practicar <select id="lex-topic"><option value="">Mezcla de vocabulario</option></select></label></div><div class="builder"><div class="clue" id="lex-clue" data-aula-read="3"></div><div class="choices" id="lex-choices" aria-label="Opciones de léxico"></div></div></div>
+<div id="lex-panel" role="tabpanel" aria-labelledby="tab-lex" class="hidden"><div class="task"><h2 id="lex-title" data-aula-read="1">Léxico y vocabulario (3.º y 4.º)</h2><p class="instruction" id="lex-instruction" data-aula-read="2">Polisémicas, sinónimos, antónimos, familias, aumentativos, diminutivos, compuestas, gentilicios, palabra intrusa, superlativos y rimas.</p><label for="lex-topic">Practicar <select id="lex-topic"><option value="">Mezcla de vocabulario</option></select></label></div><div class="builder"><div class="clue" id="lex-clue" data-aula-read="3"></div><div id="lex-target" hidden></div><div class="choices" id="lex-choices" aria-label="Opciones de léxico"></div></div></div>
 <div id="feedback" class="feedback" role="status" aria-live="polite"></div><div id="morph-card" class="morph-card" hidden></div><div class="actions"><button id="check" class="btn primary">Comprobar</button><button id="clear" class="btn">Borrar</button><button id="hint" class="btn">Una pista</button><button id="reveal" class="btn" hidden>Ver solución</button><button id="review" class="btn review" hidden>Repasar fallos (0)</button><button id="next" class="btn next">Otra palabra →</button></div></div>
 </section><aside class="side"><div class="note"><h3>Tu caja de herramientas</h3><div class="rule"><strong>PREFIJO → al principio</strong><p>Se coloca delante de la base.</p><div class="example"><span class="blue-text">des</span>orden</div></div><div class="rule suffix"><strong>SUFIJO → al final</strong><p>Se coloca detrás de la raíz.</p><div class="example">flor<span class="red-text">ero</span></div></div><div class="tip">La raíz aporta el significado principal. En <strong>Léxico 3.º–4.º</strong> practicarás además polisémicas, sinónimos, aumentativos, diminutivos, compuestas, gentilicios y superlativos.</div></div><div class="smallcard"><strong>Aprendemos probando</strong>Puedes borrar, pedir una pista y volver a intentarlo. La corrección te explica cómo se forma cada palabra.<br><button class="btn" id="restart" style="margin-top:12px;font-size:12px;padding:8px 12px">Empezar de nuevo</button></div></aside></div>
 <details><summary>Ver contenidos de léxico y vocabulario</summary><div class="unitcontent"><b>3.º de Primaria:</b> prefijos (des-, in-, re-), sufijos (-ero/-era, -ería, -ista, -oso/-osa, -dor/-dora, -able), palabras polisémicas, aumentativos, diminutivos y palabras compuestas.<br><b>4.º de Primaria:</b> prefijos (in-, im-, i-, des-, pre-, re-, semi-), sufijos, sinónimos, gentilicios, campos semánticos (palabra intrusa), superlativos (-ísimo/-ísima) y rimas.</div></details><footer><span>Taller de palabras · Practicar, descubrir y volver a probar.</span><span>Ratón, dedo o lápiz digital</span></footer></main>
@@ -33,6 +47,23 @@ function loadMode(){if(state[mode]){({deck,index,current,marks,selected,resolved
 function newDeck(){pool=getPool();deck=shuffle(pool);index=0;newTask();}
 function newTask(){current=deck[index];marks=Array.from(current.word,()=>null);selected='';resolved=false;revealed=false;attempts=0;assisted=false;recordedMiss=false;window.Aula?.begin(mode,current.word,`Curso ${$('course').value} · ${$('focus').value}`);render();}
 function message(txt,good=false){$('feedback').textContent=txt;$('feedback').className='feedback filled'+(good?' good':'');}
+const contexts={
+  florista:'Quien prepara los ramos de flores es ___. 💐',
+  florero:'He puesto las flores en el ___. 💐',
+  frutería:'Compramos las peras en la ___. 🍐',
+  librería:'Compré un cuento en la ___. 📚',
+  zapatería:'Fuimos a la ___ a comprar botas. 👢',
+  pescadería:'Compramos merluza en la ___. 🐟',
+  pianista:'La ___ toca el piano. 🎹',
+  jardinero:'El ___ riega las flores del parque. 🌱',
+  violinista:'El ___ afina su violín. 🎻',
+  lavadora:'Metí la ropa sucia en la ___. 👕',
+  pescador:'El ___ lanzó la caña al río. 🎣',
+  semicírculo:'Medio círculo es un ___.',
+  desorden:'Todo está fuera de sitio. ¡Qué ___!',
+  releer:'Para entender mejor el texto, lo voy a ___.',
+  imposible:'Si no se puede hacer, es ___.'
+};
 function renderMorphCard(){const card=$('morph-card');if(!resolved||!current){card.hidden=true;card.replaceChildren();return;}const d=current;const fam=DATA.filter(x=>x.base===d.base&&x.word!==d.word).map(x=>x.word).slice(0,4);card.replaceChildren();const parts=document.createElement('div');parts.className='morph-parts';const mkChip=(txt,cls='')=>{const sp=document.createElement('span');sp.className='morph-chip'+(cls?' '+cls:'');sp.textContent=txt;return sp;};const plus=()=>{const sp=document.createElement('span');sp.textContent='+';return sp;};if(d.type==='pre'){parts.append(mkChip(d.affix+'-','pre'),plus(),mkChip(d.stem));}else{parts.append(mkChip(d.stem));if(d.bridge)parts.append(plus(),mkChip(d.bridge));parts.append(plus(),mkChip('-'+d.affix,'suf'));}const arrow=document.createElement('span');arrow.textContent='→ '+d.word;parts.append(arrow);card.append(parts);const info=document.createElement('div');info.textContent=`Palabra primitiva: «${d.base}»`+(fam.length?` · Familia: ${fam.join(', ')}.`:'.');card.append(info);card.hidden=false;}
 function updateReviewBtn(){const list=missedByMode[mode]||[];const btn=$('review');if(!btn)return;btn.hidden=list.length===0;btn.textContent=`Repasar fallos (${list.length})`;}
 function setTool(t){tool=t;for(const id of ['blue','red','erase']){$(id).classList.toggle('active',id===t);$(id).setAttribute('aria-pressed',String(id===t));}const color=t==='red'?'%23c53845':t==='blue'?'%23215ecd':'%2361706b';$('word').style.cursor=`url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30' viewBox='0 0 30 30'%3E%3Cpath fill='${color}' d='M2 28l2-9L21 2l7 7L11 26z'/%3E%3C/svg%3E") 2 28, crosshair`;}
@@ -40,7 +71,7 @@ function paint(i){if(resolved)return;marks[i]=tool==='erase'?null:tool;updateMar
 function updateMarks(){[...$('word').children].forEach((el,i)=>{el.className='letter'+(marks[i]?' mark-'+marks[i]:'');el.setAttribute('aria-label',`${current.word[i]}${marks[i]?', subrayada en '+(marks[i]==='blue'?'azul':'rojo'):''}`);});}
 function render(){window.Aula?.activate(mode);const d=current;$('score').textContent=score;$('counter').textContent=`Palabra ${index+1} de ${deck.length}`;$('tasktag').textContent=mode==='mark'?'Explora la palabra':'Combina las piezas';$('mark-panel').classList.toggle('hidden',mode!=='mark');$('build-panel').classList.toggle('hidden',mode!=='build');$('check').disabled=resolved;$('clear').disabled=resolved;$('hint').disabled=resolved;$('reveal').hidden=resolved||attempts===0;$('feedback').className='feedback';$('feedback').textContent='';$('next').textContent=index===deck.length-1?'Nueva ronda ↻':'Otra palabra →';const hasTts='speechSynthesis' in window;if($('speak-mark'))$('speak-mark').hidden=!hasTts;if($('speak-build'))$('speak-build').hidden=!hasTts;updateReviewBtn();renderMorphCard();
 $('mark-instruction').textContent=`Subraya ${d.type==='pre'?'el prefijo en azul':'el sufijo en rojo'} de «${d.word}». Deja el resto sin marcar.`;$('word').replaceChildren();Array.from(d.word).forEach((ch,i)=>{const b=document.createElement('button');b.type='button';b.className='letter';b.textContent=ch;b.dataset.index=i;b.addEventListener('click',e=>{if(e.detail===0)paint(i);});b.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&b.nextElementSibling){e.preventDefault();b.nextElementSibling.focus();}else if(e.key==='ArrowLeft'&&b.previousElementSibling){e.preventDefault();b.previousElementSibling.focus();}else if(e.key===' '||e.key==='Enter'){e.preventDefault();paint(i);}});$('word').append(b);});updateMarks();setTool(tool);
-$('clue').textContent=d.clue;$('assembly').replaceChildren();let slot=document.createElement('div');slot.className='slot '+d.type;slot.id='slot';slot.setAttribute('aria-label',d.type==='pre'?'Lugar del prefijo':'Lugar del sufijo');let root=document.createElement('div');root.className='root';root.textContent=d.stem;let plus=document.createElement('span');plus.textContent='+';plus.setAttribute('aria-hidden','true');if(d.type==='pre')$('assembly').append(slot,plus,root);else{$('assembly').append(root);if(d.bridge){let b=document.createElement('span');b.className='bridge';b.textContent='+ '+d.bridge;$('assembly').append(b);}$('assembly').append(plus,slot);}
+$('clue').textContent=contexts[d.word]||d.clue;$('assembly').replaceChildren();let slot=document.createElement('div');slot.className='slot '+d.type;slot.id='slot';slot.setAttribute('aria-label',d.type==='pre'?'Lugar del prefijo':'Lugar del sufijo');let root=document.createElement('div');root.className='root';root.textContent=d.stem;let plus=document.createElement('span');plus.textContent='+';plus.setAttribute('aria-hidden','true');if(d.type==='pre')$('assembly').append(slot,plus,root);else{$('assembly').append(root);if(d.bridge){let b=document.createElement('span');b.className='bridge';b.textContent='+ '+d.bridge;$('assembly').append(b);}$('assembly').append(plus,slot);}
 $('baseinfo').textContent=`Palabra de origen: ${d.base}.${d.type==='suf'?' Raíz para este reto: '+d.stem+'-.':''}${d.bridge?' Conservamos la vocal «'+d.bridge+'» de la base verbal antes del sufijo.':''}`;
 let affixes=[...new Set(getPool().filter(x=>x.type===d.type).map(x=>x.affix))];let others=shuffle(affixes.filter(a=>a!==d.affix)).slice(0,4);let choices=shuffle([d.affix,...others]);$('choices').replaceChildren();choices.forEach(a=>{let b=document.createElement('button');b.className='chip '+d.type;b.textContent=d.type==='pre'?a+'-':'-'+a;b.dataset.affix=a;b.setAttribute('aria-pressed','false');b.onclick=()=>{if(resolved)return;selected=a;updateBuild();$('feedback').className='feedback';$('feedback').textContent='';};$('choices').append(b);});updateBuild();if(resolved)message(revealed?`Solución: ${explanation(false)}`:explanation(),!revealed);}
 function updateBuild(){$('slot').textContent=selected||'?';$('formed').replaceChildren();if(selected){let a=document.createElement('span');a.className=current.type==='pre'?'blue-text':'red-text';a.textContent=selected;let stem=document.createTextNode(current.stem+current.bridge);if(current.type==='pre')$('formed').append(a,stem);else $('formed').append(stem,a);}[...$('choices').children].forEach(b=>{b.classList.toggle('selected',b.dataset.affix===selected);b.setAttribute('aria-pressed',String(b.dataset.affix===selected));});}
@@ -49,9 +80,9 @@ function check(){if(resolved)return;let ok;if(mode==='mark'){const d=current;con
 function revealSolution(){if(resolved)return;window.Aula?.reveal(mode);resolved=true;revealed=true;const d=current;if(mode==='mark'){const start=d.type==='pre'?0:d.word.length-d.affix.length;const end=start+d.affix.length;const color=d.type==='pre'?'blue':'red';marks=Array.from(d.word,(_,i)=>(i>=start&&i<end?color:null));updateMarks();}else{selected=d.affix;updateBuild();}$('check').disabled=true;$('clear').disabled=true;$('hint').disabled=true;$('reveal').hidden=true;renderMorphCard();message(`Solución: ${explanation(false)} (Este reto mostrado con solución no suma punto.)`,false);}
 $('check').onclick=check;$('reveal').onclick=revealSolution;$('review').onclick=()=>{const list=missedByMode[mode];if(!list.length)return;const item=list.shift();deck.splice(index,0,item);newTask();};$('clear').onclick=()=>{marks.fill(null);selected='';updateMarks();updateBuild();$('feedback').textContent='';$('feedback').className='feedback';};$('hint').onclick=()=>{window.Aula?.hint(mode);assisted=true;const d=current;message(`${d.type==='pre'?'Busca al principio':'Busca al final'}: la pieza tiene ${d.affix.length} letras.${mode==='build'?' Empieza por «'+d.affix[0]+'».':' La palabra de origen es «'+d.base+'».'}`);};$('next').onclick=()=>{if(index===deck.length-1)newDeck();else{index++;newTask();}};
 if($('speak-mark'))$('speak-mark').onclick=()=>speakText(current?.word);
-if($('speak-build'))$('speak-build').onclick=()=>speakText(current?.clue);
+if($('speak-build'))$('speak-build').onclick=()=>speakText($('clue').textContent);
 for(const id of ['blue','red','erase'])$(id).onclick=()=>setTool(id);
-for(const id of ['course','kind','focus'])$(id).onchange=()=>{delete state.mark;delete state.build;missedByMode.mark=[];missedByMode.build=[];if(mode!=='lex')newDeck();};
+for(const id of ['course','kind','focus'])$(id).onchange=()=>{if(id==='course'){reviewLex.clear();resetLex()}delete state.mark;delete state.build;missedByMode.mark=[];missedByMode.build=[];if(mode!=='lex')newDeck();};
 function changeTab(next){if(mode===next)return;if(mode!=='lex')saveMode();mode=next;for(const id of ['kind','focus'])$(id).disabled=mode==='lex';for(const [id,m] of [['tab-mark','mark'],['tab-build','build'],['tab-lex','lex']]){$(id).classList.toggle('active',m===mode);$(id).setAttribute('aria-selected',String(m===mode));$(id).tabIndex=m===mode?0:-1;}if(mode==='lex'){renderLex();}else{$('lex-panel').classList.add('hidden');$('check').hidden=false;$('clear').hidden=false;loadMode();}}
 $('tab-mark').onclick=()=>changeTab('mark');$('tab-build').onclick=()=>changeTab('build');$('tab-lex').onclick=()=>changeTab('lex');
 document.querySelector('[role=tablist]').onkeydown=e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();const order=['mark','build','lex'];const idx=order.indexOf(mode);const next=order[(idx+(e.key==='ArrowRight'?1:2))%3];changeTab(next);$('tab-'+next).focus();}};
@@ -108,40 +139,302 @@ for(const [root,ans,...other] of [
 ]){
   LEX_DATA.push({cat:'Familias de palabras',q:'Busca una palabra de la familia de «'+root+'».',ans,opts:[ans,...other],hint:'Debe compartir la raíz y estar relacionada por su significado.'});
 }
-const lexTopic=$('lex-topic');
-for(const cat of [...new Set(LEX_DATA.map(item=>item.cat))].sort((a,b)=>a.localeCompare(b,'es')))lexTopic.add(new Option(cat,cat));
-const lexPool=()=>LEX_DATA.filter(item=>!lexTopic.value||item.cat===lexTopic.value);
-let lexDeck=shuffle(lexPool()),lexIdx=0,lexSolved=false;
-lexTopic.onchange=()=>{lexDeck=shuffle(lexPool());lexIdx=0;renderLex()};
-function renderLex(){
-  lexSolved=false;$('review').hidden=true;
-  const item=lexDeck[lexIdx];
-  window.Aula?.activate('lexico-anaya');
-  window.Aula?.begin('lexico-anaya',item.q,item.cat);
-  $('mark-panel').classList.add('hidden');$('build-panel').classList.add('hidden');$('lex-panel').classList.remove('hidden');
-  $('tasktag').textContent=item.cat;$('counter').textContent=`Reto ${lexIdx+1} de ${lexDeck.length}`;
-  $('lex-clue').textContent=item.q;$('feedback').className='feedback';$('feedback').textContent='';$('morph-card').hidden=true;
-  $('check').hidden=true;$('clear').hidden=true;$('hint').disabled=false;$('reveal').hidden=false;
-  $('next').textContent='Siguiente reto →';
-  const box=$('lex-choices');box.replaceChildren();
-  shuffle(item.opts).forEach(opt=>{
-    const b=document.createElement('button');b.type='button';b.className='chip';b.textContent=opt;
-    b.onclick=()=>{
-      if(lexSolved)return;
-      const ok=opt===item.ans;
-      window.Aula?.attempt('lexico-anaya',ok,opt);
-      if(ok){lexSolved=true;score++;$('score').textContent=score;b.classList.add('selected');$('hint').disabled=true;$('reveal').hidden=true;message(`¡Correcto! La respuesta es «${item.ans}» (${item.cat}).`,true);}
-      else{b.disabled=true;message('No es esa opción. Prueba otra o pulsa «Una pista».');}
-    };
-    box.append(b);
+// Las 46 preguntas comunes se completan con retos graduados.
+const lexRows=text=>text.trim().split('\n').map(line=>line.split('|'));
+const addLex=(cat,q,ans,others,hint,course,extra={})=>{
+  LEX_DATA.push({cat,q,ans,opts:[ans,...others],hint,course,...extra});
+};
+function contrasting(cat,text,opposite){
+  lexRows(text).forEach(([sentence,word,answer,a,b],i)=>{
+    addLex(cat,sentence+' ¿Qué palabra '+(opposite?'expresa lo contrario de':'puede sustituir a')+' «'+word+'»?',answer,[a,b],
+      'Lee la frase con cada opción. El significado debe '+(opposite?'cambiar al contrario.':'mantenerse.'),i<Math.ceil(lexRows(text).length/2)?'3':'4');
   });
 }
-const origHint=$('hint').onclick,origReveal=$('reveal').onclick,origNext=$('next').onclick;
-$('hint').onclick=()=>{if(mode==='lex'){window.Aula?.hint('lexico-anaya');message('Pista: '+lexDeck[lexIdx].hint);}else origHint();};
-$('reveal').onclick=()=>{if(mode==='lex'){if(lexSolved)return;lexSolved=true;window.Aula?.reveal('lexico-anaya');$('hint').disabled=true;$('reveal').hidden=true;message(`Solución: «${lexDeck[lexIdx].ans}».`);}else origReveal();};
-$('next').onclick=()=>{if(mode==='lex'){lexIdx=(lexIdx+1)%lexDeck.length;if(lexIdx===0)lexDeck=shuffle(lexPool());renderLex();}else origNext();};
+contrasting('Antónimos',`
+La caja está vacía.|vacía|llena|ligera|hueca
+El mantel está seco.|seco|mojado|limpio|suave
+El ascensor baja.|baja|sube|para|funciona
+La roca es dura.|dura|blanda|firme|pesada
+La cima está lejos.|lejos|cerca|arriba|allí
+El árbol es alto.|alto|bajo|enorme|verde
+Vamos a entrar.|entrar|salir|pasar|correr
+Le gusta ganar.|ganar|perder|jugar|competir
+Es un gesto amable.|amable|grosero|simpático|sencillo
+Mi amiga llegó temprano.|temprano|tarde|pronto|ayer
+El material es flexible.|flexible|rígido|elástico|ligero
+La ropa está ordenada.|ordenada|desordenada|doblada|guardada
+El camino es seguro.|seguro|peligroso|tranquilo|largo
+El tesoro estaba oculto.|oculto|visible|escondido|perdido
+Quiero aumentar el tamaño.|aumentar|reducir|medir|ampliar`,true);
+contrasting('Sinónimos',`
+El coche es rojo.|coche|automóvil|avión|tren
+La casa es bonita.|bonita|hermosa|fea|alta
+El gato está feliz.|feliz|alegre|triste|solo
+El perro es pequeño.|pequeño|chico|grande|fuerte
+Vamos a acabar la tarea.|acabar|terminar|empezar|olvidar
+Voy a mirar el paisaje.|mirar|observar|dibujar|borrar
+El niño está cansado.|cansado|agotado|descansado|sediento
+La piedra es enorme.|enorme|gigante|dura|gris
+El zorro es listo.|listo|astuto|lento|rojo
+El campo está cerca.|cerca|próximo|lejos|arriba
+El suelo está mojado.|mojado|húmedo|seco|roto
+El sendero atraviesa el bosque.|sendero|camino|río|viento
+La torre es antigua.|antigua|vieja|nueva|alta
+Voy a escoger un libro.|escoger|elegir|leer|guardar
+Tengo que regresar a casa.|regresar|volver|entrar|salir
+El payaso es gracioso.|gracioso|divertido|serio|alto
+Es necesario ayudar.|necesario|preciso|difícil|imposible
+Voy a narrar una historia.|narrar|contar|inventar|escuchar
+Debemos proteger el bosque.|proteger|cuidar|talar|cruzar
+El atleta logró su meta.|logró|alcanzó|perdió|buscó
+El barco se aproxima.|aproxima|acerca|aleja|hunde`,false);
+lexRows(`
+casa|casita|casco|castillo
+leche|lechero|lechuza|lechuga
+zapato|zapatería|zanja|zorro
+árbol|arboleda|arco|arroz
+fruta|frutero|frío|frito
+papel|papelera|papá|papilla
+pez|pecera|pesa|peine
+campo|campesino|campana|camino
+jardín|jardinero|jarra|jamón
+hielo|helado|hilo|hierba
+diente|dentista|diez|denso
+agua|aguacero|aguja|águila
+montaña|montañero|montón|moneda
+color|colorido|colmena|columna`).forEach(([base,answer,...others],i)=>addLex('Familias de palabras','Busca una palabra de la familia de «'+base+'».',answer,others,'Comprueba que se relaciona con '+base+' por su origen y su significado.',i<7?'3':'4'));
+const compoundIcons={abrelatas:'🥫',guardarropa:'👕',paraguas:'☔',sacapuntas:'✏️',girasol:'🌻',ciempiés:'🐛'};
+lexRows(`
+rompe|cabezas|🧩|Juego de piezas que encajan
+lava|platos|🍽️|Máquina que limpia la vajilla
+para|caídas|🪂|Frena la caída de quien salta de un avión
+salva|vidas|🛟|Aro que ayuda a flotar
+saca|corchos|🍾|Sirve para quitar el tapón de una botella
+corta|uñas|✂️|Sirve para recortar las uñas
+rasca|cielos|🏙️|Edificio de gran altura
+tela|raña|🕸️|Red que teje una araña
+abre|botellas|🍾|Quita las chapas de los refrescos
+balon|cesto|🏀|Deporte con una canasta
+balon|mano|🤾|Deporte en el que lanzas con la mano a una portería
+guarda|bosques|🌲|Persona que cuida los bosques
+medio|día|☀️|Parte central del día
+buena|ventura|🍀|Buena suerte
+paso|doble|🎶|Baile de dos tiempos
+limpia|parabrisas|🚗|Quita la lluvia del cristal delantero del coche
+quita|nieves|❄️|Máquina que despeja carreteras nevadas
+porta|aviones|🛳️|Buque en el que aterrizan aviones
+guarda|barros|🚲|Pieza sobre la rueda que evita salpicaduras`).forEach(([left,right,image,clue],i)=>{
+  const pieces=left+right;
+  addLex('Palabras compuestas',clue+'. Completa «'+left+'…».',right,['luces','telas','piedras','ramas','plumas'].filter(x=>x!==right).slice(i%3,i%3+2),'Di en voz alta las dos piezas juntas.',i<10?'3':'4',{left,image,result:pieces});
+});
+for(const item of LEX_DATA.filter(x=>x.cat==='Palabras compuestas'&&!x.left)){
+  item.image=compoundIcons[item.ans]||'🧩';
+}
+lexRows(`
+España|español
+Francia|francés
+Italia|italiano
+Portugal|portugués
+México|mexicano
+Argentina|argentino
+Barcelona|barcelonés
+Valencia|valenciano
+Sevilla|sevillano
+Córdoba|cordobés
+Granada|granadino
+Málaga|malagueño
+Navarra|navarro
+Galicia|gallego
+Andalucía|andaluz`).forEach(([place,ans],i,all)=>addLex('Gentilicios','¿Qué gentilicio corresponde a '+place+'?',ans,[all[(i+2)%all.length][1],all[(i+5)%all.length][1]],'Empieza por «'+ans.slice(0,2)+'».',i<7?'3':'4'));
+lexRows(`
+El ratón comió queso.|ratón|Animal|🐭|Dispositivo del ordenador|🖱️
+Mueve el ratón para pulsar el botón.|ratón|Dispositivo del ordenador|🖱️|Animal|🐭
+La hoja cayó del árbol.|hoja|Parte de una planta|🍃|Papel|📄
+Guardó sus ahorros en el banco.|banco|Entidad financiera|🏦|Asiento|🪑
+Encendimos una vela al anochecer.|vela|Objeto de cera|🕯️|Tela de un barco|⛵
+El viento hinchó la vela.|vela|Tela de un barco|⛵|Objeto de cera|🕯️
+La copa del árbol da sombra.|copa|Ramas y hojas de arriba|🌳|Trofeo|🏆
+El equipo levantó la copa.|copa|Trofeo|🏆|Parte del árbol|🌳
+El rey lleva una corona.|corona|Adorno de la cabeza|👑|Parte de una flor|🌼
+La planta necesita agua.|planta|Vegetal|🌱|Piso de un edificio|🏢
+Vivo en la tercera planta.|planta|Piso de un edificio|🏢|Vegetal|🌱
+Pedí la carta para elegir el postre.|carta|Lista de platos|📋|Mensaje escrito|✉️
+El pico del águila es curvo.|pico|Parte de un ave|🦅|Cima|🏔️
+Alcanzamos el pico tras la subida.|pico|Cima|🏔️|Parte de un ave|🦅
+Un banco de sardinas nadaba cerca.|banco|Grupo de peces|🐟🐟|Asiento|🪑
+La sirena del cuento vivía en el mar.|sirena|Personaje marino|🧜‍♀️|Alarma|🚨`).forEach(([line,word,a,pic,b,other],i)=>addLex('Palabras polisémicas',line+' ¿Qué significa «'+word+'»?',a,[b],'Busca las palabras de la frase que explican el significado.',i<8?'3':'4',{pics:{[a]:pic,[b]:other}}));
+lexRows(`
+gato|gatito|gatote
+casa|casita|casaza
+mesa|mesita|mesaza
+vaso|vasito|vasote
+pato|patito|patote
+conejo|conejito|conejote
+coche|cochecito|cochazo
+silla|sillita|sillota
+caja|cajita|cajota
+plato|platito|platote
+mano|manita|manaza
+gol|golito|golazo
+zapato|zapatito|zapatón
+pelota|pelotita|pelotaza
+bolsa|bolsita|bolsón
+sombrero|sombrerito|sombrerote
+boca|boquita|bocaza
+ventana|ventanita|ventanón
+cabeza|cabecita|cabezón
+papel|papelito|papelote
+cama|camita|camaza`).forEach(([base,small,big],i)=>addLex('Aumentativos y diminutivos','Elige el '+(i%2?'aumentativo':'diminutivo')+' de «'+base+'».',i%2?big:small,[base,i%2?small:big],i%2?'Expresa un tamaño grande.':'Expresa un tamaño pequeño.',i<10?'3':'4'));
+lexRows(`
+frutas|tenedor|uva|pera
+colores|papel|rojo|azul
+prendas|mesa|falda|abrigo
+aves|conejo|paloma|águila
+deportes|guitarra|tenis|natación
+herramientas|sopa|martillo|sierra
+planetas|Luna|Marte|Venus
+metales|madera|hierro|oro
+mamíferos|lagarto|ballena|gato
+verbos|casa|saltar|comer
+adjetivos|mesa|alto|feliz
+figuras planas|cubo|círculo|triángulo`).forEach(([set,a,...others],i)=>addLex('Palabra intrusa','¿Qué palabra queda fuera del grupo de '+set+'?',a,others,'Dos opciones pertenecen al grupo.',i<6?'3':'4'));
+lexRows(`
+alto|altísimo|altito
+lento|lentísimo|lentitud
+claro|clarísimo|claridad
+bajo|bajísimo|bajito
+hermoso|hermosísimo|hermosura
+fácil|facilísimo|facilidad
+dulce|dulcísimo|dulzura
+largo|larguísimo|larguito`).forEach(([base,a,b],i)=>addLex('Grado superlativo','¿Qué palabra significa «muy '+base+'»?',a,[base,b],'Busca el sufijo que indica mucha intensidad.',i<4?'3':'4'));
+lexRows(`
+gato|pato|luna|mesa
+casa|tasa|reloj|papel
+ratón|botón|cama|dedo
+luna|cuna|taza|vaso
+flor|color|pala|cielo
+camino|molino|queso|tren
+conejo|espejo|zapato|pared
+estrella|botella|libro|azul
+ventana|manzana|lápiz|ratón
+mariposa|rosa|reloj|árbol
+colegio|privilegio|pan|calor
+cancionero|sombrero|flor|café
+maleta|cometa|papel|nube`).forEach(([word,a,...others],i)=>addLex('Palabras que riman','¿Qué palabra rima con «'+word+'»?',a,others,'Escucha el final desde la vocal que suena más fuerte.',i<7?'3':'4'));
+
+
+const senseIcons=[['🪑','🏦','🐟','🪚'],['📄','🍃','🔪','🚪'],['✉️','🃏','📋','🗺️'],['🚨','🧜‍♀️','🔔','🪈']];
+LEX_DATA.filter(x=>x.cat==='Palabras polisémicas'&&!x.pics).forEach((item,i)=>{
+  item.pics=Object.fromEntries(item.opts.map((opt,j)=>[opt,senseIcons[i][j]]));
+});
+const lexTopic=$('lex-topic');
+for(const cat of [...new Set(LEX_DATA.map(item=>item.cat))].sort((a,b)=>a.localeCompare(b,'es')))lexTopic.add(new Option(cat,cat));
+const lexPool=()=>LEX_DATA.filter(item=>(!item.course||item.course===$('course').value)&&(!lexTopic.value||item.cat===lexTopic.value));
+const reviewLex=new Map();
+let lexDeck=[],lexIdx=0,sessionLex=null,returnLex=null;
+function resetLex(){
+  lexDeck=shuffle(lexPool());lexIdx=0;sessionLex=null;returnLex=null;
+  if(mode==='lex')renderLex();
+}
+lexTopic.onchange=resetLex;
+function reviewCount(){
+  const pending=[...reviewLex.keys()].filter(x=>lexPool().includes(x));
+  $('review').hidden=!pending.length||!!returnLex||!sessionLex.done;
+  $('review').textContent='Repasar ('+pending.length+')';
+  return pending;
+}
+function renderLex(){
+  if(!lexDeck.length)lexDeck=shuffle(lexPool());
+  if(!sessionLex){
+    const item=lexDeck[lexIdx];
+    sessionLex={item,options:shuffle(item.opts),failed:new Set(),help:false,done:false,msg:'',ok:false};
+    window.Aula?.begin('lexico-anaya',item.q,item.cat+' · '+$('course').value+'º');
+  }
+  const task=sessionLex,{item}=task;
+  window.Aula?.activate('lexico-anaya');
+  $('mark-panel').classList.add('hidden');$('build-panel').classList.add('hidden');$('lex-panel').classList.remove('hidden');
+  $('tasktag').textContent=item.cat;
+  $('counter').textContent=returnLex?'Repaso':'Reto '+(lexIdx+1)+' de '+lexDeck.length;
+  $('lex-clue').textContent=item.q;
+  $('morph-card').hidden=true;$('check').hidden=true;$('clear').hidden=true;
+  $('hint').disabled=task.done;$('reveal').hidden=task.done;
+  $('next').textContent=returnLex?'Volver a la ronda':'Siguiente reto →';
+  $('score').textContent=score;
+  message(task.msg,task.ok);reviewCount();
+  const box=$('lex-choices');box.replaceChildren();
+  const family=item.cat==='Familias de palabras';
+  const base=item.q.match(/«([^»]+)»/)?.[1];
+  const target=$('lex-target');
+  target.hidden=!(item.left||family);
+  target.title='Toca una opción o arrástrala aquí';
+  $('lex-title').textContent=item.cat+' · '+$('course').value+'.º';
+  $('lex-instruction').hidden=target.hidden;
+  $('lex-instruction').textContent='Toca una pieza o arrástrala al recuadro.';
+  target.textContent=(family?'🌳 '+base+' → ':item.left+' + ')+(task.done?item.ans:'¿?');
+  const choose=opt=>{
+    if(task.done||task.failed.has(opt)||!item.opts.includes(opt))return;
+    const ok=opt===item.ans;
+    window.Aula?.attempt('lexico-anaya',ok,opt);
+    if(ok){
+      task.done=task.ok=true;score++;
+      if(!task.failed.size&&!task.help)reviewLex.delete(item);
+      task.msg='¡Correcto! '+(item.image||'')+' '+(item.result||item.ans)+'.';
+    }else{
+      task.failed.add(opt);reviewLex.set(item,'fallo');
+      task.msg='Revisa tu elección. '+item.hint;
+      window.Aula?.hint('lexico-anaya');
+    }
+    renderLex();
+  };
+  target.ondragover=e=>e.preventDefault();
+  target.ondrop=e=>{e.preventDefault();choose(e.dataTransfer.getData('text/plain'))};
+  task.options.forEach(opt=>{
+    const b=document.createElement('button');b.type='button';b.className='chip';
+    b.textContent=(item.pics?.[opt]?item.pics[opt]+' ':'')+opt;
+    b.disabled=task.done||task.failed.has(opt);
+    if(task.done&&opt===item.ans)b.classList.add('selected');
+    b.draggable=!target.hidden&&!b.disabled;
+    b.ondragstart=e=>e.dataTransfer.setData('text/plain',opt);
+    b.onclick=()=>choose(opt);box.append(b);
+  });
+}
+const origHint=$('hint').onclick,origReveal=$('reveal').onclick,origNext=$('next').onclick,origReview=$('review').onclick;
+$('hint').onclick=()=>{
+  if(mode!=='lex')return origHint();
+  const task=sessionLex;
+  if(task.done)return;
+  task.help=true;reviewLex.set(task.item,'pista');window.Aula?.hint('lexico-anaya');
+  task.msg='Pista · '+task.item.hint;renderLex();
+};
+$('reveal').onclick=()=>{
+  if(mode!=='lex')return origReveal();
+  const task=sessionLex;
+  if(task.done)return;
+  task.done=true;reviewLex.set(task.item,'solución');window.Aula?.reveal('lexico-anaya');
+  task.msg='Solución · '+(task.item.image||'')+' '+(task.item.result||task.item.ans);renderLex();
+};
+$('review').onclick=()=>{
+  if(mode!=='lex')return origReview();
+  const pending=reviewCount();if(!pending.length)return;
+  returnLex={lexDeck,lexIdx,sessionLex};
+  const first=pending[0], reason=reviewLex.get(first);
+  reviewLex.delete(first);reviewLex.set(first,reason);
+  lexDeck=[first];lexIdx=0;sessionLex=null;renderLex();
+};
+$('next').onclick=()=>{
+  if(mode!=='lex')return origNext();
+  if(returnLex){
+    ({lexDeck,lexIdx,sessionLex}=returnLex);returnLex=null;
+    if(!sessionLex.done)window.Aula?.begin('lexico-anaya',sessionLex.item.q,sessionLex.item.cat);
+  }else{
+    sessionLex=null;lexIdx++;
+    if(lexIdx>=lexDeck.length){lexDeck=shuffle(lexPool());lexIdx=0}
+  }
+  renderLex();
+};
+
 let drawing=false,last=null;function hit(e){let el=document.elementFromPoint(e.clientX,e.clientY);return el?.closest('#word .letter');}function stroke(e){const el=hit(e);if(!el)return;const i=Number(el.dataset.index);if(last!==null){for(let j=Math.min(last,i);j<=Math.max(last,i);j++)paint(j);}else paint(i);last=i;}
 $('word').addEventListener('pointerdown',e=>{if(resolved)return;e.preventDefault();drawing=true;last=null;$('word').setPointerCapture(e.pointerId);stroke(e);});$('word').addEventListener('pointermove',e=>{if(drawing)stroke(e);});function endStroke(){drawing=false;last=null;}$('word').addEventListener('pointerup',endStroke);$('word').addEventListener('pointercancel',endStroke);$('word').addEventListener('lostpointercapture',endStroke);
-$('restart').onclick=()=>{score=0;delete state.mark;delete state.build;missedByMode.mark=[];missedByMode.build=[];if(mode==='lex'){lexDeck=shuffle(lexPool());lexIdx=0;renderLex();}else newDeck();};
+$('restart').onclick=()=>{score=0;delete state.mark;delete state.build;missedByMode.mark=[];missedByMode.build=[];$('score').textContent=0;reviewLex.clear();resetLex();if(mode!=='lex')newDeck();};
 newDeck();
 </script></body></html>
