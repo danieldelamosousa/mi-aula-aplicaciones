@@ -1817,7 +1817,7 @@
   continueButton.addEventListener('click', advanceRound);
 
   document.addEventListener('keydown', (event) => {
-    if (byId('duel').open || shotSettings.open || statsDialog.open || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
+    if (document.querySelector('dialog.t23[open]') || byId('duel').open || shotSettings.open || statsDialog.open || event.altKey || event.ctrlKey || event.metaKey || event.repeat) return;
     if (activeTab === 0) {
       if (phase !== 'ready') return;
       if (!/^[1-5]$/.test(event.key)) return;
@@ -2239,5 +2239,6 @@
   startGame(false);
 })();
 </script>
+<script src="/scripts/aula23.js"></script><script src="/scripts/calculo24.js"></script>
 </body>
 </html>

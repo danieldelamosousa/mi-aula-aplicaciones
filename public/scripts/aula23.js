@@ -125,7 +125,7 @@ dialog.t23::backdrop{background:#071d39c9}
       window.Aula?.activate?.(key);
       window.Aula?.begin?.(
         key,
-        q.prompt + ' ' + (q.main || ''),
+        q.prompt + ' ' + (q.record || q.main || ''),
         q.level || q.topic,
       );
       panel.innerHTML = `<div class="row23 spread23"><small>${q.topic}</small><small>Reto ${turn + 1} de ${total}</small></div><h2 data-aula-read>${q.prompt}</h2><div class="big23">${q.main || ''}</div><div id="work23">${q.html || ''}<div class="row23">${

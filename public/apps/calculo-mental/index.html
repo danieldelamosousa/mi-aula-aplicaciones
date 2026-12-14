@@ -869,7 +869,20 @@ button:focus-visible, input:focus-visible, select:focus-visible {
   }
 }
 </style>
-</head>
+<style>
+  .config24{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;margin:10px auto}
+  .config24 select{font:inherit;background:white;color:#163961;border:1px solid #9db5d1;border-radius:10px;padding:8px;min-height:44px}
+  @media(max-width:640px){
+  #welcomeScreen .level-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #welcomeScreen .pick-card{padding:6px;min-height:50px;text-align:center}
+  #welcomeScreen .pick-card span,#welcomeScreen .welcome-lead{display:none}
+  #welcomeScreen .mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  #welcomeScreen .mode-chip{font-size:14px;padding:6px;min-height:46px}
+  #welcomeScreen{padding:12px}
+  #welcomeScreen h1{font-size:1.55rem}
+  #welcomeScreen .section-label{margin:8px 0}
+  }
+  </style></head>
 <body data-level="facil">
   <header class="top">
     <div class="top-inner">
@@ -917,12 +930,13 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       <p class="section-label">2. Elige qué practicar</p>
       <div id="welcomeModeGrid" class="mode-grid" role="group" aria-label="Modos de práctica"></div>
 
+      <div class="config24"><label>Retos por ronda <select id="count24"><option>5</option><option selected>10</option><option>15</option><option>20</option></select></label><label>Contrarreloj <select id="time24"><option value="30">30 s</option><option value="60">1 min</option><option selected value="120">2 min</option><option value="180">3 min</option></select></label></div>
       <div class="setup-footer">
         <div>
           <p class="section-label" style="margin-bottom:6px;">3. Ritmo de la ronda</p>
           <div class="seg-switch" role="group" aria-label="Ritmo de práctica">
-            <button id="setupCalmBtn" class="seg-btn" type="button" aria-pressed="true">Modo tranquilo (10 retos)</button>
-            <button id="setupTimedBtn" class="seg-btn" type="button" aria-pressed="false">Modo reto (2 min)</button>
+            <button id="setupCalmBtn" class="seg-btn" type="button" aria-pressed="true">Modo tranquilo</button>
+            <button id="setupTimedBtn" class="seg-btn" type="button" aria-pressed="false">Contrarreloj</button>
           </div>
         </div>
         <button id="startRoundBtn" class="btn btn-primary btn-lg" type="button">Empezar ronda →</button>
@@ -939,7 +953,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         <div class="status-left">
           <div class="seg-switch" role="group" aria-label="Conmutar modo tranquilo o reto">
             <button id="paceCalmBtn" class="seg-btn" type="button" aria-pressed="true">Modo tranquilo</button>
-            <button id="paceTimedBtn" class="seg-btn" type="button" aria-pressed="false">Modo reto 2 min</button>
+            <button id="paceTimedBtn" class="seg-btn" type="button" aria-pressed="false">Contrarreloj</button>
           </div>
           <button id="toggleFormatBtn" class="btn" type="button">Cambiar a teclado numérico</button>
         </div>
@@ -1705,10 +1719,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       const toHundred = Math.random() < 0.5;
       if (toHundred) {
         const h = randInt(1, 8) * 100;
-        const tail = pick([12, 18, 24, 32, 38, 62, 68, 75, 84, 91]);
+        const tail = pick([12, 18, 24, 32, 38, 49, 50, 51, 62, 68, 75, 84, 91]);
         const n = h + tail;
-        const ans = tail >= 60 ? h + 100 : h;
-        const other = tail >= 60 ? h : h + 100;
+        const ans = tail >= 50 ? h + 100 : h;
+        const other = tail >= 50 ? h : h + 100;
         return {
           instruction: 'Redondea a la centena más cercana',
           expr: `${formatNum(n)} → ?`,
@@ -1717,7 +1731,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           distractors: [other, Math.min(1000, ans + 100), Math.max(0, ans - 100), Math.round(n / 10) * 10],
           hintSteps: [
             `${n} está entre ${h} y ${h + 100}`,
-            `Mira las decenas (${tail}): ${tail >= 60 ? 'pasa de 50, sube a la centena superior' : 'es menor que 50, baja a la centena inferior'}`,
+            `Mira las dos últimas cifras (${tail}): ${tail >= 50 ? 'es 50 o más, sube a la centena superior' : 'es menor que 50, baja a la centena inferior'}`,
             `${n} → ?`
           ],
           solutionText: `${n} se redondea a la centena más cercana: ${formatNum(ans)}.`,
@@ -2146,8 +2160,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     /* === GENERATOR_END === */
 
     // ---- APP STATE ----
-    const ROUND_SIZE = 10;
-    const TIMED_SECONDS = 120;
+    let ROUND_SIZE = 10;
+    let TIMED_SECONDS = 120;
 
     let levelKey = 'facil';
     let modeKey = 'mixto';
@@ -2245,6 +2259,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
     function syncPaceUi() {
       const isCalm = paceMode === 'calm';
+      $('count24').parentElement.hidden = !isCalm;
+      $('time24').parentElement.hidden = isCalm;
       $('setupCalmBtn').setAttribute('aria-pressed', String(isCalm));
       $('setupTimedBtn').setAttribute('aria-pressed', String(!isCalm));
       $('paceCalmBtn').setAttribute('aria-pressed', String(isCalm));
@@ -2681,6 +2697,8 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
 
     function startRound(isReview = false) {
+      ROUND_SIZE = Number($('count24').value);
+      TIMED_SECONDS = Number($('time24').value);
       stopTimer();
       stopSpeech();
       roundActive = true;
@@ -2728,7 +2746,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       $('summaryTitle').textContent = reviewMode
         ? '¡Repaso de fallos completado!'
         : (pct >= 80 ? '¡Excelente agilidad mental!' : '¡Ronda completada!');
-      $('summarySub').textContent = `Nivel ${LEVELS[levelKey].name} · ${getModeLabel(modeKey, levelKey)}${paceMode === 'timed' && !reviewMode ? ' · Modo reto 2 min' : ''}`;
+      $('summarySub').textContent = `Nivel ${LEVELS[levelKey].name} · ${getModeLabel(modeKey, levelKey)}${paceMode === 'timed' && !reviewMode ? ' · Contrarreloj '+TIMED_SECONDS+' s' : ''}`;
       $('sumCorrect').textContent = `${correctCount} / ${total}`;
       $('sumAccuracy').textContent = `${pct}%`;
       $('sumStreak').textContent = String(bestStreak);
@@ -2887,5 +2905,6 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
   })();
   </script>
+<script src="/scripts/aula23.js"></script><script src="/scripts/calculo24.js"></script>
 </body>
 </html>

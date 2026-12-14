@@ -1272,7 +1272,20 @@ html.aula-dua-text body {
   line-height: 1.65;
 }
 </style>
-</head>
+<style>
+  .config24{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;align-items:center;margin:10px auto}
+  .config24 select{font:inherit;background:white;color:#163961;border:1px solid #9db5d1;border-radius:10px;padding:8px;min-height:44px}
+  @media(max-width:640px){
+  #welcomeScreen .level-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+  #welcomeScreen .pick-card{padding:6px;min-height:50px;text-align:center}
+  #welcomeScreen .pick-card span,#welcomeScreen .welcome-lead{display:none}
+  #welcomeScreen .mode-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+  #welcomeScreen .mode-chip{font-size:14px;padding:6px;min-height:46px}
+  #welcomeScreen{padding:12px}
+  #welcomeScreen h1{font-size:1.55rem}
+  #welcomeScreen .section-label{margin:8px 0}
+  }
+  </style></head>
 <body data-level="facil" class="pv-colors">
   <header class="top">
     <div class="top-inner">
@@ -1321,12 +1334,13 @@ html.aula-dua-text body {
       <div id="welcomeModeGrid" class="mode-grid" role="group" aria-label="Modos de práctica"></div>
       <div id="welcomeSubFilter" class="subfilter-bar" hidden></div>
 
+      <div class="config24"><label>Retos por ronda <select id="count24"><option>3</option><option>5</option><option selected>8</option><option>10</option><option>15</option></select></label></div>
       <div class="setup-footer">
         <div class="setup-options">
           <div>
             <p class="section-label" style="margin-bottom:6px;">3. Formato de sesión (sin cronómetro)</p>
             <div class="seg-switch" role="group" aria-label="Formato de sesión">
-              <button id="setupRoundBtn" class="seg-btn" type="button" aria-pressed="true">Ronda de 8 retos</button>
+              <button id="setupRoundBtn" class="seg-btn" type="button" aria-pressed="true">Ronda</button>
               <button id="setupFreeBtn" class="seg-btn" type="button" aria-pressed="false">Práctica continua</button>
             </div>
           </div>
@@ -2401,7 +2415,7 @@ html.aula-dua-text body {
     /* === GENERATOR_END === */
 
     // ---------------- STATE ----------------
-    const ROUND_SIZE = 8;
+    let ROUND_SIZE = 8;
     let levelKey = 'facil';
     let modeKey = 'mixto';
     let subFilter = 'all'; // 'all' | 'mul1' | 'mul2' | 'exacta' | 'resto'
@@ -3789,6 +3803,7 @@ html.aula-dua-text body {
     }
 
     function startSession(isReview = false) {
+      ROUND_SIZE = Number($('count24').value);
       stopSpeech();
       reviewMode = isReview;
       completedCount = 0;
@@ -3881,11 +3896,13 @@ html.aula-dua-text body {
 
     $('setupRoundBtn').addEventListener('click', () => {
       sessionFormat = 'round';
+      $('count24').parentElement.hidden=false;
       $('setupRoundBtn').setAttribute('aria-pressed', 'true');
       $('setupFreeBtn').setAttribute('aria-pressed', 'false');
     });
     $('setupFreeBtn').addEventListener('click', () => {
       sessionFormat = 'free';
+      $('count24').parentElement.hidden=true;
       $('setupRoundBtn').setAttribute('aria-pressed', 'false');
       $('setupFreeBtn').setAttribute('aria-pressed', 'true');
     });
@@ -3933,6 +3950,7 @@ html.aula-dua-text body {
         const customCh = makeCustomChallenge($('customOpType').value, $('customNumA').value, $('customNumB').value);
         $('customOpDialog').close();
         sessionFormat = 'free';
+      $('count24').parentElement.hidden=true;
         showScreen('practiceScreen');
         renderChallenge(customCh);
       } catch (err) {
@@ -3993,5 +4011,6 @@ html.aula-dua-text body {
     syncPvColorsUi();
   })();
   </script>
+<script src="/scripts/aula23.js"></script><script src="/scripts/calculo24.js"></script>
 </body>
 </html>

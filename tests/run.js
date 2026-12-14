@@ -328,6 +328,64 @@ async function runTests() {
     assert.strictEqual(totalGenerated, 2400, 'Expected 2,400 verified generated problems');
   }));
 
+  suites.push(test('Cadenas, estrategias y entrenamiento inverso · resultados y límites', () => {
+    const source = fs.readFileSync(path.join(ROOT, 'public/scripts/calculo24.js'), 'utf8');
+    const tasks = [];
+    let seed = 23;
+    const rand = (lo, hi) => {
+      assert.ok(hi >= lo);
+      seed = (seed * 16807) % 2147483647;
+      return lo + seed % (hi - lo + 1);
+    };
+    vm.runInNewContext(source, {
+      document: {
+        getElementById: name => ['duel-open','setupCalmBtn'].includes(name),
+        querySelector: () => null, createElement: () => ({}), head: { append() {} }
+      },
+      Taller23: {
+        rand, shuffle: items => items,
+        mount: (_, buttons, render) => buttons.forEach((_, i) => render({}, i)),
+        quiz: (_, settings, make) => tasks.push(make)
+      }
+    });
+    assert.strictEqual(tasks.length, 3);
+    const [chain, strategy, tables] = tasks;
+    for (let level = 0; level < 3; level++) {
+      const max = [20,100,1000][level];
+      for (let kind = 0; kind < 3; kind++) {
+        const get = id => ({ value: id === '#level24' ? level : kind });
+        for (let i=0; i<100; i++) {
+          const q = chain(get);
+          let value = Number(q.prompt.match(/\d+/)[0]);
+          const steps = q.record.split(' → ');
+          assert.strictEqual(steps.length, kind + 2);
+          for (const step of steps) {
+            const [op,n] = step.split(' ');
+            value = ({'+':value+Number(n),'−':value-n,'×':value*n,'÷':value/n})[op];
+            assert.ok(Number.isInteger(value) && value>=0 && value<=max);
+          }
+          assert.strictEqual(value, q.answer);
+          const s = strategy(get);
+          assert.strictEqual(s.answer, s.main.split(' + ').map(Number).reduce((a,b)=>a+b));
+          assert.ok(s.answer<=max);
+        }
+      }
+    }
+    for (let table=1; table<=10; table++) {
+      const facts = new Set();
+      for (let i=0; i<10; i++) {
+        const q=tables(id=>({value:id==='#table24'?table:3}),i);
+        const [a,b,product]=q.solution.match(/\d+/g).map(Number);
+        assert.strictEqual(a,table);
+        assert.strictEqual(product,a*b);
+        assert.strictEqual(q.answer,i%3===0?product:b);
+        facts.add(b);
+      }
+      assert.strictEqual(facts.size,10);
+    }
+  }));
+
+
   // 4b. Stress-test procedural generator in calculo-mental (3 levels × 7 modes × 3 tiers × 30 runs = 1,890 challenges)
   suites.push(test('Cálculo mental exprés procedural generator (3 levels × 7 modes × 3 tiers × 30 runs = 1,890 challenges)', () => {
     const html = fs.readFileSync(path.join(ROOT, 'public/apps/calculo-mental/index.html'), 'utf8');
