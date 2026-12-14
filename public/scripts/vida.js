@@ -1478,7 +1478,12 @@
         (n - 1 - r) * n + n - 1 - c,
         c * n + n - 1 - r,
       ][angle];
+    let previousAngle = 0;
     function draw() {
+      if (previousAngle !== angle) {
+        previousAngle = angle;
+        draw.onTurn?.(Array.from({length:n*n}, (_,i)=>index(Math.floor(i/n),i%n)));
+      }
       tabs[0].textContent = angle && view === 0 ? angle * 90 + '°' : '3D';
       tabs.forEach((b, i) =>
         b.setAttribute('aria-pressed', String(i === view)),
@@ -1529,13 +1534,13 @@
           s = Math.min((height - 16) / rows, 40);
         for (let c = 0; c < n; c++) {
           const tower = Math.max(
-            ...cells.filter((_, i) =>
-              view === 1 ? i % n === c : Math.floor(i / n) === n - 1 - c,
+            ...Array.from({length:n}, (_,i) =>
+              cells[view === 1 ? index(i,c) : index(n-1-c,i)],
             ),
           );
           for (let r = 0; r < rows; r++) {
             const filled =
-              view === 3 ? cells[r * n + c] > 0 : tower >= rows - r;
+              view === 3 ? cells[index(r,c)] > 0 : tower >= rows - r;
             svg +=
               '<rect x="' +
               (width / 2 + s * (c - n / 2)) +
@@ -1622,7 +1627,8 @@
     const pair = [];
     pair.linked = true;
     if (!free && selected < 3) {
-      const shown = scene.grid.slice();
+      const originalHeights = scene.grid;
+      const shown = originalHeights.slice();
       const repaint = model(doc, shown, n, null, 0, copying ? pair : null);
       if(selected===2){
         const levels = tool(doc);
@@ -1638,7 +1644,13 @@
       }
       const info = node('details', doc);
       node('summary', info, 'Consultar alturas por fila');
-      for (const row of scene.rows) node('p', info, row.join(' — '));
+      const heights = scene.rows.map(row=>node('p',info,row.join(' — ')));
+      repaint.onTurn = order => {
+        heights.forEach((row,r)=>{
+          const values=order.slice(r*n,(r+1)*n).map(i=>originalHeights[i]);
+          row.textContent='Fila '+(r+1)+' — '+values.join(' · ');
+        });
+      };
       node('p', info, scene.note);
       if (selected > 0) {
         question();
@@ -1899,8 +1911,27 @@
         ...(i % n ? [i - 1] : []),
         ...(i % n < n - 1 ? [i + 1] : []),
       ].filter((j) => cells[j]);
+    // Cada botón conserva su torre. Reordenar el DOM también gira el orden del teclado.
+    let positions = cells.map((_,i)=>i);
+    let lastMismatch = -1;
+    function describeMismatch(i) {
+      const pos=positions[i];
+      message('Fila '+(1+Math.floor(pos/n))+', columna '+(1+pos%n)+
+        (cells[i]<target[i]?'. Faltan cubos.':'. Sobran cubos.'));
+    }
+    if (!flat) refresh.onTurn = order => {
+      grid.replaceChildren(...order.map(i=>buttons[i]));
+      order.forEach((i,pos)=>{
+        positions[i]=pos;
+        const b=buttons[i];
+        const description=b.getAttribute('aria-label').split(', ').slice(2).join(', ');
+        b.setAttribute('aria-label','Fila '+(1+Math.floor(pos/n))+', columna '+(1+pos%n)+', '+description);
+      });
+      if(copying && lastMismatch>=0 && !finished)describeMismatch(lastMismatch);
+    };
     let occupied, perimeter;
     function draw() {
+      lastMismatch=-1;
       stopTrace();
       if (!free && !finished && !advanced && (edits.length || scene.draft)) {
         scene.draft = cells.slice();
@@ -1932,9 +1963,9 @@
         b.setAttribute(
           'aria-label',
           'Fila ' +
-            (1 + Math.floor(i / n)) +
+            (1 + Math.floor(positions[i] / n)) +
             ', columna ' +
-            (1 + (i % n)) +
+            (1 + (positions[i] % n)) +
             ', ' +
             (flat
               ? ['vacía', 'jardín', 'banco'][cells[i]]
@@ -2051,14 +2082,8 @@
           solution.hidden = false;
           if (!flat) {
             if(feedbackGuide)feedbackGuide.hidden=false;
-            const i = cells.findIndex((v, j) => v !== example[j]);
-            message(
-              'Fila ' +
-                (1 + Math.floor(i / n)) +
-                ', columna ' +
-                (1 + (i % n)) +
-                (cells[i] < example[i] ? '. Faltan cubos.' : '. Sobran cubos.'),
-            );
+            lastMismatch = cells.findIndex((v, j) => v !== example[j]);
+            describeMismatch(lastMismatch);
           } else if (occupied.length !== w * h) {
             message(
               occupied.length < w * h

@@ -336,9 +336,9 @@
     background: var(--surface-warm);
     font-weight: 700;
     color: var(--ink);
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    display: block;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
   }
   .clue-item.is-broken {
     background: var(--warn-bg);
@@ -460,7 +460,20 @@
   }
 .clueGuide{display:flex;align-items:center;gap:12px;flex-wrap:wrap;font-size:1.15rem;margin-top:8px}
 .clueGuide input{width:24px;height:24px}
-.clue-item:has(input:checked){background:#e2f5e9}
+.clue-item:has(input:checked):not(.is-broken){background:#e2f5e9}
+.clueGuide label{display:flex;align-items:center;font-size:1rem;gap:4px;cursor:pointer;min-height:44px}
+.clueGuide input{margin:0}
+.clueDiagram{white-space:nowrap;letter-spacing:1px}
+.clueGuide button{margin-left:auto;min-height:44px}
+.clueResult:not(:empty){display:block;font-size:1rem;margin-top:8px}
+.clues-list{grid-template-columns:minmax(0,1fr)}
+.hint,.feedback{overflow-wrap:anywhere;scroll-margin-block:72px}
+@media(max-width:520px){
+ .clue-item{padding:10px 12px;font-size:1rem}
+ .clueGuide{display:grid;grid-template-columns:1fr auto;gap:4px 8px;margin-top:4px}
+ .clueGuide button{grid-column:1/-1;width:100%;font-size:1rem}
+ .clueDiagram{font-size:1.24rem}
+}
 .seq-row{flex-wrap:wrap}
 #patKind{max-width:100%}
 @media(max-width:600px){.seq-box{min-width:32px;padding:4px;font-size:1.1rem}.seq-row{gap:4px}.seq-row .machine-arrow{display:none}.opt-btn{font-size:1rem}}
@@ -710,6 +723,9 @@
       const byId = Object.fromEntries(objs.map(o => [o.id, o]));
       const ordLabels = ['1.ª', '2.ª', '3.ª', '4.ª'];
 
+      const feminine = id => ['brujula','moneda','llave'].includes(id);
+      const subject = id => (feminine(id) ? 'La ' : 'El ') + byId[id].name.toLowerCase();
+      const ofObject = id => (feminine(id) ? 'de la ' : 'del ') + byId[id].name.toLowerCase();
       // Build candidate true clues for `solution`
       const candidates = [];
       for (let i = 0; i < n; i++) {
@@ -717,7 +733,7 @@
         if (level === 'inicial' || i === 0 || i === n - 1) {
           candidates.push({
             type: 'pos', a, idx: i,
-            text: `El objeto ${byId[a].name} está en la vitrina ${ordLabels[i]}.`
+            text: `${subject(a)} está en la vitrina ${ordLabels[i]}.`
           });
         }
         if (level === '4') {
@@ -725,7 +741,7 @@
             if (bad !== i && (bad === 0 || bad === n - 1)) {
               candidates.push({
                 type: 'notPos', a, idx: bad,
-                text: `${byId[a].name} NO está en la vitrina ${ordLabels[bad]}.`
+                text: `${subject(a)} NO está en la vitrina ${ordLabels[bad]}.`
               });
             }
           }
@@ -734,12 +750,12 @@
           const b = solution[j];
           candidates.push({
             type: 'leftOf', a, b,
-            text: `${byId[a].name} está a la izquierda de ${byId[b].name}.`
+            text: `${subject(a)} está a la izquierda ${ofObject(b)}.`
           });
           if (j === i + 1) {
             candidates.push({
               type: 'nextRight', a: b, b: a,
-              text: `${byId[b].name} está justo a la derecha de ${byId[a].name}.`
+              text: `${subject(b)} está justo a la derecha ${ofObject(a)}.`
             });
           }
         }
@@ -902,7 +918,10 @@
     }
 
     function setHint(text) {
-      $('hintBox').textContent = text;
+      const hint=$('hintBox');
+      hint.textContent=text;
+      if(text)
+        hint.scrollIntoView({block:'nearest'});
     }
 
     function addScoreOnce() {
@@ -1186,11 +1205,13 @@
         item.clues.forEach((c, ci) => {
           const li = document.createElement('li');
           li.className = `clue-item${brokenIndices.has(ci) ? ' is-broken' : (okAll ? ' is-ok' : '')}`;
-          li.textContent = brokenIndices.has(ci) ? '⚠️ ' : okAll ? '✓ ' : '';
+          const sentence=document.createElement('div');
+          sentence.textContent = brokenIndices.has(ci) ? '⚠️ ' : okAll ? '✓ ' : '';
+          li.append(sentence);
           for(const piece of c.text.split(/(justo a la derecha|a la izquierda|NO está|está en)/)){
             if(/^(justo a la derecha|a la izquierda|NO está|está en)$/.test(piece)){
-              const key=document.createElement('u');key.textContent=piece;li.append(key);
-            }else li.append(piece);
+              const key=document.createElement('u');key.textContent=piece;sentence.append(key);
+            }else sentence.append(piece);
           }
           const icon=id=>item.byId[id].icon;
           const diagram=c.type==='leftOf'?icon(c.a)+' … '+icon(c.b):c.type==='nextRight'?icon(c.b)+' | '+icon(c.a):icon(c.a)+(c.type==='pos'?' → ':' ≠ ')+(c.idx+1);
@@ -1200,17 +1221,24 @@
           mark.setAttribute('aria-label','Pista '+(ci+1)+' utilizada');
           mark.onchange=()=>{if(mark.checked)used.add(ci);else used.delete(ci)};
           const check=document.createElement('button');check.className='btn btn-sm';check.textContent='Comprobar pista';
+          const result=document.createElement('span');
+          result.className='clueResult';
+          result.setAttribute('role','status');
+          check.disabled=solved||okAll;
           check.onclick=()=>{
             if(solved)return;
-            if(!slots.includes(c.a)||(c.b&&!slots.includes(c.b))){setFeedback('Coloca los objetos de esta pista.','try');return}
+            if(!slots.includes(c.a)||(c.b&&!slots.includes(c.b))){result.textContent='Coloca los objetos de esta pista.';return}
             Aula.hint(modeName);
             const ok=evalClue(c,slots);
-            setFeedback(ok?'Cumples esta pista.':'Revisa el orden de esta pista.',ok?'good':'try');
+            result.textContent=ok?'✓ Cumples esta pista.':'Revisa el orden de esta pista.';
             li.classList.toggle('is-broken',!ok);
           };
           const marked=document.createElement('label');
           marked.append(mark,' Usada');
-          guide.append(marked,diagram,check);li.append(guide);
+          const visual=document.createElement('span');
+          visual.className='clueDiagram';
+          visual.textContent=diagram;
+          guide.append(marked,visual,check);li.append(guide,result);
           list.append(li);
         });
       }
