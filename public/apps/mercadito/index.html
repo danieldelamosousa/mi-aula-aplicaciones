@@ -133,7 +133,9 @@ dialog{width:min(420px,92vw);border:1px solid var(--line);border-radius:20px;pad
 </div></section>
 <section class="card wallet"><div class="sectionHead"><span class="iconBox" data-icon="wallet"></span><h2 id="walletTitle">Mi monedero</h2></div><h3 class="groupTitle">Monedas</h3><div class="coins" id="coins"></div><div class="noteHeading"><h3 class="groupTitle">Billetes</h3><select id="noteStyle" aria-label="Diseño de los billetes"><option value="official" selected>Oficiales</option><option value="school">De aula</option></select></div><div class="notes" id="notes"></div></section>
 </div>
-<section class="card checkout" id="classicCheckout"><div class="checkoutHead"><div class="sectionHead"><span class="iconBox" data-icon="basket"></span><h2 id="trayTitle">Mi pago</h2></div><div class="checkoutTools"><button class="hintBtn" id="hintBtn" type="button">💡 Pista</button><button class="clear" id="undoLast" type="button">↶ Quitar última</button><button class="clear" id="clear"><span data-icon="undo"></span>Vaciar</button></div></div><div class="payrow"><div class="tray" id="tray" aria-label="Bandeja de pago"></div><div class="receipt"><div class="totalLine"><span id="totalLabel">Total aportado</span><strong id="total" aria-live="polite">0,00 €</strong></div><button class="mainBtn" id="check"><span data-icon="check"></span><span id="checkText">Comprobar pago</span></button></div></div><p id="feedback" class="feedback" role="status" hidden></p></section>
+<section class="card checkout" id="classicCheckout"><div class="checkoutHead"><div class="sectionHead"><span class="iconBox" data-icon="basket"></span><h2 id="trayTitle">Mi pago</h2></div><div class="checkoutTools"><button class="hintBtn" id="hintBtn" type="button">💡 Pista</button><button class="clear" id="undoLast" type="button">↶ Quitar última</button><button class="clear" id="clear"><span data-icon="undo"></span>Vaciar</button></div></div><div class="payrow"><div class="tray" id="tray" aria-label="Bandeja de pago"></div><div class="receipt"><div class="totalLine"><span id="totalLabel">Total aportado</span><strong id="total" aria-live="polite">0,00 €</strong></div><button class="mainBtn" id="check"><span data-icon="check"></span><span id="checkText">Comprobar pago</span></button></div></div><p id="feedback" class="feedback" role="status" hidden></p>
+<details id="otherPay" hidden style="padding:12px"><summary style="cursor:pointer;font-weight:800">¿De qué otra forma puedes hacerlo?</summary>
+<div id="otherPieces" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px"></div></details></section>
 <p class="foot" id="classicFoot"><span data-icon="hand"></span>Toca una pieza para añadirla. Toca una pieza de tu bandeja para quitarla.</p>
 <div id="shopView" class="shopView" hidden>
  <section class="card shopTopBar" aria-label="Progreso y nivel de la compra">
@@ -946,7 +948,7 @@ function render(){
   $('price').textContent=$('mobilePrice').textContent=euro(g.target);$('productPhoto').src=photos[g.product];$('productPhoto').alt=name;
  }
  document.querySelectorAll('#classicShelves .money').forEach(b=>b.disabled=g.solved);
- $('tray').replaceChildren();g.pieces.forEach(v=>appendPiece(v));refreshTotal();
+ $('tray').replaceChildren();g.pieces.forEach(v=>appendPiece(v));refreshTotal();comparePayment(g);
 }
 function appendPiece(v){
  const b=document.createElement('button');b.className='chosen';b.disabled=game().solved;
@@ -957,6 +959,34 @@ function appendPiece(v){
   const pos=Array.prototype.indexOf.call($('tray').children,b);game().pieces.splice(pos,1);b.remove();game().feedback='';refreshTotal();
   ($('tray').querySelectorAll('button')[Math.min(pos,game().pieces.length-1)]||$('check')).focus({preventScroll:true});
  };
+}
+function comparePayment(g){
+ const box=$('otherPay'), row=$('otherPieces');
+ box.hidden=true;
+ box.open=false;
+ row.replaceChildren();
+ if(!g.solved || g.target<2)return;
+ const alternative=decomposeGreedy(g.target);
+ const sorted=g.pieces.slice().sort((a,b)=>b-a);
+ if(sorted.join()===alternative.join()){
+  // Cambia la pieza mayor por otras menores del mismo valor.
+  const big=alternative.shift(), small=values[values.indexOf(big)-1];
+  alternative.unshift(small,...decomposeGreedy(big-small));
+ }
+ box.hidden=false;
+ for(const v of new Set(alternative)){
+  const group=document.createElement('span');
+  group.style.cssText='display:grid;justify-items:center;gap:4px;font-weight:700';
+  group.innerHTML=piece(v);
+  group.firstElementChild.style.width=v<500?'40px':'84px';
+  const label=document.createElement('span');
+  label.textContent=alternative.filter(x=>x===v).length+' × '+euro(v);
+  group.append(label);
+  row.append(group);
+ }
+ const total=document.createElement('strong');
+ total.textContent='= '+euro(g.target);
+ row.append(total);
 }
 function refreshTotal(){
  const g=game();

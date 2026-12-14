@@ -481,9 +481,26 @@
         for (let i = 0; i < w * h; i++) node('span', plot, '✤');
       }
     }
+    const mission = app === 'misiones';
+    if (mission) {
+      const guide = node('p', doc, 'Toca los datos que necesitas para resolver cada paso.', 'vNote');
+      slip.before(guide);
+    }
     for (const [a, b] of scene.rows) {
-      node('dt', slip, a);
-      node('dd', slip, b);
+      const title = node('dt', slip, a);
+      const value = node('dd', slip, mission ? '' : b);
+      if (!mission) continue;
+      const toggle = btn(value, b, () => {
+        const on = toggle.getAttribute('aria-pressed') !== 'true';
+        toggle.setAttribute('aria-pressed', String(on));
+        title.style.backgroundColor = on ? '#fff1aa' : '';
+        toggle.textContent = (on ? '✓ ' : '') + b;
+      });
+      toggle.setAttribute('aria-label', a + ' · ' + b);
+      toggle.setAttribute('aria-pressed', 'false');
+      toggle.style.cssText = 'width:100%;padding:6px;overflow-wrap:anywhere;white-space:normal';
+      title.style.cursor = 'pointer';
+      title.onclick = () => toggle.click();
     }
     if (scene.note) mark(node('p', doc, scene.note, 'vNote'));
     if (agenda && (selected < 2 || selected >= 6)) calendar();
@@ -2209,6 +2226,27 @@
       limit = field('Gasto semanal máximo (€)', budget),
       amount = field('Importe (€)', 500);
     const actions = tool(work);
+    const plan = node('details', work);
+    node('summary', plan, '¿Cuánto tardaré en ahorrar?').style.cssText = 'cursor:pointer;font-weight:800;padding:12px 0';
+    const weekly = field('Ahorro semanal (€)', 200);
+    node('div', plan, '', 'vMoney').append(weekly.parentElement);
+    const forecast = node('p', plan, '', 'vNote');
+    forecast.setAttribute('role', 'status');
+    function estimate(sum) {
+      if (!weekly.validity.valid || !target.validity.valid) {
+        forecast.textContent = 'Escribe una meta y un ahorro semanal válidos.';
+        return;
+      }
+      const missing = Math.max(0, cents(target) - sum);
+      const weeks = Math.ceil(missing / cents(weekly));
+      forecast.textContent = !weeks ? 'Ya has alcanzado tu meta.' :
+        'Te faltan ' + euros(missing) + '. Si guardas ' + euros(cents(weekly)) +
+        ' cada semana, llegarás en ' + weeks + (weeks === 1 ? ' semana.' : ' semanas.') +
+        ' La última semana bastará con ' + euros(missing - (weeks - 1) * cents(weekly)) + '.';
+    }
+    const preview = () => estimate(historyList.reduce((sum, n) => sum + n, 2000));
+    weekly.addEventListener('input', preview);
+    target.addEventListener('input', preview);
     status();
     function draw() {
       slip.replaceChildren();
@@ -2222,6 +2260,7 @@
         node('dt', slip, v > 0 ? 'Ingreso' : 'Gasto');
         node('dd', slip, (v > 0 ? '+' : '') + euros(v));
       });
+      estimate(sum);
       balance.textContent = 'Saldo · ' + euros(sum);
       message(
         (sum >= goal

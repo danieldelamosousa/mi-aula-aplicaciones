@@ -1063,6 +1063,13 @@ button:focus-visible, input:focus-visible, select:focus-visible {
 
       <p class="section-label">2. Elige qué practicar</p>
       <div class="mode-grid" id="modeGrid" role="group" aria-label="Modo de práctica"></div>
+      <label id="routeChoice" hidden>Rutas del robot
+        <select id="routeKind" class="btn-secondary">
+          <option value="mixed">Combinar rutas</option>
+          <option value="trace">Seguir flechas</option>
+          <option value="program">Programar el robot</option>
+        </select>
+      </label>
 
       <div class="welcome-cta">
         <span class="calm-note">🌿 Sin cuenta atrás · Pistas paso a paso · Repaso de fallos</span>
@@ -3083,10 +3090,12 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       document.querySelectorAll('.pick-card').forEach(c => {
         c.setAttribute('aria-pressed', String(c.dataset.level === currentLevel));
       });
+      $('routeChoice').hidden = currentMode !== 'robot' || currentLevel === 'facil';
       $('activeLevelPill').textContent = LEVELS[currentLevel].name;
     }
 
     function syncModeUi() {
+      $('routeChoice').hidden = currentMode !== 'robot' || currentLevel === 'facil';
       document.querySelectorAll('.mode-pill').forEach(b => {
         b.setAttribute('aria-pressed', String(b.dataset.mode === currentMode));
       });
@@ -3118,7 +3127,10 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         }
       } else {
         for (let i = 0; i < ROUND_SIZE; i++) {
-          list.push(generateChallenge(currentLevel, currentMode));
+          const kind = currentMode === 'robot' && currentLevel !== 'facil' ? $('routeKind').value : 'mixed';
+          if (kind === 'program') list.push(generateRobotProgram(currentLevel));
+          else if (kind === 'trace') list.push(generateRobotTrace(currentLevel));
+          else list.push(generateChallenge(currentLevel, currentMode));
         }
       }
       return list;
@@ -3806,6 +3818,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
               <div class="prog-controls">
                 <button type="button" class="btn-secondary" id="progUndoBtn">⌫ Borrar última</button>
                 <button type="button" class="btn-secondary" id="progClearBtn">Limpiar</button>
+                <button type="button" class="btn-secondary" id="progStepBtn">Paso a paso</button>
                 <button type="button" class="btn-primary" id="progRunBtn">▶ Probar ruta</button>
               </div>
             </div>
@@ -3826,6 +3839,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
         userProgram = [];
         refreshProgramUi();
       });
+      $('progStepBtn').addEventListener('click', previewStep);
       $('progRunBtn').addEventListener('click', runUserRobotProgram);
 
       refreshProgramUi();
@@ -3840,11 +3854,33 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       refreshProgramUi();
     }
 
+    let previewIndex = 0;
+    function previewStep() {
+      if (challengeDone || isAnimating || !userProgram.length) return;
+      const ch = currentChallenge;
+      if (!previewIndex) refreshProgramUi();
+      previewIndex++;
+      const sim = simulateRobotPath(ch.gridSize, ch.start, userProgram.slice(0, previewIndex), ch.obstacles);
+      const chip = $('progChip-' + (previewIndex - 1));
+      chip.classList.add(sim.valid ? 'done' : 'crash');
+      refreshRobotProgBoard({robotPos:sim.end, trailCells:sim.path, crashCell:sim.valid ? null : sim.crashCell || sim.end});
+      const end = !sim.valid || previewIndex === userProgram.length;
+      const reason = sim.valid ? coordToLabel(sim.end) : sim.hitObstacle ? 'Hay una roca en ' + coordToLabel(sim.crashCell) : 'Fuera del tablero';
+      $('progCountTitle').textContent = 'Paso ' + previewIndex + ' de ' + userProgram.length + ' · ' + reason;
+      $('progStepBtn').textContent = end ? 'Repetir desde el inicio' : 'Siguiente paso';
+      if (end) previewIndex = 0;
+    }
+
     function refreshProgramUi() {
       const ch = currentChallenge;
       const title = $('progCountTitle');
       const chips = $('progChips');
       if (!title || !chips) return;
+      previewIndex = 0;
+      title.setAttribute('aria-live', 'polite');
+      $('progStepBtn').textContent = 'Paso a paso';
+      $('progStepBtn').disabled = !userProgram.length || challengeDone || isAnimating;
+      refreshRobotProgBoard({robotPos: ch.start, trailCells: [ch.start]});
 
       title.textContent = ch.exactShortestRequired
         ? `Tu programa (${userProgram.length} de ${ch.minSteps} pasos)`
@@ -3890,6 +3926,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     function runUserRobotProgram() {
       if (challengeDone || isAnimating || !userProgram.length) return;
       const ch = currentChallenge;
+      refreshProgramUi();
       const sim = simulateRobotPath(ch.gridSize, ch.start, userProgram, ch.obstacles);
       isAnimating = true;
       $('progRunBtn').disabled = true;
@@ -4211,6 +4248,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     // =========================================================================
     function completeChallenge(awardPoint, feedbackHtml) {
       challengeDone = true;
+      if ($('progStepBtn')) $('progStepBtn').disabled = true;
       roundAttempted++;
       if (awardPoint) {
         roundCorrect++;
