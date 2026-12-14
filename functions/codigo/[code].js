@@ -18,7 +18,9 @@ export async function onRequestGet(context) {
     }
 
     // Use canonical trailing-slash URL to avoid a 302 -> 308 redirect chain on Cloudflare Pages
-    const dest = `${origin}/apps/${encodeURIComponent(await env.DB.prepare("SELECT ref FROM planning WHERE kind='session' AND ref=?").bind(session.token).first() ? 'guia' : session.app_id)}/?aula=1#sesion=${encodeURIComponent(session.token)}`;
+    const activity = new URL(request.url).searchParams.get('actividad');
+    const suffix = activity ? '&actividad=' + encodeURIComponent(activity) : '';
+    const dest = `${origin}/apps/${encodeURIComponent(await env.DB.prepare("SELECT ref FROM planning WHERE kind='session' AND ref=?").bind(session.token).first() ? 'guia' : session.app_id)}/?aula=1${suffix}#sesion=${encodeURIComponent(session.token)}`;
     return Response.redirect(dest, 302);
   } catch {
     return Response.redirect(`${origin}/?codigo_invalido=1`, 302);

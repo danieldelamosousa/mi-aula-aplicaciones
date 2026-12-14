@@ -922,7 +922,7 @@
       document.querySelectorAll('.tab-btn').forEach(b => {
         b.setAttribute('aria-selected', String(b.dataset.tab === tab));
       });
-      loadChallenge();
+      if (currentLevel) loadChallenge();
     }
 
     function renderScaleSvg(sc) {

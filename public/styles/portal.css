@@ -1831,3 +1831,11 @@ html.portal-dark .fav-btn {
 @media(max-width:760px){
  .block-activities.many{grid-template-columns:minmax(0,1fr)}
 }
+
+.activity-links { display:grid; gap:.45rem; padding:0 1rem 1rem; }
+.activity-links a {
+  display:flex; align-items:center; min-height:44px; padding:.45rem .8rem;
+  background:#e2f5ef; color:#105649; border-radius:12px;
+  font-weight:750; line-height:1.28; text-decoration:none;
+}
+.activity-links a:is(:hover,:focus-visible) { background:#bde9dc; text-decoration:underline; }

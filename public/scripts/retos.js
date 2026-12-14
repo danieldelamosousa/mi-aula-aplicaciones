@@ -300,6 +300,7 @@
     'constructor-oraciones':['Sustantivos','Adjetivos','Verbos y conjugación'],
     'detectives-lengua':['Tildes','Mayúsculas','Palabras con b y v','Palabras con h'],
     'de-palabras-a-texto':['Conectores de orden','Conectores de causa'],
+    'laboratorio-lectura':['Lectura por sílabas','Entonación al leer'],
     'detectives-lectura':['Inferencias breves'],'ruta-acentuacion':['Tildes'],
     misiones:lifeTopics.misiones,arquitectos:lifeTopics.arquitectos,
     lectura:(window.Lecturas||[]).map(b=>b.title),
@@ -499,6 +500,27 @@
         q='¿Qué número representa '+visual+'?';
         hint='I vale 1, V vale 5, X vale 10, L vale 50, C vale 100, D vale 500 y M vale 1000.';
         break;
+      }
+      case 'Lectura por sílabas':{
+        const sets=[
+          ['ca-sa','lu-na','pa-to','ma-no','me-sa','so-pa','pe-lo','mo-to'],
+          ['ca-mi-no','pe-lo-ta','ma-le-ta','to-ma-te','mo-ne-da','ne-ve-ra','pa-lo-ma','co-mi-da'],
+          ['bra-zo','pla-to','cre-ma','flo-res','gran-ja','tri-go','fla-co','gru-po'],
+          ['bi-ci-cle-ta','co-co-dri-lo','pri-ma-ve-ra','bi-blio-te-ca','a-ven-tu-ra','he-li-cóp-te-ro','mar-ga-ri-ta','es-ca-le-ra']
+        ][l-1];
+        const target=row(sets);
+        q='Lee en voz alta «'+target.split('-').join(' · ')+'». ¿Qué palabra has leído?';
+        answer=target.replaceAll('-','');
+        pool=sets.filter(w=>w!==target).map(w=>w.replaceAll('-',''));
+        hint='Junta las sílabas de izquierda a derecha.';break;
+      }
+      case 'Entonación al leer':{
+        const phrase=row(['Viene el tren','Sale el sol','Llegamos a tiempo','Hay un nido','Vuelve mi amiga','Estamos en casa','Es tu turno','Ha nevado']);
+        const kind=rnd(3);
+        q='Lee en voz alta «'+[phrase+'.','¿'+phrase+'?','¡'+phrase+'!'][kind]+'». ¿Cómo suena?';
+        pool=['Afirmación sin exclamación','Pregunta','Exclamación'];
+        answer=pool.splice(kind,1)[0];
+        hint='Fíjate en los signos que acompañan a la frase.';break;
       }
       case 'Inferencias breves':{
         const clues=[

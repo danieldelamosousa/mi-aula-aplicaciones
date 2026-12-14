@@ -106,6 +106,10 @@
         art=path('M33 127H247')+rect(36,58,66,47,8,gold)+rect(110,58,84,47,8,teal)+
           label(69,89,'El',22)+label(152,89,'tren',22)+rect(201,42,38,63,6,pink)+
           rect(195,35,50,12,5,'white')+repeat(5,i=>dot(50+43*i,115,10,'white'))+spark(110,31);break;
+      case 'laboratorio-lectura':
+        bg='#def6ec';
+        art=rect(41,32,185,103,13,'white')+label(132,75,'La luna',29)+
+          rect(70,89,126,21,9,gold)+repeat(5,i=>rect(83+i*20,94,12,10,3,teal))+spark(232,33);break;
       case 'detectives-lengua':
       case 'detectives-lectura': {
         const reading=type==='detectives-lectura';
@@ -546,6 +550,19 @@
     `;
 
     article.append(favBtn, link);
+    const matches = activityMatches.get(app.id) || [];
+    if (matches.length) {
+      const box = document.createElement('div');
+      box.className = 'activity-links';
+      for (const item of matches) {
+        const a = document.createElement('a');
+        a.href = getAppHref(app) + '&actividad=' + encodeURIComponent(item.key);
+        a.textContent = item.label + ' →';
+        a.addEventListener('click', () => recordRecent(app.id));
+        box.append(a);
+      }
+      article.append(box);
+    }
     return article;
   }
 
@@ -683,7 +700,9 @@
     }
   }
 
+  const activityMatches = new Map();
   function applyFilters() {
+    activityMatches.clear();
     const rawQuery = $('searchInput').value;
     $('clearSearchBtn').hidden = !rawQuery;
     const terms = normalize(rawQuery).split(/\s+/).filter(Boolean);
@@ -695,6 +714,17 @@
       if (selectedUnit && (app.unit || '').trim() !== selectedUnit) return false;
       if (!terms.length) return true;
       const haystack = normalize([app.title, app.description, app.area, app.cycle, app.unit,blockOf(app)?.name,app.builtIn?keywords[app.id]:''].join(' '));
+      if (app.builtIn) {
+        const matches = (window.AulaCatalog?.shortcuts?.[app.id] || []).filter(item => {
+          const label = normalize(item.label + ' ' + item.aliases);
+          return terms.some(t => label.includes(t)) &&
+            terms.every(t => label.includes(t) || normalize(app.title).includes(t));
+        });
+        if (matches.length) {
+          activityMatches.set(app.id, matches);
+          return true;
+        }
+      }
       return terms.every(term => haystack.includes(term));
     });
 
