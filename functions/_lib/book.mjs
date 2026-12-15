@@ -1,10 +1,11 @@
 // Private teacher records and learning history. No pupil data is embedded in the site.
 import {localStore,cloudStore} from './plans.mjs';
-const types=['profile8','mark','rubric','rules','links'];
+const types=['profile8','mark','rubric','rules','links','support27'];
 const asText=(s,n=120)=>String(s??'').trim().slice(0,n);
 const codes=v=>[...new Set((Array.isArray(v)?v:[]).filter(s=>/^\d{1,2}\.\d$/.test(s)))];
 const integer=(n,min,max)=>Number.isInteger(+n)&&+n>=min&&+n<=max;
 export function clean(kind,v){
+  if(kind==='support27')return v===true;
   if(kind==='mark'){
     const ids=codes(v.codes);
     if(!v.name||!ids.length||!['M','L'].includes(v.area)||!integer(v.term,1,3)||!integer(v.block,0,2)||!integer(v.unit,0,12)||!v.title?.trim())throw Error('Revisa el alumno, el título, el periodo y los criterios.');
@@ -33,7 +34,7 @@ export function records(db,save){
   const store=save?localStore(db,save):cloudStore(db);
   async function list(){
     if(save)return (db.planning||[]).filter(r=>types.includes(r.kind)).map(r=>({...r}));
-    const q=await db.prepare("SELECT kind,ref,payload FROM planning WHERE kind IN ('profile8','mark','rubric','rules','links')").all();
+    const q=await db.prepare("SELECT kind,ref,payload FROM planning WHERE kind IN ('profile8','mark','rubric','rules','links','support27')").all();
     return q.results.map(r=>({kind:r.kind,key:r.ref,value:JSON.parse(r.payload)}));
   }
   return {store,list};
@@ -117,13 +118,15 @@ export async function book(db,save,body){
   }
   return {catalog,records:entries};
 }
-export function exercises(events){
+export function exercises(events,extended=false){
   const map=new Map();
   for(const e of events){
-    if(!['attempt','reveal','hint'].includes(e.kind))continue;
+    if(!['attempt','reveal','hint'].includes(e.kind)&&!(extended&&['skip','written'].includes(e.kind)))continue;
     const id=e.taskId||e.task_id||e.id;
     if(!map.has(id))map.set(id,{id,mode:e.mode||'General',level:e.level||'',prompt:e.prompt||'',tries:0,hints:0,correct:false,first:false,help:false,reveal:false});
     const t=map.get(id);
+    if(e.kind==='skip')t.skipped=true;
+    if(e.kind==='written')t.written=true;
     if(e.kind==='hint')t.hints++;
     if(e.kind==='reveal')t.reveal=true;
     if(e.kind!=='attempt')continue;
@@ -133,15 +136,15 @@ export function exercises(events){
       t.correct=true;t.help=!!(e.assisted||t.hints||t.reveal);t.first=t.tries===1&&!t.help;
     }
   }
-  return [...map.values()].filter(t=>t.tries||t.reveal);
+  return [...map.values()].filter(t=>t.tries||t.reveal||t.skipped||t.written);
 }
-export async function history(db,save,name){
+export async function history(db,save,name,extended=false){
   if(!name)return [];
   let rows=[];
   if(save){
     const store=localStore(db,save);
     rows=db.sessions.filter(s=>s.students.length===1&&s.students[0]===name&&!store.get('exclude',s.token)).slice(0,300)
-      .map(s=>({code:s.code,app:s.app,title:s.appTitle,date:s.createdAt,plan:s.plan,tasks:exercises(s.events)}));
+      .map(s=>({code:s.code,app:s.app,title:s.appTitle,date:s.createdAt,plan:s.plan,tasks:exercises(s.events,extended)}));
   }else{
     const sessions=(await db.prepare(`SELECT s.token,s.code,s.app_id AS app,s.app_title AS title,s.created_at AS date,p.payload
       FROM sessions s LEFT JOIN planning p ON p.kind='session' AND p.ref=s.token
@@ -150,12 +153,12 @@ export async function history(db,save,name){
       ORDER BY s.created_at DESC LIMIT 300`).bind(name).all()).results;
     for(let i=0;i<sessions.length;i+=40){
       const subset=sessions.slice(i,i+40),group=new Map();
-      const events=(await db.prepare("SELECT session_token,task_id,mode,level,prompt,answer,correct,kind,assisted FROM events WHERE session_token IN ("+subset.map(()=>'?').join(',')+") AND kind IN ('attempt','reveal','hint') ORDER BY rowid").bind(...subset.map(s=>s.token)).all()).results;
+      const events=(await db.prepare("SELECT session_token,task_id,mode,level,prompt,answer,correct,kind,assisted FROM events WHERE session_token IN ("+subset.map(()=>'?').join(',')+") AND kind IN ('attempt','reveal','hint','skip','written') ORDER BY rowid").bind(...subset.map(s=>s.token)).all()).results;
       for(const e of events){
         if(!group.has(e.session_token))group.set(e.session_token,[]);
         group.get(e.session_token).push(e);
       }
-      for(const s of subset)rows.push({code:s.code,app:s.app,title:s.title,date:s.date,plan:JSON.parse(s.payload||'null'),tasks:exercises(group.get(s.token)||[])});
+      for(const s of subset)rows.push({code:s.code,app:s.app,title:s.title,date:s.date,plan:JSON.parse(s.payload||'null'),tasks:exercises(group.get(s.token)||[],extended)});
     }
   }
   return rows.filter(s=>s.tasks.length).map(s=>({...s,plan:s.plan?{topic:s.plan.topic,tables:s.plan.tables,title:s.plan.title,level:s.plan.level,purpose:s.plan.purpose||'Entrenamiento',unit:s.plan.unit||0}:null}));

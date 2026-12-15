@@ -1,0 +1,64 @@
+.ap-tools{color:var(--ink);font:16px/1.5 var(--reading);min-width:0;max-width:100%;overflow-wrap:anywhere}
+.ap-tools *{box-sizing:border-box}
+.ap-tools [hidden]{display:none!important}
+.ap-title,.ap-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ap-title{justify-content:space-between;margin-bottom:18px}
+.ap-title small{font-weight:bold;letter-spacing:.11em;color:var(--ink-secondary)}
+.ap-tools h2,.ap-tools h3{font-family:var(--heading);line-height:1.2}
+.ap-title h2{margin:4px 0;font-size:clamp(23px,3vw,34px)}
+.ap-tools h3{margin:24px 0 12px}
+.ap-tools p{margin:12px 0}
+.ap-fields,.ap-kpis,.ap-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:14px;margin-bottom:18px}
+.ap-fields label{font-weight:700;font-size:15px}
+.ap-fields input,.ap-fields select{display:block;width:100%;margin-top:5px;border:1px solid var(--border-strong);color:var(--ink);background:var(--surface);padding:10px;border-radius:10px;font:inherit;font-weight:400;height:46px;min-width:0}
+.ap-kpis{grid-template-columns:repeat(4,1fr);margin:18px 0}
+.ap-kpis>div,.ap-groups article,#focus27:not(:empty){border-radius:16px;padding:16px;background:var(--surface);border:1px solid var(--border);min-width:0}
+.ap-kpis>div:first-child{background:#194f44;color:white}
+.ap-kpis b{display:block;font:800 30px var(--heading)}
+.ap-groups{grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))}
+.ap-groups article>b{color:var(--ink-secondary)}
+.ap-groups p{font-size:15px}
+.ap-scroll{max-width:100%;overflow:auto;border:1px solid var(--border);border-radius:14px;background:var(--surface)}
+.ap-tools table{border-collapse:separate;width:100%;border-spacing:0;font:15px/1.3 var(--reading)}
+.ap-tools th,.ap-tools td{padding:9px;text-align:center;border-bottom:1px solid var(--border);overflow-wrap:normal;word-break:normal;white-space:normal}
+.ap-tools th{background:var(--surface-muted);font-weight:bold}
+.ap-tools tr>:first-child{position:sticky;left:0;text-align:left;z-index:1;min-width:92px;max-width:145px;overflow-wrap:anywhere}
+.ap-tools tr>:nth-child(2){min-width:104px}
+.ap-cell{display:block;margin:auto;width:100%;min-width:140px;padding:11px 6px;border:1px solid transparent;border-radius:10px;font-size:19px;font-weight:bold;cursor:pointer}
+.ap-cell small{display:block;font-size:13px;font-weight:500;margin-top:3px}
+.ap-cell:hover,.ap-cell:focus-visible{outline:2px solid var(--ink)}
+.ap-cell.b0{background:#eef1f3;color:#465667}
+.ap-cell.b1{background:#ffe5dd;color:#872c1c}
+.ap-cell.b2{background:#fff1c7;color:#714600}
+.ap-cell.b3{background:#d9f3e7;color:#115448}
+#focus27:not(:empty){margin-top:18px}
+#focus27 h3{margin-top:0}
+#focus27 .ap-scroll{margin:12px 0}
+#focus27 summary{cursor:pointer;font-weight:bold}
+.ap-tools input[type=checkbox]{width:19px;height:19px;vertical-align:middle;accent-color:#1c624f}
+.ap-tools .btn{white-space:normal;min-height:42px}
+.ap-report{background:white;color:#111;--accent:#191919;font:13pt/1.42 Arial,sans-serif;overflow-wrap:anywhere;box-sizing:border-box;max-width:100%}
+.ap-paper{margin:0;background:#e5e8e4;font-family:Arial,sans-serif}
+.ap-paper nav{display:flex;justify-content:center;position:sticky;top:0;padding:12px;gap:12px;background:#183c36;z-index:2}
+.ap-paper button{background:white;color:#103a30;border-radius:9px;border:0;padding:12px;font-size:16px;cursor:pointer}
+.ap-report{width:210mm;margin:0 auto 15px;padding:14mm}
+.ap-report{font-size:10pt}
+.ap-report h2,.ap-report h3{break-after:avoid}
+.ap-report table{border-collapse:collapse;width:100%;font-size:9pt}
+.ap-report th,.ap-report td{text-align:left;padding:1.4mm;border:1px solid #999;overflow-wrap:anywhere}
+.ap-report tr,.ap-report article{break-inside:avoid}
+.ap-report .ap-scroll{overflow:visible}
+@media screen and (max-width:720px){
+.ap-kpis{grid-template-columns:repeat(2,1fr)}
+.ap-report{padding:14px}
+.ap-title small{letter-spacing:0}
+}
+@page{size:A4;margin:14mm}
+@media print{
+.ap-hide{display:none!important}
+.ap-paper{background:white}
+.ap-report{margin:0;padding:0;width:100%;max-width:100%}
+.ap-report .ap-scroll{border:0;border-radius:0}
+.ap-report table{table-layout:fixed}
+.ap-report th,.ap-report td{padding:1mm;font-size:8pt}
+}

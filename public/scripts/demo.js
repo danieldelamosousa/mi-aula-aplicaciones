@@ -159,6 +159,16 @@
     const select=document.getElementById('presets');
     select.value='ejemplo';select.onchange();
   });
+  const model={demo:true,apps,students:Array.from({length:7},(_,i)=>({name:'Ejemplo '+(i+1),course:i<3?'3.º':'4.º'}))};
+  document.querySelector('nav').addEventListener('click',e=>{
+    if(!e.target.closest('button'))return;
+    const map=e.target.id==='demoMap';
+    document.getElementById('tab-mapa').hidden=!map;
+    if(map){
+      book.hidden=turns.hidden=tasks.hidden=true;
+      window.openMap(model);
+    }
+  },true);
   const book=document.getElementById('tab-book');
   document.getElementById('demoBook').onclick=()=>{
     tasks.hidden=turns.hidden=true;book.hidden=false;

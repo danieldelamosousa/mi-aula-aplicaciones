@@ -596,7 +596,7 @@ export async function onRequest(context) {
       }
 
       if(pathname==='/api/teacher/history'&&method==='GET'){
-        return jsonResponse(await learning.history(db,null,url.searchParams.get('student')));
+        return jsonResponse(await learning.history(db,null,url.searchParams.get('student'),url.searchParams.get('map')==='1'));
       }
       if(pathname==='/api/teacher/book'&&['GET','PUT'].includes(method)){
         try{return jsonResponse(await learning.book(db,null,method==='PUT'?await readJson(request):null));}
