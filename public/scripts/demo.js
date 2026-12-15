@@ -159,6 +159,17 @@
     const select=document.getElementById('presets');
     select.value='ejemplo';select.onchange();
   });
+  const model={demo:true,apps,students:Array.from({length:7},(_,i)=>({name:'Ejemplo '+(i+1),course:i<3?'3.º':'4.º'}))};
+  document.querySelector('nav').addEventListener('click',e=>{
+    if(!e.target.closest('button'))return;
+    const map=e.target.id==='demoMap', sheets=e.target.id==='demoSheets';
+    document.getElementById('tab-mapa').hidden=!map;
+    document.getElementById('tab-fichas').hidden=!sheets;
+    if(map||sheets){
+      book.hidden=turns.hidden=tasks.hidden=true;
+      if(map)window.openMap(model);else window.openSheets(model);
+    }
+  },true);
   const book=document.getElementById('tab-book');
   document.getElementById('demoBook').onclick=()=>{
     tasks.hidden=turns.hidden=true;book.hidden=false;

@@ -178,3 +178,12 @@ Elige una o varias tablas y pulsa «Empezar duelo». El grupo empieza tras la mi
 - **Pausa**. Detiene el juego para todos y permite continuar tras otra cuenta atrás o abandonar la partida. Se activa también si se oculta la página.
 
 El resumen muestra goles, fallos, puntos, mejor racha y una lista desplegable de operaciones falladas con sus soluciones. Si hay empate en cabeza, solo quienes comparten el primer puesto disputan la tanda extra de tres tiros por persona. La revancha recupera la configuración inicial. Los resultados son locales y no se añaden a los informes individuales.
+
+### Mapa de aprendizaje y fichas multinivel
+
+En el panel docente, abre **Mapa de aprendizaje** y elige alumno, área, aplicación, contenido y periodo. Pulsa una celda para revisar ejercicios, indicar ayuda docente o preparar una ficha. La demostración usa datos ficticios y los cambios de ayuda se pierden al recargar.
+
+- El mapa consulta hasta 300 sesiones individuales por estudiante. Excluye sesiones descartadas y de grupo. Solo cuenta omisiones si la aplicación registra el salto. Las respuestas escritas se muestran aparte.
+- La autonomía mide aciertos al primer intento sin ayuda. Los límites se toman del cuaderno. Las propuestas de grupos son orientativas. La evolución por criterio utiliza solo evidencias docentes evaluables. Los CSV requieren asignar columnas al importar en Additio.
+- En **Fichas**, selecciona varios contenidos de una misma aplicación o una lectura. A ofrece apoyo, B corresponde a 3.º, C a 4.º y D a ampliación. El banco de cada contenido limita la variedad de preguntas y puede compartir enunciados entre versiones.
+- Revisa los criterios sugeridos y el solucionario antes de imprimir. Para conservar la pauta de 4 mm, selecciona A4, tamaño real al 100 % y desactiva cabeceras y pies del navegador.

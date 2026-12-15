@@ -68,7 +68,7 @@ function delimited(rows,separator=';'){
     return separator==='\t'?value.replace(/[\t\r\n]/g,' '):'"'+value.replaceAll('"','""')+'"';
   }).join(separator)).join('\r\n');
 }
-window.bookViews={appTrend,band16,delimited};
+window.bookViews={appTrend,band16,delimited,suggestions,request,sample};
 window.pccResult=pccResult;
 function sample(){
   function area(ids){

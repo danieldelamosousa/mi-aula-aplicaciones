@@ -12,7 +12,8 @@
   <link rel="stylesheet" href="/styles/tokens.css">
   <link rel="stylesheet" href="/styles/docente.css">
   <link rel="stylesheet" href="/styles/estaciones.css">
-<link rel="stylesheet" href="/styles/book.css"><script defer src="/scripts/book.js"></script></head>
+<link rel="stylesheet" href="/styles/book.css"><script defer src="/scripts/book.js"></script><link rel="stylesheet" href="/styles/aula-panel.css">
+<script defer src="/scripts/mapa.js"></script><script defer src="/scripts/fichas.js"></script></head>
 <body>
   <header class="site-header">
     <nav class="site-nav">
@@ -83,6 +84,8 @@
       <div class="tabs" role="tablist" aria-label="Secciones del panel docente">
         <button class="tab-btn" role="tab" data-tab="sesiones" aria-selected="true" type="button">Resumen y sesiones</button>
         <button class="tab-btn" role="tab" data-tab="book" aria-selected="false" type="button">Evaluación y refuerzo</button>
+        <button class="tab-btn" role="tab" data-tab="mapa" aria-selected="false" type="button">Mapa de aprendizaje</button>
+        <button class="tab-btn" role="tab" data-tab="fichas" aria-selected="false" type="button">Fichas multinivel</button>
         <button class="tab-btn" role="tab" data-tab="planes" aria-selected="false" type="button">Tareas y apoyos</button>
         <button class="tab-btn" role="tab" data-tab="turnos" aria-selected="false" type="button">Estaciones</button>
         <button class="tab-btn" role="tab" data-tab="alumnado" aria-selected="false" type="button">Alumnado e informes</button>
@@ -90,6 +93,7 @@
         <button class="tab-btn" role="tab" data-tab="ajustes" aria-selected="false" type="button">Ajustes</button>
       </div>
 
+      <div id="tab-mapa" class="tab-panel" hidden></div><div id="tab-fichas" class="tab-panel" hidden></div>
       <div class="tab-panel" id="tab-turnos" hidden></div>
       <div id="tab-book" class="tab-panel" hidden></div><div id="tab-planes" class="tab-panel" hidden></div>
       <!-- TAB 1: RESUMEN Y SESIONES -->

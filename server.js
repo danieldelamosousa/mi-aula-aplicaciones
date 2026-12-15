@@ -1009,7 +1009,7 @@ const server = http.createServer(async (req, res) => {
       }
 
       if(pathname==='/api/teacher/history'&&method==='GET'){
-        return sendJson(res,200,await learning.history(db,saveDb,parsedUrl.searchParams.get('student')));
+        return sendJson(res,200,await learning.history(db,saveDb,parsedUrl.searchParams.get('student'),parsedUrl.searchParams.get('map')==='1'));
       }
       if(pathname==='/api/teacher/book'&&['GET','PUT'].includes(method)){
         try{return sendJson(res,200,await learning.book(db,saveDb,method==='PUT'?await readJsonBody(req):null));}
