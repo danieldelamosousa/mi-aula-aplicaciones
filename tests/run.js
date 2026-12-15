@@ -17,6 +17,46 @@ function test(name, fn) {
 async function runTests() {
   const core = await import('../functions/_lib/core.mjs');
   const suites = [];
+  suites.push(test('Ortografía y ruta · distribución, piezas y sílabas',()=>{
+    const source=fs.readFileSync(path.join(ROOT,'public/apps/ortografia/data.js'),'utf8');
+    const {WORDS,LETTERS,DIPTONGOS_HIATOS,DIACRITICAS}=vm.runInNewContext(source+'\n({WORDS,LETTERS,DIPTONGOS_HIATOS,DIACRITICAS})');
+    for(const type of ['aguda','llana','esdrújula'])assert.equal(WORDS.filter(x=>x.type===type).length,100);
+    for(const type of ['hiato','diptongo'])assert.equal(DIPTONGOS_HIATOS.filter(x=>x.vocalKind===type).length,60);
+    assert.equal(new Set(DIACRITICAS.map(x=>x.full)).size,80);
+    for(const item of DIACRITICAS)assert.equal(item.before+item.ans+item.after,item.full);
+    for(const bank of [WORDS,DIPTONGOS_HIATOS]){
+      assert.equal(new Set(bank.map(x=>x.word)).size,bank.length);
+      for(const row of bank)assert.equal(row.syllables.join(''),row.word);
+    }
+    assert.equal(LETTERS.length,460);
+    assert.equal(new Set(LETTERS.map(x=>x.group+'|'+x.word)).size,460);
+    for(const row of LETTERS){
+      assert.ok(row.opts.includes(row.ans));
+      assert.equal(row.pre+(row.ans==='∅'?'':row.ans)+row.suf,row.word);
+    }
+  }));
+
+  suites.push(test('Dictados · extensión de cada curso y biblioteca de lectura',()=>{
+    const source=fs.readFileSync(path.join(ROOT,'public/apps/dictados/index.html'),'utf8');
+    const levels=vm.runInNewContext(source.slice(source.indexOf('const scenes='),source.indexOf('const extras='))+'\nlibrary');
+    assert.equal(new Set(levels.flat().map(x=>x.text)).size,100);
+    levels.forEach((list,i)=>{
+      assert.equal(list.length,[20,20,30,30][i]);
+      for(const item of list){
+        const n=item.text.split(/\s+/).length;
+        assert.ok(n>=[8,15,30,50][i]&&n<=[15,30,50,80][i],item.text);
+      }
+    });
+    const ctx={window:{}};
+    vm.runInNewContext(fs.readFileSync(path.join(ROOT,'public/scripts/lecturas.js'),'utf8'),ctx);
+    assert.equal(ctx.window.Lecturas.length,80);
+    for(const book of ctx.window.Lecturas){
+      assert.ok(book.detail&&book.challenge&&book.organizer.length===3);
+      if(book.word)assert.ok(book.short[book.questions[2].at].toLowerCase().includes(book.word));
+      for(const q of book.questions)assert.equal(new Set([q.answer,...q.wrong]).size,3);
+    }
+  }));
+
   suites.push(test('Detectives de Lengua · 320 casos con una corrección y una explicación', () => {
     const sandbox={window:{}};
     vm.runInNewContext(fs.readFileSync(path.join(ROOT,'public/scripts/casos.js'),'utf8'),sandbox);
