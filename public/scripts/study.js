@@ -24,7 +24,7 @@ window.mountStudy = (root, people, apps, request) => {
  <label>Intervalos de repaso en días<input id="gaps" value="1, 3, 7, 14, 30"></label>
  <label>Área<select id="scope"><option>Ambas</option><option>Matemáticas</option><option>Lengua</option></select></label></div>
  <div id="daily"></div></details>
- <details id="bank"><summary>Banco de ejercicios · Crear, asignar e imprimir</summary>
+ <details id="bank"><summary>Banco de ejercicios · Crear y asignar</summary>
  <details class="soft" id="editor"><summary id="editTitle">Crear ejercicio</summary>
  <form id="questionForm">
  <div class="gridP">
@@ -54,7 +54,7 @@ window.mountStudy = (root, people, apps, request) => {
  <label>Pegar celdas de Excel<textarea id="cells" rows="4"></textarea></label>
  <button class="btn" id="importBank">Comprobar e importar</button><p role="status" id="importMsg"></p></details>
  <details class="soft"><summary>Crear ejercicios de Matemáticas manipulativas y competenciales</summary>
- <p>Genera preguntas de respuesta corta para asignar o imprimir. Las piezas interactivas están en las aplicaciones del portal.</p>
+ <p>Genera preguntas de respuesta corta para asignar. Las piezas interactivas están en las aplicaciones del portal.</p>
  <div class="gridP"><label>Contenido<select id="labTopic"></select></label>
  <label>Nivel<select id="labLevel"><option>1</option><option>2</option><option selected>3</option><option>4</option></select></label>
  <label>Cantidad<input id="labCount" type="number" value="6" min="1" max="12" required></label>
@@ -65,7 +65,6 @@ window.mountStudy = (root, people, apps, request) => {
  <div class="questions" id="questions"></div>
  <p id="bankState" role="status"></p>
  <label>Título de la actividad<input id="sheetTitle" maxlength="80" value="Practico lo aprendido"></label>
- <button class="btn" id="printQ">Imprimir ficha</button><button class="btn" id="printA">Imprimir solucionario</button>
  <button class="btn" id="trySheet">Probar sin registrar</button>
  <div id="worksheet"></div></details>`;
   const $ = (id) => panel.querySelector('#' + id);
@@ -98,7 +97,7 @@ window.mountStudy = (root, people, apps, request) => {
     image = '',
     loaded = false;
   const selected = () => entries.filter((e) => chosen.has(e.id));
-  const title = () => $('sheetTitle').value.trim() || 'Mi ficha';
+  const title = () => $('sheetTitle').value.trim() || 'Mi actividad';
   function assign(kind) {
     const host = $(kind);
     host.className = 'soft';
@@ -597,59 +596,4 @@ window.mountStudy = (root, people, apps, request) => {
       sessionStorage.removeItem('muestra-aula');
     };
   };
-  async function printSheet(answers) {
-    if (!selected().length) return alert('Selecciona ejercicios.');
-    const w = window.open('', '_blank');
-    if (!w) return alert('Permite abrir la ficha en una pestaña.');
-    const doc = w.document;
-    doc.title = title();
-    doc.head.append(
-      el(
-        'style',
-        '@page{size:A4;margin:16mm}body{max-width:178mm;margin:auto;font:14pt/1.5 Arial;color:black;overflow-wrap:anywhere}h1{font-size:20pt;border-bottom:2px solid}article{break-inside:avoid;padding:4mm 0}p{white-space:pre-wrap;margin:2mm 0}img{display:block;max-width:100%;max-height:52mm;filter:grayscale(1)}div{border-bottom:1px solid #888;height:10mm}small{display:block}@media print{button{display:none}}',
-      ),
-    );
-    btn(doc.body, 'Imprimir o guardar como PDF', () => w.print());
-    doc.body.append(el('h1', title() + (answers ? ' · Solucionario' : '')));
-    if (!answers)
-      doc.body.append(
-        el('p', 'Nombre __________________________________   Fecha __________'),
-      );
-    selected().forEach((x, i) => {
-      const a = el('article', '');
-      if (x.text) a.append(el('p', x.text));
-      if (x.image) {
-        const img = el('img', '');
-        img.src = x.image;
-        img.alt = x.alt;
-        a.append(img);
-      }
-      a.append(el('strong', i + 1 + '. ' + x.q));
-      if (answers)
-        a.append(
-          el('p', x.correct || 'Respuesta libre'),
-          el(
-            'small',
-            [x.topic, x.criterion && 'Criterio ' + x.criterion]
-              .filter(Boolean)
-              .join(' · '),
-          ),
-        );
-      else if (x.type === 'Test') {
-        const opts = [...x.wrong];
-        opts.splice((i + 1) % (opts.length + 1), 0, x.correct);
-        for (const v of opts) a.append(el('p', '☐  ' + v));
-      } else
-        for (let j = 0; j < (x.type === 'Respuesta corta' ? 1 : 4); j++)
-          a.append(el('div', ''));
-      doc.body.append(a);
-    });
-    await Promise.all(
-      [...doc.images].map((img) => img.decode().catch(() => {})),
-    );
-    w.focus();
-    w.print();
-  }
-  $('printQ').onclick = () => printSheet(false);
-  $('printA').onclick = () => printSheet(true);
 };

@@ -44,7 +44,7 @@ start(['Construye','Expande','Describe la imagen','Une dos ideas','Escribe'],({g
    const [first,second,link]=links[s.link];
    add(page,'h2','Une las ideas. Prueba distintos conectores.');
    const row=add(page,'div','','row');
-   const choices=add(page,'div','','row noprint');
+   const choices=add(page,'div','','row');
    const result=add(page,'p','','result');
    add(row,'span',first,'chip subject');
    const slot=add(row,'strong','¿?','chip base');

@@ -21,7 +21,7 @@
 .review-btn{border-color:#e0b67d;background:#fff6e8;color:#7d4910}
 .review-btn:hover{background:#ffebd0}
 
-/* DUA Adaptation Bar (min/MAYÚS, Imprenta/Escolar, Fichas imprimibles) */
+/* DUA Adaptation Bar (min/MAYÚS, Imprenta/Escolar) */
 .dua-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .dua-btn{border:1px solid #cfd9c9;background:#fff;border-radius:10px;padding:7px 12px;min-height:38px;font-size:12px;font-weight:700;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
 .dua-btn:hover{border-color:var(--green);background:#f0f6ec}
@@ -81,20 +81,6 @@ body.dua-upper #panel-ruta .ruta-transform,body.dua-upper #panel-accents .accent
 .ruta-diac-btn.with-t{border-color:#68a782;color:#1b623f}
 .ruta-diac-btn:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 4px 12px rgba(0,0,0,.07)}
 
-/* Printable worksheet (Con apoyo / Sin apoyo) */
-#print-sheet{display:none}
-@media print{
-  body.printing-sheet > *:not(#print-sheet){display:none!important}
-  body.printing-sheet #print-sheet{display:block!important;padding:14mm;font-family:Arial,sans-serif;color:#111;background:#fff}
-  #print-sheet h1{font-size:18pt;margin:0 0 6px;letter-spacing:0}
-  #print-sheet .ps-meta{display:flex;justify-content:space-between;border-bottom:1.5px solid #333;padding-bottom:8px;margin-bottom:14px;font-size:10.5pt}
-  #print-sheet .ps-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-  #print-sheet .ps-card{border:1px solid #888;border-radius:8px;padding:10px;break-inside:avoid}
-  #print-sheet .ps-word{font-size:14pt;font-weight:bold;margin-bottom:6px;display:flex;align-items:center;gap:8px}
-  #print-sheet .ps-boxes{display:flex;gap:4px;flex-wrap:wrap;margin:6px 0}
-  #print-sheet .ps-box{width:24px;height:24px;border:1px solid #666;border-radius:4px;display:inline-grid;place-items:center;font-size:11pt}
-  #print-sheet .ps-line{border-bottom:1px dashed #666;height:22px;margin-top:6px}
-}
 
 @media(max-width:920px){.tabs{grid-template-columns:repeat(3,1fr)}.ruta-stages{grid-template-columns:repeat(3,1fr)}}
 @media(max-width:600px){.tabs{grid-template-columns:repeat(2,1fr)}.ruta-stages{grid-template-columns:repeat(2,1fr)}.ruta-pos-grid{grid-template-columns:1fr}}

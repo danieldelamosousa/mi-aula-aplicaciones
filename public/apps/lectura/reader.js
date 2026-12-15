@@ -131,26 +131,6 @@
     }else node(doc,'b',b.genre==='Noticia'?'El periódico de clase · Noticias de ficción':b.genre==='Aviso'?'Tablón escolar':'Pasos del taller');
   }
 
-  function sheets(root,book,paragraphs,order){
-    const pages=node(root,'div','','sheets');
-    const page=node(pages,'section');
-    node(page,'h2',book.title);
-    node(page,'p','Nombre ____________________________________    Fecha ______________');
-    node(page,'p','Antes de leer · '+book.before);
-    paragraphs.forEach((p,i)=>node(page,'p',(i+1)+'. '+p));
-    const space=(parent,title,n)=>{
-      const box=node(parent,'div','','item');node(box,'h3',title);
-      for(let i=0;i<n;i++)node(box,'div','','ruled');
-    };
-    space(page,book.write[0][0],5);
-    const second=node(pages,'section');node(second,'h2',book.title+' · Busca pistas');
-    book.questions.forEach((q,i)=>{
-      const box=node(second,'div','','item');node(box,'h3',(i+1)+'. '+q.q);
-      order[i].forEach(a=>node(box,'div','□  '+a));
-    });
-    space(second,book.write[1][0],3);space(second,book.write[2][0],4);
-    window.print();pages.remove();
-  }
   function read(root,{book,plan,state={},save=()=>{},finish,recorded=false}){
     const pref=plan||window.Aula?.readingSupport||{};
     const run=(target,options)=>window.openDetectives(target,{node,button,art,colors,shelf},options);
@@ -193,7 +173,6 @@
         if(recorded&&state.index<n&&(state.index||root.querySelector('textarea')?.value)&&!confirm('¿Volver a la biblioteca? Perderás el avance en pantalla.'))return;
         exit();
       });
-      button(tools,'Imprimir ficha',()=>sheets(root,book,texts(),order));
     }else{
       node(tools,'b',plan.title);node(tools,'strong').id='remaining';
     }
