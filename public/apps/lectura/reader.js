@@ -21,23 +21,116 @@
   function button(parent,text,fn,cls=''){
     const b=node(parent,'button',text,cls);b.type='button';b.onclick=fn;return b;
   }
+  const catalog={genre:'Todas',theme:'Todos',status:'Todas',level:1,search:''};
+  const recorded=()=>new URLSearchParams(location.search).has('aula');
+  const storage=key=>{try{return JSON.parse(sessionStorage.getItem('club37-'+key)||'{}')}catch{return {}}};
+  const persist=(key,data)=>{try{sessionStorage.setItem('club37-'+key,JSON.stringify(data));return true}catch{return false}};
+  const stars=storage('stars');
+  function select(parent,title,values,i,change){
+    const l=node(parent,'label',title),s=node(l,'select');
+    values.forEach((v,j)=>s.add(new Option(v,j)));s.selectedIndex=i;s.onchange=()=>change(s.selectedIndex);return s;
+  }
   function shelf(root){
     root.replaceChildren();
     button(root,'← Club de lectura',()=>window.Club.home(root),'back');
-    const banner=node(root,'header','','banner'),intro=node(banner,'div');
-    node(intro,'span','Lengua  /  Segundo ciclo','kicker');
-    node(intro,'h1','El club de lectura');
-    node(intro,'p','Elige una lectura. ¿Qué pistas vas a descubrir?').dataset.aulaRead='1';
-    banner.insertAdjacentHTML('beforeend',art('book'));
-    const grid=node(root,'div','','library');
-    stories.forEach((s,i)=>{
-      const b=button(grid,'',()=>read(root,{book:s,recorded:location.search.includes('aula=1')}));
-      const cover=node(b,'span','','cover');cover.style.background=colors[i];cover.innerHTML=art(s.id);
-      const box=node(b,'span','','blurb');
-      node(box,'span',s.genre,'kicker');node(box,'b',s.title);node(box,'small',s.before);node(box,'strong','Leer →');
-    });
-    window.scrollTo(0,0);
+    node(root,'h1','Biblioteca · '+stories.length+' lecturas');
+    const filters=node(root,'div','','filters37');
+    for(const [key,title,values] of [
+      ['genre','Tipo',['Todas',...new Set(stories.map(b=>b.genre))]],
+      ['theme','Tema',['Todos',...new Set(stories.map(b=>b.theme))]],
+      ['status','Mi estantería',recorded()?['Todas','Favoritas']:['Todas','Favoritas','Pendientes','Empezadas','Terminadas']]
+    ])select(filters,title,values,values.indexOf(catalog[key]),i=>{catalog[key]=values[i];paint()});
+    select(filters,'Versión',['Apoyo lector','3.º','4.º'],catalog.level,i=>catalog.level=i);
+    const search=node(filters,'input');search.placeholder='Buscar título o lugar';search.setAttribute('aria-label',search.placeholder);
+    search.value=catalog.search;search.oninput=()=>{catalog.search=search.value;paint()};
+    if(!recorded())node(root,'small','Favoritos, progreso y borradores se conservan en esta pestaña hasta que la cierres.');
+    const total=node(root,'p'),grid=node(root,'div','','library');
+    function paint(){
+      grid.replaceChildren();
+      const norm=x=>x.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+      stories.forEach((s,i)=>{
+        const state=recorded()?{}:storage(s.id);
+        const status=state.finished?'Terminadas':state.started?'Empezadas':'Pendientes';
+        if(catalog.genre!=='Todas'&&catalog.genre!==s.genre||catalog.theme!=='Todos'&&s.theme!==catalog.theme)return;
+        if(catalog.status==='Favoritas'?!stars[s.id]:catalog.status!=='Todas'&&catalog.status!==status)return;
+        if(!norm(s.title+' '+s.short.join(' ')).includes(norm(catalog.search)))return;
+        const card=node(grid,'div','','volume37');
+        function enter(resume){
+          const ref=resume?state:{version:catalog.level,started:true};
+          if(!recorded())persist(s.id,ref);
+          read(root,{book:s,recorded:recorded(),state:ref,save:()=>{if(!recorded())persist(s.id,ref)}});
+        }
+        const b=button(card,'',()=>enter(status==='Empezadas'));
+        const cover=node(b,'span','','cover');cover.style.background=colors[i%colors.length];
+        if(s.icon)cover.textContent=s.icon;else cover.innerHTML=art(s.id);
+        const box=node(b,'span','','blurb');
+        node(box,'span',s.genre,'kicker');node(box,'b',s.title);
+        node(box,'strong',status==='Empezadas'?'Continuar →':state.finished?'✓ Volver a leer':'Leer →');
+        const row=node(card,'div','','line');
+        button(row,stars[s.id]?'★ Favorita':'☆ Favorita',()=>{stars[s.id]=!stars[s.id];persist('stars',stars);paint()},'mini').setAttribute('aria-pressed',String(!!stars[s.id]));
+        if(status==='Empezadas')button(row,'Reiniciar',()=>{if(confirm('¿Empezar de nuevo y borrar el borrador de esta lectura?'))enter(false)},'mini');
+      });
+      total.textContent=grid.children.length+' lecturas disponibles';
+    }
+    paint();window.scrollTo(0,0);
   }
+  function documentView(place,b){
+    const labels={Correo:['Correspondencia','Mensaje','Despedida'],Noticia:['Titular','Desarrollo','Cierre'],Formulario:['Datos','Opciones','Entrega'],Instrucciones:['Materiales','Preparación','Resultado'],Aviso:['Convocatoria','Condiciones','Información final']};
+    if(b.genre==='Relato'&&b.icon){
+      const route={
+        club1:['Zaragoza','Ribera del Ebro','Muelle'],club2:['Madrid','Estación','Mostrador'],
+        club3:['Marruecos','Dunas','Lugar de descanso'],club4:['París','Puente','Músico'],
+        club5:['Costa Rica','Playa','Orilla'],club6:['Ámsterdam','Carril bici','Acera'],
+        club7:['Kioto','Festival','Campo de vuelo'],club8:['Zaragoza','Tren','Huesca'],
+        club9:['Fuente','Librería','Arco'],club10:['Hotel','Fuente','Hotel'],club11:['Aldea','Sendero','Mirador']
+      }[b.id];
+      if(route){
+        const trail=node(place,'details','','document37');node(trail,'summary','Cuaderno de viaje · ruta ilustrada');
+        const row=node(trail,'div','','route37');
+        route.forEach((v,i)=>{if(i)node(row,'span','→');node(row,'b',['📍',b.icon,'🏁'][i]+' '+v)});
+      }
+      return;
+    }
+    if(!labels[b.genre])return;
+    const doc=node(place,'div','','document37');
+    if(b.genre==='Aviso'){
+      const posters={
+        'Noche de estrellas':['Viernes · 21 h','Patio escolar','30 plazas · Gratis'],
+        'Concurso de marcapáginas':['Hasta el miércoles','Biblioteca','Un diseño por persona'],
+        'Intercambio de juguetes':['Sábado · 10–12 h','Plaza del mercado','Sin dinero'],
+        'Carrera solidaria':['Domingo · 11 h','Salida del parque','Aporta un alimento']
+      };
+      if(posters[b.title]){doc.classList.add('poster37');for(const line of posters[b.title])node(doc,'strong',line);return}
+    }
+    if(b.genre==='Instrucciones'){
+      const kits=['🍎 🍐 🍊 🥣','🪴 🫘 💧','📄 ✏️ 🐟','🍋 🍋 🫗','🗺️ ✏️ ❌','🧶 🍂 📦'];
+      node(doc,'div',kits[Number(b.id.slice(4))-43]||'','kit37');
+    }
+    if(b.id==='theatre'){
+        node(doc,'b','Ficha de elección · Equipo y horario');
+        for(const text of ['Luces','Decorados']){
+          const label=node(doc,'label'),field=node(label,'input');field.type='radio';field.name='team37';label.append(text+' ');
+        }
+      }
+    if(b.genre==='Noticia')doc.classList.add('news37');
+    if(b.genre==='Correo'){
+      const people={'Un paquete que zumba':['Leo','Elsa'],'Desde Lisboa':['Vera','Dani'],'Una petición al museo':['3.º','Museo'],'Postal desde Tenerife':['Sara','Abuela'],'Un guante perdido':['Elena','Equipo'],'Invitación al ensayo':['Equipo de música','Familias']};
+      const pair=people[b.title];
+      if(pair)node(doc,'p','De · '+pair[0]+'   →   Para · '+pair[1]);
+      node(doc,'strong','Asunto · '+(b.id==='bee'?'La caja del huerto':b.title));
+    }else if(b.genre==='Formulario'){
+      const tables={'Horario de la piscina':[['Lunes','16–17 h'],['Miércoles','17–18 h'],['Viernes','18–19 h']],'Talleres de verano':[['Teatro','Martes · 10 h'],['Pintura','Martes · 10 h'],['Música','Jueves · 11 h']],'Reserva para la excursión':[['Mañana','10 h'],['Tarde','16 h']],'Carné de lector':[['Correo electrónico',''],['En papel','']]};
+      if(tables[b.title]){
+        node(doc,'strong','Ensaya tu elección con datos inventados');
+        const table=node(doc,'table');
+        for(const [a,t] of tables[b.title]){
+          const tr=node(table,'tr'),l=node(node(tr,'td'),'label'),input=node(l,'input');input.type=b.title==='Talleres de verano'?'checkbox':'radio';input.name='trial';
+          l.append(' '+a);node(tr,'td',t);
+        }
+      }
+    }else node(doc,'b',b.genre==='Noticia'?'El periódico de clase · Noticias de ficción':b.genre==='Aviso'?'Tablón escolar':'Pasos del taller');
+  }
+
   function sheets(root,book,paragraphs,order){
     const pages=node(root,'div','','sheets');
     const page=node(pages,'section');
@@ -66,7 +159,8 @@
     const total=Math.min(5,plan?.count||5);
     const n=total+3, mode='Lectura · '+book.title;
     state.index??=0;state.errors??=0;
-    state.easy??=book.full.map(()=>!!pref.simple||(pref.level>0&&pref.level<=2));
+    state.version??=pref.simple||pref.level>0&&pref.level<=2?0:+pref.level===4?2:1;
+    state.easy??=book.full.map(()=>state.version===0);
     state.focus??=!!pref.simple;
     state.pause??=!!plan?.pause;
     state.deepen??=!!plan?.deepen;
@@ -78,10 +172,16 @@
     };
     state.seed??=Math.floor(Math.random()*99999);
     state.first??=0;state.solved??=0;
-    const texts=()=>book.full.map((p,i)=>state.easy[i]?book.short[i]:p);
+    const texts=()=>book.full.map((p,i)=>{
+      if(state.easy[i])return state.version===0?book.support[i]:book.short[i];
+      if(state.version===2&&i===2)return p+(book.detail?'\n\nOtra mirada · '+book.detail:'')+'\n\n'+book.challenge+(book.word?' Relaciona tu respuesta con el significado de «'+book.word+'» en esta lectura.':'');
+      return p;
+    });
     const order=book.questions.map((_,i)=>window.Retos.make({app:'lectura',topic:book.title,choices:pref.choices||3},i,state.seed).options);
-    const replies=[];
-    const level=()=>state.easy.every(Boolean)?'Frases cortas':state.easy.some(Boolean)?'Lectura combinada':'Segundo ciclo';
+    const replies=state.replies??=[];
+    state.drafts??={};state.notes??={};
+
+    const level=()=>state.easy.every(Boolean)?'Frases cortas':state.easy.some(Boolean)?'Lectura combinada':state.version===2?'4.º':'3.º';
     function exit(){
       if(finish)return finish();
       shelf(root);
@@ -90,7 +190,7 @@
     const tools=node(root,'div','','line');
     if(!plan){
       button(tools,'← Lecturas',()=>{
-        if(state.index<n&&(state.index||root.querySelector('textarea')?.value)&&!confirm('¿Volver a la biblioteca? Perderás el avance en pantalla.'))return;
+        if(recorded&&state.index<n&&(state.index||root.querySelector('textarea')?.value)&&!confirm('¿Volver a la biblioteca? Perderás el avance en pantalla.'))return;
         exit();
       });
       button(tools,'Imprimir ficha',()=>sheets(root,book,texts(),order));
@@ -98,7 +198,11 @@
       node(tools,'b',plan.title);node(tools,'strong').id='remaining';
     }
     const split=node(root,'div','','split'),paper=node(split,'article','','paper');
-    node(paper,'span',book.genre,'kicker');node(paper,'h1',book.title);
+    node(paper,'span',book.genre,'kicker');node(paper,'h1',(book.icon?book.icon+' ':'')+book.title);
+    documentView(paper,book);
+    if(!plan)select(paper,'Versión',['Apoyo lector','3.º','4.º'],state.version,i=>{
+      state.version=i;state.easy=book.full.map(()=>i===0);display();save()
+    });
     const options=node(paper,'div','','line');options.style.marginBlock='12px';
     const focus=button(options,'Por párrafos',()=>{state.focus=!state.focus;display();save();},'mini');
     button(options,'Ir a la actividad ↓',()=>move(panel),'mini jump');
@@ -123,10 +227,11 @@
         },'mini');
         b.dataset.part=i;b.setAttribute('aria-pressed',String(state.easy[i]));
         b.setAttribute('aria-label',b.textContent+' · párrafo '+(i+1));
-        const body=node(section,'p',p);body.dataset.aulaRead=String(i+1);
+        if(book.genre==='Instrucciones')node(section,'b',['1 · Prepara','2 · Sigue los pasos','3 · Termina'][i]);
+        const body=node(section,'p',p,'prose37');body.dataset.aulaRead=String(i+1);
         if(highlight===i&&state.step>=2){
           body.replaceChildren();let last=0;
-          for(const m of p.matchAll(anchors[book.id])){
+          for(const m of p.matchAll(anchors[book.id]||new RegExp(book.word,'gi'))){
             body.append(p.slice(last,m.index));node(body,'mark',m[0]);last=m.index+m[0].length;
           }
           body.append(p.slice(last));
@@ -145,11 +250,11 @@
       node(panel,'p','Puedes cambiar solo el párrafo que quieras con «Frases cortas».','minor');
       node(panel,'p',total+' preguntas para comprobar y 3 para escribir. '+(recorded?'Tu docente podrá revisar lo que escribas.':'En práctica libre tus respuestas se quedan en esta pantalla.'),'minor');
       if(!plan){
-        for(const [key,title] of [['pause','Pausa de detective tras el segundo párrafo'],['deepen','Reto final de interpretación']]){
+        for(const [key,title] of [['proof','Demuestra tu respuesta · localizar pruebas en el texto'],['pause','Pausa de detective tras el segundo párrafo'],['deepen','Reto final de interpretación']]){
           const label=node(panel,'label','','caseToggle');
           const input=node(label,'input');input.type='checkbox';input.checked=state[key];
           input.onchange=()=>{
-            state[key]=input.checked;
+            state[key]=input.checked;save();
             if(state.pause)paragraph=Math.min(paragraph,1);
             display();
           };
@@ -179,6 +284,7 @@
       }
       display();
       if(i>=n){
+        state.finished=true;save();
         node(panel,'span','Lectura terminada','kicker');
         node(panel,'h2',state.solved+' de '+total+' preguntas resueltas');
         node(panel,'p',state.first+' al primer intento sin pista. Las tres respuestas escritas se revisan aparte.');
@@ -221,7 +327,14 @@
         if(plan)Aula.completed=Math.min(total,state.index);
       }
       if(open){
-        const field=node(panel,'textarea');
+        if(j===0){
+          const guide=node(panel,'details','','outline37');node(guide,'summary','Organiza tu resumen');
+          ['Palabras clave',...book.organizer,'Idea principal'].forEach((prompt,k)=>{
+            const label=node(guide,'label',prompt),line=node(label,'input');
+            line.value=state.notes[k]||'';line.oninput=()=>{state.notes[k]=line.value;save()};
+          });
+        }
+        const field=node(panel,'textarea');field.value=state.drafts[j]||'';
         field.maxLength=1000;field.setAttribute('aria-label',title);
         field.placeholder='Escribe aquí tus ideas…';
         const help=node(panel,'div','','line');
@@ -230,7 +343,8 @@
           msg.textContent=book.write[j][1];field.focus();
         },'mini');
         const count=node(help,'span','0 / 1000','minor');
-        field.oninput=()=>count.textContent=field.value.length+' / 1000';
+        count.textContent=field.value.length+' / 1000';
+        field.oninput=()=>{count.textContent=field.value.length+' / 1000';state.drafts[j]=field.value;save()};
         const msg=node(panel,'div','','message');msg.setAttribute('role','status');
         node(panel,'p','Relee tu respuesta antes de continuar. '+(recorded?'La revisará tu docente.':'Podrás repasarla al final.'),'minor');
         button(panel,recorded?'Enviar y continuar →':'Continuar →',()=>{
@@ -270,7 +384,34 @@
           const choice=button(answers,a,()=>{
             const right=a===q.answer;
             Aula.attempt(task,right,a);
-            if(right){choice.classList.add('correct');complete(true);return;}
+            if(right){
+              choice.classList.add('correct');
+              if(state.proof&&[0,2,3].includes(i)){
+                for(const b of answers.children)b.disabled=true;
+                clue.hidden=solution.hidden=true;
+                const proofTask=mode+' · Evidencia '+(i+1);
+                const ask='Busca el fragmento que ayuda a responder.';
+                msg.textContent='✓ Ahora demuestra tu respuesta.';
+                Aula.activate(proofTask);Aula.begin(proofTask,ask+' '+q.q,level());
+                const pane=node(panel,'div','','proof37');node(pane,'strong',ask);
+                const parts=book.word?book.short:texts().map(p=>p.split('\n\n')[0]);
+                const excerpts=parts.map((p,n)=>{
+                  const split=p.match(/[^.!?]+[.!?]?/g)||[p];
+                  const match=book.word&&i===2?split.find(x=>x.toLowerCase().includes(book.word.toLowerCase())):null;
+                  const snippet=book.word?(match||p.split(/\s+/).slice(-12).join(' ')):p;
+                  return {snippet,n};
+                });
+                for(const {snippet,n} of excerpts){
+                  const b=button(pane,snippet,()=>{
+                    const ok=n===q.at;Aula.attempt(proofTask,ok,snippet);b.disabled=true;
+                    if(ok){pane.remove();complete(true);msg.textContent='✓ Prueba encontrada en el párrafo '+(n+1)+'.'}
+                    else{state.errors++;msg.textContent='Vuelve a leer la pregunta. Busca otra prueba.'}
+                  },'mini');
+                }
+                move(pane);
+              }else complete(true);
+              return;
+            }
             state.errors++;save();choice.disabled=true;choice.classList.add('tried');
             msg.textContent='Vuelve al texto y prueba otra opción.';
             if(pref.gradual&&!clue.hidden)clue.click();

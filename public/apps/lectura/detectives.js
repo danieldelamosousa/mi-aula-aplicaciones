@@ -47,7 +47,7 @@
     function home(){
       const grid=page('El club de lectura','¿Te apetece leer una historia o resolver cinco retos?');
       grid.classList.add('doors');
-      card(grid,-1,'Biblioteca','Lee a tu ritmo, cambia las frases de cada párrafo y escribe tus ideas.','8 lecturas','Elegir lectura',()=>shelf(root));
+      card(grid,-1,'Biblioteca','Lee a tu ritmo, cambia las frases de cada párrafo y escribe tus ideas.',window.Lecturas.length+' lecturas','Elegir lectura',()=>shelf(root));
       card(grid,2,'Detectives de palabras','Busca pruebas en el texto, une pistas y ordena lo que va a pasar.','7 talleres','Elegir taller',menu);
       card(grid,0,daily.name,'Resuelve cinco situaciones de talleres distintos. Cada día hay una nueva combinación.',day.key.split('-').reverse().join(' · '),'Empezar',()=>play(daily,0));
       button(root,'Preparar ficha imprimible',()=>window.Missions.print(root,node,button),'printCases');

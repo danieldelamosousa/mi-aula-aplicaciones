@@ -1,6 +1,6 @@
 'use strict';
 (() => {
-  const PROGRESS_KEY = 'mi-aula:ortografia-ruta-v1';
+  const config=()=>window.routeSettings?.()||{grade:3,kind:0};
   const CASE_KEY = 'mi-aula:ortografia-upper';
   const FONT_KEY = 'mi-aula:ortografia-school';
 
@@ -12,30 +12,32 @@
   const norm = s => bare(String(s || '')).toLocaleLowerCase('es');
 
   let stageProgress = {};
-  try { stageProgress = JSON.parse(localStorage.getItem(PROGRESS_KEY) || '{}') || {}; } catch {}
 
   function saveStageProgress(stageId, itemKey) {
+    stageId+=JSON.stringify(config());
     if (!stageProgress[stageId]) stageProgress[stageId] = [];
     if (!stageProgress[stageId].includes(itemKey)) {
       stageProgress[stageId].push(itemKey);
-      try { localStorage.setItem(PROGRESS_KEY, JSON.stringify(stageProgress)); } catch {}
     }
   }
 
   function stageTotalCount(stageId) {
     if (stageId === 'diptongos') return DIPTONGOS_HIATOS.length;
     if (stageId === 'diacriticas') return DIACRITICAS.length;
-    return Math.min(30, WORDS.length);
+    return poolForStage(stageId).length;
   }
 
   function stagePct(stageId) {
-    const done = (stageProgress[stageId] || []).length;
+    const done = (stageProgress[stageId+JSON.stringify(config())] || []).length;
     const total = stageTotalCount(stageId);
     return Math.min(100, Math.round((done / Math.max(1, total)) * 100));
   }
 
   function stepsFor(stageId, item) {
-    if (stageId === 'silabas') return ['silabas'];
+    const {kind,grade}=config();
+    if(kind===2&&stageId==='reglas')return ['tonica','clasificar','final','regla',...(/[áéíóú]/.test(item.word)?['tilde']:[])];
+    if(kind===1&&['tonica','clasificar','reglas'].includes(stageId))return [stageId==='reglas'?'regla':stageId];
+    if (stageId === 'silabas') return grade<=2&&kind===0?['silabas','count']:['silabas'];
     if (stageId === 'tonica') return ['silabas', 'tonica'];
     if (stageId === 'clasificar') return ['silabas', 'tonica', 'clasificar'];
     if (stageId === 'reglas') {
@@ -47,7 +49,7 @@
   }
 
   const STEP_LABELS = {
-    silabas: '1. Sílabas',
+    count:'Palmadas',final:'Terminación',silabas: '1. Sílabas',
     tonica: '2. Tónica',
     clasificar: '3. Tipo',
     regla: '4. ¿Lleva tilde?',
@@ -59,7 +61,8 @@
   function poolForStage(stageId) {
     if (stageId === 'diptongos') return [...DIPTONGOS_HIATOS];
     if (stageId === 'diacriticas') return [...DIACRITICAS];
-    return WORDS.slice(0, 30);
+    const level=config().grade;
+    return WORDS.filter(d=>level>2||d.syllables.length<=level+2&&d.word.length<=level+5);
   }
 
   function initState(s, stageId) {
@@ -117,7 +120,7 @@
       const pill = document.createElement('span');
       pill.className = 'ruta-step-pill' + (i < s.stepIdx || s.solved ? ' done' : (i === s.stepIdx ? ' active' : ''));
       const lbl = (s.stageId === 'diptongos' && st === 'tilde') ? '2. Poner tilde' : STEP_LABELS[st];
-      pill.textContent = (i < s.stepIdx || s.solved ? '✓ ' : '') + lbl;
+      pill.textContent = (i < s.stepIdx || s.solved ? '✓ ' : '') + (i+1)+'. '+lbl.replace(/^\d+\. /,'');
       box.append(pill);
     });
   }
@@ -185,16 +188,34 @@
     const heading = byId('ruta-heading');
     const sub = byId('ruta-sub');
 
+    if(step==='count'||step==='final'){
+      const count=step==='count',word=bare(d.word);
+      heading.textContent=count?'Cuenta los golpes de voz':'¿Termina en vocal, n o s?';
+      sub.textContent=count?'Da una palmada por cada sílaba.':'Mira la última letra de la palabra.';
+      const phrase=document.createElement('h2');phrase.textContent=word;board.append(phrase);
+      const opts=count?[1,2,3,4,5]:['Sí','No'];
+      const right=count?d.syllables.length:/[aeiouns]$/.test(word)?'Sí':'No';
+      for(const opt of opts){
+        const b=document.createElement('button');b.className='ruta-pos-btn';b.disabled=s.solved;
+        b.textContent=count?'👏'.repeat(opt)+' '+opt:opt;
+        b.onclick=()=>{
+          if(opt===right)advanceStep(s,helpers,count?d.syllables.join(' · '):'Termina en '+word.at(-1));
+          else{helpers.markMissed();window.Aula?.attempt('ruta-'+s.stageId,false,String(opt));helpers.setFeedback(count?'Pronuncia cada sílaba por separado.':'Compara la última letra con a, e, i, o, u, n y s.')}
+        };
+        board.append(b);
+      }
+      return;
+    }
     if (step === 'silabas') {
-      heading.textContent = 'Paso 1 · Separa la palabra en sílabas';
-      sub.textContent = 'Arrastra sobre las letras para agrupar cada sílaba (o tócalas una a una y pulsa «Cortar sílaba»).';
+      heading.textContent = 'Separa las sílabas';
+      sub.textContent = 'Arrastra o toca las letras y pulsa «Cortar sílaba».';
 
       const head = document.createElement('div');
       head.className = 'ruta-word-head';
       head.innerHTML = `<span class="ruta-emoji" aria-hidden="true">${emoji}</span>`;
       if (hasTts) {
         const sp1 = document.createElement('button');
-        sp1.type = 'button'; sp1.className = 'no-accent'; sp1.textContent = '🔊 Escuchar palabra';
+        sp1.type = 'button'; sp1.className = 'no-accent'; sp1.textContent = '🔊 Escuchar';
         sp1.onclick = () => window.ortografiaSpeak?.(d.word);
         const sp2 = document.createElement('button');
         sp2.type = 'button'; sp2.className = 'no-accent'; sp2.textContent = '🐢 Despacio';
@@ -291,14 +312,14 @@
     }
 
     if (step === 'tonica') {
-      heading.textContent = 'Paso 2 · ¿Cuál es la sílaba tónica?';
+      heading.textContent = '¿Cuál es la sílaba tónica?';
       sub.textContent = 'Escucha la palabra y toca la sílaba que suena más fuerte.';
       const head = document.createElement('div');
       head.className = 'ruta-word-head';
       head.innerHTML = `<span class="ruta-emoji" aria-hidden="true">${emoji}</span>`;
       if (hasTts) {
         const sp = document.createElement('button');
-        sp.type = 'button'; sp.className = 'no-accent'; sp.textContent = '🔊 Escuchar palabra';
+        sp.type = 'button'; sp.className = 'no-accent'; sp.textContent = '🔊 Escuchar';
         sp.onclick = () => window.ortografiaSpeak?.(d.word);
         head.append(sp);
       }
@@ -331,7 +352,7 @@
     }
 
     if (step === 'clasificar') {
-      heading.textContent = 'Paso 3 · Clasifica la palabra';
+      heading.textContent = 'Clasifica la palabra';
       sub.textContent = 'Observa dónde está la sílaba tónica (en rojo) y elige su tipo.';
       const tIdx = tonicIndexOf(d);
       const row = document.createElement('div');
@@ -340,6 +361,9 @@
         const chip = document.createElement('span');
         chip.className = 'ruta-syl-chip' + (i === tIdx ? ' tonic' : '');
         chip.textContent = bare(syl);
+        const label=document.createElement('small');label.style.display='block';
+        label.textContent=['Última','Penúltima','Antepenúltima'][d.syllables.length-1-i]||'Anterior';
+        chip.append(label);chip.style.marginTop=Math.min(i,3)*10+'px';
         row.append(chip);
       });
       board.append(row);
@@ -374,14 +398,14 @@
     if (step === 'regla') {
       const hasTilde = /[áéíóú]/.test(d.word);
       const lastLetter = bare(d.word).at(-1).toUpperCase();
-      heading.textContent = 'Paso 4 · Aplica la regla de acentuación';
+      heading.textContent = 'Aplica la regla de acentuación';
       sub.textContent = 'Piensa en el tipo de palabra y en la letra en la que termina.';
       const p = document.createElement('p');
       p.className = 'ruta-rule-prompt';
       p.innerHTML = d.type === 'esdrújula'
         ? `Es una palabra <span class="r-chip r-esd">ESDRÚJULA</span>. ¿Lleva tilde o no?`
         : `Es una palabra <span class="r-chip ${d.type === 'aguda' ? 'r-agu' : 'r-lla'}">${d.type.toUpperCase()}</span> que termina en <b>«${lastLetter}»</b>. ¿Lleva tilde o no?`;
-      board.append(p);
+      p.prepend(bare(d.word)+' · ');board.append(p);
 
       const row = document.createElement('div');
       row.className = 'ruta-yn-row';
@@ -427,6 +451,16 @@
 
       const row = document.createElement('div');
       row.className = 'ruta-yn-row';
+      const pair=bare(d.word).replace(/([qg])u(?=[ei])/g,'$1').match(/[aeiou]h?[aeiou]/)?.[0].replace('h','');
+      if(pair){
+        const tiles=document.createElement('div');tiles.className='vocal-pair';board.append(tiles);
+        for(const letter of pair){
+          const tile=document.createElement('button');tile.className='ruta-syl-chip';
+          tile.textContent=letter+' · '+('aeo'.includes(letter)?'abierta':'cerrada');
+          tile.onclick=()=>tiles.classList.toggle('apart');tiles.append(tile);
+        }
+        sub.textContent='Toca una vocal para separar o unir las dos piezas. Después elige el tipo.';
+      }
       [['diptongo', 'Diptongo (juntas)'], ['hiato', 'Hiato (separadas)']].forEach(([val, lbl]) => {
         const b = document.createElement('button');
         b.type = 'button';
@@ -553,6 +587,7 @@
   function giveHint(s, helpers) {
     const step = s.steps[s.stepIdx];
     const d = s.d;
+    if(step==='count'||step==='final')return helpers.setFeedback(step==='count'?d.syllables.map(bare).join(' · '):'Última letra · '+bare(d.word).at(-1));
     if (step === 'silabas') {
       helpers.setFeedback(`💡 Pista: la palabra «${d.word}» tiene ${d.syllables.length} sílabas. La primera sílaba es «${bare(d.syllables[0])}».`);
     } else if (step === 'tonica') {

@@ -100,3 +100,44 @@ body.dua-upper #panel-ruta .ruta-transform,body.dua-upper #panel-accents .accent
 @media(max-width:600px){.tabs{grid-template-columns:repeat(2,1fr)}.ruta-stages{grid-template-columns:repeat(2,1fr)}.ruta-pos-grid{grid-template-columns:1fr}}
 @media(max-width:480px){.letters-board,.ruta-board{margin-left:13px;margin-right:13px;padding:18px 10px}.ruta-stages,.ruta-theory,.ruta-steps{padding-left:13px;padding-right:13px;margin-left:13px;margin-right:13px}}
 
+
+.practice-tools,.vocal-pair,.notebook{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
+.practice-tools label{flex:1;min-width:125px}
+.practice-tools select,.gaps37 select,.extra37 select{font:inherit;max-width:100%;border:2px solid #c5d5ea;border-radius:10px;padding:8px;color:#243452;background:white}
+.vocal-pair{justify-content:center;gap:0}.vocal-pair.apart{gap:36px}
+.extra37 button,.tabs .outline{padding:10px;border:1px solid #becce1;border-radius:12px;min-height:44px;background:white;color:#243452;font-weight:bold}
+.tabs [aria-pressed=true]{background:#e2dafe}
+.extra37 .gaps37{font-size:1.28rem;line-height:2.5;margin:12px 0}
+.extra37 [aria-invalid=true]{border-color:#b53917}
+.layout[hidden],.topline[hidden],.extra37[hidden]{display:none!important}
+.ruta-board .ruta-formed{flex-wrap:wrap}
+.ruta-board .ruta-syl-chip small{font-size:13px}
+@media(max-width:650px){
+ .hero,.pill,.ruta-steps .ruta-step-pill:not(.active){display:none}
+ .layout,.card,.topline,.task-heading,.ruta-board,.ruta-theory,.setting{margin-block:5px!important;padding-block:6px!important}
+ .tabs{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px}
+ .tabs button,.tabs .outline{font-size:13px!important;white-space:normal;overflow-wrap:anywhere;min-width:0;padding:5px!important}
+ .tabs .tab-symbol,.tabs small{display:none}
+ .ruta-board button,.ruta-board .ruta-transform{max-width:100%;overflow-wrap:anywhere}
+ .task-heading p{font-size:.92rem}
+ .session{display:none}
+ .practice-tools select{display:block;width:100%}
+}
+
+@media(max-width:650px){
+ body:has(.practice-tools) header{padding:5px 10px}
+ body:has(.practice-tools) .brand small,body:has(.practice-tools) .brand-icon{display:none}
+ body:has(.practice-tools) .topline{display:block}
+ body:has(.practice-tools) .setting select{width:100%}
+ body:has(.practice-tools) main{padding-block:5px}
+ .practice-tools{margin:0;gap:5px;font-size:.92rem}
+ #ruta-board .ruta-word-head{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;padding:4px;margin:0}
+ #ruta-board .ruta-emoji{width:40px;height:40px;font-size:26px}
+ #ruta-board .no-accent{padding:5px 8px;min-height:40px;margin:0;font-size:13px}
+ #ruta-board .ruta-formed{padding:4px;min-height:38px;margin-block:3px}
+ #ruta-board .ruta-tiles{margin:0;gap:4px}
+ #panel-ruta .task-heading{padding:3px 0!important;margin:0!important}
+ #panel-ruta .task-heading h2{font-size:1.2rem}
+ #panel-ruta .task-heading p{margin-block:3px;line-height:1.35}
+ #panel-ruta .ruta-theory{padding:4px 8px!important}
+}

@@ -52,7 +52,7 @@ function makePointModel(d){const tokens=[],slots=[],paragraphs=[];d.paras.forEac
 const CONTEXT={
 'canción':'Escuchamos una ____ en la radio.','camión':'El ____ transporta muebles.','balón':'Jugamos con un ____ nuevo.','ratón':'El ____ se escondió detrás del armario.','limón':'Añadimos un poco de ____ al agua.','jardín':'El ____ está lleno de flores.','compás':'Dibujo un círculo con el ____.','café':'Mi abuela toma ____ por la mañana.','sofá':'Nos sentamos en el ____ del salón.','bebé':'El ____ duerme en su cuna.','menú':'Leemos el ____ del restaurante.','colibrí':'El ____ es un pájaro muy pequeño.','reloj':'El ____ marca las cinco.','papel':'Necesito una hoja de ____.','animal':'El ciervo es un ____ del bosque.','color':'Mi ____ favorito es el verde.','pared':'El cuadro cuelga de la ____.','cantar':'Nos gusta ____ en clase de música.','ciudad':'Zaragoza es una ____ de Aragón.','azul':'El cielo está ____.','doctor':'El ____ atiende a sus pacientes.','amistad':'Cuidamos nuestra ____ cada día.','nariz':'Me pica la ____.','pincel':'Pinto las hojas con un ____.',
 'casa':'La ____ tiene una puerta verde.','mesa':'El libro está sobre la ____.','libro':'Leo un ____ de aventuras.','ventana':'Abro la ____ para ventilar.','zapato':'Tengo una piedra en el ____.','camino':'El ____ del bosque es estrecho.','bosque':'Las ardillas viven en el ____.','lunes':'El ____ comienza la semana.','origen':'Buscamos el ____ de esta tradición.','joven':'Una persona ____ nos enseñó el museo.','nubes':'Las ____ cubren el cielo.','cuaderno':'Escribo la fecha en mi ____.','árbol':'El ____ da mucha sombra.','lápiz':'Escribo con un ____ nuevo.','fácil':'Este juego es muy ____.','difícil':'El problema era bastante ____.','útil':'El mapa nos resultó muy ____.','césped':'El ____ del parque está recién cortado.','mármol':'La estatua está hecha de ____.','álbum':'Guardamos las fotos en un ____.','ángel':'En el dibujo aparece un ____ con alas.','túnel':'El tren atraviesa un ____.','móvil':'Mi madre guarda su teléfono ____ en la mochila.','azúcar':'Añadimos una cucharada de ____ a la masa.',
-'música':'En clase escuchamos ____ instrumental.','pájaro':'Un ____ canta en la rama.','sábado':'El ____ iremos de excursión.','teléfono':'El ____ está sonando.','médico':'Mi tío trabaja como ____ en el hospital.','rápido':'Este tren es muy ____.','mágico':'El cuento habla de un bosque ____.','brújula':'La ____ señala el norte.','cámara':'Hacemos una fotografía con la ____.','número':'Anota el ____ de tu mesa.','plástico':'Esta botella está hecha de ____.','lágrima':'Una ____ cayó por su mejilla.','murciélago':'El ____ sale de noche.','película':'Vimos una ____ de aventuras.','príncipe':'El ____ vivía en un castillo.','cáscara':'Retira la ____ del huevo.','máquina':'La ____ sirve para lavar la ropa.','público':'El ____ aplaudió al terminar la obra.','tímido':'Mi primo es muy ____ y habla poco.','círculo':'Dibuja un ____ con el compás.','último':'He leído el ____ capítulo del cuento.','fantástico':'Ha sido un día ____.','océano':'El barco navega por el ____.','semáforo':'El ____ está en rojo.'
+'música':'En clase escuchamos ____ instrumental.','pájaro':'Un ____ canta en la rama.','sábado':'El ____ iremos de excursión.','teléfono':'El ____ está sonando.','médico':'Mi tío trabaja como ____ en el hospital.','rápido':'Este tren es muy ____.','mágico':'El cuento habla de un bosque ____.','brújula':'La ____ señala el norte.','cámara':'Hacemos una fotografía con la ____.','número':'Anota el ____ de tu mesa.','plástico':'Esta botella está hecha de ____.','lágrima':'Una ____ cayó por su mejilla.','murciélago':'El ____ sale de noche.','película':'Vimos una ____ de aventuras.','príncipe':'El ____ vivía en un castillo.','cáscara':'Retira la ____ del huevo.','máquina':'La ____ sirve para lavar la ropa.','público':'El ____ aplaudió al terminar la obra.','tímido':'Mi primo es muy ____ y habla poco.','círculo':'En el dibujo aparece un ____ con el compás.','último':'He leído el ____ capítulo del cuento.','fantástico':'Ha sido un día ____.','océano':'El barco navega por el ____.','semáforo':'El ____ está en rojo.'
 };
 const LETTERS=[
 {word:'amabilidad',pre:'ama',suf:'ilidad',ans:'b',opts:['b','v'],group:'bv',sentence:'Nos atendió con mucha ____.',rule:'Las palabras terminadas en -bilidad se escriben con b (salvo movilidad y civilidad).'},
@@ -377,3 +377,127 @@ const RUTA_STAGES=[
 
 
 
+
+// El guion separa sílabas, nunca forma parte de la palabra mostrada.
+(()=>{
+ const sets={
+ aguda:`a-vión me-lón ja-món car-tón bo-tón le-ón es-ta-ción pan-ta-lón ca-jón ca-pi-tán
+ a-le-mán fran-cés in-glés ja-po-nés a-diós de-trás des-pués tam-bién ba-lón a-vión
+ pa-tín a-quí al-lí a-sí a-yu-dó can-tó be-bió sa-lió na-ció su-bió
+ co-ra-zón ti-bu-rón o-pe-ra-ción co-mi-té co-li-flor re-ga-liz ca-ra-col al-go-dón a-via-ción di-rec-ción
+ pas-tel pa-nel a-tril ba-lar sal-tar co-rrer es-cri-bir co-mer dor-mir le-er
+ re-ga-lar a-ma-ne-cer a-no-che-cer mi-rar ha-blar pin-tar sa-ber a-pren-der es-cu-char ca-mi-nar
+ na-dar via-jar vo-lar a-brir so-ñar co-ci-nar a-zul ma-rrón ver-dad sa-lud
+ fe-liz ca-lor a-mor re-loj mo-tor na-tu-ral pa-red a-rroz ca-fé ca-nal pa-pel na-cio-nal ho-tel hos-pi-tal a-yer a-bril a-vión a-bri-gar`,
+ llana:`ga-to pe-rro a-mi-go ra-na lu-na co-che si-lla ca-ma re-lo-jes bo-te-lla
+ pla-ya a-re-na he-la-do pa-lo-ma e-le-fan-te tor-tu-ga ji-ra-fa ma-ri-po-sa ca-ba-llo pe-lo-ta
+ ma-es-tra pi-za-rra go-ma car-pe-ta mo-chi-la re-gla ti-je-ras li-bre-ta co-le-gio au-la
+ co-ci-na cu-cha-ra cu-chi-llo pla-to va-so fru-ta man-za-na na-ran-ja pe-ra u-va
+ ca-mi-sa ves-ti-do fal-da go-rra guan-te ca-lle pla-za par-que ban-co mon-ta-ña
+ co-li-na la-go is-la nu-be llu-via vien-to nie-ve es-tre-lla cie-lo cam-po
+ cár-cel há-bil dé-bil tré-bol có-mic fó-sil ár-bol lá-ser án-gel dó-lar
+ cón-dor cés-ped tác-til dá-til pó-ster ní-quel crá-ter fút-bol vo-lu-men e-xa-men re-su-men o-ri-lla a-be-ja se-mi-lla`,
+ esdrújula:`lá-mi-na sá-ba-na pá-gi-na cá-li-do pá-li-do có-mo-do in-có-mo-do prác-ti-co e-léc-tri-co cien-tí-fi-co
+ pe-lí-ca-no hi-po-pó-ta-mo á-gui-la pá-ja-ros ví-bo-ra lu-ciér-na-ga li-bé-lu-la ma-mí-fe-ro car-ní-vo-ro her-bí-vo-ro
+ bró-co-li plá-ta-no rá-ba-no o-ré-ga-no a-zú-ca-res ár-bo-les tré-bo-les pé-ta-lo a-ro-má-ti-co o-xí-ge-no
+ má-xi-mo mí-ni-mo miér-co-les sép-ti-mo dé-ci-mo cen-tí-me-tro ki-ló-me-tro tri-án-gu-lo rec-tán-gu-lo án-gu-lo
+ nú-cle-o sín-ta-xis sí-la-ba tó-ni-ca á-to-na es-drú-ju-la grá-fi-co his-tó-ri-co ge-o-grá-fi-co ma-te-má-ti-cas
+ e-jér-ci-to te-lé-gra-fo mi-cró-fo-no es-pá-tu-la o-lím-pi-co plás-ti-ca re-lám-pa-go cán-ta-ro lám-pa-ra fá-bri-ca
+ e-lás-ti-co só-ta-no ú-ni-co sim-pá-ti-co ar-tís-ti-co a-tlé-ti-co es-tó-ma-go hí-ga-do mús-cu-lo mé-to-do
+ i-má-ge-nes jó-ve-nes e-xá-me-nes o-rí-ge-nes cás-ca-ra ós-cu-lo e-nér-gi-co tér-mi-no pró-xi-mo lí-qui-do mú-si-co cé-le-bre`
+ };
+ for(const [type,raw] of Object.entries(sets)){
+   for(const parts of raw.trim().split(/\s+/)){
+     if(WORDS.filter(x=>x.type===type).length>=100)break;
+     const word=parts.replaceAll('-','');
+     if(WORDS.some(x=>x.word===word))continue;
+     WORDS.push({word,syllables:parts.split('-'),type});
+     CONTEXT[word]='Escucha la palabra y piensa en su sílaba fuerte.';
+   }
+ }
+ const pairs={
+ diptongo:`tie-rra fue-go ai-re vien-to hue-vo hue-so a-bue-lo a-bue-la pue-blo fue-ra
+ cui-dar rui-do jui-cio via-je pia-no cie-go pie-dra hie-lo nie-ve sie-te
+ cuen-to dien-te puen-te bue-no nue-ve sua-ve cue-va cua-dro cua-tro cuo-ta
+ o-fi-cio a-vión rei-na rei-no boi-na pau-sa au-la cau-sa au-to eu-ro
+ deu-da ai-ro-so pai-sa-je vio-le-ta fies-ta siem-pre mie-do tiem-po an-ti-guo lim-pio cie-rre`,
+ hiato:`rí-a tí-a tí-o pú-a pa-ís ma-rí-a a-le-grí-a dí-as rí-os frí-a
+ o-í-do grú-as ma-íz son-re-ír o-ír ba-úl a-ún ca-í-da sa-lí-a le-í-a
+ va-cí-o va-cí-a ro-cí-o en-ví-o e-ner-gí-a ra-íz fo-to-gra-fí-a re-ír san-dí-a se-quí-a
+ ma-re-a pe-le-a al-de-a ta-re-a i-de-a le-er cre-er o-es-te ca-no-a ca-ca-o
+ po-e-ma le-o-par-do a-é-re-o co-he-te a-ho-ra pa-se-o mu-se-o de-se-o to-re-o a-se-o
+ a-ho-rro te-a-tros lí-ne-a ca-no-a hé-ro-e o-a-sis ba-ca-la-o pe-ón bo-a o-le-a-je pa-e-lla`
+ };
+ for(const [vocalKind,raw] of Object.entries(pairs)){
+   for(const parts of raw.trim().split(/\s+/)){
+     if(DIPTONGOS_HIATOS.filter(x=>x.vocalKind===vocalKind).length>=60)break;
+     const syllables=parts.split('-'),word=syllables.join('');
+     if(DIPTONGOS_HIATOS.some(x=>x.word===word))continue;
+     const stress=syllables.findIndex(x=>/[áéíóú]/.test(x));
+     const distance=stress<0?(/[aeiouns]$/.test(word)?2:1):syllables.length-stress;
+     const type=['','aguda','llana','esdrújula'][distance];
+     const why=vocalKind==='hiato'?'Las vocales se pronuncian en sílabas diferentes.':'Las vocales se pronuncian en la misma sílaba.';
+     DIPTONGOS_HIATOS.push({word,syllables,type,vocalKind,why});
+   }
+ }
+ const lines=[
+ ['él','el','El pronombre lleva tilde. El artículo acompaña al nombre.', 'Voy con # al cine.|Canta mejor que #.|Mi amiga juega con #.|Este dibujo es para #.|Lava # plato azul.|Recoge # pañuelo.|En # campo hay flores.|Hoy sale # tren.'],
+ ['tú','tu','El pronombre personal lleva tilde. El posesivo acompaña al nombre.', '¿Vienes # también?|Solo # conoces el camino.|¿Eres # quien llama?|Puedes hacerlo #.|Busca # chaqueta.|Enséñame # dibujo.|Me gusta # canción.|¿Dónde está # prima?'],
+ ['mí','mi','El pronombre lleva tilde. El posesivo y la nota musical se escriben sin tilde.', 'Es un regalo para #.|Ven junto a #.|Hablan de #.|Confía en #.|Quiero a # perro.|Hoy llega # amigo.|Toca la nota #.|Esta es # casa.'],
+ ['té','te','La bebida lleva tilde. El pronombre va sin tilde.', 'Quiero una taza de #.|Prefiero el # con limón.|¿Tomamos un #?|El # está caliente.|¿Cómo # llamas?|Hoy # toca salir.|¿Quién # acompaña?|Yo # escucho.'],
+ ['dé','de','Dar lleva tilde en esta forma. La preposición no la lleva.', 'Pide que te # pan.|Espero que me # tiempo.|Dile que te # paso.|Cuando me # permiso, iré.|La caja es # madera.|Vengo # Madrid.|Un vaso # agua.|La mesa # Ana es alta.'],
+ ['sé','se','La forma de saber o ser lleva tilde. El pronombre no la lleva.', 'Yo # nadar.|Ya # la respuesta.|No # su nombre.|Ahora # tocar la flauta.|Ana # lava las manos.|El gato # esconde.|La nieve # derrite.|El niño # peina.'],
+ ['sí','si','La afirmación lleva tilde. La condición se escribe sin tilde.', 'Esta vez # iré.|Dijo que # con la cabeza.|Creo que # puedo.|Hoy # hay clase.|Vamos # no llueve.|Llama # necesitas ayuda.|Ven # tienes tiempo.|Salta # puedes.'],
+ ['más','mas','La cantidad lleva tilde. Cuando equivale a «pero» no la lleva.', 'Necesito # papel.|Quiero # sopa.|Corre # rápido.|Lee un poco #.|Quise ir, # no pude.|Busqué, # no encontré nada.|Llovía, # salimos igual.|Lo intentó, # no llegó.']
+ ];
+ for(const [first,second,rule,examples] of lines){
+   examples.split('|').forEach((sample,i)=>{
+     const [before,after]=sample.split('#'),ans=i<4?first:second,full=before+ans+after;
+     if(!DIACRITICAS.some(x=>x.full===full))DIACRITICAS.push({before,after,ans,full,rule,opts:[second,first]});
+   });
+ }
+ DIACRITICAS.splice(80);
+})();
+
+// El asterisco identifica la palabra que se completa dentro de cada escena.
+(()=>{
+ const blocks=[
+ ['bv',60,['b','v'],'Recuerda la familia de palabras. Los grupos br y bl se escriben con b.',`una *barca de pesca|un *balón rojo|una *botella vacía|un *burro gris|una *bicicleta azul|una *bandera al viento|un *bosque verde|un *barco pirata|una *bola de nieve|una *bota de agua|un *banco de madera|un *bolso nuevo|un *baúl antiguo|una *bandeja de fruta|un *bocadillo de queso|un *brazo roto|un *bloque de hielo|una *bruja buena|una *blusa blanca|un *brote verde|una *brújula de viaje|una *boca abierta|un *bolígrafo azul|una *bufanda roja|una *vaca lechera|un *vaso de agua|una *vela encendida|un *vestido de flores|un *vecino amable|el *viento del norte|un *volcán activo|una *ventana abierta|un *violín pequeño|una *verdura fresca|una *vuelta entera|un *verano caluroso|un *viernes de lluvia|una *valla alta|una *vista preciosa|un *vuelo largo|un *vagón de tren|un *valle verde|un *ventilador de techo|una *visita al museo|una *voz suave|un *virus nuevo|un *vasito de leche|una *vitrina de cristal`],
+ ['gj',60,['g','j'],'Fíjate en la escritura de la familia. Las palabras acabadas en -aje llevan j.',`un *gato negro|un *gallo rojo|una *gallina blanca|una *goma de borrar|un *gorila enorme|una *gorra azul|una *gota de agua|una *galleta dulce|un *girasol amarillo|un *gigante amable|una *gimnasta ágil|un *guisante verde|una *gaviota blanca|una *gelatina roja|un *gorro de lana|un *globo amarillo|un *grillo pequeño|una *granja cercana|una *grúa alta|un *geranio rojo|un *genio de la lámpara|un *gol de cabeza|un *gesto amable|un *gimnasio nuevo|una *jirafa alta|un *jardín con flores|una *juguetería nueva|un *jarrón de cristal|una *jaula abierta|un *jabón azul|una *joya brillante|un *juego divertido|un *jueves lluvioso|un *joven alegre|un *jabalí salvaje|un *juguete de madera|un *jarabe dulce|una *jarra de agua|un *juez atento|una *jefa de equipo|un *jardinero experto|un *jersey verde|un *jinete veloz|un *jilguero amarillo|un *jornal de trabajo|una *jornada deportiva|un *jugador rápido|una *jeringa vacía|una *joyería pequeña|una *judía verde`],
+ ['h',60,['h','∅'],'Escucha y recuerda la escritura. La h de estas palabras no se pronuncia.',`una *hoja seca|un *huevo frito|un *hilo rojo|una *hormiga pequeña|un *helado de limón|un *hermano mayor|un *hospital nuevo|una *hora de clase|un *hada madrina|un *hacha afilada|una *habitación azul|una *hamburguesa casera|un *hombro fuerte|una *historia de miedo|un *hotel de montaña|una *hamaca de tela|un *horno caliente|una *herramienta útil|un *hipopótamo grande|una *higuera alta|una *hucha de barro|un *héroe valiente|un *helicóptero rojo|una *harina fina|un *higo dulce|un *hogar tranquilo|una *herida pequeña|una *hija pequeña|un *oso pardo|un *avión azul|un *elefante gris|un *espejo redondo|un *ojo verde|una *ola gigante|un *abrigo de lana|una *oreja grande|una *estrella fugaz|una *abeja obrera|un *animal marino|una *isla desierta|un *erizo pequeño|un *arco de colores|una *araña diminuta|un *imán rojo|un *oso blanco|una *alfombra roja`],
+ ['rr',40,['r','rr'],'Entre vocales, el sonido fuerte se escribe rr y el suave r. Al empezar una palabra se usa r.',`un *carro de madera|una *torre alta|una *jarra grande|un *zorro rojo|una *sierra nevada|una *gorra roja|una *pizarra verde|una *burra blanca|una *carrera larga|un *barrio tranquilo|un *barro oscuro|una *barrera cerrada|una *guerra antigua|un *corral vacío|una *parrilla caliente|una *torreta verde|una *pera madura|una *cara alegre|un *loro verde|un *toro negro|una *sirena azul|una *corona dorada|un *pirata valiente|una *mariposa azul|un *caracol lento|una *rana verde|un *río largo|una *roca enorme|una *rosa roja|una *ratita gris|un *ratón pequeño|una *rueda nueva|un *reloj de pared|una *regla larga|una *rama seca`],
+ ['lly',40,['ll','y'],'Recuerda que en muchas zonas ll e y se pronuncian igual. Los diminutivos en -illo e -illa llevan ll.',`una *llave grande|un *llavero rojo|una *llama de fuego|un *caballo blanco|un *pollo asado|una *silla alta|una *calle estrecha|una *estrella azul|una *ventanilla abierta|un *cepillo de dientes|un *martillo nuevo|un *pasillo largo|un *tornillo suelto|una *semilla de girasol|un *rollo de papel|un *muelle de madera|una *toalla seca|un *valle verde|un *yate blanco|un *yogur natural|una *yema de huevo|un *rayo de luz|una *raya azul|una *joya antigua|un *payaso alegre|un *arroyo limpio|un *ensayo corto|una *mayonesa casera|una *ayuda extra|un *hoyo profundo|un *yunque pesado|una *yegua rápida`],
+ ['dz',40,['d','z'],'Piensa en el plural. Si termina en -ces, el singular acaba en z. Si termina en -des, acaba en d.',`una *nuez grande|un *pez dorado|una *voz suave|una *cruz roja|un *arroz blanco|una *raíz profunda|una *lombriz pequeña|una *perdiz gris|un *maíz amarillo|un *juez justo|un *antifaz negro|un *barniz claro|una *cicatriz pequeña|una *actriz famosa|una *mitad exacta|una *unidad completa|una *cantidad enorme|una *actividad divertida|una *edad temprana|una *sociedad justa|una *comunidad unida|una *enfermedad leve|una *universidad nueva|una *oportunidad única|una *dificultad pequeña|una *habilidad especial|una *necesidad urgente|una *curiosidad sobre gatos|una *variedad de fruta|una *velocidad alta`],
+ ['mp',40,['m','n'],'Ante p y b se escribe m. Antes de t o d se escribe n.',`una *campana dorada|un *campo verde|un *tambor rojo|un *bombero valiente|una *sombra alargada|un *sombrero negro|una *lámpara encendida|una *alfombra suave|un *columpio azul|un *campamento de verano|una *trompeta dorada|una *compra pequeña|una *compañera alegre|un *tiempo soleado|una *bombilla nueva|una *ambulancia blanca|una *empresa grande|una *empanada casera|una *campeona olímpica|una *trampa escondida|un *ejemplo fácil|una *tumba antigua|un *cambio de hora|una *hombrera azul|una *pompa de jabón|un *puente de piedra|un *diente blanco|un *cuento corto|una *ventana abierta|una *fuente de agua|una *planta verde|una *montaña nevada|una *bandera roja|una *tienda abierta|una *senda estrecha|una *cinta azul|un *pantalón corto|un *punto final|una *manta suave|un *duende verde|un *canto alegre`],
+ ['cq',40,['qu','c','k'],'El sonido de casa suele escribirse con c ante a, o, u y con qu ante e, i. Algunas palabras llevan k.',`una *cama blanda|una *casa azul|una *caja verde|una *camisa roja|una *carpeta nueva|una *carta urgente|un *coche eléctrico|una *colina verde|un *conejo blanco|una *cometa roja|una *cuchara de plata|un *cubo de agua|una *cuna de madera|una *cuerda larga|un *cuadro moderno|una *copa de cristal|un *queso curado|un *quesito blanco|un *equipo de fútbol|un *barquito de papel|una *raqueta de tenis|una *chaqueta de lana|un *bosque verde|un *tanque de agua|un *paquete rojo|un *mosquito pequeño|una *esquina oscura|un *parque nuevo|una *máquina de fotos|una *orquesta escolar|un *esqueleto humano|una *etiqueta verde|un *kiwi maduro|un *koala dormido|un *kilo de arroz|un *kilómetro de camino|un *karateca experto|un *kayak amarillo|un *kilovatio de potencia|un *kilogramo de harina|un *quinto puesto`],
+ ['cz',40,['c','z'],'En estas palabras se escribe c ante e, i y z ante a, o, u.',`una *cebra rayada|una *cena ligera|un *cepillo nuevo|una *cesta llena|una *cebolla roja|una *cereza madura|un *cerdo rosa|una *cera amarilla|una *cinta blanca|un *circo ambulante|una *ciudad grande|un *cine antiguo|una *cima nevada|un *círculo rojo|un *cielo despejado|un *cisne blanco|un *cinturón negro|una *ciclista rápida|un *centro deportivo|un *cero redondo|un *zapato grande|una *zanahoria naranja|un *zorro veloz|un *zumo natural|un *zoológico abierto|un *zueco de madera|una *zapatilla nueva|una *zona tranquila|una *zarza espinosa|un *zumbido extraño|un *lazo rojo|un *pozo profundo|una *taza de leche|una *pieza de madera|un *buzón amarillo|una *manzana verde|una *azucena blanca|una *plaza nueva|una *pinza azul|un *abrazo fuerte|un *trozo de papel`],
+ ['gu',40,['gü','gu','g'],'Para el sonido suave de gato, escribe gu ante e o i. Si suena la u en güe o güi, pon diéresis.',`un *gato gris|una *gallina roja|una *gota pequeña|un *gusano verde|una *goma elástica|un *gorrión pequeño|una *gaviota blanca|una *galleta crujiente|una *garganta profunda|una *gasolina cara|un *garaje vacío|una *guitarra española|un *guisante verde|un *guiso casero|una *guerra antigua|un *juguete nuevo|una *manguera de jardín|un *águila real|una *hoguera apagada|un *hormiguero enorme|una *guinda roja|un *guerrero valiente|una *guía turística|un *guion de cine|una *higuera alta|una *espiga dorada|un *pingüino pequeño|una *cigüeña blanca|una *piragüista rápida|un *paragüero de metal|una *vergüenza enorme|un *desagüe limpio|un *bilingüismo temprano|una *antigüedad valiosa|un *ungüento natural|una *lengüeta roja|una *yegüita blanca|un *ganso blanco|una *laguna azul|un *regalo sorpresa|un *bigote largo`]
+ ];
+ for(const [group,limit,opts,rule,raw] of blocks){
+   const seen=new Set(LETTERS.filter(x=>x.group===group).map(x=>x.word));
+   for(const scene of raw.split('|')){
+     if(seen.size===limit)break;
+     const word=scene.match(/\*(\S+)/)[1];
+     if(seen.has(word))continue;
+     const m=word.match(({cz:/[cz](?=[aeiouíóú])/,dz:/[dz]$/,mp:/[mn](?=[pbtd])/,gu:/gü|gu(?=[eiíé])|g/,cq:/qu|c|k/,rr:/rr|r/,lly:/ll|y/})[group]||new RegExp(opts[0]+'|'+opts[1]));
+     if(!m&&group!=='h')continue;
+     const i=m?.index||0,ans=m?.[0]||'∅';
+     LETTERS.push({word,pre:word.slice(0,i),suf:word.slice(i+(m?.[0].length||0)),ans,opts,group,rule,sentence:'En mi cuento aparece '+scene.replace('*'+word,'____')+'.'});
+     seen.add(word);
+   }
+ }
+})();
+
+// Documentos de aula con cambios de párrafo y nombres propios.
+for(const [title,first,last] of [
+ ['Correo de excursión','Hola, Paula. El martes iremos a Teruel con Carlos','Lleva una gorra. Nos veremos en la plaza del Torico'],
+ ['Nota familiar','Abuela, hoy salgo con Luis. Volveremos a las seis','He dejado el pan en la cocina. Guarda una barra para Eva'],
+ ['Noticia del colegio','La biblioteca de Mallén estrena una sala. La inauguró ayer la escritora Ana Gil','El jueves habrá un recital. El coro cantará dos canciones'],
+ ['Invitación al teatro','Te invito al estreno de nuestra obra. Será el sábado en Zaragoza','La función empieza a las cinco. En la puerta te espera Sara'],
+ ['Relato de viaje','Martín bajó del tren en Barcelona. No encontraba a su prima','De pronto oyó un silbido. Era Julia con su perro Toby'],
+ ['Carta a un amigo','Querido Pedro, hoy hemos visitado el río Ebro. Hemos visto un pato con sus crías','Mañana iremos a Huesca. Te enviaré una postal'],
+ ['Diálogo en el patio','—La pelota está en el árbol. Voy a avisar a Ismael','—Buena idea, María. Él tiene una pértiga']
+]){
+ CAPS.push({title,level:'text',text:first+'.\n\n'+last+'.'});
+ POINTS.push({title,topics:['Inicio','Continuación'],paras:[first.split('. '),last.split('. ')]});
+}

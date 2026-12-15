@@ -1028,6 +1028,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .setup-grid { grid-template-columns: 1fr; }
   .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
+.dict-tabs,.writing37{margin:12px auto;max-width:980px}
+.dict-tabs button,.writing37 :is(button,input,textarea,select){background:white;border:1px solid #aebede;border-radius:12px;padding:9px;min-height:44px;font:inherit;color:#22395c;margin:3px;max-width:100%;overflow-wrap:anywhere}
+.dict-tabs button,.writing37 button{font-weight:700;cursor:pointer}
+.dict-tabs button[aria-pressed=true],.writing37 button[aria-pressed=true]{background:#244891;color:white}
+.writing37{padding:18px;line-height:1.75;background:white}
+.writing37 textarea{display:block;width:98%;min-height:145px}
+.writing37 summary{cursor:pointer;font-weight:bold}
+@media(max-width:600px){.dict-tabs{display:grid;grid-template-columns:1fr 1fr}.dict-tabs[hidden]{display:none}.dict-tabs button{font-size:.92rem}.writing37{padding:10px}#practiceScreen{padding:10px}}
 </style>
 </head>
 <body data-level="facil">
@@ -1255,7 +1263,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
           <div id="sumCorrect" class="stat-val">0 / 0</div>
         </div>
         <div class="stat-card">
-          <div class="stat-label">A la primera</div>
+          <div class="stat-label">A la primera sin ayuda</div>
           <div id="sumFirstTry" class="stat-val">0</div>
         </div>
         <div class="stat-card">
@@ -4816,7 +4824,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
     let currentItem = null;
     let itemDone = false;
     let itemAttempted = false;
-    let itemMissed = false;
+    let itemMissed = false, supported=false, mistakes=[],taskName;
     let hintStep = 0;
     let reviewMode = false;
 
@@ -4846,6 +4854,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
     }
 
     function showScreen(id) {
+      tabs.hidden=id!=='welcomeScreen';extras.hidden=true;
       $('welcomeScreen').hidden = id !== 'welcomeScreen';
       $('practiceScreen').hidden = id !== 'practiceScreen';
       $('summaryScreen').hidden = id !== 'summaryScreen';
@@ -5047,6 +5056,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
     function triggerFlashSentence() {
       if (!currentItem) return;
       clearFlashTimer();
+      supported=true;Aula.hint(taskName);
       let left = 5;
       $('flashText').textContent = currentItem.text;
       $('flashCountdown').textContent = `Se ocultará en ${left} segundos…`;
@@ -5060,6 +5070,187 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
         }
       }, 1000);
     }
+
+    // Cada fila desarrolla la misma escena con dificultad creciente.
+    const scenes=`🐈|Mi gato duerme junto a la ventana del salón.|Un gorrión se posa en la rama del manzano.|El gato abre un ojo, mueve los bigotes y sigue soñando tranquilamente.|El pájaro recoge una ramita. Al otro lado del cristal, dos orejas se levantan de golpe. ¡El gato sigue despierto!
+🏰|En mi pueblo hay un castillo antiguo con dos torres.|Mi prima y yo subimos por una escalera estrecha.|Desde arriba vemos los tejados rojos y el río que cruza el valle.|A la vuelta dibujamos el camino en un papel y marcamos con estrellas los lugares que hemos visitado.
+🚌|Hoy vamos a Zaragoza en el autobús del colegio.|Llevamos agua, una gorra y un pequeño cuaderno azul.|Al llegar a la plaza buscamos la fuente y contamos todas las banderas.|Nuestro guía nos propone un reto. ¿Quién encontrará primero el dibujo de un león en la fachada del edificio?
+⚽|Mi amiga juega al fútbol en el patio del colegio.|Hoy lleva una camiseta verde y unas botas negras.|Cuando recibe la pelota, mira a sus compañeros y se la pasa a Inés.|La jugada acaba en gol. Al terminar el partido, los dos equipos se reúnen para recoger los petos y los conos.
+🍞|La panadera prepara una barra de pan cada mañana.|Mezcla la harina con agua, levadura y una pizca de sal.|Después deja reposar la masa y prepara el horno para cocer el pan.|Al abrir la puerta de la tienda, el olor llega a toda la calle. ¡Qué ganas de probar una rebanada!
+🌳|Plantamos un árbol pequeño junto a la puerta del huerto.|Cada lunes llenamos la regadera en la fuente del parque.|Una mañana descubrimos tres hojas nuevas y una diminuta oruga verde brillante.|Decidimos fotografiar la rama cada semana para observar los cambios sin molestar a los pequeños visitantes del jardín.
+🚲|Mi bicicleta tiene dos ruedas y un timbre amarillo.|Antes de salir compruebo los frenos y me pongo el casco.|Mi padre me espera en la esquina para ir juntos al carril bici.|Hoy recorremos un camino distinto. Junto al puente hay un cartel que indica la distancia que falta para llegar al pueblo.
+🐝|La abeja busca flores en el jardín de la escuela.|Vuela de una margarita blanca a otra de color amarillo.|Desde la ventana podemos ver el polen que transporta en las patas.|Nuestra maestra nos explica cómo viaja ese polvo entre las flores. Luego dibujamos el recorrido con flechas en un mural.
+⛺|Esta noche dormimos en una tienda de campaña junto al río.|Antes de cenar guardamos las mochilas y cerramos las cremalleras.|De pronto, una luz diminuta aparece entre los árboles del campamento.|¿Será una linterna? Nos quedamos quietos y descubrimos que una luciérnaga está volando muy cerca de nuestra tienda.
+📖|En la biblioteca hay un libro de tapas azules.|Dentro encuentro una hoja seca con forma de estrella.|Le pregunto a la bibliotecaria si conoce al dueño de aquel extraño marcapáginas.|Sonríe y señala una caja llena de hojas de colores. Cada otoño los niños del barrio preparan regalos para los lectores.
+🚂|El tren rojo pasa por debajo de un puente.|Mi hermano cuenta los vagones desde la ventana de casa.|En el último vagón viaja una niña que nos saluda con la mano.|Mañana seremos nosotros quienes subamos al tren. Hemos preparado un mapa para seguir la ruta hasta la estación de Huesca.
+🐕|El perro de mi vecino busca su pelota roja.|Primero mira debajo de la mesa y detrás del sofá.|Después sale al patio y escucha un ruido que viene del cobertizo.|Allí está la pelota, junto a una caja de cartón. Un gatito la empuja con la pata y sale corriendo.
+🥕|Marta compra dos zanahorias en el puesto del mercado.|El vendedor las pesa y las coloca en una bolsa.|Marta paga con una moneda y espera a que le den el cambio.|En casa prepara una ensalada con su abuela. Cortan las zanahorias en tiras y añaden unas gotas de zumo de limón.
+🦋|Una mariposa azul se posa sobre mi sombrero de paja.|Mi hermana se acerca despacio para verla un poco mejor.|Cuando intento levantar la cabeza, la mariposa vuela hacia los rosales.|Seguimos su recorrido sin tocarla. En una hoja hay varios huevos pequeños que brillan bajo la luz del sol.
+⛵|El barco de vela sale del puerto muy temprano.|Mi tía mira el cielo y comprueba la dirección del viento.|Poco a poco nos alejamos de la orilla y las casas parecen diminutas.|Al mediodía regresamos al muelle. Una bandada de gaviotas nos acompaña durante los últimos metros de la excursión.
+🎨|Lucas pinta una montaña con un pincel muy fino.|Para dibujar la nieve deja una parte del papel en blanco.|Mezcla pintura azul y amarilla hasta conseguir el verde que necesita para los árboles.|Cuando el paisaje se seca, lo cuelga en la pared junto a una fotografía del Pirineo que hizo durante sus vacaciones.
+🌧️|Llueve mucho y llevo mis botas de agua amarillas.|En la acera se ha formado un charco enorme.|Me agacho para mirar dentro y descubro las nubes reflejadas en el agua.|Una gota cae justo en el centro. La imagen se rompe en pequeños círculos y vuelve a aparecer unos segundos después.
+🦉|Un búho vive en el árbol de la plaza.|Durante el día descansa entre las ramas más altas.|Al caer la noche abre los ojos y escucha los sonidos del jardín.|Desde el balcón lo vemos extender las alas. Cruza la plaza en silencio y desaparece detrás del tejado de la iglesia.
+🎭|Hoy ensayamos una obra de teatro en el aula.|Carla hace de reina y yo interpreto a un viajero.|Antes de salir al escenario repasamos el diálogo y preparamos los disfraces.|Al terminar el ensayo descubrimos que falta la corona. Por suerte, la encontramos dentro de la maleta del viajero.
+❄️|La nieve cubre el camino que lleva al refugio.|En el suelo vemos unas huellas pequeñas junto a un pino.|Sacamos la guía de animales y comparamos sus dibujos con las marcas de la nieve.|Parecen las pisadas de una liebre. Tomamos una fotografía desde el sendero y seguimos la excursión con el resto del grupo.
+🌉|En el puente de piedra vive una pequeña colonia de aves.|Cada primavera regresan para reparar los nidos.|Los alumnos cuentan cuántas parejas hay y anotan la fecha de llegada.|Para evitar contar dos veces el mismo nido, hacen un dibujo de cada arco y lo numeran en el cuaderno.
+🎵|El coro del colegio prepara una canción para la fiesta.|Primero ensayamos el estribillo todos juntos.|Después cada grupo practica su parte mientras los demás acompañan el ritmo con palmas.|Antes de la actuación, la directora pide silencio y levanta los brazos. Las primeras notas del piano llenan el salón.
+🌙|Anoche observamos la Luna desde el patio de mi abuela.|Parecía una rodaja de melón muy fina.|Dibujé su forma en una libreta y escribí la fecha debajo del dibujo.|Durante las próximas semanas repetiré la observación a la misma hora para descubrir cómo cambia su aspecto en el cielo.
+🏊|La piscina municipal abre sus puertas el próximo sábado.|En la entrada han colocado un cartel nuevo.|Mi hermano lee los horarios y apunta qué días hay clases de natación.|Elegimos el turno de la mañana porque por las tardes vamos a la biblioteca. Solo nos falta preparar las toallas.
+🧭|En la clase de orientación nos han dado una brújula.|Debemos buscar tres pistas en el parque.|La primera está junto a un banco de madera y contiene un mensaje secreto.|Para descifrarlo ordenamos las letras de colores. El resultado es el nombre del árbol donde nos espera la siguiente prueba.
+🌱|Hemos colocado dos semillas en un vaso de cristal.|El algodón húmedo cubre el fondo del recipiente.|Cada mañana medimos el tallo con una regla y apuntamos su altura en una tabla.|El viernes comparamos los resultados de todos los grupos. Una de las plantas ha crecido casi el doble que las demás.
+🎁|El paquete llegó a la escuela sin ninguna etiqueta.|Al moverlo sonaban unas campanillas en su interior.|La directora abrió la caja y sacó varios instrumentos de madera y metal.|Debajo había una carta de los alumnos de otro pueblo. Nos invitaban a preparar una canción para el próximo encuentro.
+🛴|En la plaza han organizado un circuito para patinetes.|Las flechas azules marcan el sentido del recorrido.|Cada participante espera su turno detrás de una línea blanca y lleva el casco abrochado.|La última prueba consiste en frenar antes de llegar al paso de peatones. Todos practicamos varias veces hasta conseguirlo.
+🪁|Mi abuelo construyó una cometa con papel de colores.|Usó dos varillas y un cordón muy largo.|Fuimos a una pradera despejada y esperamos a que soplara un poco de viento.|Al principio costó levantarla del suelo. Cuando añadimos una cola de tela, la cometa consiguió mantenerse en el aire.
+📰|El periódico escolar tendrá una sección dedicada a los animales.|Nuestra primera entrevista será con la veterinaria.|Queremos saber cómo cuida a los cachorros y qué instrumentos utiliza durante la consulta.|Antes de ir escribimos las preguntas por parejas. Al regresar elegiremos un titular y una fotografía para acompañar la noticia.`.split('\n').map(l=>l.split('|'));
+    const library=[1,2,3,4].map(g=>scenes.slice(0,g<3?20:30).map(([icon,...lines])=>({icon,text:lines.slice(0,g).join(' ')})));
+    const extras=document.createElement('section'),tabs=document.createElement('nav');
+    tabs.className='dict-tabs';extras.className='card-shell writing37';extras.hidden=true;
+    $('welcomeScreen').before(tabs,extras);
+    const add=(parent,tag,text='')=>{const el=document.createElement(tag);el.textContent=text;parent.append(el);return el};
+    const btn=(p,label,fn)=>{const b=add(p,'button',label);b.type='button';b.onclick=fn;return b};
+    function select(p,title,options,index,fn){
+      const label=add(p,'label',title),el=add(label,'select');
+      options.forEach((v,i)=>el.add(new Option(v,i)));el.selectedIndex=index;el.onchange=()=>fn(el.selectedIndex);return el;
+    }
+    const names=['Frases','Textos','Preparado','Memoria visual','Mis dictados'];
+    let course=2,idx=0,time=0,speed=1,punct=false,part=0,custom='',selected=new Set(),deadline;
+    const savedKey='mi-aula-dictados-v1';
+    function saved(){try{return JSON.parse(localStorage.getItem(savedKey)||'[]')}catch{return []}}
+    names.forEach((n,j)=>btn(tabs,n,()=>work(j)));
+    function work(j){
+      stopSpeech();clearTimeout(deadline);extras.replaceChildren();
+      [...tabs.children].forEach((b,k)=>b.setAttribute('aria-pressed',String(j===k)));
+      $('welcomeScreen').hidden=j!==0;extras.hidden=!j;
+      if(!j)return;
+      const title=names[j];add(extras,'h2',title);
+      if(j!==4){
+        select(extras,'Curso',['1.º','2.º','3.º','4.º'],course,i=>{course=i;idx=0;work(j)});
+        select(extras,'Dictado',library[course].map(({icon},i)=>icon+' '+(i+1)),idx,i=>{idx=i;work(j)});
+      }else{
+        const list=saved();
+        if(list.length)select(extras,'Abrir',['Elegir texto…',...list.map(x=>x.text.slice(0,40))],0,i=>{
+          if(i){custom=list[i-1].text;selected=new Set(list[i-1].keys);work(j)}
+        });
+        const editor=add(extras,'textarea');editor.placeholder='Pega un texto sin datos personales. Máximo 1.200 caracteres.';editor.maxLength=1200;editor.value=custom;
+        add(extras,'p','Toca las palabras que quieres convertir en huecos. El guardado es local en este navegador.');
+        const chips=add(extras,'div');
+        function prepare(){
+          chips.replaceChildren();
+          custom.trim().split(/\s+/).forEach((w,i)=>{
+            if(!w)return;
+            const b=btn(chips,w,()=>{if(selected.has(i))selected.delete(i);else selected.add(i);prepare()});
+            b.setAttribute('aria-pressed',String(selected.has(i)));
+          });
+        }
+        editor.oninput=()=>{custom=editor.value;selected.clear();prepare()};prepare();
+        const notice=add(extras,'p');
+        btn(extras,'Guardar en este dispositivo',()=>{
+          if(!custom.trim())return;
+          try{localStorage.setItem(savedKey,JSON.stringify([{text:custom,keys:[...selected]},...list.filter(x=>x.text!==custom)]));notice.textContent='Texto guardado.'}
+          catch{notice.textContent='No hay espacio disponible.'}
+        });
+        btn(extras,'Empezar mi dictado',()=>{if(custom.trim()){extras.replaceChildren();practice(custom.trim(),'✍️',selected)}});
+        return;
+      }
+      const {text,icon}=library[course][idx];
+      if(j===3)select(extras,'Tamaño',['Palabra','Dos palabras','Oración','Texto'],part,i=>{part=i;work(j)});
+      const words=['gato','castillo','autobús','fútbol','pan','árbol','bicicleta','abeja','tienda','libro','tren','perro','zanahorias','mariposa','barco','pintura','lluvia','búho','teatro','nieve','puente','música','Luna','piscina','brújula','semillas','regalo','patinete','cometa','periódico'];
+      const target=[words[idx],words[idx]+' '+words[(idx+1)%words.length],scenes[idx][1],text][part];
+      practice(j===3?target:text,icon+(j===3&&part===1?' '+scenes[(idx+1)%scenes.length][0]:''),new Set());
+      function practice(text,icon,keys){
+        const mode='Dictados · '+title,level=j===4?'Personalizado':course+1+'.º';
+        const tokens=text.split(/\s+/),lines=text.match(/[^.!?]+[.!?]?/g)||[text];
+        Aula.activate(mode);Aula.begin(mode,text,level);
+        const pic=add(extras,'div',icon);pic.style.fontSize='3rem';
+        const audio=add(extras,'div'),msg=add(extras,'div');msg.setAttribute('role','status');
+        select(audio,'Velocidad',['Despacio','Normal','Rápido'],speed,i=>speed=i);
+        const label=add(audio,'label','Leer signos '),box=add(label,'input');box.type='checkbox';box.checked=punct;box.onchange=()=>punct=box.checked;
+        function read(value){
+          stopSpeech();msg.textContent='Reproduciendo…';
+          speakUtterance(buildSpokenText(value,punct),[.65,.88,1][speed],()=>msg.textContent='',()=>msg.textContent='Audio no disponible. Usa la preparación visual.');
+        }
+        btn(audio,'▶ Todo',()=>read(text));btn(audio,'Detener',()=>{stopSpeech();msg.textContent=''});
+        const pieces=add(audio,'details');add(pieces,'summary','Escuchar por oraciones o grupos');
+        lines.forEach((line,i)=>{
+          const row=add(pieces,'div');btn(row,'Oración '+(i+1),()=>read(line));
+          (line.trim().match(/(?:\S+\s*){1,5}/g)||[]).forEach((chunk,k)=>btn(row,'Parte '+(k+1),()=>read(chunk)));
+        });
+        const prep=add(extras,'div'),difficult=new Set();
+        select(prep,'Observación',['Manual','5 s','15 s','30 s','60 s'],time,i=>{
+          time=i;clearTimeout(deadline);
+          if(!sample.hidden&&time)deadline=setTimeout(hide,[0,5,15,30,60][time]*1000);
+        });
+        const sample=add(prep,'div');sample.hidden=true;
+        const area=add(extras,'div');
+        const entries=[];
+        if(keys.size){
+          tokens.forEach((token,i)=>{
+            if(!keys.has(i)){area.append(token+' ');return}
+            const {pre,core,post}=splitTokenParts(token);
+            area.append(pre);const el=add(area,'input');el.size=Math.max(4,core.length);el.setAttribute('aria-label','Hueco '+(entries.length+1));entries.push([i,el]);area.append(post+' ');
+          });
+        }else{
+          const field=add(area,'textarea');field.placeholder='Escribe aquí el dictado…';field.spellcheck=false;field.autocapitalize='off';entries.push([-1,field]);
+        }
+        const feedback=add(area,'div');feedback.setAttribute('role','status');
+        const initial=j===2||j===3;let assisted=initial,started=false,finished=false;
+        function hide(){clearTimeout(deadline);sample.hidden=true;area.hidden=false;started=true;toggle.textContent='Volver a mirar'}
+        function show(){
+          if(started||!initial){assisted=true;Aula.hint(mode)}
+          sample.replaceChildren();area.hidden=true;sample.hidden=false;toggle.textContent='Ocultar y escribir';
+          add(sample,'p','Marca las palabras que te cuesta recordar.');
+          tokens.forEach((word,i)=>{
+            const b=btn(sample,word,()=>{if(difficult.has(i))difficult.delete(i);else difficult.add(i);b.setAttribute('aria-pressed',String(difficult.has(i)))});
+            b.setAttribute('aria-pressed',String(difficult.has(i)));
+          });
+          if(time)deadline=setTimeout(hide,[0,5,15,30,60][time]*1000);
+        }
+        const toggle=btn(prep,'Ver para preparar',()=>sample.hidden?show():hide());
+        if(initial){show();Aula.hint(mode)}
+        const getAnswer=()=>{if(!keys.size)return entries[0][1].value;const copy=tokens.slice();for(const [i,el] of entries){const {pre,post}=splitTokenParts(tokens[i]);copy[i]=pre+el.value.trim()+post}return copy.join(' ')};
+        let attempts=0;
+        btn(area,'Comprobar',()=>{
+          if(finished||entries.some(([,el])=>!el.value.trim())){if(!finished)feedback.textContent='Completa tu respuesta.';return}
+          const answer=getAnswer(),result=gradeDictation(text,answer);
+          attempts++;Aula.attempt(mode,result.isCorrect,answer);feedback.replaceChildren();
+          if(result.isCorrect){finished=true;feedback.textContent=assisted?'¡Correcto con preparación visual!':attempts===1?'¡Correcto al primer intento!':'¡Lo has corregido!';toggle.disabled=true;entries.forEach(([,el])=>el.disabled=true);return}
+          report(feedback,result.tokens,()=>{assisted=true;Aula.hint(mode)});
+          for(const tok of result.tokens.filter(t=>t.kind!=='exact'))add(feedback,'p',(tok.actual||'…')+' · '+tok.reason);
+        });
+        btn(area,'Ver solución',()=>{if(finished)return;finished=true;Aula.reveal(mode);feedback.textContent=text;entries.forEach(([,el])=>el.disabled=true);toggle.disabled=true});
+        btn(area,j===4?'Volver al editor':'Siguiente →',()=>{if(j!==4)idx=(idx+1)%library[course].length;work(j)});
+      }
+    }
+    function report(container,tokens,onPractice){
+      const groups=new Map();
+      for(const t of tokens){
+        if(t.kind==='exact')continue;
+        const kind=errorLabel(t);
+        if(!groups.has(kind))groups.set(kind,[]);
+        groups.get(kind).push(t);
+      }
+      for(const [k,list] of groups){
+        const row=add(container,'div',k+' · '+list.length+' ');
+        const words=list.filter(t=>t.expected).map(t=>t.expected);
+        if(words.length)btn(row,'Practicar estas palabras',()=>{
+          onPractice?.();const prompt=words.join(' ');stopSpeech();
+          speakUtterance(prompt,.72,()=>{},()=>{row.textContent=prompt});
+          const field=add(row,'input');field.placeholder='Escribe lo que oyes';
+          btn(row,'Revisar',()=>row.textContent=gradeDictation(prompt,field.value).isCorrect?'¡Correcto!':'Compara con '+prompt);
+        });
+      }
+    }
+    function errorLabel(t){
+      if(t.kind==='missing')return 'Omisiones';
+      if(t.kind==='extra')return 'Palabras añadidas';
+      const a=t.actual.toLowerCase(),b=t.expected.toLowerCase();
+      if(a===b)return 'Mayúsculas';
+      if(stripTildeKeepEnie(a)===stripTildeKeepEnie(b))return 'Tildes o diéresis';
+      if(a.replace(/v/g,'b')===b.replace(/v/g,'b'))return 'B/V';
+      if(stripEdgePunct(a)===stripEdgePunct(b))return 'Puntuación';
+      return 'Otras palabras';
+    }
+    work(0);
 
     // ---- SETUP UI ----
     function renderRuleGrid() {
@@ -5306,6 +5497,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
             targetInp = blanks.find(b => !b.value.trim()) || targetInp || blanks[0];
           }
           if (!targetInp) return;
+          if(!supported)Aula.hint(taskName);supported=true;
           targetInp.value = word;
           targetInp.classList.remove('state-exact', 'state-almost', 'state-error');
           syncWordBankUsedState();
@@ -5396,7 +5588,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
     }
 
     function renderActiveWorkspace(preserveText = false) {
-      const prevValue = preserveText ? getCurrentUserAnswer() : '';
+      const prevValue = typeof preserveText==='string'?preserveText:'';
       $('huecosArea').hidden = practiceMode !== 'huecos';
       $('guiadoArea').hidden = practiceMode !== 'guiado';
       $('completoArea').hidden = practiceMode !== 'completo';
@@ -5501,7 +5693,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 
       itemDone = false;
       itemAttempted = false;
-      itemMissed = false;
+      itemMissed = false;supported=false;
       hintStep = 0;
 
       // Auto-enable spoken punctuation on punctuation rules unless user already chose manually
@@ -5532,8 +5724,8 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
       renderActiveWorkspace(false);
       updateProgressUi();
 
-      Aula.activate(getModeLabelForAula(currentItem));
-      Aula.begin(getModeLabelForAula(currentItem), currentItem.text, LEVELS[levelKey].name);
+      taskName=getModeLabelForAula(currentItem);Aula.activate(taskName);
+      Aula.begin(taskName, currentItem.text, LEVELS[levelKey].name);
     }
 
     function loadNextItem() {
@@ -5651,10 +5843,11 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
         punctuationRule: currentItem.punctuationRule
       });
 
-      const isFirstAttempt = !itemAttempted;
+      const isFirstAttempt = !itemAttempted&&!supported;
+      if(!itemAttempted)mistakes.push(...result.tokens.filter(t=>t.kind!=='exact'));
       itemAttempted = true;
 
-      Aula.attempt(getModeLabelForAula(currentItem), result.isCorrect, answer);
+      Aula.attempt(taskName, result.isCorrect, answer);
       updateInputStates(result);
       renderDiffFeedback(result, false);
 
@@ -5664,7 +5857,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
         if (isFirstAttempt && !itemMissed) firstTryTotal++;
         roundResults.push({
           item: currentItem,
-          status: itemMissed ? 'revisar' : 'ok',
+          status: itemMissed ? 'revisar' : supported ? 'apoyo' : 'ok',
           firstTry: isFirstAttempt && !itemMissed
         });
         lockInputs();
@@ -5690,8 +5883,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 
     function showNextHint() {
       if (!currentItem || itemDone) return;
+      supported=true;
       if (hintStep === 0) {
-        Aula.hint(getModeLabelForAula(currentItem));
+        Aula.hint(taskName);
       }
       hintStep++;
       const list = $('hintList');
@@ -5724,7 +5918,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
       if (!currentItem || itemDone) return;
       itemDone = true;
       markMissed(currentItem);
-      Aula.reveal(getModeLabelForAula(currentItem));
+      Aula.reveal(taskName);
       roundResults.push({
         item: currentItem,
         status: 'revisar',
@@ -5755,7 +5949,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
       stopSpeech();
       clearFlashTimer();
       reviewMode = isReview;
-      roundResults = [];
+      roundResults = [];mistakes=[];
       correctTotal = 0;
       firstTryTotal = 0;
 
@@ -5789,6 +5983,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 
       const list = $('summaryList');
       list.replaceChildren();
+      if(mistakes.length)report(add(list,'li','Primer intento · errores por tipo'),mistakes);
       roundResults.forEach(entry => {
         const li = document.createElement('li');
         li.className = 'summary-item';
@@ -5799,7 +5994,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
         `;
         const badge = document.createElement('span');
         badge.className = entry.status === 'ok' ? 'badge-ok' : 'badge-review';
-        badge.textContent = entry.status === 'ok' ? 'Acertada' : 'Para repasar';
+        badge.textContent = entry.status === 'ok' ? 'Acertada' : entry.status==='apoyo'?'Con ayuda':'Para repasar';
         li.append(left, badge);
         list.append(li);
       });
@@ -5840,7 +6035,9 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
     document.querySelectorAll('#liveModeGroup .mini-mode-btn').forEach(btn => {
       btn.addEventListener('click', () => {
         if (practiceMode === btn.dataset.mode) return;
-        const canPreserve = !itemDone && practiceMode !== 'huecos' && btn.dataset.mode !== 'huecos';
+        if(itemDone)return;
+        const canPreserve = practiceMode !== 'huecos' && btn.dataset.mode !== 'huecos'?getCurrentUserAnswer():'';
+        if(btn.dataset.mode==='huecos'&&!supported){Aula.hint(taskName);supported=true}
         practiceMode = btn.dataset.mode;
         syncModeUi();
         if (currentItem && !itemDone) {
@@ -5848,7 +6045,7 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
             ? 'Escucha la frase y completa los huecos destacados.'
             : 'Escucha la frase con atención, escríbela y pulsa Comprobar.';
           renderActiveWorkspace(canPreserve);
-          Aula.activate(getModeLabelForAula(currentItem));
+          Aula.activate(taskName);
         }
       });
     });

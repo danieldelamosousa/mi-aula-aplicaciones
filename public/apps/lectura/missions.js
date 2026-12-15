@@ -48,6 +48,13 @@
       return {...window.Detectives[skill].items[index],skill};
     })};
   }
+  for(const story of window.Lecturas||[]){
+    if(links[story.id])continue;
+    links[story.id]=[0,1].map((n)=>{
+      const item=story.questions[n];
+      return choice(n?6:0,story.short.slice(0,n+2).join(' '),item.q,item.answer,...item.wrong);
+    });
+  }
   window.Missions={links,daily};
 })();
 
