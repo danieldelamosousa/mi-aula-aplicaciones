@@ -8,9 +8,8 @@
     work = by('vWork'),
     level = by('vLevel');
   const arch = app === 'arquitectos',
-    bank = app === 'mercadito',
-    agenda = app === 'reloj-medidas',
-    extra = (bank || agenda) && !root.dataset.directory;
+    bank = app === 'banco-aula',
+    agenda = app === 'mi-agenda';
   const topicList = Retos.lifeTopics[app];
   let seed = Math.floor(Math.random() * 1e6);
   let selected = 0,
@@ -71,11 +70,11 @@
   const progress = node('p', panel, '', 'vFoot');
   const scope =
     'vida3:' +
-    (root.dataset.directory || app) +
+    app +
     ':' +
     (location.search.includes('libre=1')
       ? 'libre'
-      : sessionStorage.getItem('aula-token:' + (root.dataset.directory || app)) || 'local');
+      : sessionStorage.getItem('aula-token:' + app) || 'local');
   const read = (key, fallback) => {
     try {
       return JSON.parse(sessionStorage.getItem(scope + key)) ?? fallback;
@@ -2798,7 +2797,7 @@
   };
   function openApp() {
     root.hidden = false;
-    if (extra) document.body.classList.add('vActive');
+
     if (!opened) {
       opened = true;
       const example = new URLSearchParams(location.search).get('ejemplo');
@@ -2808,19 +2807,5 @@
       start();
     } else Aula.activate(scene?.topic || 'Mi cuenta');
   }
-  if (extra) {
-    const trigger = by('vOpen');
-    trigger.onclick = openApp;
-    btn(root.querySelector('.vHead .vTools'), '← Volver', () => {
-      root.hidden = true;
-      document.body.classList.remove('vActive');
-      window.resumeStore();
-      trigger.focus();
-    });
-    if (
-      new URLSearchParams(location.search).get('seccion') ===
-      (bank ? 'banco' : 'agenda')
-    )
-      openApp();
-  } else openApp();
+  openApp();
 })();

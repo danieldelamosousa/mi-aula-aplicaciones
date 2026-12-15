@@ -1,4 +1,5 @@
 window.startGuide = (p, token, ended) => {
+  const readingTask=p.app==='lectura'||(p.app==='detectives-lectura'&&Number(p.workshop)>0);
   const main = document.getElementById('guide'),
     $ = (id) => document.getElementById(id);
   const key = 'avance:' + token; // Resume on this device.
@@ -22,7 +23,7 @@ window.startGuide = (p, token, ended) => {
   const adapt = p.adaptive && p.purpose !== 'Prueba';
   // Revisit a missed generated exercise after intervening practice. Never
   // displace teacher-selected items, reading questions or daily review slots.
-  const revisit = adapt && !p.items && p.app !== 'lectura';
+  const revisit = adapt && !p.items && !readingTask;
   state.reviews ||= {};
   state.skills ||= {};
   const models = {
@@ -85,7 +86,7 @@ window.startGuide = (p, token, ended) => {
   start.textContent = state.started ? 'Continuar' : 'Empezar';
   const desc = document.createElement('p');
   desc.textContent =
-    (p.app === 'lectura'
+    (readingTask
       ? Math.min(5, p.count) +
         (p.workshop
           ? ' retos de detective'
@@ -431,7 +432,7 @@ window.startGuide = (p, token, ended) => {
     save();
     Aula.startGuide();
     timer = setInterval(clock, 1000);
-    if (p.app === 'lectura') {
+    if (readingTask) {
       main.classList.add('reader');
       if (state.done) return finish();
       window.Club.read(main, {

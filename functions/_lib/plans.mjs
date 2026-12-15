@@ -20,17 +20,30 @@ export function reading(p,app) {
   const level = isLang ? p.language : p.math;
   return {size,spacing,speak,calm,level,count:p.count,simple:p.simple,gradual:p.gradual,visual:p.visual,...(app==='lectura'?{choices:p.choices}:{})};
 }
+// Resolve old templates at use time. Never rewrite a session or its events.
+export function currentTask(p) {
+  if(!p)return p;
+  let app=p.app;
+  if(app==='lectura'&&Number(p.workshop)>0)app='detectives-lectura';
+  if(app==='mercadito'&&['Movimientos bancarios','Objetivo de ahorro','Presupuesto semanal','Comparar ofertas','Descuentos','Compra responsable','Promociones','Precio por unidad'].includes(p.topic))app='banco-aula';
+  if(app==='reloj-medidas'&&['Fechas y calendario','Antes y después','Horario escolar','Plan semanal','Conflictos horarios','Tiempo transcurrido','Cambio de año','Año bisiesto'].includes(p.topic))app='mi-agenda';
+  if(app==='taller-lengua-u3')app='palabras';
+  if(app==='taller-multiplicacion')app='penaltis-tablas';
+  return {...p,app};
+}
+const readingTask=(app,p)=>app.id==='lectura'||(app.id==='detectives-lectura'&&Number(p.workshop)>0);
 export function template(p, apps) {
+  p=currentTask(p);
   const app = apps.find(a => a.id === p.app && a.builtIn);
   if (!app || !p.title?.trim()) throw Error('Indica el título y una actividad del catálogo.');
   const start = date(p.start), end = date(p.end);
   if (end && start && end <= start) throw Error('Elige un final posterior al inicio.');
   return {
-    ...(app.id==='lectura'?{workshop:num(p.workshop,0,7),round:num(p.round,1,6),pause:!!p.pause,deepen:!!p.deepen}:{}),
+    ...(readingTask(app,p)?{workshop:num(p.workshop,0,7),round:num(p.round,1,6),pause:!!p.pause,deepen:!!p.deepen}:{}),
     app: app.id, title: p.title.trim().slice(0,80), topic: String(p.topic || '').slice(0,80),
-    level: num(p.level,1,4,3), count: app.id==='lectura'?Math.min(5,num(p.count,1,50,5)):num(p.count,1,50,10), minutes: num(p.minutes,0,120),
+    level: num(p.level,1,4,3), count: readingTask(app,p)?Math.min(5,num(p.count,1,50,5)):num(p.count,1,50,10), minutes: num(p.minutes,0,120),
     purpose:['Inicial','Formativa','Prueba','Refuerzo'].includes(p.purpose)?p.purpose:'Entrenamiento',unit:num(p.unit,0,12),
-    adaptive: !!p.adaptive && p.purpose!=='Prueba' && app.id!=='lectura', directed:!!p.directed, hints: !!p.hints, reveal: !!p.reveal, start, end,
+    adaptive: !!p.adaptive && p.purpose!=='Prueba' && !readingTask(app,p), directed:!!p.directed, hints: !!p.hints, reveal: !!p.reveal, start, end,
     tables: [...new Set((p.tables || []).map(Number).filter(n => Number.isInteger(n) && n>=1 && n<=10))]
   };
 }
@@ -41,7 +54,7 @@ export function assignment(t, app, pref, hours, now = Date.now()) {
   if (end <= start) throw Error('La fecha de entrega ya ha pasado.');
   const level = (/lengua/i.test(app.area) ? p.language : p.math) || t.level;
   const {math,language,extra,...comfort} = p;
-  return {...t, ...comfort, level, count: app.id==='lectura'?Math.min(t.count,p.count||5):p.count || t.count,
+  return {...t, ...comfort, level, count: readingTask(app,t)?Math.min(t.count,p.count||5):p.count || t.count,
     minutes: t.minutes ? t.minutes + extra : 0,
     start:new Date(start).toISOString(), end:new Date(end).toISOString()};
 }
@@ -67,7 +80,7 @@ export function evidence(tasks) {
 
 // One record per template, profile or session. Existing sessions remain unchanged.
 export async function planner({method,body,store,apps,students,issue,hours,control,history}) {
-  if (method === 'GET') return {records:await store.list()};
+  if (method === 'GET') return {records:(await store.list()).map(r=>r.kind==='template'?{...r,value:currentTask(r.value)}:r)};
   const {kind,key,value} = body;
   if (!key || typeof key!=='string' || key.length>100) throw Error('Falta la referencia.');
   if(['library','editBank','daily','worksheet'].includes(kind))return study({kind,key,value,store,students,issue,hours,profile,history});
@@ -93,9 +106,10 @@ export async function planner({method,body,store,apps,students,issue,hours,contr
     const codes=[];
     for(const step of room.steps){
       if(!step.task){codes.push(null);continue;}
-      const app=apps.find(a=>a.id===step.task.app);
+      const task=currentTask(step.task);
+      const app=apps.find(a=>a.id===task.app);
       if(!app) throw Error('La actividad ya no existe.');
-      const plan=assignment({...step.task,start:'',end:'',minutes:0},app,pref,24);
+      const plan=assignment({...task,start:'',end:'',minutes:0},app,pref,24);
       plan.rotation=person.id;
       const session=await issue(person.name,app,plan);
       codes.push(session.code);
@@ -141,7 +155,7 @@ export async function planner({method,body,store,apps,students,issue,hours,contr
   } else if (kind==='exclude') {
     await store.set(kind,key,!!value);
   } else if (kind==='assign') {
-    const t = await store.get('template',key);
+    const t = currentTask(await store.get('template',key));
     const app = apps.find(a=>a.id===t?.app && a.builtIn);
     const names = [...new Set(value || [])];
     if (!app || !names.length || !names.every(n=>students.some(s=>(s.name||s)===n))) throw Error('Revisa la tarea y los participantes.');

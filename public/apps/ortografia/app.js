@@ -1,6 +1,6 @@
 'use strict';
 const $=id=>document.getElementById(id);
-const MODES=document.getElementById('tab-accents')?['ruta','accents','capitals','points','letters','signs']:['ruta'];
+const MODES=document.getElementById('tab-accents')?['accents','capitals','points','letters','signs']:['ruta'];
 let mode=MODES.length>1?'accents':'ruta',pointTool='seguido';
 const prefs={ruta:'silabas',accents:'all',capitals:'progressive',points:'text',letters:'all',signs:'all'};
 const sessions={},queues={},scores=new Map();
@@ -20,8 +20,7 @@ if(standalone){
  window.routeSettings=()=>({grade:course.selectedIndex+1,kind:routeMode.selectedIndex});
  const map=document.createElement('details');map.innerHTML='<summary>Mapa de etapas · esta sesión</summary>';
  $('ruta-stages').before(map);map.append($('ruta-stages'));
-}else{
- $('tab-ruta').textContent='Ruta de acentuación ↗';
+
 }
 const shuffle=arr=>{arr=[...arr];for(let i=arr.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[arr[i],arr[j]]=[arr[j],arr[i]];}return arr;};
 function pool(m){if(m==='ruta')return window.RutaDUA.poolForStage(prefs.ruta);if(m==='accents')return WORDS.filter(d=>prefs[m]==='all'||d.type===prefs[m]);if(m==='capitals'){const base=[...CAPS,...(typeof generateCapsDynamic==='function'?generateCapsDynamic(12):[])];return base.filter(d=>prefs[m]==='progressive'||d.level===prefs[m]);}if(m==='letters')return LETTERS.filter(d=>prefs[m]==='all'||d.group===prefs[m]);if(m==='signs'){const dyn=typeof generateSignsDynamic==='function'?generateSignsDynamic(prefs[m],18):[];return dyn.length?dyn:SIGNS.filter(d=>prefs[m]==='all'||d.group===prefs[m]);}return POINTS.filter(d=>prefs[m]==='all'||(prefs[m]==='short'?d.paras.length===1:d.paras.length>1));}
@@ -75,7 +74,7 @@ function reviewMissed(){
  initTask(mode);render();
 }
 function changeTab(m){
- if(!standalone&&m==='ruta'&&location.protocol!=='about:'&&location.protocol!=='file:'){location.assign('/apps/ruta-acentuacion/'+location.search);return}
+
  window.closeExtra?.();
  if(mode===m)return;mode=m;if(!sessions[m])resetSession(m);renderSettings();renderHelp();render();}
 MODES.forEach(m=>$('tab-'+m).onclick=()=>changeTab(m));document.querySelector('[role="tablist"]').addEventListener('keydown',e=>{if(['ArrowLeft','ArrowRight','Home','End'].includes(e.key)){e.preventDefault();const idx=MODES.indexOf(mode);const next=e.key==='Home'?0:e.key==='End'?MODES.length-1:(idx+(e.key==='ArrowRight'?1:MODES.length-1))%MODES.length;changeTab(MODES[next]);$('tab-'+mode).focus();}});

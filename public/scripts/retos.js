@@ -13,8 +13,8 @@
   const lifeTopics={
     misiones:['Excursión','Cumpleaños','Restaurante','Torneo','Mi habitación','Viaje en tren','Receta','Parque de atracciones','Campamento','Compra semanal','Protectora de animales','Fiesta del colegio','Viaje por Aragón','Huerto escolar','Cine'],
     arquitectos:['Copiar una maqueta','Vistas de cubos','Cubos ocultos','Área y perímetro','Diseñar un plano'],
-    mercadito:['Movimientos bancarios','Objetivo de ahorro','Presupuesto semanal','Comparar ofertas','Descuentos','Compra responsable','Promociones','Precio por unidad'],
-    'reloj-medidas':['Fechas y calendario','Antes y después','Horario escolar','Plan semanal','Conflictos horarios','Tiempo transcurrido','Cambio de año','Año bisiesto']
+    'banco-aula':['Movimientos bancarios','Objetivo de ahorro','Presupuesto semanal','Comparar ofertas','Descuentos','Compra responsable','Promociones','Precio por unidad'],
+    'mi-agenda':['Fechas y calendario','Antes y después','Horario escolar','Plan semanal','Conflictos horarios','Tiempo transcurrido','Cambio de año','Año bisiesto']
   };
   const time=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
   function monthPlan(level,seed,round){
@@ -170,7 +170,7 @@
           needed('calcular la hora de salida',['Duración de la sesión','Número de fila','Precio de las palomitas']);
         }
       }
-    }else if(app==='mercadito'){
+    }else if(app==='banco-aula'){
       const base=5*n,inc=k+2,spend=p+1,net=base+inc-spend;
       if(m===0){
         doc('Extracto de la semana',[['Saldo inicial',money(base)],['Lunes · ingreso','+ '+money(inc)],['Martes · material','− '+money(spend)],['Jueves · ingreso','+ '+money(n)]],'Cuenta de práctica · Importes ficticios');
@@ -218,7 +218,7 @@
         ask('¿Qué precio pagas al final?',price-discount,'Resta el descuento al precio anterior.','€',null,`${price} − ${discount}`);
         yes('¿Te alcanza el presupuesto?',available>=price-discount,'Compara el precio final con el presupuesto.');
       }
-    }else if(app==='reloj-medidas'){
+    }else if(app==='mi-agenda'){
       const year=2026+r(5),month=r(12),day=1+r(26);
       const ref=new Date(Date.UTC(year,month,day)),delta=(r(2)?-1:1)*(l===1?1:l===2?7:2+r(8*l));
       const target=new Date(+ref+delta*86400000);
@@ -294,25 +294,25 @@
     return out;
   }
   const topics={...labTopics,
-    'banco-aula':lifeTopics.mercadito,'mi-agenda':lifeTopics['reloj-medidas'],
+    'banco-aula':lifeTopics['banco-aula'],'mi-agenda':lifeTopics['mi-agenda'],
     'numeros-romanos':['Números romanos'],
     'laboratorio-palabras':['Prefijos','Familias de palabras','Diminutivos'],
     'constructor-oraciones':['Sustantivos','Adjetivos','Verbos y conjugación'],
     'detectives-lengua':['Tildes','Mayúsculas','Palabras con b y v','Palabras con h'],
     'de-palabras-a-texto':['Conectores de orden','Conectores de causa'],
     'laboratorio-lectura':['Lectura por sílabas','Entonación al leer'],
-    'detectives-lectura':['Inferencias breves'],'ruta-acentuacion':['Tildes'],
+    'detectives-lectura':['Inferencias breves'],'ruta-acentuacion':['Separar sílabas','Sílaba tónica','Clasificar palabras','Tildes','Diptongos e hiatos','Tildes diacríticas'],
     misiones:lifeTopics.misiones,arquitectos:lifeTopics.arquitectos,
     lectura:(window.Lecturas||[]).map(b=>b.title),
-    mercadito:['Compra','Cambio',...lifeTopics.mercadito],palabras:['Familias de palabras','Prefijos','Sinónimos','Diminutivos','Antónimos'],
-    ortografia:['Tildes','Mayúsculas'],'taller-lengua-u3':['Sinónimos','Diminutivos'],
+    mercadito:['Compra','Cambio'],palabras:['Familias de palabras','Prefijos','Sinónimos','Diminutivos','Antónimos'],
+    ortografia:['Tildes','Mayúsculas'],
     calculadora:['Sumando oculto','Factor oculto'],'numero-protagonista':['Decenas','Unidades'],
     'entrenamiento-tablas':['Producto','Busca el factor','División inversa'],
-    'taller-multiplicacion':['Grupos iguales','Tablas'],'penaltis-tablas':['Tablas','Sumas repetidas','Grupos iguales'],
+    'penaltis-tablas':['Tablas','Sumas repetidas','Grupos iguales'],
     'taller-problemas':['Añadir','Quitar'],'clases-palabras':['Sustantivos','Adjetivos','Verbos y conjugación'],
     'expresion-oral':['Describir en voz alta','Narrar en voz alta'],
     'calculo-mental':['Suma','Resta','Cadenas de operaciones'],'operaciones-caja':['Multiplicar','Dividir'],
-    dictados:['Palabras con b y v','Palabras con h'],'reloj-medidas':['Horas a minutos','Metros a centímetros',...lifeTopics['reloj-medidas']],
+    dictados:['Palabras con b y v','Palabras con h'],'reloj-medidas':['Horas a minutos','Metros a centímetros'],
     'fracciones-decimales':['Mitad','Cuarta parte'],'geometria-robot':['Perímetro','Pasos del robot'],
     'taller-escritura':['Conectores de orden','Conectores de causa'],
     'graficos-datos':['Leer pictogramas','Sucesos de azar'],
@@ -469,7 +469,8 @@
       return {q:entry.q,correct:entry.answer,hint:entry.hint,options:shuffle([entry.answer,...shuffle([...entry.wrong]).slice(0,p.choices-1)])};
     }
     let material;
-    const lifeApp=p.app==='banco-aula'?'mercadito':p.app==='mi-agenda'?'reloj-medidas':p.app;
+    // A plan already issued under an older identifier must still be playable.
+    const lifeApp=p.app==='mercadito'?'banco-aula':p.app==='reloj-medidas'?'mi-agenda':p.app;
     if(lifeTopics[lifeApp]?.includes(t)){
       const scene=life(lifeApp,t,l,index,seed,index%2===1);
       const step=scene.steps[index%scene.steps.length];
@@ -607,6 +608,35 @@
       case 'Mayúsculas':{
         answer=row(['Ana','Luis','Marta','Carlos','Julia','Pedro','Sara','Lucas','Inés','Hugo']);
         q='Nombre de persona bien escrito';pool=[answer.toLowerCase(),...Array.from({length:Math.min(answer.length-1,4)},(_,i)=>answer.toLowerCase().split('').map((ch,j)=>j===i+1?ch.toUpperCase():ch).join(''))];hint='Empieza con mayúscula.';break;
+      }
+      case 'Separar sílabas':case 'Sílaba tónica':case 'Clasificar palabras':{
+        const [parts,strong]=row([['ca-mi-sa',1],['pá-ja-ro',0],['ca-ma-rón',2],['te-lé-fo-no',1],
+          ['ven-ta-na',1],['co-ra-zón',2],['plá-ta-no',0],['ca-ra-col',2],['bo-te-lla',1],['má-qui-na',0]]);
+        const syllables=parts.split('-');audio=syllables.join('');
+        if(t==='Separar sílabas'){
+          q='¿Cómo se separa '+audio+' en sílabas?';answer=parts;
+          pool=[parts.replace('-',''),audio[0]+'-'+audio.slice(1),audio.slice(0,-1)+'-'+audio.slice(-1),audio.split('').join('-')];
+          hint='Pronuncia la palabra despacio y da una palmada por cada golpe de voz.';
+        }else if(t==='Sílaba tónica'){
+          q='¿Qué sílaba suena con más fuerza en '+audio+'?';answer=syllables[strong];pool=syllables;
+          hint='Di la palabra en voz alta sin cambiar su acento.';
+        }else{
+          q='Según su sílaba tónica, ¿cómo es la palabra '+audio+'?';
+          pool=['Aguda','Llana','Esdrújula'];answer=pool[syllables.length-1-strong];
+          hint='Cuenta desde el final hasta la sílaba que suena más fuerte.';
+        }
+        break;
+      }
+      case 'Diptongos e hiatos':{
+        const [word,type]=row([['aire',0],['país',1],['cielo',0],['poeta',1],['río',1],['puerta',0],['teatro',1],['ciudad',0],['baúl',1],['peine',0]]);
+        q='¿Qué forman las dos vocales juntas en '+word+'?';audio=word;pool=['Diptongo','Hiato'];answer=pool[type];
+        hint='Si van en la misma sílaba forman un diptongo. Si se separan, forman un hiato.';break;
+      }
+      case 'Tildes diacríticas':{
+        const [sentence,word]=row([['El regalo es para ___.','mí'],['Esta es ___ mochila.','mi'],['¿Vienes ___ también?','tú'],['Dame ___ mano.','tu'],['___ sabe nadar.','Él'],['___ tren llega pronto.','El'],['Me gusta el ___ verde.','té'],['Yo ___ espero aquí.','te'],['Dijo que ___.','sí'],['Iré ___ puedo.','si']]);
+        q='Completa la oración. '+sentence;answer=word;
+        pool=[{mi:'mí',mí:'mi',tu:'tú',tú:'tu',El:'Él',Él:'El',té:'te',te:'té',sí:'si',si:'sí'}[word]];
+        hint='Fíjate en la función de la palabra dentro de la oración.';break;
       }
       case 'Tildes':{
         answer=row(['árbol','lápiz','camión','ratón','sofá','pájaro','música','teléfono','sábado','plátano']);

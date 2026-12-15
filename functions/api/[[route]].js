@@ -814,7 +814,7 @@ export async function onRequest(context) {
               `SELECT s.created_at AS session_date, s.app_id, s.app_title, e.mode, e.level, e.correct, e.kind, e.assisted, e.session_token, e.task_id
                FROM events e
                JOIN sessions s ON s.token = e.session_token
-               WHERE (e.kind = 'attempt' OR (s.app_id='lectura' AND e.kind IN ('hint','reveal')))
+               WHERE (e.kind = 'attempt' OR (s.app_id IN ('lectura','detectives-lectura') AND e.kind IN ('hint','reveal')))
                  AND e.session_token IN (${placeholders}) ORDER BY e.client_at, e.rowid`
             ).bind(...chunk).all()
           ]);
@@ -822,7 +822,7 @@ export async function onRequest(context) {
             aggByToken.set(row.session_token, row);
           }
           for (const ev of evChunk.results || []) {
-            if(ev.app_id==='lectura')readingEvents.push({session:ev.session_token,id:ev.task_id,at:ev.session_date,
+            if(['lectura','detectives-lectura'].includes(ev.app_id))readingEvents.push({session:ev.session_token,id:ev.task_id,at:ev.session_date,
               mode:ev.mode,kind:ev.kind,correct:!!ev.correct,assisted:!!ev.assisted});
             if(ev.kind!=='attempt')continue;
             attemptEvents.push({

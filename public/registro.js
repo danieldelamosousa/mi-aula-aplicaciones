@@ -6,9 +6,18 @@
   skin.rel='stylesheet';skin.href='/styles/practica.css';
   document.head.append(skin);
   document.documentElement.dataset.activity=app;
-  const language=['laboratorio-lectura','detectives-lectura','laboratorio-palabras','constructor-oraciones','detectives-lengua','de-palabras-a-texto','ruta-acentuacion','lectura','palabras','ortografia','taller-lengua-u3','clases-palabras','expresion-oral','dictados','taller-escritura'].includes(app);
+  const language=['laboratorio-lectura','detectives-lectura','laboratorio-palabras','constructor-oraciones','detectives-lengua','de-palabras-a-texto','ruta-acentuacion','lectura','palabras','ortografia','clases-palabras','expresion-oral','dictados','taller-escritura'].includes(app);
   document.documentElement.dataset.subject=language?'lengua':'mates';
   const params = new URLSearchParams(location.search);
+  // Old bookmarks may open a free activity. Never transfer a classroom token.
+  const oldSection=app==='mercadito'&&params.get('seccion')==='banco'?'banco-aula':
+    app==='reloj-medidas'&&params.get('seccion')==='agenda'?'mi-agenda':null;
+  if(oldSection&&!params.has('aula')&&!location.hash){
+    params.delete('seccion');
+    params.set('libre','1');
+    location.replace('/apps/'+oldSection+'/?'+params);
+    return;
+  }
   // Capture before removing the session token from the address bar.
   if (params.has('actividad') && app !== 'guia') {
     const script = document.createElement('script');
@@ -774,7 +783,7 @@
           hint.classList.add('help-glow');setTimeout(()=>hint.classList.remove('help-glow'),5000);
         }
       }
-      if(ok&&activePlan?.app!=='lectura'&&app!=='lectura'&&preferences?.count&&correctCount>=preferences.count&&!free){
+      if(ok&&!activePlan?.workshop&&activePlan?.app!=='lectura'&&app!=='lectura'&&preferences?.count&&correctCount>=preferences.count&&!free){
         setTimeout(()=>window.Aula.finish(),1200);
       }
     },

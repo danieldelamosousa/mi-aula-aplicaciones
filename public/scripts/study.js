@@ -371,7 +371,7 @@ window.mountStudy = (root, people, apps, request) => {
   labTopics.forEach(({topic},i)=>$('labTopic').add(new Option(topic,i)));
   $('labTopic').onchange=()=>{
     const {app,topic}=labTopics[+$('labTopic').value];
-    $('labCriterion').value=({misiones:'1.1',arquitectos:'5.1',mercadito:'2.2','reloj-medidas':'5.1'})[app] || (app==='detectives-error'||Retos.materials.abaco.includes(topic)?'2.2':'5.1');
+    $('labCriterion').value=({misiones:'1.1',arquitectos:'5.1','banco-aula':'2.2','mi-agenda':'5.1'})[app] || (app==='detectives-error'||Retos.materials.abaco.includes(topic)?'2.2':'5.1');
   };
   $('labTopic').onchange();
   $('customLab').onclick=()=>{

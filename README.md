@@ -24,7 +24,7 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
 - `public/apps/` — Las 35 aplicaciones interactivas integradas, organizadas por bloques de contenido y limpias de scripts externos:
   1. `mercadito` — El mercadito
   2. `palabras` — Taller de palabras (prefijos, sufijos, polisémicas, sinónimos, aumentativos, diminutivos, compuestas y gentilicios)
-  3. `ortografia` — Taller de ortografía (Ruta DUA, tildes, mayúsculas, puntos, letras dudosas y signos en listas)
+  3. `ortografia` — Taller de ortografía (tildes, mayúsculas, puntos, letras dudosas y signos en listas)
   4. `calculadora` — Calculadora bloqueada
   5. `numero-protagonista` — El número protagonista
   6. `penaltis-tablas` — Penaltis de las tablas
@@ -39,7 +39,7 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   15. `geometria-robot` — Geometría y el robot de las flechas
   16. `taller-escritura` — Taller de escritura guiada (conectores, lenguaje figurado y 8 tipologías)
   17. `graficos-datos` — Gráficos, tablas y probabilidad (barras, pictogramas, tablas, líneas/moda y azar)
-  18. `lectura` — El club de lectura (8 lecturas, talleres de detectives, perfil lector y fichas)
+  18. `lectura` — El club de lectura (80 lecturas, reto diario, perfil lector y fichas)
   19. `pizarra-aula` — Pizarra de aula y estaciones (temporizador visual, semáforo de voz, equipos cooperativos y pizarra por turnos PDI)
   20. `logica-balanzas` — Club de lógica y balanzas (balanzas visuales, vitrinas con solución única y patrones/máquinas de reglas)
   21. `matematicas-manipulativas` — Matemáticas manipulativas (Regletas, Ábaco y Bloques multibase)
@@ -60,7 +60,7 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
 
 ## Fase 20.2 · Matemáticas competenciales
 
-Misiones propone quince situaciones encadenadas con documentos simulados. Arquitectos permite apilar cubos, comparar vistas y dibujar sobre cuadrícula. En El mercadito se accede a El banco del aula (`?seccion=banco`) y en Reloj y medidas a Mi agenda (`?seccion=agenda`). La cuenta ficticia dura hasta recargar la página.
+Misiones propone quince situaciones encadenadas con documentos simulados. Arquitectos permite apilar cubos, comparar vistas y dibujar sobre cuadrícula. El banco del aula y Mi agenda tienen tarjetas propias. Los marcadores antiguos con `?seccion=banco` o `?seccion=agenda` llevan a su práctica libre. La cuenta ficticia dura hasta recargar la página.
 
 Los retos ofrecen cuatro ritmos, lectura, pistas y fichas imprimibles. En sesión registrada se recogen las respuestas por paso. Construcción libre y Mi cuenta permiten experimentar sin calificación. En Tareas y apoyos y en Banco de ejercicios los 36 contenidos se trabajan mediante preguntas independientes, con tablas de alturas en los retos de cubos. El docente puede editar el criterio sugerido al generar ejercicios.
 
@@ -98,28 +98,28 @@ En Tareas y apoyos hay 13 contenidos de opción múltiple. Desde Banco de ejerci
 
 ## Fase 21 · Lengua por bloques
 
-El portal presenta siete aplicaciones en cinco bloques. Cada una conserva su identificador, enlace de entrada, favoritos e historial. Los materiales de la antigua unidad 3 conservan su ruta anterior.
+El portal presenta catorce aplicaciones en cinco bloques. Cada una conserva su identificador, enlace de entrada, favoritos e historial. Los enlaces de la antigua unidad 3 muestran un selector por contenido.
 
 | Bloque | Aplicaciones | Actividades |
 | --- | --- | --- |
-| Palabras y gramática | Taller de palabras y Clases de palabras | Letras, sílabas, familias, antónimos, compuestas, raíces y afijos. Oraciones por colores y Detectives gramaticales con casos correctos e incorrectos. |
-| Ortografía y dictados | Taller de ortografía y Taller de dictados | Ruta de acentuación, reconstrucción con piezas, diptongos e hiatos y práctica con audio. |
-| Lectura | El club de lectura | Biblioteca y talleres de comprensión. |
-| Escritura | Taller de escritura guiada | Ordenar fragmentos, usar conectores y redactar. |
-| Expresión oral | Taller de Expresión Oral | Seis estaciones y tarjetas de oralidad. |
+| Palabras y gramática | Taller de palabras, Laboratorio de palabras, Clases de palabras, Constructor de oraciones y Detectives de Lengua | Letras, sílabas, familias, antónimos, compuestas, raíces y afijos. Oraciones por colores y Detectives gramaticales con casos correctos e incorrectos. |
+| Ortografía y dictados | Taller de ortografía, Ruta de acentuación y Taller de dictados | Ruta de acentuación, reconstrucción con piezas, diptongos e hiatos y práctica con audio. |
+| Lectura | El club de lectura, Detectives de lectura y Laboratorio de lectura | Biblioteca y talleres de comprensión. |
+| Escritura | Taller de escritura guiada y De palabras a texto | Ordenar fragmentos, usar conectores y redactar. |
+| Expresión oral | Taller de Expresión Oral | Ocho estaciones y tarjetas de oralidad. |
 
 En Palabras, Clases de palabras, Ortografía y Escritura, Piezas permite escoger actividad, escucharla e imprimir una ficha recortable. Se puede tocar cada pieza en orden o arrastrarla. El modo automático ajusta el ritmo. Los cuatro ritmos manuales son apoyos de práctica, sin equivalencia fija con cursos. En práctica libre no se envían respuestas. En sesión registrada, al cerrar Piezas se vuelve a la actividad anterior.
 
 ## Fase 22 · Matemáticas por bloques
 
-Las 16 apps de Matemáticas conservan sus identificadores y sus enlaces. Los botones del catálogo permiten saltar a cada bloque y el buscador admite el nombre del bloque. El portal y la versión sin conexión comparten la clasificación de `public/scripts/catalogo.js`.
+Las 20 apps de Matemáticas conservan sus identificadores y sus enlaces. Los botones del catálogo permiten saltar a cada bloque y el buscador admite el nombre del bloque. El portal y la versión sin conexión comparten la clasificación de `public/scripts/catalogo.js`.
 
 | Bloque | Aplicaciones |
 | --- | --- |
-| Numeración y fracciones | El número protagonista, Matemáticas manipulativas y Fracciones, decimales y porcentajes |
-| Cálculo mental y tablas | Cálculo mental exprés, Penaltis de las tablas y Calculadora bloqueada |
+| Numeración y fracciones | El número protagonista, Números romanos, Matemáticas manipulativas y Fracciones, decimales y porcentajes |
+| Cálculo mental y tablas | Cálculo mental exprés, Penaltis de las tablas, Entrenamiento de tablas y Calculadora bloqueada |
 | Operaciones y problemas | Operaciones y división en caja, Detectives del error y Taller de problemas paso a paso |
-| Medidas, dinero y vida cotidiana | Taller de reloj y medidas, El mercadito y Misiones de la vida cotidiana |
+| Medidas, dinero y vida cotidiana | Taller de reloj y medidas, Mi agenda, El mercadito, El banco del aula y Misiones de la vida cotidiana |
 | Geometría y espacio | Geometría y el robot de las flechas y Arquitectos |
 | Lógica, datos y probabilidad | Club de lógica y balanzas y Gráficos, tablas y probabilidad |
 
@@ -128,15 +128,15 @@ Las 16 apps de Matemáticas conservan sus identificadores y sus enlaces. Los bot
 En Piezas, dentro de Palabras, Clases de palabras, Ortografía y Escritura, se puede elegir un curso de práctica de 1.º a 4.º. El ritmo regula las ayudas y los distractores de los retos sin cambiar el curso elegido. En «Curso automático» se mantiene la progresión según el ritmo. Los cursos son una orientación didáctica interna y no cambian el perfil del alumno ni el filtro de 3.º y 4.º del catálogo.
 
 - **Laboratorio de palabras** permite combinar bases y afijos. Si una construcción no está en el banco, invita a consultarla. En 1.º se trabaja primero con sufijos.
-- **Amplía la oración** combina sujeto, adjetivo, verbo y complementos. A partir de 2.º añade lugar, en 3.º tiempo y en 4.º finalidad.
+- **Constructor de oraciones** combina sujeto, adjetivo, verbo y complementos. A partir de 2.º añade lugar, en 3.º tiempo y en 4.º finalidad.
 - **Detectives** combina ejercicios de concordancia con tres modalidades de revisión de ortografía, significado y puntuación. En todas puede aparecer una frase correcta.
 - **De palabras a texto** permite añadir oraciones a párrafos editables, escuchar el borrador e imprimirlo. La guía pasa de dos partes en 1.º a cuatro en 4.º.
 
-Las creaciones abiertas se mantienen en memoria por curso mientras la página sigue abierta. Se puede imprimir antes de salir. No se envían ni se puntúan. La creación libre utiliza 3.º por defecto. Los retos cerrados en sesión registrada conservan el seguimiento de intentos y pistas. El audio requiere síntesis de voz del dispositivo.
+Las creaciones abiertas se mantienen en memoria por curso mientras la página sigue abierta. Se puede imprimir antes de salir. En De palabras a texto se puede enviar el texto voluntariamente al docente. La creación libre utiliza 3.º por defecto. Los retos cerrados en sesión registrada conservan el seguimiento de intentos y pistas. El audio requiere síntesis de voz del dispositivo.
 
 ## Tarjetas independientes de la fase 21.1
 
-El directorio reúne 35 aplicaciones. Cada tarjeta dispone de su propio identificador para enlaces, favoritos, sesiones y QR. Los accesos internos anteriores siguen disponibles. Abrir una actividad desde su aplicación original conserva la sesión de esa aplicación.
+El directorio reúne 35 aplicaciones. Cada tarjeta dispone de su propio identificador para enlaces, favoritos, sesiones y QR. Las plantillas antiguas de banco, agenda y talleres de detectives se actualizan al usarlas. Las sesiones ya emitidas mantienen su identificador. Los sellos del pasaporte corresponden a las 34 apps curriculares. Pizarra es de uso colectivo.
 
 | Bloque | Tarjetas añadidas |
 | --- | --- |
@@ -147,7 +147,7 @@ El directorio reúne 35 aplicaciones. Cada tarjeta dispone de su propio identifi
 | Lectura | Detectives de lectura |
 | Escritura | De palabras a texto |
 
-Grupos iguales y sumas repetidas se mantiene en Penaltis de las tablas. Las creaciones libres del Laboratorio, el Constructor y De palabras a texto no se puntúan ni se envían al registro. Sus sesiones de aula identifican la tarjeta utilizada. En las tareas dirigidas se ofrecen ejercicios cerrados de práctica relacionados con cada tarjeta.
+Grupos iguales y sumas repetidas se mantiene en Penaltis de las tablas. Las creaciones libres no reciben puntuación automática. En Mejora este texto se registran las respuestas cerradas y el envío de reescrituras es voluntario. Sus sesiones de aula identifican la tarjeta utilizada. En las tareas dirigidas se ofrecen ejercicios cerrados de práctica relacionados con cada tarjeta.
 
 ## Buscar una actividad concreta
 
