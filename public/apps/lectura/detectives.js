@@ -17,10 +17,12 @@
     '<path fill="#fff" d="M21 36h70V16l44 41-44 42V79H21z"/><path d="M41 58h4m12 0h4m12 0h4" stroke-width="8"/>',
     '<path fill="#ffcf77" d="M22 18h83v53H65L41 87V71H22z"/><path fill="#fff" d="M61 43h77v47h-18v15l-24-15H61z"/><path d="M78 60h40M78 73h22"/>'
   ];
-  const picture=i=>'<svg aria-hidden="true" viewBox="0 0 160 116" fill="none" stroke="#263251" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">'+icons[i]+'</svg>';
+  const picture=i=>'<svg aria-hidden="true" viewBox="0 0 160 116" fill="none" stroke="#263251" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">'+icons[i%7]+'</svg>';
 
   window.openDetectives=(root,{node,button,art,colors,shelf},config={})=>{
-    const groups=window.Detectives;
+    const extended=config.directory&&window.Casos;
+    const groups=extended||window.Detectives;
+    let level=window.Aula?.readingSupport?.simple?0:1;
     const {plan,inline,save=()=>{},state={},finish:leave}=config;
     const pref=plan||window.Aula?.readingSupport||{};
     const day=window.Missions.daily();
@@ -38,7 +40,7 @@
     function card(grid,i,title,detail,tag,cta,fn){
       const b=button(grid,'',fn);
       const cover=node(b,'span','','cover');
-      cover.style.background=i===-1?'#e7e0ff':colors[i];
+      cover.style.background=i===-1?'#e7e0ff':colors[i%7];
       cover.innerHTML=i===-1?art('book'):picture(i);
       const box=node(b,'span','','blurb');
       node(box,'span',tag,'kicker');node(box,'b',title);
@@ -54,21 +56,27 @@
     }
     function menu(){
       const grid=page(config.directory?'Detectives de lectura':'Detectives de palabras','Elige qué quieres investigar. Cada ronda tiene cinco retos.',config.directory?null:['← Club de lectura',home]);
+      if(extended){
+        const bar=node(root,'div','','line');grid.before(bar);
+        ['Apoyo','3.º','4.º'].forEach((label,i)=>button(bar,label,()=>{level=i;menu();},level===i?'major':'').setAttribute('aria-pressed',String(level===i)));
+        card(grid,-1,'Ronda mixta','Cinco habilidades diferentes en cada partida.','Mezcla','Empezar',()=>play({name:'Mixta',items:shuffle(groups).slice(0,5).map(g=>({...shuffle(g.items)[0],skill:groups.indexOf(g)})),custom:true},0));
+      }
       groups.forEach((g,i)=>card(grid,i,g.name,g.description,'Taller '+(i+1),'Ver rondas',()=>rounds(g)));
     }
     function rounds(g){
       const grid=page(g.name,g.description,['← Talleres',menu]);
       grid.classList.add('rounds');
-      for(let r=0;r<6;r++){
+      for(let r=0;r<g.items.length/5;r++){
         const b=button(grid,'',()=>play(g,r));
         node(b,'span','Ronda '+(r+1));node(b,'small','Retos '+(5*r+1)+' – '+(5*r+5)+' →');
       }
     }
     function play(g,r){
-      const count=inline?1:Math.min(5,plan?.count||5);
+      const errors=[], aids=[];
+      const count=inline?1:Math.min(g.items.length,5,plan?.count||5);
       const progress=plan&&!inline?state:config.progress||{};
       let index=progress.caseIndex||0,first=progress.caseFirst||0,assisted=progress.caseHelp||0;
-      const back=g===daily?home:()=>rounds(g);
+      const back=g.custom?menu:g===daily?home:()=>rounds(g);
       const tag=inline?config.title:g===daily?day.key.split('-').reverse().join('/'):'Ronda '+(r+1);
       const remember=()=>{Object.assign(progress,{caseIndex:index,caseFirst:first,caseHelp:assisted});save();};
       function layout(){
@@ -90,12 +98,21 @@
         node(panel,'p','Al primer intento sin ayuda: '+first+' de '+count+'. Con pista o solución: '+assisted+'.');
         if(leave){button(panel,'Terminar tarea',leave,'major');return;}
         if(g===daily){button(panel,'Volver al club',home,'major');return;}
-        if(r<5)button(panel,'Siguiente ronda →',()=>play(g,r+1),'major');
+        if(extended){
+          const replay=(name,items)=>play({name,items,custom:true},0);
+          if(errors.length)button(panel,'Repasar fallos',()=>replay('Fallos',errors));
+          if(aids.length)button(panel,'Repasar con ayuda',()=>replay('Con ayuda',aids));
+          button(panel,'Otros casos similares',()=>replay('Más práctica',g.items.slice(5*r,5*r+count).map(x=>{
+            const skill=x.skill??groups.indexOf(g);
+            return {...shuffle(groups[skill].items.filter(y=>!g.items.slice(5*r,5*r+count).some(z=>z.text===y.text)))[0],skill};
+          })));
+        }
+        if(r+1<g.items.length/5)button(panel,'Siguiente ronda →',()=>play(g,r+1),'major');
         button(panel,'Repetir ronda',()=>play(g,r));
         button(panel,'Elegir otro taller',menu);
       }
       function challenge(){
-        const item=g.items[5*r+index];
+        let item=g.items[5*r+index];const source=item;
         const skill=item.skill??groups.indexOf(g);
         let retried=!!progress.retry,helped=!!progress.help;
         const checkpoint=()=>{progress.retry=retried;progress.help=helped;remember();};
@@ -103,12 +120,15 @@
           const panel=layout();
           node(panel,'span','Reto '+(index+1)+' de '+count+(proof?' · Busca las pruebas':''),'kicker');
           const line=node(panel,'progress');line.max=count;line.value=index+1;line.setAttribute('aria-label','Reto '+(index+1)+' de '+count);
-          if(pref.visual){
+          if(extended&&level===0){
+            const aid=node(panel,'div',item.visual||['❓','🧩','🔎','🌍','🙂 😟','⏳','💬'][skill],'caseVisual');aid.style.fontSize='2rem';
+          }else if(pref.visual){
             const aid=node(panel,'div','','caseVisual');
             aid.insertAdjacentHTML('beforeend',picture(skill));
             node(aid,'b',proof?'Busca dos pistas distintas':groups[skill].name);
           }
-          const story=node(panel,'p',item.text,'scene');story.dataset.aulaRead='1';
+          const passage=extended&&!item.parts?(level===0?item.short||item.text:level===2?(item.context||'')+item.text:item.text):item.text;
+          const story=node(panel,'p',passage,'scene');story.dataset.aulaRead='1';
           const q=proof?'Toca una palabra clave de cada una de las dos pistas que justifican «'+item.answers[0]+'».':item.q;
           const h=node(panel,'h2',q);h.dataset.aulaRead='2';h.tabIndex=-1;h.focus({preventScroll:true});
           plan?.readAloud?.(item.text+' '+q);
@@ -125,8 +145,13 @@
             area.querySelectorAll('button').forEach(b=>b.disabled=true);
             tools.replaceChildren();
             msg.textContent=solution?'Solución · '+solution:'✓ ¡Bien hecho!';
-            const next=button(tools,item.parts&&!proof?'Buscar las dos pistas →':inline?'Seguir leyendo →':index===count-1?'Ver resultado →':'Siguiente reto →',()=>{
+            const next=button(tools,item.repair?'Corregir la frase →':item.parts&&!proof?'Buscar las dos pistas →':inline?'Seguir leyendo →':index===count-1?'Ver resultado →':'Siguiente reto →',()=>{
               if(item.parts&&!proof){progress.proof=true;progress.hinted=false;checkpoint();return stage(true);}
+              if(item.repair){
+                item={...item,q:'Si quieres, escribe tu versión. Después elige una corrección.',answers:item.repair,repair:null,writing:true};progress.hinted=false;return stage();
+              }
+              if(retried)errors.push({...source,skill});
+              if(helped)aids.push({...source,skill});
               if(!retried&&!helped)first++;
               if(helped)assisted++;
               index++;progress.proof=progress.help=progress.retry=progress.hinted=false;remember();
@@ -162,7 +187,7 @@
               item.slots?'Empieza por «'+item.slots[0]+'». Busca esa parte en el texto.':
               ['Fíjate en la palabra que pregunta. ¿Pide un lugar, una persona, un momento u otro dato?','',
                'Busca dos detalles que puedan tener la misma explicación.','Relaciona los detalles con una situación que conozcas.',
-               'Piensa en lo que sabe o quiere el personaje en ese momento.','','Sustituye la expresión por cada opción. ¿Cuál encaja con la escena?'][skill];
+               'Piensa en lo que sabe o quiere el personaje en ese momento.','','Sustituye la expresión por cada opción. ¿Cuál encaja con la escena?','Prueba a sustituir el pronombre por cada nombre.','Compara el lugar y el plan con los de la primera frase.','Piensa en el problema y la solución.'][skill];
           });
           hint.id='hintDetectives';hint.hidden=!!plan&&!plan.hints;
           const answer=proof?[item.parts[1],item.parts[3]].join(' + '):item.slots?item.slots.map((s,i)=>s+' → '+item.answers[i]).join(' · '):item.answers[0];
@@ -171,7 +196,15 @@
           function check(ok,value){
             if(locked)return;
             Aula.attempt(mode,ok,value);
-            if(ok)return done();
+            if(ok){
+              const written=area.querySelector('textarea');
+              if(written?.value.trim()){
+                const version=mode+' · Mi propuesta';
+                Aula.begin(version,item.text,tag);Aula.written(version,written.value);Aula.activate(mode);
+                written.disabled=true;
+              }
+              return done();
+            }
             retried=true;checkpoint();reveal.hidden=!!plan&&!plan.reveal;
             msg.textContent=proof?'Revisa si las dos pistas explican la respuesta.':item.slots?'Revisa la posición de las fichas. Puedes cambiarlas de sitio.':'Vuelve a leer la situación y prueba otra opción.';
             if(pref.gradual&&!hint.hidden)hint.click();
@@ -213,7 +246,12 @@
           }else if(item.slots){
             board(area,item,msg,check,()=>locked);
           }else{
-            const options=Number(pref.choices)===2?[item.answers[0],shuffle(item.answers.slice(1))[0]]:item.answers;
+            if(item.writing||extended&&level===2){
+              const field=node(area,'textarea');field.placeholder=item.writing?'Mi propuesta (opcional)':'¿Qué detalle justifica tu respuesta? (opcional)';field.style.maxWidth='100%';
+              field.setAttribute('aria-label',field.placeholder);
+            }
+            const extra=extended&&level===2&&!item.writing&&item.advanced&&!item.answers.includes(item.advanced);
+            const options=(extended?level===0:Number(pref.choices)===2)?[item.answers[0],shuffle(item.answers.slice(1))[0]]:extra?[...item.answers,item.advanced]:item.answers;
             for(const a of shuffle(options)){
               const b=button(area,a,()=>{
                 const ok=a===item.answers[0];

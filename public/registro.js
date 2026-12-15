@@ -168,6 +168,10 @@
       return;
     }
     sessionStorage.setItem('aula-token:' + app, token);
+    // Un segundo enlace de la misma app puede cambiar solo el fragmento.
+    window.addEventListener('hashchange',()=>{
+      if(location.hash.startsWith('#sesion='))location.reload();
+    });
     history.replaceState(null, '', location.pathname + '?aula=1' + (params.has('actividad') ? '&actividad='+encodeURIComponent(params.get('actividad')) : ''));
     storeKey = 'aula-pendiente:' + token;
     try {
@@ -1633,6 +1637,7 @@
           }
           if (Array.isArray(info.students) && info.students.length) {
             sessionStudents = info.students;
+            window.cuadernoAlumno?.(sessionStudents);
             if(app==='laboratorio-lectura')window.fluencyReader?.(sessionStudents);
             const pill = document.getElementById('aula-mode-pill');
             if (pill) pill.textContent = 'En el aula · ' + info.students.join(', ');
