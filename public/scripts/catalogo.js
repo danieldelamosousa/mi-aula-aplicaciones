@@ -44,7 +44,8 @@
     dictados:'escuchar escucha audio revisión',
     lectura:'biblioteca comprensión detectives',
     'taller-escritura':'de palabras a texto párrafos cohesión orden secuencias conectores redacción',
-    'expresion-oral':'hablar conversación teatro'
+    'pizarra-aula':'temporizador equipos rotaciones rutinas ruleta pizarra estaciones multinivel',
+    'expresion-oral':'hablar conversación teatro exposición oral escucha activa'
   };
   // Only these local controls can be opened from a search result.
   const shortcuts = {};
@@ -62,7 +63,7 @@
   modes('graficos-datos',[['crear','Construye gráficos'],['encuesta','Encuesta de aula'],['bolsa','Experimenta con la bolsa'],['barras','Gráfico de barras'],['pictograma','Pictograma'],['tabla','Tabla de datos','doble entrada'],['lineas','Líneas y moda'],['probabilidad','Probabilidad','azar sucesos']]);
   modes('logica-balanzas',[['scales','Balanzas','equilibrio'],['patterns','Patrones y máquinas','reglas series'],['vitrinas','Vitrinas y pistas']],'tab');
   modes('clases-palabras',[['agree','Concordancia'],['sentence','Oraciones','sujeto predicado'],['tense','Tiempos verbales'],['conjugate','Conjugación','conjugar verbos'],['modality','Modalidad oracional'],['classify','Clasifica palabras','sustantivos adjetivos pronombres']],'tab');
-  modes('expresion-oral',[['recita','Recita','poesía poemas recitación'],['roleplay','Role-play','teatro dramatización'],['tabu','Palabras prohibidas'],['dados','Dados de historias'],['describe','Describe y adivina','descripción']],'view');
+  modes('expresion-oral',[['recita','Recita','poesía poemas recitación'],['roleplay','Role-play','teatro dramatización'],['tabu','Palabras prohibidas'],['dados','Dados de historias'],['describe','Describe y adivina','descripción'],['cabeza','¿Qué tengo en la cabeza?'],['listen','Escucha activa','dictado gráfico instrucciones'],['talk','Exposición oral','guion exposición']],'view');
   modes('geometria-robot',[['robot','Robot de las flechas','rutas'],['simetria','Simetría en cuadrícula'],['perimetros','Perímetros'],['figuras','Rectas, ángulos y figuras']]);
   modes('calculo-mental',[['cadenas','Cadenas de operaciones'],['amigos','Amigos del 10, 100 y 1000'],['trucos','Sumas y restas con truco'],['dobles','Dobles y mitades'],['series','Series y saltos'],['estimacion','Estimación y redondeo']]);
   modes('fracciones-decimales',[['colorear','Colorea y lee fracciones'],['comparar','Comparar fracciones'],['operar','Sumar y restar fracciones'],['cantidad','Fracción de una cantidad'],['decimales','Decimales y porcentajes']]);
@@ -76,6 +77,7 @@
   topics('banco-aula',['Movimientos bancarios','Objetivo de ahorro','Presupuesto semanal','Comparar ofertas','Descuentos','Compra responsable','Promociones','Precio por unidad']);
   topics('misiones',['Excursión','Cumpleaños','Restaurante','Torneo','Mi habitación','Viaje en tren','Receta','Parque de atracciones','Campamento','Compra semanal','Protectora de animales','Fiesta del colegio','Viaje por Aragón','Huerto escolar','Cine']);
   modes('laboratorio-lectura',[['silabas','Sílabas','directas inversas mixtas trabadas grupos consonánticos'],['palabras','Palabras frecuentes'],['inventadas','Pseudopalabras','palabras inventadas'],['crece','Frases progresivas'],['grupos','Grupos de palabras','pausas'],['eco','Lectura eco','escuchar imitar'],['repite','Lectura repetida','repetición'],['voz','Entonación','exclamación interrogación'],['crono','Lectura cronometrada','precisión palabras por minuto'],['piramide','Pirámides de lectura'],['pausas','Lectura con pausas','puntuación'],['complejas','Sílabas complejas','trabadas inversas mixtas']]);
+  modes('pizarra-aula',[['stations','Estaciones y tiempo'],['teams','Equipos y turnos'],['board','Pizarra por turnos'],['routine','Rutinas'],['tools','Herramientas rápidas'],['split','Multinivel','pantalla dividida']],'view');
   const catalog = {blocks, keywords, shortcuts};
   if (typeof module !== 'undefined' && module.exports) module.exports = catalog;
   else window.AulaCatalog = catalog;

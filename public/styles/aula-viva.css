@@ -1,0 +1,99 @@
+.notebook summary{cursor:pointer;padding:12px 0;font-weight:750;color:#165c65}
+.notebook .notice{display:block;padding:6px}
+.notebook input[type=number]{width:7em}
+.notebook .routine-step{display:block;width:100%;margin:8px 0;font-size:1.28em;text-align:left}
+.notebook canvas{display:block;width:100%;background:white;border:2px solid #729ba2;touch-action:none}
+.notebook .big-result{font-size:clamp(2rem,4vw,4rem);text-align:center;font-weight:800}
+.dial{width:128px;border-radius:50%;aspect-ratio:1;margin:auto;display:grid;place-items:center;background:repeating-conic-gradient(#facd74 0deg 45deg,#90dbce 45deg 90deg);font-size:3rem}
+#split:not([hidden]),.studio-duo{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+#split article{border-top:6px solid #03766a;min-width:0}
+#split article+article{border-color:#406abd}
+.pdi-header-inner,.pdi-tabs{flex-wrap:wrap}
+.pdi-tabs{flex-basis:100%;order:3}
+.pdi-main{scroll-margin-top:185px}
+.pdi-config>label,.pdi-config details>label{display:inline-block;margin:5px;max-width:100%}
+.pdi-config{padding:8px 0}
+.only-screen,.clock-close{display:none!important}
+.pdi-giant .only-screen,.clock-only .clock-close{display:block!important}
+.pdi-giant .station-card :is(details,.station-input,.station-task-input),.pdi-giant .stations-section #stationPreset,.pdi-giant .pdi-config details{display:none}
+.clock-only #timerBox{position:fixed;inset:0;z-index:10000;background:#effaf7;color:#123543;display:grid;place-content:center}
+.clock-only #timerClock{font-size:23vw}
+.pdi-giant .only-screen{font-size:1.22rem}
+.station-card,.pdi-card,.pdi-grid-2>*{min-width:0;overflow-wrap:anywhere}
+#boardOpts .is-right{background:#d8f6df;color:#11452a}
+#boardOpts .is-wrong{background:#ffdfdb;color:#792012}
+@media(max-width:800px){
+.pdi-header{position:static}
+.pdi-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));width:100%;overflow:visible}
+.pdi-tab{white-space:normal;height:auto;line-height:1.2;padding:8px;font-size:.86rem}
+#split:not([hidden]),.studio-duo{grid-template-columns:minmax(0,1fr)}
+.pdi-main{scroll-margin-top:64px}
+}
+
+.oral-row,.debate-map{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+.oral-row label{max-width:100%}
+.oral-work{max-width:900px;margin:auto;background:white;border-radius:20px;padding:clamp(12px,3vw,30px)}
+.oral-work>label{display:inline-block;margin-right:12px;max-width:100%}
+.oral-work>div button{font-size:1.15rem}
+.oral-work details{margin:12px 0}
+.oral-work #recorder-slot{margin-top:20px}
+.scene-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:12px auto;max-width:500px}
+.scene-board button{min-height:75px;font-size:2rem!important;background:#f0f9fc}
+.question-log{grid-column:1/-1;width:100%}
+.debate-map span{padding:10px 16px;border-radius:14px;background:#d9ecff;color:#152e43;font-weight:700}
+.debate-map span:nth-child(2){background:#fff0aa}
+.debate-map span:nth-child(3){background:#cef6db}
+.debate-map span:last-child{background:#e8ddff}
+.modo-pdi .module-header p,.modo-pdi .topbar-tools :is(#btn-open-custom,#btn-open-print),.modo-pdi .brand-sub{display:none}
+.modo-pdi .stage-card{padding:12px}
+.modo-pdi .topbar{position:static}
+.topbar-nav{flex-wrap:wrap}
+@media(max-width:700px){
+ .topbar-nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:3px}
+ .topbar-nav .nav-pill{white-space:normal;line-height:1.2;font-size:.81rem;padding:6px;min-height:40px}
+ .module-header p{display:none}
+ .stage-grid>*,.controls-bar,.controls-group,.oral-row,.oral-work{min-width:0;max-width:100%;overflow-wrap:anywhere}
+ .question-log input{min-width:0}
+ .side-stack{gap:10px}
+ .topbar-inner{gap:6px}
+}
+
+.mobile-switch{display:none}
+.oral-drawer{background:white;border:1px solid #d5e0e9;border-radius:16px;padding:0 12px}
+.oral-drawer summary{font-size:.92rem}
+@media(max-width:760px){
+ .mobile-switch{display:flex;justify-content:center;flex-wrap:wrap;margin-bottom:12px}
+ #view-stations[data-focus="0"] .pdi-grid-2 article+article,
+ #view-stations[data-focus="1"] .pdi-grid-2 article:first-child,
+ #view-stations[data-focus="2"] .pdi-grid-2,
+ #view-stations:not([data-focus="2"]) .stations-section{display:none}
+ #view-stations .pdi-grid-2{grid-template-columns:1fr}
+ .clock-only #view-stations .pdi-grid-2,.clock-only #view-stations .pdi-grid-2 article:first-child{display:block!important}
+ .topbar-inner .brand-sub,.topbar-inner .brand-mark,.pdi-brand-copy span{display:none}
+ .app-main .module-header{margin-bottom:8px;gap:4px}
+ .app-main .module-header h1{font-size:1.26rem}
+ .app-main .stage-card{padding:10px}
+ .topbar-inner .topbar-nav{gap:2px}
+ .app-main .stage-grid{margin-top:10px}
+ .pdi-card{padding:12px}
+ .pdi-header-inner{padding:8px;gap:6px}
+}
+
+.notebook .notice:empty{display:none}
+.mini-clock{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:12px;padding:8px 0;border-top:1px solid #d5e0e9}
+.mini-clock .notice{font:800 1.4rem/1.2 system-ui;font-variant-numeric:tabular-nums}
+.mini-clock label{display:flex;align-items:center;gap:6px;margin:0;font-size:.88rem}
+.mini-clock input[type=number]{width:5em}
+#split .pdi-card>h2:first-child{margin:0 0 8px}
+#split .story{margin:10px 0;line-height:1.45}
+#split article{display:flex;flex-direction:column;align-items:stretch}
+#split article>.mini-clock{margin-top:auto}
+#split .story+div{margin-bottom:10px}
+#split article>button{display:inline-block}
+@media(min-width:801px){
+ #split article{display:block}
+ #split .pdi-card{padding:18px}
+ #split .mini-clock{gap:4px}
+ #split .story{min-height:90px}
+ #split .mini-clock button{padding-inline:10px}
+}

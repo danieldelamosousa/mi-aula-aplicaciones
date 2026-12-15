@@ -123,7 +123,7 @@ window.ORAL_MODULOS_FASE2 = (() => {
 
     st.rol.pQueue = shuffle(B.ROLEPLAY_PERSONAJES);
     st.rol.mQueue = shuffle(B.ROLEPLAY_METAS);
-    st.rol.pIdx = 0;
+    st.rol.used=new Set();st.rol.pIdx = 0;
     st.rol.mIdx = 0;
 
     rebuildRetosQueue();
@@ -198,11 +198,11 @@ window.ORAL_MODULOS_FASE2 = (() => {
     const card = c.queue[c.index % c.queue.length];
     const totalQ = c.yesCount + c.noCount;
     const deckNames = {
-      animales: '🐾 Animales (16)',
-      profesiones: '👩‍🚒 Profesiones (12)',
-      objetos: '🔎 Objetos (48)',
-      lugares: '🗺️ Lugares (14)',
-      mezcla: '🔀 Mezcla total (90)'
+      animales: '🐾 Animales (40)',
+      profesiones: '👩‍🚒 Profesiones (28)',
+      objetos: '🔎 Objetos (100)',
+      lugares: '🗺️ Lugares (32)',
+      mezcla: '🔀 Mezcla total (200)'
     };
     const modelQuestions = B.CABEZA_PREGUNTAS[card.tipo] || B.CABEZA_PREGUNTAS.animales;
 
@@ -265,6 +265,11 @@ window.ORAL_MODULOS_FASE2 = (() => {
           ` : ''}
 
           <div class="yesno-actions">
+            <div class="notebook question-log">
+              <label>Mi pregunta <input id="cab-question" list="cab-models" placeholder="¿Soy un ser vivo?" maxlength="140"></label>
+              <datalist id="cab-models">${modelQuestions.map(x=>`<option value="${ctx.escapeHtml(x)}"></option>`).join('')}</datalist>
+              ${(c.history||[]).map(x=>`<p>${ctx.escapeHtml(x)}</p>`).join('')}
+            </div>
             <button type="button" class="btn btn-ok" id="btn-cab-yes">👍 SÍ (+1 pregunta)</button>
             <button type="button" class="btn btn-danger" id="btn-cab-no">👎 NO (+1 pregunta)</button>
             <button type="button" class="btn btn-amber" id="btn-cab-win">🎉 ¡Lo adiviné!</button>
@@ -296,7 +301,7 @@ window.ORAL_MODULOS_FASE2 = (() => {
       c.queue = shuffle(getCabezaPool(c.deck));
       c.index = 0;
       c.hintLevel = 0;
-      c.yesCount = 0;
+      c.history=[];c.yesCount = 0;
       c.noCount = 0;
       c.hidden = false;
       ctx.clearRecording(true);
@@ -305,9 +310,9 @@ window.ORAL_MODULOS_FASE2 = (() => {
 
     const nextCard = () => {
       c.index += 1;
-      if (c.index >= c.queue.length) c.queue = shuffle(getCabezaPool(c.deck));
+      if(c.index>=c.queue.length){c.index=0;c.queue=shuffle(getCabezaPool(c.deck));}
       c.hintLevel = 0;
-      c.yesCount = 0;
+      c.history=[];c.yesCount = 0;
       c.noCount = 0;
       c.hidden = false;
       ctx.clearRecording(true);
@@ -332,8 +337,8 @@ window.ORAL_MODULOS_FASE2 = (() => {
       nextCard();
     };
 
-    root.querySelector('#btn-cab-yes').onclick = () => { c.yesCount += 1; ctx.playTone('ok'); renderCabeza(root, ctx); };
-    root.querySelector('#btn-cab-no').onclick = () => { c.noCount += 1; ctx.playTone('click'); renderCabeza(root, ctx); };
+    root.querySelector('#btn-cab-yes').onclick = () => { (c.history??=[]).push((root.querySelector('#cab-question').value.trim()||'Pregunta '+(totalQ+1))+' · ✅ Sí');c.yesCount += 1; ctx.playTone('ok'); renderCabeza(root, ctx); };
+    root.querySelector('#btn-cab-no').onclick = () => { (c.history??=[]).push((root.querySelector('#cab-question').value.trim()||'Pregunta '+(totalQ+1))+' · ❌ No');c.noCount += 1; ctx.playTone('click'); renderCabeza(root, ctx); };
     root.querySelector('#btn-cab-win').onclick = winFn;
     root.querySelector('#btn-cab-next').onclick = nextCard;
 
@@ -394,7 +399,19 @@ window.ORAL_MODULOS_FASE2 = (() => {
     if (!r.pQueue.length) r.pQueue = shuffle(B.ROLEPLAY_PERSONAJES);
     if (!r.mQueue.length) r.mQueue = shuffle(B.ROLEPLAY_METAS);
     const pers = r.pQueue[r.pIdx % r.pQueue.length];
-    const meta = r.mQueue[r.mIdx % r.mQueue.length];
+    const base=r.mQueue[r.mIdx % r.mQueue.length];
+    (r.used??=new Set()).add(r.pIdx+':'+r.mIdx);
+    const schoolmate=[3,13,16].includes(B.ROLEPLAY_PERSONAJES.indexOf(pers));
+    const goal=B.ROLEPLAY_METAS.indexOf(base);
+    const meta={...base};
+    if(!schoolmate&&goal===16){
+      meta.texto='Explica cómo incluirías en un juego a alguien que está solo en el recreo.';
+      meta.frases=['Se me ocurre que podríamos…','¿Qué le parece si…?'];
+    }
+    if(goal===7&&!schoolmate){
+      meta.texto='Explica por qué has olvidado algo que necesitabas para tu visita y pide una alternativa.';
+      meta.frases=['Hoy he olvidado…','¿Sería posible…?'];
+    }
     const scaleLabels = [
       [1, '1', 'Muy cercano'],
       [2, '2', 'Cercano'],
@@ -424,6 +441,10 @@ window.ORAL_MODULOS_FASE2 = (() => {
 
       <div class="stage-grid">
         <div class="stage-card">
+          <div class="notebook"><details><summary>💬 Situaciones de aula</summary>
+          <p>En el recreo, dos grupos quieren la misma pista. Acordad un reparto.</p>
+          <p>En asamblea, convence al grupo para elegir una excursión. Escucha otra propuesta y responde.</p>
+          <p>Habéis entendido de forma diferente las reglas. Explicadlas y acordad cómo seguir.</p></details></div>
           <div class="roleplay-pair">
             <article class="rp-card rp-personaje">
               <span class="rp-tag">👤 ¿Con quién hablas?</span>
@@ -491,8 +512,11 @@ window.ORAL_MODULOS_FASE2 = (() => {
       renderSubRol(container, ctx);
     };
     const both = () => {
-      r.pIdx = (r.pIdx + 1) % r.pQueue.length;
-      r.mIdx = (r.mIdx + 1) % r.mQueue.length;
+      const left=[];
+      for(let p=0;p<r.pQueue.length;p++)for(let m=0;m<r.mQueue.length;m++)
+        if(!r.used.has(p+':'+m))left.push([p,m]);
+      if(!left.length){r.used.clear();r.used.add(r.pIdx+':'+r.mIdx);return both();}
+      [r.pIdx,r.mIdx]=left[randInt(left.length)];
       r.selectedThermo = 0;
       ctx.clearRecording(true);
       ctx.playTone('click');
@@ -600,7 +624,7 @@ window.ORAL_MODULOS_FASE2 = (() => {
   function renderSubDebate(container, ctx) {
     const mode = st.debateMode;
 
-    const topBar = `
+    const topBar = `<div class="debate-map"><span>💬 Opino que…</span><span>💡 Porque…</span><span>🌱 Por ejemplo…</span><span>🎯 En conclusión…</span></div>
       <div class="controls-bar">
         <div class="controls-group">
           <span class="control-label">Modalidad:</span>
@@ -1163,11 +1187,11 @@ window.ORAL_MODULOS_FASE2 = (() => {
     if (view === 'cabeza') {
       st.cabeza.index = randInt(Math.max(1, st.cabeza.queue.length));
       st.cabeza.hintLevel = 0;
-      st.cabeza.yesCount = 0;
+      st.cabeza.history=[];st.cabeza.yesCount = 0;
       st.cabeza.noCount = 0;
       st.cabeza.hidden = false;
     } else if (view === 'roleplay') {
-      st.rol.pIdx = randInt(Math.max(1, st.rol.pQueue.length));
+      st.rol.used=new Set();st.rol.pIdx = randInt(Math.max(1, st.rol.pQueue.length));
       st.rol.mIdx = randInt(Math.max(1, st.rol.mQueue.length));
       st.rol.selectedThermo = 0;
       st.retos.index = randInt(Math.max(1, st.retos.queue.length));

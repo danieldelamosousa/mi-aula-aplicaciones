@@ -4,9 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#1f2a44">
-  <meta name="description" content="Taller interactivo completo de Expresión Oral para 2.º ciclo de Primaria (3.º y 4.º EP) con 6 estaciones, bancos personalizables e impresión en A4 B/N.">
+  <meta name="description" content="Taller interactivo completo de Expresión Oral para 2.º ciclo de Primaria (3.º y 4.º EP) con 8 estaciones, bancos personalizables e impresión en A4 B/N.">
   <title>Taller de Expresión Oral · 3.º y 4.º de Primaria</title>
   <link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="/styles/cuaderno.css">
+<link rel="stylesheet" href="/styles/aula-viva.css">
 </head>
 <body>
   <header class="topbar" role="banner">
@@ -27,6 +29,8 @@
         <button type="button" class="nav-pill" data-view="cabeza">4. Cabeza</button>
         <button type="button" class="nav-pill" data-view="roleplay">5. Role-play</button>
         <button type="button" class="nav-pill" data-view="recita">6. Recita</button>
+        <button class="nav-pill" data-view="listen">7. Escucha</button>
+        <button class="nav-pill" data-view="talk">8. Exposición</button>
       </nav>
 
       <div class="topbar-tools">
@@ -125,7 +129,7 @@
         <h2 id="modal-credits-title">ℹ️ Créditos y bancos completos</h2>
         <button type="button" class="btn btn-soft btn-sm" data-close-modal="modal-credits">Cerrar</button>
       </div>
-      <p>Edición completa (<strong>6 estaciones + personalización docente + impresión A4 B/N</strong>) diseñada para aula multinivel de 3.º y 4.º de Primaria (Alhama de Aragón), con accesibilidad DUA, apoyo para TEL/dislexia y niveles sin etiquetas.</p>
+      <p>Edición completa (<strong>8 estaciones + personalización docente + impresión A4 B/N</strong>) diseñada para aula multinivel de 3.º y 4.º de Primaria (Alhama de Aragón), con accesibilidad DUA, apoyo para TEL/dislexia y niveles sin etiquetas.</p>
       <ul style="padding-left: 20px; color: var(--muted); line-height: 1.6;">
         <li><strong>Módulo 1 · Describe y adivina:</strong> 50 escenas (<em>@lapizarrapedagogica</em>, <em>@elpupitredemarta</em> + 6 nuevas) × 40 retos, 48 objetos, 16 personajes y 20 guías (<em>@maestraconclase_</em>).</li>
         <li><strong>Módulo 2 · Palabras prohibidas:</strong> 114 tarjetas en 3 niveles (<em>@elpupitredemarta</em> + 60 ampliadas).</li>
@@ -145,6 +149,10 @@
   <script src="/registro.js"></script>
   <script src="data/bancos.js"></script>
   <script src="data/bancos_fase2.js"></script>
+<script src="/scripts/cuaderno.js"></script>
+<script src="/scripts/escenas.js"></script>
+<script src="/scripts/oral-banco.js"></script>
+<script src="/scripts/oral-taller.js"></script>
   <script src="fase4_docente.js"></script>
   <script src="modulos_fase2.js"></script>
   <script src="app.js"></script>

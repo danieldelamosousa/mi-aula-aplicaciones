@@ -204,8 +204,8 @@
     // Módulo 2: Palabras prohibidas (Tabú)
     tabu: {
       nivel: 2, // 1, 2, 3
-      queues: { 1: [], 2: [], 3: [] },
-      indices: { 1: 0, 2: 0, 3: 0 },
+      teams:1, scores:[0,0,0,0], player:0, failed:new Set(), filter:'Todo',queues: {0:[], 1: [], 2: [], 3: [] },
+      indices: {0:0, 1: 0, 2: 0, 3: 0 },
       hidden: false,
       showHint: false,
       duration: 45, // 0 = libre, 30, 45, 60
@@ -285,7 +285,10 @@
   }
 
   function buildTabuQueue(nivel) {
-    state.tabu.queues[nivel] = shuffle(B.TABU[nivel]);
+    const t=state.tabu;
+    let pool=B.TABU[nivel].filter(c=>t.filter==='Todo'||(t.filter==='Repaso'?t.failed.has(c):(c.category||'Propias')===t.filter));
+    if(!pool.length){pool=B.TABU[nivel];t.filter='Todo';}
+    t.queues[nivel]=shuffle(pool);
     state.tabu.indices[nivel] = 0;
   }
 
@@ -294,11 +297,11 @@
     if (keepLocked && state.dados.rolled.length === count) {
       state.dados.rolled = state.dados.rolled.map(item => {
         if (item.locked) return item;
-        const die = B.DADOS.find(d => d.id === item.dieId);
+        const die = [...B.DADOS,...OralBank.dice].find(d => d.id === item.dieId);
         return { ...item, faceIdx: Math.floor(Math.random() * die.caras.length) };
       });
     } else {
-      const selectedDice = shuffle(B.DADOS).slice(0, count);
+      const selectedDice = (state.dados.thematic?OralBank.dice:shuffle(B.DADOS)).slice(0, count);
       state.dados.rolled = selectedDice.map(d => ({
         dieId: d.id,
         dieName: d.nombre,
@@ -454,6 +457,11 @@
   // ---------------- SEMÁFORO / DIANA Y REGISTRO DE TURNO ----------------
   function logTurn(modulo, nivel, detalle, resultado) {
     const etiquetas = [];
+    const rubric=$('#eval-panel');
+    if(rubric&&rubric.dataset.mod===modulo){
+      const grades=[...rubric.querySelectorAll('select')];
+      if(grades.slice(1).some(f=>f.selectedIndex))etiquetas.push(grades[0].value,...grades.slice(1).filter(f=>f.selectedIndex).map(f=>f.dataset.criterion+' · '+f.value));
+    }
     if (state.evalChecks.claro) etiquetas.push('Claro');
     if (state.evalChecks.frases) etiquetas.push('Frases completas');
     if (state.evalChecks.respeto) etiquetas.push('Buena idea / respeto');
@@ -479,7 +487,11 @@
     return `
       <div class="panel-box" id="eval-panel" data-mod="${escapeHtml(modulo)}" data-lvl="${escapeHtml(nivel)}" data-det="${escapeHtml(detalle)}">
         <h3>🚦 Cierre rápido del turno</h3>
-        <div class="eval-checks" role="group" aria-label="Aspectos logrados">
+        <details class="notebook"><summary>Rúbrica · Valorar este turno</summary>
+          <label>Quién valora <select><option>Autoevaluación</option><option>Coevaluación</option><option>Docente</option></select></label>
+          ${['Vocalización','Volumen','Orden de ideas','Vocabulario','Escucha y respeto','Autonomía',({describe:'Precisión de detalles',tabu:'Reformula sin usar las palabras',dados:'Coherencia del relato',cabeza:'Formula preguntas útiles',roleplay:'Adapta el tono',recita:'Ritmo y pausas',talk:'Desarrolla tres ideas',listen:'Retiene el mensaje'})[state.view]||'Participación'].map(x=>`<label>${x}<select data-criterion="${x}"><option>Sin valorar</option><option>Con ayuda</option><option>En proceso</option><option>Conseguido</option></select></label>`).join('')}
+        </details>
+        <div class="eval-checks"  role="group" aria-label="Aspectos logrados">
           <button type="button" class="check-chip" data-check="claro" aria-pressed="${c.claro}">🗣️ Se entendió claro</button>
           <button type="button" class="check-chip" data-check="frases" aria-pressed="${c.frases}">🧩 Frases completas</button>
           <button type="button" class="check-chip" data-check="respeto" aria-pressed="${c.respeto}">✨ Buena idea / respeto</button>
@@ -496,6 +508,12 @@
   function bindEvalEvents() {
     const panel = $('#eval-panel');
     if (!panel) return;
+    if(matchMedia('(max-width:760px)').matches||state.pdi){
+      const drawer=document.createElement('details');
+      drawer.className='notebook oral-drawer';
+      const title=document.createElement('summary');title.textContent='Valorar y registrar el turno';
+      panel.before(drawer);drawer.append(title,panel);
+    }
     $$('.check-chip', panel).forEach(btn => {
       btn.onclick = () => {
         const k = btn.dataset.check;
@@ -507,6 +525,7 @@
       btn.onclick = () => {
         const res = btn.dataset.eval;
         logTurn(panel.dataset.mod, panel.dataset.lvl, panel.dataset.det, res);
+        panel.querySelectorAll('[data-criterion]').forEach(x=>x.selectedIndex=0);
         playTone(res === 'repetir' ? 'click' : 'ok');
         const labels = { conseguido: '¡Turno guardado como conseguido!', con_ayuda: 'Turno guardado con ayuda.', repetir: 'Anotado para volver a intentar.' };
         showToast(labels[res] || 'Turno registrado.');
@@ -519,7 +538,7 @@
     const h = B.AYUDAS[key];
     if (!h) return '';
     return `
-      <details class="help-accordion" ${openByDefault ? 'open' : ''}>
+      <details class="help-accordion" ${openByDefault && !matchMedia('(max-width:760px)').matches ? 'open' : ''}>
         <summary>💡 Ayudas para hablar · ${escapeHtml(h.titulo)}</summary>
         <div class="help-content">
           <ul class="help-steps">
@@ -637,6 +656,7 @@
       state.guias.index = randInt(Math.max(1, state.guias.queue.length));
     } else if (view === 'tabu') {
       const lvl = state.tabu.nivel;
+      if(!state.tabu.queues[lvl].length)buildTabuQueue(lvl);
       state.tabu.indices[lvl] = randInt(Math.max(1, state.tabu.queues[lvl].length));
       state.tabu.showHint = false;
       state.tabu.hidden = false;
@@ -648,7 +668,9 @@
   }
 
   function navigateTo(view) {
+    OralTaller.stop();
     const prevView = state.view;
+    document.documentElement.dataset.oral=view;
     stopTabuTimer();
     if (window.ORAL_MODULOS_FASE2) window.ORAL_MODULOS_FASE2.stopTimers();
     clearRecording(true);
@@ -668,6 +690,7 @@
   // ---------------- RENDERIZADO DE VISTAS ----------------
   function renderCurrentView() {
     const root = $('#app-root');
+    if(['listen','talk'].includes(state.view))return OralTaller[state.view](root,getPhase2Context());
     if (state.view === 'home') {
       renderHome(root);
     } else if (state.view === 'describe') {
@@ -695,7 +718,7 @@
           <span class="hero-eyebrow">Estación completa de Expresión Oral · 3.º y 4.º EP</span>
           <h1>Hablar, describir e imaginar sin miedo</h1>
           <p class="hero-desc">
-            Seis estaciones interactivas con <strong>más de 500 propuestas, 172 ilustraciones, tarjetas personalizables e impresión en A4 B/N</strong> para trabajar la oralidad en PDI, parejas o biblioteca con AL.
+            Ocho estaciones interactivas con <strong>más de 500 propuestas, 172 ilustraciones, tarjetas personalizables e impresión en A4 B/N</strong> para trabajar la oralidad en PDI, parejas o biblioteca con AL.
           </p>
           <div class="hero-actions">
             <button type="button" class="btn btn-teal" data-go="describe">🖼️ Empezar en Describe y adivina</button>
@@ -714,19 +737,19 @@
         <span>Elige una estación para trabajar hoy</span>
       </div>
 
-      <section class="module-grid" aria-label="Las 6 estaciones disponibles">
+      <section class="module-grid" aria-label="Las 8 estaciones disponibles">
         <button type="button" class="module-card mod-teal" data-go="describe">
           <div class="module-head">
             <span class="module-icon" aria-hidden="true">🖼️</span>
-            <span class="module-count">134 recursos</span>
+            <span class="module-count">290 recursos</span>
           </div>
           <h2>1. Describe y adivina</h2>
           <p>Escenas ilustradas con ruleta de 40 retos, objetos cotidianos en modo secreto, tablero interactivo de ¿Quién es quién? y guías de lugares y personas.</p>
           <div class="module-tags">
-            <span class="tag-chip">50 escenas × 40 retos</span>
-            <span class="tag-chip">48 objetos</span>
-            <span class="tag-chip">16 personajes</span>
-            <span class="tag-chip">20 guías</span>
+            <span class="tag-chip">100 escenas × 40 retos</span>
+            <span class="tag-chip">100 objetos</span>
+            <span class="tag-chip">40 personajes</span>
+            <span class="tag-chip">50 guías</span>
           </div>
           <span class="module-cta">Abrir estación →</span>
         </button>
@@ -734,14 +757,14 @@
         <button type="button" class="module-card mod-coral" data-go="tabu">
           <div class="module-head">
             <span class="module-icon" aria-hidden="true">🚫</span>
-            <span class="module-count">114+ tarjetas</span>
+            <span class="module-count">300 tarjetas</span>
           </div>
           <h2>2. Palabras prohibidas</h2>
-          <p>Explica un concepto sin decir las palabras prohibidas. Graduado en tres niveles sin etiquetas (⭐ Base, ⭐⭐ Medio y ⭐⭐⭐ Reto), con temporizador y pistas.</p>
+          <p>Explica un concepto sin decir las palabras prohibidas. Graduado en cuatro niveles (Apoyo, ⭐ Base, ⭐⭐ Medio y ⭐⭐⭐ Reto), con temporizador y pistas.</p>
           <div class="module-tags">
-            <span class="tag-chip">⭐ 36 Base</span>
-            <span class="tag-chip">⭐⭐ 42 Medio</span>
-            <span class="tag-chip">⭐⭐⭐ 36 Reto</span>
+            <span class="tag-chip">⭐ 75 Base</span>
+            <span class="tag-chip">⭐⭐ 75 Medio</span>
+            <span class="tag-chip">⭐⭐⭐ 75 Reto</span>
             <span class="tag-chip">Temporizador</span>
           </div>
           <span class="module-cta">Abrir estación →</span>
@@ -765,15 +788,15 @@
         <button type="button" class="module-card mod-amber" data-go="cabeza">
           <div class="module-head">
             <span class="module-icon" aria-hidden="true">👑</span>
-            <span class="module-count">90 tarjetas</span>
+            <span class="module-count">200 tarjetas</span>
           </div>
           <h2>4. ¿Qué tengo en la cabeza?</h2>
           <p>Deducción con preguntas de SÍ o NO. Modo pantalla gigante para la frente o la PDI, contador de preguntas y banco de preguntas modelo con iconos.</p>
           <div class="module-tags">
-            <span class="tag-chip">16 animales</span>
-            <span class="tag-chip">12 profesiones</span>
-            <span class="tag-chip">48 objetos</span>
-            <span class="tag-chip">14 lugares</span>
+            <span class="tag-chip">40 animales</span>
+            <span class="tag-chip">28 profesiones</span>
+            <span class="tag-chip">100 objetos</span>
+            <span class="tag-chip">32 lugares</span>
           </div>
           <span class="module-cta">Abrir estación →</span>
         </button>
@@ -808,6 +831,8 @@
           </div>
           <span class="module-cta">Abrir estación →</span>
         </button>
+        <button class="module-card mod-teal" data-go="listen"><span class="module-icon">🎧</span><h2>7. Escucha activa</h2><p>Escucha, sigue instrucciones, reconstruye historias y dibuja lo que oyes.</p><span class="module-cta">8 modalidades · 240 retos →</span></button>
+        <button class="module-card mod-coral" data-go="talk"><span class="module-icon">🎤</span><h2>8. Exposición oral</h2><p>Prepara tus ideas clave, ensaya con el reloj y escucha tu grabación.</p><span class="module-cta">Preparar el guion →</span></button>
       </section>
 
       <section class="info-strip" aria-label="Características pedagógicas">
@@ -848,10 +873,11 @@
       </div>
 
       <div class="subtabs" role="tablist" aria-label="Barajas de Describe y adivina">
-        <button type="button" class="subtab" role="tab" data-subtab="escenas" aria-selected="${tab === 'escenas'}">🖼️ Escenas ilustradas (50)</button>
-        <button type="button" class="subtab" role="tab" data-subtab="objetos" aria-selected="${tab === 'objetos'}">🔎 Objetos cotidianos (48)</button>
-        <button type="button" class="subtab" role="tab" data-subtab="avatares" aria-selected="${tab === 'avatares'}">🧑‍🤝‍🧑 ¿Quién es quién? (16)</button>
-        <button type="button" class="subtab" role="tab" data-subtab="guias" aria-selected="${tab === 'guias'}">🗺️ Lugares y personas (20)</button>
+        <button type="button" class="subtab" role="tab" data-subtab="escenas" aria-selected="${tab === 'escenas'}">🖼️ Escenas ilustradas (100)</button>
+        <button type="button" class="subtab" role="tab" data-subtab="objetos" aria-selected="${tab === 'objetos'}">🔎 Objetos cotidianos (100)</button>
+        <button type="button" class="subtab" role="tab" data-subtab="avatares" aria-selected="${tab === 'avatares'}">🧑‍🤝‍🧑 ¿Quién es quién? (40)</button>
+        <button type="button" class="subtab" role="tab" data-subtab="guias" aria-selected="${tab === 'guias'}">🗺️ Lugares y personas (50)</button>
+        <button class="subtab" role="tab" data-subtab="lab" aria-selected="${tab==='lab'}">🧩 Laboratorio de escenas</button>
       </div>
 
       <div id="describe-subcontent"></div>
@@ -866,6 +892,7 @@
     });
 
     const container = $('#describe-subcontent', root);
+    if(tab==='lab')return OralTaller.describe(container,getPhase2Context());
     if (tab === 'escenas') renderDescribeEscenas(container);
     else if (tab === 'objetos') renderDescribeObjetos(container);
     else if (tab === 'avatares') renderDescribeAvatares(container);
@@ -879,7 +906,7 @@
     if (!esc.retoQueue.length) buildRetosQueue();
     const card = esc.queue[esc.index % esc.queue.length];
     const reto = esc.retoQueue[esc.retoIndex % esc.retoQueue.length];
-    const catNames = { todas: 'Todas (50)', escuela: 'Escuela y amigos', familia: 'Familia y casa', naturaleza: 'Naturaleza y campo', ciudad: 'Ciudad, feria y viajes' };
+    const catNames = { todas: 'Todas (100)', escuela: 'Escuela y amigos', familia: 'Familia y casa', naturaleza: 'Naturaleza y campo', ciudad: 'Ciudad, feria y viajes' };
     const lvlStars = { 1: '⭐ Base', 2: '⭐⭐ Medio', 3: '⭐⭐⭐ Reto' };
 
     container.innerHTML = `
@@ -1006,13 +1033,13 @@
     bindEvalEvents();
   }
 
-  // 1B: Objetos cotidianos (48)
+  // 1B: Objetos cotidianos (100)
   function renderDescribeObjetos(container) {
     const objState = state.objetos;
     if (!objState.queue.length) buildObjetosQueue();
     const item = objState.queue[objState.index % objState.queue.length];
     const catNames = {
-      todos: 'Todos los objetos (48)',
+      todos: 'Todos los objetos (100)',
       casa: 'Casa y hogar',
       cocina: 'Cocina',
       tecnologia: 'Tecnología',
@@ -1142,7 +1169,7 @@
     bindEvalEvents();
   }
 
-  // 1C: ¿Quién es quién? (16 personajes ilustrados)
+  // 1C: ¿Quién es quién? (40 personajes ilustrados)
   function renderDescribeAvatares(container) {
     const av = state.avatares;
     if (!av.board.length) buildAvataresBoard();
@@ -1372,7 +1399,7 @@
     const queue = t.queues[lvl];
     const idx = t.indices[lvl] % queue.length;
     const card = queue[idx];
-    const lvlNames = { 1: '⭐ Base (3 prohibidas)', 2: '⭐⭐ Medio (4 prohibidas)', 3: '⭐⭐⭐ Reto (5 prohibidas)' };
+    const lvlNames = {0:'Apoyo · Con imagen', 1: '⭐ Base (1 prohibida)', 2: '⭐⭐ Medio (3 prohibidas)', 3: '⭐⭐⭐ Reto (5 prohibidas)' };
     const pct = t.duration > 0 ? Math.max(0, (t.remaining / t.duration) * 100) : 100;
 
     root.innerHTML = `
@@ -1392,16 +1419,17 @@
         <div class="controls-group">
           <span class="control-label">Nivel:</span>
           <div class="seg-group">
-            <button type="button" class="seg-btn" data-tabu-lvl="1" aria-pressed="${lvl === 1}">⭐ Base (36)</button>
-            <button type="button" class="seg-btn" data-tabu-lvl="2" aria-pressed="${lvl === 2}">⭐⭐ Medio (42)</button>
-            <button type="button" class="seg-btn" data-tabu-lvl="3" aria-pressed="${lvl === 3}">⭐⭐⭐ Reto (36)</button>
+            <button type="button" class="seg-btn" data-tabu-lvl="0" aria-pressed="${lvl===0}">Apoyo (75)</button>
+            <button type="button" class="seg-btn" data-tabu-lvl="1" aria-pressed="${lvl === 1}">⭐ Base (75)</button>
+            <button type="button" class="seg-btn" data-tabu-lvl="2" aria-pressed="${lvl === 2}">⭐⭐ Medio (75)</button>
+            <button type="button" class="seg-btn" data-tabu-lvl="3" aria-pressed="${lvl === 3}">⭐⭐⭐ Reto (75)</button>
           </div>
         </div>
 
         <div class="controls-group">
           <span class="control-label">Tiempo:</span>
           <div class="seg-group">
-            ${[[0, 'Libre'], [30, '30 s'], [45, '45 s'], [60, '60 s']].map(([sec, lbl]) => `
+            ${[[0, 'Libre'], [30, '30 s'], [45, '45 s'], [60, '60 s'], [90,'90 s']].map(([sec, lbl]) => `
               <button type="button" class="seg-btn" data-tabu-dur="${sec}" aria-pressed="${t.duration === sec}">${lbl}</button>
             `).join('')}
           </div>
@@ -1441,7 +1469,7 @@
                 </div>
               </div>
               <div class="tabu-body">
-                <p class="tabu-subtitle">🚫 Palabras prohibidas</p>
+                <p class="tabu-subtitle">${lvl?'🚫 Palabras prohibidas':'Cuenta cómo es y para qué sirve.'}</p>
                 <ul class="tabu-forbidden-list">
                   ${card.prohibidas.map(p => `<li><span aria-hidden="true">✕</span> ${escapeHtml(p)}</li>`).join('')}
                 </ul>
@@ -1487,9 +1515,28 @@
       </div>
     `;
 
+    const tools=Cuaderno.el(root,'div','','notebook oral-row');root.querySelector('.controls-bar').after(tools);
+    const filters=['Todo',...new Set(B.TABU[lvl].map(c=>c.category||'Propias'))];
+    if(B.TABU[lvl].some(c=>t.failed.has(c)))filters.push('Repaso');
+    Cuaderno.select(tools,'Baraja',filters,Math.max(0,filters.indexOf(t.filter)),i=>{
+      t.filter=filters[i];buildTabuQueue(lvl);t.showHint=false;renderTabu(root);
+    });
+    Cuaderno.select(tools,'Equipos',['Individual',2,3,4],t.teams-1,i=>{t.teams=i+1;t.player=0;t.scores.fill(0);renderTabu(root);});
+    if(t.teams>1){
+      Cuaderno.el(tools,'strong','Equipo '+(t.player+1)+' · Puntos '+t.scores.slice(0,t.teams).join(' / '));
+      Cuaderno.btn(tools,'Cambiar turno',()=>{t.player=(t.player+1)%t.teams;resetTabuTimer();t.hidden=true;renderTabu(root);});
+    }
+    if(matchMedia('(max-width:760px)').matches||state.pdi){
+      const drawer=Cuaderno.el(root,'details','','notebook oral-drawer');
+      const controls=root.querySelector('.controls-bar');
+      controls.before(drawer);
+      Cuaderno.el(drawer,'summary',lvlNames[lvl]+' · '+(t.duration?t.duration+' s':'Libre')+' · Ajustes');
+      drawer.append(controls,tools);
+      if(t.teams>1)drawer.after(tools.querySelector('strong'),tools.querySelector('button'));
+    }
     $$('[data-tabu-lvl]', root).forEach(btn => {
       btn.onclick = () => {
-        t.nivel = Number(btn.dataset.tabuLvl);
+        t.nivel = Number(btn.dataset.tabuLvl);t.filter='Todo';buildTabuQueue(t.nivel);
         t.showHint = false;
         t.hidden = false;
         resetTabuTimer();
@@ -1520,6 +1567,8 @@
     if (timerReset) timerReset.onclick = () => { resetTabuTimer(); renderTabu(root); };
 
     function advanceTabu(outcome) {
+      if(t.duration&&t.remaining<=0)return showToast('Reinicia el tiempo para seguir.');
+      if(outcome==='ok'){t.scores[t.player]++;t.failed.delete(card);}else t.failed.add(card);
       if (outcome === 'ok') {
         t.stats.ok += 1;
         logTurn('Palabras prohibidas', lvlNames[lvl], card.palabra, t.showHint ? 'con_ayuda' : 'conseguido');
@@ -1534,6 +1583,7 @@
         t.stats.skip += 1;
         playTone('click');
       }
+      if(t.teams>1&&!t.duration)t.player=(t.player+1)%t.teams;
       t.indices[lvl] += 1;
       if (t.indices[lvl] >= t.queues[lvl].length) {
         buildTabuQueue(lvl);
@@ -1569,7 +1619,7 @@
   function renderDados(root) {
     const d = state.dados;
     const faceItems = d.rolled.map(item => {
-      const dieObj = B.DADOS.find(x => x.id === item.dieId);
+      const dieObj = [...B.DADOS,...OralBank.dice].find(x => x.id === item.dieId);
       const face = dieObj.caras[item.faceIdx];
       return { ...item, face };
     });
@@ -1610,7 +1660,7 @@
           <div class="dice-board">
             ${faceItems.map((item, idx) => `
               <div class="die-card ${d.isRolling && !item.locked ? 'rolling' : ''} ${item.locked ? 'locked' : ''}" style="border-color: ${item.locked ? 'var(--warn)' : item.color};">
-                <span class="die-step-badge" style="background:${item.bg}; color:${item.color};">Dado ${idx + 1}</span>
+                <span class="die-step-badge" style="background:${item.bg}; color:${item.color};">${d.thematic?item.dieName:'Dado '+(idx+1)}</span>
                 <div class="die-face">
                   <img src="${item.face.img}" alt="${escapeHtml(item.face.texto)}">
                 </div>
@@ -1665,6 +1715,14 @@
       </div>
     `;
 
+    const game=Cuaderno.el(root,'div','','notebook oral-row');
+    root.querySelector('.controls-bar').before(game);
+    Cuaderno.select(game,'Dados',['Originales','Personaje, lugar, objeto y trama'],d.thematic?1:0,i=>{d.thematic=i;d.count=6;initDados(false);renderDados(root);});
+    const modes=['Individual','Encadenada','Cooperativa','Giro sorpresa','Otro punto de vista'];
+    Cuaderno.select(game,'Narración',modes,d.mode||0,i=>{d.mode=i;d.round=0;renderDados(root);});
+    const turn=d.round||0;
+    Cuaderno.el(game,'strong',['Crea un inicio, un problema y una solución.','Turno '+(turn+1)+' · Continúa la última frase e incorpora el dado '+(turn%faceItems.length+1),['Presenta a los personajes','Explica el conflicto','Inventa la solución'][turn%3],'Incluye esta sorpresa · '+['Cambia el tiempo','Desaparece un objeto','Aparece una carta','La puerta está cerrada'][turn%4],'Narra como si fueras '+['el protagonista','un testigo','el personaje que ayuda'][turn%3]][d.mode||0]);
+    if(d.mode)Cuaderno.btn(game,'Siguiente turno',()=>{d.round=turn+1;renderDados(root);});
     $$('[data-dice-count]', root).forEach(btn => {
       btn.onclick = () => {
         d.count = Number(btn.dataset.diceCount);
@@ -1700,7 +1758,7 @@
       btn.onclick = () => {
         const i = Number(btn.dataset.dieReroll);
         const item = d.rolled[i];
-        const dieObj = B.DADOS.find(x => x.id === item.dieId);
+        const dieObj = [...B.DADOS,...OralBank.dice].find(x => x.id === item.dieId);
         let nextFace = Math.floor(Math.random() * dieObj.caras.length);
         if (nextFace === item.faceIdx) nextFace = (nextFace + 1) % dieObj.caras.length;
         item.faceIdx = nextFace;
@@ -1879,7 +1937,7 @@
       $('#custom-modal-body'),
       () => {
         buildRetosQueue();
-        buildTabuQueue(1);
+        buildTabuQueue(0);buildTabuQueue(1);
         buildTabuQueue(2);
         buildTabuQueue(3);
         if (window.ORAL_MODULOS_FASE2) window.ORAL_MODULOS_FASE2.rebuildQueues();
