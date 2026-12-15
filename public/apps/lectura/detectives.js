@@ -51,7 +51,6 @@
       grid.classList.add('doors');
       card(grid,-1,'Biblioteca','Lee a tu ritmo, cambia las frases de cada párrafo y escribe tus ideas.',window.Lecturas.length+' lecturas','Elegir lectura',()=>shelf(root));
       card(grid,0,daily.name,'Resuelve cinco situaciones de talleres distintos. Cada día hay una nueva combinación.',day.key.split('-').reverse().join(' · '),'Empezar',()=>play(daily,0));
-      button(root,'Imprimir reto del día',()=>window.Missions.print(root,node,button,true),'printCases');
     }
     function menu(){
       const grid=page('Detectives de lectura','Elige qué quieres investigar. Cada ronda tiene cinco retos.',config.directory?null:['← Club de lectura',home]);
@@ -60,7 +59,6 @@
         ['Apoyo','3.º','4.º'].forEach((label,i)=>button(bar,label,()=>{level=i;menu();},level===i?'major':'').setAttribute('aria-pressed',String(level===i)));
         card(grid,-1,'Ronda mixta','Cinco habilidades diferentes en cada partida.','Mezcla','Empezar',()=>play({name:'Mixta',items:shuffle(groups).slice(0,5).map(g=>({...shuffle(g.items)[0],skill:groups.indexOf(g)})),custom:true},0));
       }
-      if(config.directory)button(root,'Preparar ficha imprimible',()=>window.Missions.print(root,node,button),'printCases');
       groups.forEach((g,i)=>card(grid,i,g.name,g.description,'Taller '+(i+1),'Ver rondas',()=>rounds(g)));
     }
     function rounds(g){

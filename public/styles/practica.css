@@ -208,7 +208,6 @@ html[data-activity] body .open-language-pieces{
 #aula-workshop.story .bank button,#aula-workshop.story .slots button{font-size:1em;text-align:left;width:100%;touch-action:pan-y}
 #aula-workshop.story h2{margin-top:12px}
 #lex-topic{max-width:100%;font-size:1rem}
-@media print{.open-language-pieces{display:none!important}}
 #aula-workshop .studio{margin-top:14px;text-align:left;overflow-wrap:anywhere}
 #aula-workshop .studio h2{margin:8px 0}
 #aula-workshop .studio-note{color:var(--school-ink);font-size:.92em;line-height:1.55}

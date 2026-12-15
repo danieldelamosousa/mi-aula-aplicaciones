@@ -718,11 +718,10 @@
           <span class="hero-eyebrow">Estación completa de Expresión Oral · 3.º y 4.º EP</span>
           <h1>Hablar, describir e imaginar sin miedo</h1>
           <p class="hero-desc">
-            Ocho estaciones interactivas con <strong>más de 500 propuestas, 172 ilustraciones, tarjetas personalizables e impresión en A4 B/N</strong> para trabajar la oralidad en PDI, parejas o biblioteca con AL.
+            Ocho estaciones interactivas con <strong>más de 500 propuestas, 172 ilustraciones y tarjetas personalizables</strong> para trabajar la oralidad en PDI, parejas o biblioteca con AL.
           </p>
           <div class="hero-actions">
             <button type="button" class="btn btn-teal" data-go="describe">🖼️ Empezar en Describe y adivina</button>
-            <button type="button" class="btn btn-soft btn-sm" id="btn-home-print">🖨️ Imprimir baraja A4</button>
             <button type="button" class="btn btn-soft btn-sm" id="btn-home-custom">✏️ Mis tarjetas</button>
             ${!inPortal ? `<button type="button" class="btn btn-soft btn-sm" id="btn-home-students">👥 ${state.activeStudents.length ? 'Cambiar alumnado' : 'Elegir alumnado'}</button>` : ''}
             <button type="button" class="btn btn-soft btn-sm" id="btn-open-credits">ℹ️ Créditos</button>
@@ -845,8 +844,8 @@
           <p>Permite grabarse y escucharse para mejorar vocalización y ritmo sin subir ni almacenar ningún audio fuera del dispositivo.</p>
         </div>
         <div class="info-item">
-          <strong>🖨️ Impresión A4 B/N y personalización</strong>
-          <p>Crea tus propias tarjetas en JSON e imprime cualquier baraja recortable en A4 vertical blanco y negro para la mesa de biblioteca.</p>
+          <strong>Personalización docente</strong>
+          <p>Crea tus propias tarjetas en JSON para las estaciones.</p>
         </div>
       </section>
     `;
@@ -857,7 +856,6 @@
     const stBtn = $('#btn-home-students', root);
     if (stBtn) stBtn.onclick = openStudentsModal;
     $('#btn-home-custom', root).onclick = openCustomModal;
-    $('#btn-home-print', root).onclick = openPrintModal;
     $('#btn-open-credits', root).onclick = () => openModal('modal-credits');
   }
 
@@ -1948,12 +1946,6 @@
     openModal('modal-custom');
   }
 
-  function openPrintModal() {
-    if (!window.ORAL_FASE4) return;
-    window.ORAL_FASE4.renderPrintModal($('#print-modal-body'), showToast);
-    openModal('modal-print');
-  }
-
   // ---------------- EVENTOS GLOBALES ----------------
   function bindGlobalEvents() {
     $('#btn-home-brand').onclick = () => navigateTo('home');
@@ -1974,9 +1966,7 @@
     };
 
     const btnCustom = $('#btn-open-custom');
-    const btnPrint = $('#btn-open-print');
     if (btnCustom) btnCustom.onclick = openCustomModal;
-    if (btnPrint) btnPrint.onclick = openPrintModal;
 
     const btnStudents = $('#btn-open-students');
     if (btnStudents) {

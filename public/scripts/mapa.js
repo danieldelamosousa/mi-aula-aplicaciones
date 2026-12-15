@@ -32,7 +32,7 @@ function printView(title,html){
   }
   d.body.append(actions);d.body.insertAdjacentHTML('beforeend',html);
 }
-window.PanelAula={esc,opt,stats,printView};
+window.PanelAula={stats};
 const format=s=>s.n?Math.round(s.rate)+' %':'—';
 const grid=(headers,rows)=>`<div class="ap-scroll"><table><thead><tr>${headers.map(x=>'<th>'+esc(x)+'</th>').join('')}</tr></thead><tbody>${rows.map(row=>'<tr>'+row.map((v,i)=>i?'<td>'+v+'</td>':'<th scope="row">'+v+'</th>').join('')+'</tr>').join('')}</tbody></table></div>`;
 const metrics=s=>[s.n,s.first,s.retry,s.hint,s.solution,s.teacher,s.skip,s.pending,s.written];
@@ -185,11 +185,7 @@ window.openMap=async state=>{
         return [esc(topic),statRow.n,format(statRow),labels[statRow.band]];
       });
       const html=grid(['Fecha','Actividad','Intentos','Resultado','Ayuda docente'],rows.map((t,j)=>[t.date,esc(t.prompt||t.topic),t.tries,t.written?'Escrito':t.reveal?'Solución vista':t.correct?t.teacher?'Con docente':t.help?'Con pista':t.first?'Al primer intento':'Tras reintentar':t.skipped?'Omitido':'Sin resolver',t.written?'—':`<input type="checkbox" aria-label="Ayuda docente en ejercicio ${j+1}" data-help="${j}" ${t.teacher?'checked':''}>`]));
-      $('focus').innerHTML=`<h3>${esc(s.name)} · ${esc(a.title)}</h3><p>${advice[st.band]}</p><button class="btn btn-primary" id="sheet27">Preparar ficha</button>${grid(['Contenido','Retos','Autonomía','Estado'],byTopic)}<details ${focus?'':'open'}><summary>Ejercicios y ayuda docente · ${rows.length}</summary>${html}<p role="status"></p></details>`;
-      $('sheet').onclick=()=>{
-        document.querySelector(state.demo?'#demoSheets':'[data-tab="fichas"]').click();
-        window.openSheets(state,{app:a.id,topic:val('topic')||rows[0]?.topic,course:s.course});
-      };
+      $('focus').innerHTML=`<h3>${esc(s.name)} · ${esc(a.title)}</h3><p>${advice[st.band]}</p>${grid(['Contenido','Retos','Autonomía','Estado'],byTopic)}<details ${focus?'':'open'}><summary>Ejercicios y ayuda docente · ${rows.length}</summary>${html}<p role="status"></p></details>`;
       $('focus').querySelectorAll('[data-help]').forEach(box=>box.onchange=async()=>{
         const t=rows[+box.dataset.help],before=window.scrollY;
         box.disabled=true;

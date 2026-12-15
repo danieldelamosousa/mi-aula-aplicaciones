@@ -157,61 +157,6 @@
     if (s.method) node('strong', note, s.method + ' =', 'vCalculation');
     node('span', path, (s.a + ' ' + s.unit).trim());
   }
-  function printLevels() {
-    if (selected >= topicList.length) return;
-    const w = window.open('', '_blank');
-    if (!w) return;
-    const page = w.document.body;
-    node(
-      'style',
-      page,
-      'body{font:16px/1.5 system-ui}section{break-after:page}p{margin:18px 0}td{padding:5px;border:1px solid}table{border-collapse:collapse}',
-    );
-    const keys = [];
-    for (let i = 1; i <= 4; i++) {
-      const s = Retos.life(app, topicList[selected], i, round, seed);
-      const sheet = node('section', page);
-      node('h2', sheet, s.title + ' · ' + String.fromCharCode(64 + i));
-      node(
-        'p',
-        sheet,
-        'Nombre __________________________   Fecha ______________',
-      );
-      const table = node('table', sheet);
-      s.rows.forEach((row) => {
-        const tr = node('tr', table);
-        row.forEach((v) => node('td', tr, v));
-      });
-      node('p', sheet, s.note);
-      s.steps.forEach((v, j) =>
-        node(
-          'p',
-          sheet,
-          j +
-            1 +
-            '. ' +
-            v.q +
-            ' ' +
-            (v.options ? v.options.join(' / ') : ' __________ ' + v.unit),
-        ),
-      );
-      keys.push(s.steps.map((v) => v.a + ' ' + v.unit).join(' · '));
-    }
-    if (!new URLSearchParams(location.search).has('aula')) {
-      node('h2', page, 'Soluciones del docente');
-      keys.forEach((k, i) =>
-        node('p', page, String.fromCharCode(65 + i) + ' · ' + k),
-      );
-    }
-    w.print();
-  }
-  const sheets = btn(
-    controls,
-    new URLSearchParams(location.search).has('aula')
-      ? 'Fichas A–D'
-      : 'Fichas A–D y soluciones',
-    printLevels,
-  );
   function challenge(weekly) {
     const today = new Date(
       new Date().toLocaleString('en-US', { timeZone: 'Europe/Madrid' }),
@@ -2638,7 +2583,6 @@
     Aula.activate(scene?.topic || (arch ? 'Construcción libre' : 'Mi cuenta'));
   }
   function syncNav() {
-    sheets.hidden = by('vPrint').hidden = selected >= topicList.length;
     Array.from(nav.children).forEach((b, i) =>
       b.setAttribute('aria-pressed', String(i === selected)),
     );
@@ -2688,82 +2632,6 @@
       question();
     }
   }
-  function printSheet() {
-    const win = window.open('', '_blank');
-    if (!win) {
-      message('Permite ventanas emergentes para imprimir.');
-      return;
-    }
-    const page = win.document.body;
-    win.document.title = scene.topic;
-    node(
-      'style',
-      page,
-      'body{font:16px/1.5 system-ui;margin:2em}table{border-collapse:collapse}td{border:1px solid #444;padding:5px 12px}svg{width:260px;display:block;margin:auto}p,table{break-inside:avoid} .blank td{width:35px;height:35px;padding:0}',
-    );
-    node('h1', page, scene.topic);
-    node(
-      'p',
-      page,
-      'Nombre ___________________________________   Fecha ______________',
-    );
-    if (arch && selected < 3)
-      page.append(doc.querySelector('svg').cloneNode(true));
-    if (!arch || selected < 3) {
-      node('h2', page, scene.title);
-      const table = node('table', page);
-      for (const row of scene.rows) {
-        const tr = node('tr', table);
-        row.forEach((v) => node('td', tr, v));
-      }
-      node('p', page, scene.note);
-    }
-    if (agenda && (selected < 2 || selected >= 6)) {
-      const { year, month } = scene.calendar;
-      node('strong', page, Retos.months[month] + ' ' + year);
-      const t = node('table', page);
-      let tr = node('tr', t);
-      Retos.weekdays.forEach((s) => node('td', tr, s.slice(0, 2)));
-      const off = (new Date(Date.UTC(year, month, 1)).getUTCDay() + 6) % 7;
-      for (
-        let i = 0;
-        i < off + new Date(Date.UTC(year, month + 1, 0)).getUTCDate();
-        i++
-      ) {
-        if (i % 7 === 0) tr = node('tr', t);
-        node('td', tr, i < off ? '' : i - off + 1);
-      }
-    }
-    if (arch && [0, 3, 4].includes(selected)) {
-      node(
-        'p',
-        page,
-        blueprint() + (selected === 0 ? ' Anota las alturas.' : ''),
-      );
-      const t = node('table', page, '', 'blank'),
-        n = selected === 0 ? scene.size : Math.max(scene.w, scene.h) + 1;
-      for (let i = 0; i < n; i++) {
-        const tr = node('tr', t);
-        for (let j = 0; j < n; j++) node('td', tr);
-      }
-    }
-    if (!arch || selected < 3)
-      scene.steps.forEach((s, i) =>
-        node(
-          'p',
-          page,
-          i +
-            1 +
-            '. ' +
-            s.q +
-            '  ' +
-            (s.options ? s.options.join('  /  ') : ' __________ ' + s.unit),
-        ),
-      );
-    win.focus();
-    win.print();
-  }
-  by('vPrint').onclick = printSheet;
   labels.forEach((t, i) =>
     btn(nav, t, (e) => {
       switchTopic(i);

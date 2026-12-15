@@ -614,12 +614,10 @@
     return `Solución: «${d.word}» (${d.syllables.join(' · ')}, ${d.type}).`;
   }
 
-  // ---- DUA Adaptation Bar (min/MAYÚS, Imprenta/Escolar) & Printable Worksheets ----
-  function initDuaBar(getCurrentMode, getCurrentPrefs, getCurrentDeck) {
+  // ---- DUA Adaptation Bar (min/MAYÚS, Imprenta/Escolar) ----
+  function initDuaBar() {
     const caseBtn = byId('dua-case');
     const fontBtn = byId('dua-font');
-    const printSup = byId('print-support');
-    const printPln = byId('print-plain');
 
     const applyCase = on => {
       document.body.classList.toggle('dua-upper', on);
@@ -655,83 +653,6 @@
         try { localStorage.setItem(FONT_KEY, next ? '1' : '0'); } catch {}
       };
     }
-
-    function printWorksheet(withSupport) {
-      const sheet = byId('print-sheet');
-      if (!sheet) return;
-      const m = getCurrentMode();
-      const pref = getCurrentPrefs()[m];
-      const deck = (getCurrentDeck(m) || []).slice(0, 12);
-      const upper = document.body.classList.contains('dua-upper');
-      const fmt = s => upper ? String(s).toLocaleUpperCase('es') : String(s);
-
-      let title = 'Ficha de ortografía';
-      let instructions = '';
-      let cardsHtml = '';
-
-      if (m === 'ruta' && pref === 'diacriticas') {
-        title = 'Ficha · Tildes diacríticas';
-        instructions = withSupport
-          ? 'Elige la palabra correcta (🔴 sin tilde / 🟢 con tilde) y escríbela en el hueco.'
-          : 'Completa cada oración con la palabra correcta (con o sin tilde).';
-        cardsHtml = deck.map((d, i) => `
-          <div class="ps-card">
-            <div class="ps-word">${i + 1}. ${withSupport ? (d.emoji || '') : ''} ${d.before}_______${d.after}</div>
-            ${withSupport ? `<div style="font-size:10pt;">Opciones: <b>${d.opts.join(' / ')}</b></div>` : '<div class="ps-line"></div>'}
-          </div>`).join('');
-      } else if (m === 'ruta' || m === 'accents') {
-        const stObj = RUTA_STAGES.find(x => x.id === pref);
-        title = m === 'ruta' && stObj ? `Ficha · Ruta DUA · ${stObj.title}` : 'Ficha · Tildes y acentuación';
-        instructions = withSupport
-          ? 'Separa en sílabas usando las casillas, rodea la sílaba tónica, clasifica (E · Ll · A) y coloca la tilde si corresponde.'
-          : 'Separa en sílabas, escribe si es aguda, llana o esdrújula y coloca la tilde cuando corresponda.';
-        cardsHtml = deck.map((d, i) => {
-          const plain = fmt(bare(d.word));
-          const icon = withSupport ? (d.emoji || WORD_ICONS[d.word] || '') : '';
-          const boxes = withSupport
-            ? `<div class="ps-boxes">${Array.from(plain).map(ch => `<span class="ps-box">${ch}</span>`).join('')}</div><div style="font-size:9.5pt;">Sílabas (${d.syllables.length}): ____________ · Tipo: [ ] E  [ ] Ll  [ ] A</div>`
-            : `<div class="ps-line"></div><div style="font-size:9.5pt;">Tipo: _______________ · Con tilde: _______________</div>`;
-          return `<div class="ps-card"><div class="ps-word">${i + 1}. ${icon} ${plain}</div>${boxes}</div>`;
-        }).join('');
-      } else if (m === 'letters') {
-        title = 'Ficha · Letras dudosas';
-        instructions = withSupport ? 'Rodea la letra correcta y escribe la palabra completa.' : 'Completa cada palabra con la letra correcta.';
-        cardsHtml = deck.map((d, i) => `
-          <div class="ps-card">
-            <div class="ps-word">${i + 1}. ${fmt(d.pre)}___${fmt(d.suf)}</div>
-            <div style="font-size:10pt;">${d.sentence}</div>
-            ${withSupport ? `<div style="font-size:9.5pt;margin-top:4px;">Opciones: <b>${d.opts.map(o => o === '∅' ? 'sin h' : o).join(' / ')}</b></div>` : '<div class="ps-line"></div>'}
-          </div>`).join('');
-      } else {
-        title = 'Ficha · Taller de ortografía';
-        instructions = 'Revisa el texto despacio y aplica las reglas trabajadas en clase.';
-        cardsHtml = deck.slice(0, 6).map((d, i) => `
-          <div class="ps-card" style="grid-column:1/-1;">
-            <div class="ps-word">${i + 1}. ${d.title || d.prompt || 'Actividad'}</div>
-            <div style="font-size:10.5pt;line-height:1.6;">${d.text ? d.text.toLocaleLowerCase('es') : (d.full || (d.paras ? d.paras.map(p => p.join('  ')).join(' / ') : ''))}</div>
-            <div class="ps-line"></div>
-          </div>`).join('');
-      }
-
-      sheet.innerHTML = `
-        <h1>${title} (${withSupport ? 'Con apoyo DUA' : 'Sin apoyo'})</h1>
-        <div class="ps-meta"><span>Nombre: ___________________________</span><span>Fecha: ____/____/______</span><span>Curso: _____</span></div>
-        <p style="font-size:10.5pt;margin:0 0 12px;">${instructions}</p>
-        <div class="ps-grid">${cardsHtml}</div>
-      `;
-
-      document.body.classList.add('printing-sheet');
-      const cleanup = () => {
-        document.body.classList.remove('printing-sheet');
-        window.removeEventListener('afterprint', cleanup);
-      };
-      window.addEventListener('afterprint', cleanup);
-      window.print();
-      setTimeout(cleanup, 1500);
-    }
-
-    if (printSup) printSup.onclick = () => printWorksheet(true);
-    if (printPln) printPln.onclick = () => printWorksheet(false);
   }
 
   window.RutaDUA = {
