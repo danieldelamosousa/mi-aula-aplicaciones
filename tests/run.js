@@ -17,6 +17,67 @@ function test(name, fn) {
 async function runTests() {
   const core = await import('../functions/_lib/core.mjs');
   const suites = [];
+  function classroom(files){
+    const env=vm.createContext({});
+    env.window=env;
+    for(const f of files)vm.runInContext(fs.readFileSync(path.join(ROOT,'public',f+'.js'),'utf8'),env);
+    return env;
+  }
+  suites.push(test('Pizarra · 600 retos, agrupamientos y rotaciones completas',()=>{
+    const {Pizarra:p,Escenas}=classroom(['scripts/escenas','scripts/pizarra-retos']);
+    const bank=p.bank(Escenas);
+    assert.equal(bank.length,600);
+    assert.equal(new Set(bank.map(x=>x.prompt)).size,600);
+    for(const topic of p.topics){
+      const rows=bank.filter(x=>x.topic===topic);
+      assert.equal(rows.length,50);
+      assert.equal(new Set(rows.map(x=>x.level)).size,3);
+      for(const row of rows){
+        assert.ok(row.hint&&row.solution);
+        assert.equal(new Set(row.options).size,row.options.length);
+        if(row.topic!=='Expresión oral')assert.ok(row.options.includes(row.answer));
+      }
+    }
+    for(let n=0;n<=12;n++){
+      const present=Array.from({length:n},(_,i)=>({name:String(i),course:i<3?'3.º':'4.º'}));
+      for(const mode of ['mixed','course']){
+        const groups=p.group(present,mode,'pairs',[],[]);
+        assert.equal(new Set(groups.flat()).size,n);
+        if(n>1)assert.ok(groups.every(g=>g.length>=2));
+        if(mode==='course'&&n===7)assert.ok(groups.every(g=>new Set(g.map(v=>v.course)).size===1));
+        for(let k=2;k<=6;k++){
+          const cycle=Array.from({length:Math.max(groups.length,k)},(_,r)=>p.round(groups,k,r));
+          for(const row of cycle)assert.equal(new Set(row.filter(Boolean)).size,groups.length);
+          for(const team of groups)for(let j=0;j<k;j++)assert.equal(cycle.filter(row=>row[j]===team).length,1);
+        }
+      }
+    }
+    const people='ABCDEFG'.split('').map(name=>({name,course:'3.º'}));
+    const groups=p.group(people,'mixed','pairs',[{names:['A','B'],together:true},{names:['A','C'],together:false}],[]);
+    const team=groups.find(g=>g.includes(people[0]));
+    assert.ok(team.includes(people[1])&&!team.includes(people[2]));
+  }));
+  suites.push(test('Expresión oral · barajas, seis dados temáticos y 240 escuchas',()=>{
+    const {BANCOS_ORAL:b,OralTaller:t,OralBank:extra}=classroom(['apps/expresion-oral/data/bancos','apps/expresion-oral/data/bancos_fase2','scripts/escenas','scripts/cuaderno','scripts/oral-banco','scripts/oral-taller']);
+    assert.equal(b.ESCENAS.length,100);
+    assert.equal(b.OBJETOS.length,100);
+    assert.equal(b.AVATARES.length,40);
+    assert.equal(b.GUIAS_DESCRIBE.length,50);
+    assert.equal(b.OBJETOS.length+b.CABEZA_ANIMALES.length+b.CABEZA_PROFESIONES.length+b.CABEZA_LUGARES.length,200);
+    assert.equal(new Set(Object.values(b.TABU).flat().map(x=>x.palabra)).size,300);
+    for(const [i,deck] of Object.entries(b.TABU)){
+      assert.equal(deck.length,75);
+      assert.ok(deck.every(x=>x.icono&&x.pista&&x.prohibidas.length===[0,1,3,5][i]));
+    }
+    assert.equal(extra.dice.length,6);
+    assert.ok(extra.dice.every(x=>x.caras.length===6));
+    const cases=Array.from({length:240},(_,i)=>t.listening(Math.floor(i/30),i%30));
+    assert.equal(new Set(cases.map(x=>JSON.stringify(x))).size,240);
+    for(const x of cases){
+      assert.ok(x.q&&x.audio&&(x.choices||x.model));
+      if(x.choices)assert.equal(x.choices.length,new Set(x.choices).size);
+    }
+  }));
   suites.push(test('Ortografía y ruta · distribución, piezas y sílabas',()=>{
     const source=fs.readFileSync(path.join(ROOT,'public/apps/ortografia/data.js'),'utf8');
     const {WORDS,LETTERS,DIPTONGOS_HIATOS,DIACRITICAS}=vm.runInNewContext(source+'\n({WORDS,LETTERS,DIPTONGOS_HIATOS,DIACRITICAS})');

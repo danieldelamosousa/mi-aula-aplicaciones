@@ -608,6 +608,8 @@
     .signal-grid { grid-template-columns: 1fr; }
   }
 </style>
+<link rel="stylesheet" href="/styles/cuaderno.css">
+<link rel="stylesheet" href="/styles/aula-viva.css">
 </head>
 <body>
   <header class="pdi-header">
@@ -624,6 +626,9 @@
         <button type="button" class="pdi-tab" role="tab" data-view="stations" aria-selected="true">🧭 Estaciones y tiempo</button>
         <button type="button" class="pdi-tab" role="tab" data-view="teams" aria-selected="false">👥 Equipos y turnos</button>
         <button type="button" class="pdi-tab" role="tab" data-view="board" aria-selected="false">📺 Pizarra por turnos</button>
+        <button class="pdi-tab" role="tab" data-view="routine">📅 Rutinas</button>
+        <button class="pdi-tab" role="tab" data-view="tools">🎲 Herramientas</button>
+        <button class="pdi-tab" role="tab" data-view="split">◧ Multinivel</button>
       </nav>
 
       <div class="pdi-tools">
@@ -709,7 +714,7 @@
       <article class="pdi-card stations-section">
         <div class="pdi-card-head">
           <div>
-            <h2 class="pdi-card-title">Estaciones de aula · Rotación <span id="rotationNum">1</span> de 3</h2>
+            <h2 class="pdi-card-title">Estaciones de aula · Rotación <span id="rotationNum">1</span> de <span id="roundCount">3</span></h2>
             <p class="pdi-card-sub">Edita los títulos o consignas de cada rincón; el cambio lo confirma el docente</p>
           </div>
           <div class="pdi-tools">
@@ -775,7 +780,7 @@
         <div class="pdi-card-head">
           <div>
             <h2 class="pdi-card-title">Equipos cooperativos (parejas y tríos)</h2>
-            <p class="pdi-card-sub">Ningún alumno queda solo · Roles rotativos: Portavoz, Materiales y Verificador</p>
+            <p class="pdi-card-sub">Roles rotativos: Portavoz, Materiales y Verificador</p>
           </div>
           <div class="pdi-tools">
             <select class="select-input" id="teamModeSelect" aria-label="Criterio de equipos">
@@ -830,9 +835,16 @@
         </div>
       </article>
     </section>
+    <section class="pdi-card notebook" data-panel="routine" hidden id="routine"></section>
+    <section class="pdi-card notebook" data-panel="tools" hidden id="tools"></section>
+    <section class="notebook" data-panel="split" hidden id="split"></section>
   </main>
 
   <script src="/registro.js"></script>
+<script src="/scripts/cuaderno.js"></script>
+<script src="/scripts/escenas.js"></script>
+<script src="/scripts/pizarra-retos.js"></script>
+<script src="/scripts/pizarra-panel.js"></script>
   <script>
   (() => {
     'use strict';
@@ -971,6 +983,7 @@
     const saved = loadSaved();
 
     const state = {
+      count:'pairs',rules:[],previous:[],
       view: 'stations',
       giant: false,
       signal: saved.signal || 'whisper',
@@ -979,7 +992,7 @@
       timerRunning: false,
       timerId: null,
       preset: saved.preset || 'biblioteca',
-      stations: Array.isArray(saved.stations) && saved.stations.length === 3
+      stations: Array.isArray(saved.stations) && saved.stations.length >= 2 && saved.stations.length <= 6
         ? saved.stations
         : STATION_TEMPLATES.biblioteca.map(s => ({ ...s })),
       rotation: 0,
@@ -1061,6 +1074,7 @@
       if (view === 'board' && !state.currentChallenge) {
         loadNextChallenge();
       }
+      panel.view(view);
     }
 
     document.querySelectorAll('.pdi-tab').forEach(btn => {
@@ -1121,23 +1135,14 @@
     });
 
     $('addOneMinBtn').addEventListener('click', () => {
-      state.timerLeft += 60;
+      panel.extend();state.timerLeft += 60;
       state.timerTotal = Math.max(state.timerTotal, state.timerLeft);
       renderTimer();
     });
 
     $('timerStartBtn').addEventListener('click', () => {
-      if (state.timerRunning || state.timerLeft <= 0) return;
-      state.timerRunning = true;
-      state.timerId = setInterval(() => {
-        state.timerLeft = Math.max(0, state.timerLeft - 1);
-        if (state.timerLeft === 0) {
-          stopTimer();
-          playSoftChime();
-        }
-        renderTimer();
-      }, 1000);
-      renderTimer();
+      if (state.timerRunning || (state.timerLeft <= 0&&!panel.up())) return;
+      panel.start();
     });
 
     $('timerPauseBtn').addEventListener('click', () => {
@@ -1172,50 +1177,20 @@
     // ---- TEAMS & STATIONS ----
     function buildFairTeams() {
       const present = state.roster.filter(s => s.present);
+      state.rotation=0;
       if (!present.length) {
         state.teams = [];
         return;
       }
-      let ordered;
-      if (state.teamMode === 'course') {
-        const c3 = shuffle(present.filter(s => s.course === '3.º'));
-        const c4 = shuffle(present.filter(s => s.course !== '3.º'));
-        ordered = [...c3, ...c4];
-      } else {
-        // Interleave 3.º and 4.º so pairs/trios are multinivel
-        const c3 = shuffle(present.filter(s => s.course === '3.º'));
-        const c4 = shuffle(present.filter(s => s.course !== '3.º'));
-        ordered = [];
-        const max = Math.max(c3.length, c4.length);
-        for (let i = 0; i < max; i++) {
-          if (c3[i]) ordered.push(c3[i]);
-          if (c4[i]) ordered.push(c4[i]);
-        }
+      const teams=Pizarra.group(present,state.teamMode,state.count,state.rules,state.previous);
+      if(!teams){
+        state.teams=[];
+        $('ruleStatus').textContent='No hay reparto válido con estas reglas. Ajusta las condiciones o el número de equipos.';
+        return;
       }
-
-      // Split into pairs/trios so nobody is left alone (e.g., 7 -> 2, 2, 3)
-      const teams = [];
-      let i = 0;
-      const n = ordered.length;
-      if (n <= 3) {
-        teams.push(ordered);
-      } else {
-        while (i < n) {
-          const rem = n - i;
-          if (rem === 3) {
-            teams.push(ordered.slice(i, i + 3));
-            i += 3;
-          } else if (rem === 4) {
-            teams.push(ordered.slice(i, i + 2));
-            teams.push(ordered.slice(i + 2, i + 4));
-            i += 4;
-          } else {
-            teams.push(ordered.slice(i, i + 2));
-            i += 2;
-          }
-        }
-      }
-
+      $('ruleStatus').textContent=state.teamMode==='course'&&teams.some(g=>new Set(g.map(v=>v.course)).size>1)?'Hay un grupo mixto para respetar las condiciones o evitar que alguien trabaje solo.':'';
+      state.previous=teams.flatMap(Pizarra.pairs);
+      state.rotation=0;
       const labels = ['Equipo A', 'Equipo B', 'Equipo C', 'Equipo D', 'Equipo E', 'Equipo F'];
       state.teams = teams.map((members, idx) => ({
         name: labels[idx] || `Equipo ${idx + 1}`,
@@ -1231,7 +1206,10 @@
     }
 
     function renderStations() {
-      $('rotationNum').textContent = String((state.rotation % state.stations.length) + 1);
+      const cycle=Pizarra.round(state.teams,state.stations.length,state.rotation);
+      $('rotationNum').textContent=String(state.rotation+1);
+      $('roundCount').textContent=String(cycle.length);
+      $('waiting').textContent=cycle.length>state.stations.length?'Descanso · '+cycle.slice(state.stations.length).map(t=>t.name+' ('+t.members.map(m=>m.name).join(', ')+')').join(' · '):'';
       $('stationPreset').value = state.preset;
       const grid = $('stationsGrid');
       grid.replaceChildren();
@@ -1240,10 +1218,7 @@
         const card = document.createElement('div');
         card.className = `station-card st-${idx % 3}`;
 
-        const team = state.teams.length
-          ? state.teams[(idx + state.rotation) % state.teams.length]
-          : null;
-
+        const team=cycle[idx];
         const nameInput = document.createElement('input');
         nameInput.type = 'text';
         nameInput.className = 'station-input';
@@ -1280,10 +1255,11 @@
           });
           teamBox.append(pill, membersDiv);
         } else {
-          teamBox.textContent = 'Sin alumnado presente en la lista.';
+          teamBox.textContent = 'Estación libre';
         }
 
         card.append(nameInput, taskInput, teamBox);
+        panel.station(card,st,idx);
         grid.append(card);
       });
     }
@@ -1297,7 +1273,7 @@
     });
 
     $('rotateStationsBtn').addEventListener('click', () => {
-      state.rotation = (state.rotation + 1) % state.stations.length;
+      state.rotation = (state.rotation + 1) % Math.max(state.teams.length,state.stations.length);
       state.roleShift += 1;
       Aula.activate('Estaciones de aula');
       renderStations();
@@ -1335,6 +1311,7 @@
     }
 
     function renderTeams() {
+      panel.arrange();
       const grid = $('teamsGrid');
       grid.replaceChildren();
       if (!state.teams.length) {
@@ -1365,6 +1342,7 @@
     $('addStudentBtn').addEventListener('click', () => {
       const raw = $('newStudentInput').value.trim();
       if (!raw) return;
+      if(state.roster.some(x=>x.name===raw))return alert('Usa un nombre diferente.');
       state.roster.push({ name: raw, course: $('newStudentCourse').value, present: true });
       $('newStudentInput').value = '';
       persist();
@@ -1423,6 +1401,7 @@
     }
 
     function renderChallenge(ch) {
+      panel.turn(ch);
       state.currentChallenge = ch;
       state.boardPicked = '';
       const modeName = 'Pizarra por turnos';
@@ -1450,6 +1429,9 @@
           });
           if (ch.answer) {
             Aula.attempt(modeName, opt === ch.answer, opt);
+            panel.score(opt===ch.answer);
+            optsBox.querySelectorAll('button').forEach(b=>b.disabled=true);
+            btn.classList.add(opt===ch.answer?'is-right':'is-wrong');
           }
         });
         optsBox.append(btn);
@@ -1465,10 +1447,7 @@
     }
 
     function loadNextChallenge() {
-      const pool = getFilteredChallenges();
-      const ch = pool[state.boardIdx % pool.length];
-      state.boardIdx += 1;
-      renderChallenge(ch);
+      renderChallenge(panel.draw());
     }
 
     $('boardAreaSelect').addEventListener('change', () => {
@@ -1495,6 +1474,8 @@
           else if (btn.getAttribute('aria-pressed') === 'true') btn.classList.add('is-wrong');
         });
       }
+      $('boardOpts').querySelectorAll('button').forEach(b=>b.disabled=true);
+      panel.reveal();
       Aula.reveal('Pizarra por turnos');
     });
 
@@ -1530,6 +1511,7 @@
       $('customEditor').hidden = true;
     });
 
+    const panel=window.mountPdi({state,persist,renderStations,renderTeams,buildFairTeams,renderTimer,stopTimer,playSoftChime,loadNextChallenge,BOARD_CHALLENGES,switchView});
     // Initial render (local-first & privacy-preserving roster)
     buildFairTeams();
     resetPickerPool();

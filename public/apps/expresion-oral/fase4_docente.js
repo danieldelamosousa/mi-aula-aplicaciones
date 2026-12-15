@@ -326,14 +326,14 @@ window.ORAL_FASE4 = (() => {
 
     const slice = arr => (limit === 'all' ? arr : arr.slice(0, Number(limit) || 8));
 
-    if (deckKey === 'tabu_1' || deckKey === 'tabu_2' || deckKey === 'tabu_3') {
+    if (deckKey === 'tabu_0' || deckKey === 'tabu_1' || deckKey === 'tabu_2' || deckKey === 'tabu_3') {
       const lvl = Number(deckKey.split('_')[1]);
       title = `Palabras prohibidas · Nivel ${'★'.repeat(lvl)}`;
       cols = 3;
       cardsHtml = slice(B.TABU[lvl]).map(c => `
         <article class="p-card">
           <div class="p-card-head">${esc(c.palabra)}</div>
-          <div class="p-sub">NO SE PUEDE DECIR:</div>
+          <div class="p-sub">${lvl?"NO SE PUEDE DECIR":esc(c.icono)}</div>
           <ul class="p-list">${c.prohibidas.map(w => `<li>• ${esc(w)}</li>`).join('')}</ul>
         </article>
       `).join('');
@@ -557,10 +557,10 @@ window.ORAL_FASE4 = (() => {
       <div class="custom-form">
         <label>Baraja para imprimir
           <select id="print-deck-sel" class="select-clean">
-            <option value="tabu_1">🚫 Palabras prohibidas · ⭐ Base (36)</option>
-            <option value="tabu_2" selected>🚫 Palabras prohibidas · ⭐⭐ Medio (42)</option>
-            <option value="tabu_3">🚫 Palabras prohibidas · ⭐⭐⭐ Reto (36)</option>
-            <option value="objetos">🔎 Objetos cotidianos ilustrados (48)</option>
+            <option value="tabu_0">Apoyo visual (75)</option><option value="tabu_1">🚫 Palabras prohibidas · ⭐ Base (75)</option>
+            <option value="tabu_2" selected>🚫 Palabras prohibidas · ⭐⭐ Medio (75)</option>
+            <option value="tabu_3">🚫 Palabras prohibidas · ⭐⭐⭐ Reto (75)</option>
+            <option value="objetos">🔎 Objetos cotidianos ilustrados (100)</option>
             <option value="escenas">🖼️ Escenas ilustradas (50)</option>
             <option value="cabeza_animales">👑 ¿Qué tengo en la cabeza? · Animales y profesiones (22)</option>
             <option value="roleplay">🎭 Juegos de rol · Personajes y Metas</option>
