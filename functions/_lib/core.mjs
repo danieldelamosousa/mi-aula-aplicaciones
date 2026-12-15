@@ -9,7 +9,7 @@ export const BUILT_IN_APPS = [
     cycle: '2.º ciclo',
     courses: ['3.º', '4.º'],
     unit: 'Dinero y cálculo',
-    description: 'Usa el banco del aula para practicar el ahorro, el presupuesto y las ofertas. Compra, paga y devuelve el cambio con monedas y billetes. Elige el nivel y practica a tu ritmo.',
+    description: 'Compra, paga con monedas y billetes y devuelve el cambio. Practica también como cajero.',
     coverType: 'market',
     position: 1
   },
@@ -31,7 +31,7 @@ export const BUILT_IN_APPS = [
     cycle: '2.º ciclo',
     courses: ['3.º', '4.º'],
     unit: 'Ortografía',
-    description: 'Ruta de acentuación DUA en 6 fases (sílabas, tónica, reglas, diptongos/hiatos y diacríticas) más talleres de tildes, mayúsculas, puntos, letras (b/v, g/j, h, r/rr, ll/y, -d/-z), signos (comas y dos puntos en listas) y fichas imprimibles.',
+    description: 'Practica tildes, mayúsculas, tipos de punto, letras dudosas y signos en las listas.',
     coverType: 'ortho',
     position: 3
   },
@@ -53,7 +53,7 @@ export const BUILT_IN_APPS = [
     cycle: '2.º ciclo',
     courses: ['3.º', '4.º'],
     unit: 'Numeración',
-    description: 'Explora un número de 3, 4 o 6 cifras (valor posicional, descomposición, redondeo y Número sol) y practica Números romanos (I–M) de 3.º y 4.º.',
+    description: 'Descompón, aproxima y representa números de 3, 4 y 6 cifras. Practica con el número del día y los retos de numeración.',
     coverType: 'number',
     position: 5
   },
@@ -97,7 +97,7 @@ export const BUILT_IN_APPS = [
     cycle: '3.º y 4.º',
     courses: ['3.º', '4.º'],
     unit: 'Gramática',
-    description: 'Identifica clases de palabras con código de color DUA, revisa oraciones en Detectives gramaticales y practica concordancia, sujeto/predicado, tiempos verbales, conjugación (-ar/-er/-ir, persona y número) y tipos de oración.',
+    description: 'Clasifica palabras y trabaja concordancia, sujeto y predicado, tiempos verbales, conjugación y modalidades de oración.',
     coverType: 'grammar',
     position: 10
   },
@@ -108,7 +108,7 @@ export const BUILT_IN_APPS = [
     cycle: '3.º y 4.º',
     courses: ['3.º', '4.º'],
     unit: 'Expresión oral',
-    description: 'Seis estaciones ilustradas: describe escenas y objetos, palabras prohibidas, dados de historias, ¿qué tengo en la cabeza?, role-play con termómetro, debates y recital.',
+    description: 'Ocho estaciones para describir, jugar con palabras, contar historias, adivinar, dramatizar, recitar, escuchar y exponer.',
     coverType: 'oral',
     position: 11
   },
@@ -152,7 +152,7 @@ export const BUILT_IN_APPS = [
     cycle: '2.º ciclo',
     courses: ['3.º', '4.º'],
     unit: 'Medida',
-    description: 'Organiza Mi agenda con calendarios, fechas y horarios. Lee y pon la hora en relojes analógicos, calcula duraciones y practica conversiones con escalera visual DUA y forma compleja e incompleja.',
+    description: 'Lee y coloca las agujas del reloj, calcula duraciones y convierte medidas.',
     coverType: 'clock-measure',
     position: 15
   },
@@ -200,7 +200,7 @@ export const BUILT_IN_APPS = [
     coverType: 'charts',
     position: 19
   },
-  { id: 'lectura', title: 'El club de lectura', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Comprensión lectora', description: 'Lee por párrafos, busca pistas, resume y defiende tus ideas en ocho lecturas.', coverType: 'reading', position: 20 },
+  { id: 'lectura', title: 'El club de lectura', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Comprensión lectora', description: 'Elige entre 80 lecturas, lee por párrafos y justifica tus respuestas. También puedes resolver el reto diario.', coverType: 'reading', position: 20 },
   {
     id: 'pizarra-aula',
     title: 'Pizarra de aula y estaciones',

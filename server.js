@@ -169,6 +169,7 @@ function loadDb() {
         raw.apps.push({ ...bi, visible: true, builtIn: true });
       } else {
         const existing = byId.get(bi.id);
+        if(existing.builtIn)existing.description=bi.description;
         if (!existing.courses && bi.courses) existing.courses = bi.courses;
       }
     }
@@ -1130,7 +1131,7 @@ const server = http.createServer(async (req, res) => {
         const attemptEvents = [], readingEvents=[];
         for (const rawSession of scopedSessions) {
           for (const ev of rawSession.events || []) {
-            if(rawSession.app==='lectura')readingEvents.push({session:rawSession.token,id:ev.taskId,at:rawSession.createdAt,
+            if(['lectura','detectives-lectura'].includes(rawSession.app))readingEvents.push({session:rawSession.token,id:ev.taskId,at:rawSession.createdAt,
               mode:ev.mode,kind:ev.kind,correct:ev.correct,assisted:ev.assisted});
             if (ev.kind !== 'attempt') continue;
             attemptEvents.push({

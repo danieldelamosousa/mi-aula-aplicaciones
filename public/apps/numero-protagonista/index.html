@@ -185,11 +185,9 @@
       <button class="course" type="button" data-grade="2"><span class="course-icon" aria-hidden="true">3 c.</span><span><strong>Nivel inicial</strong><small>Números de 3 cifras</small></span></button>
       <button class="course" type="button" data-grade="3"><span class="course-icon" aria-hidden="true">3.º</span><span><strong>3.º de Primaria</strong><small>Números de 4 cifras</small></span></button>
       <button class="course" type="button" data-grade="4"><span class="course-icon" aria-hidden="true">4.º</span><span><strong>4.º de Primaria</strong><small>Números de 6 cifras</small></span></button>
-      <button class="course" type="button" id="open-roman"><span class="course-icon" aria-hidden="true">XIV</span><span><strong>Números romanos</strong><small>I, V, X, L, C, D, M · 3.º y 4.º</small></span></button>
     </div>
   </section>
 
-  <section id="roman-screen" class="card" hidden aria-labelledby="roman-heading" style="max-width:760px;margin:0 auto;"></section>
 
   <section class="workspace" id="workspace" hidden aria-labelledby="activity-title">
     <div class="number-banner">
@@ -822,28 +820,20 @@ $("next").addEventListener("click", () => {
 });
 
 function goHome() {
-  $("roman-screen").hidden = true;
+
   showScreen("home");
   focusHeading("main-heading");
 }
 
-$("open-roman").addEventListener("click", () => {
-  $("home").hidden = true;
-  $("workspace").hidden = true;
-  $("result").hidden = true;
-  $("roman-screen").hidden = false;
-  $("change-grade").hidden = false;
-  window.startRomans();
-  focusHeading("roman-heading");
-});
+
 
 
 document.querySelectorAll("[data-grade]").forEach(button =>
-  button.addEventListener("click", () => { $("roman-screen").hidden = true; start(Number(button.dataset.grade)); }));
+  button.addEventListener("click", () => { start(Number(button.dataset.grade)); }));
 $("new-number").addEventListener("click", () => start(session.grade,{...session.config,value:null}));
 $("back-home").addEventListener("click", goHome);
 $("change-grade").addEventListener("click", () => {
-  if (!$("roman-screen").hidden) { goHome(); return; }
+
   const dialog = $("leave-dialog");
   dialog.returnValue = "";
   dialog.showModal();
@@ -852,6 +842,6 @@ $("leave-dialog").addEventListener("close", event => {
   if (event.currentTarget.returnValue === "leave") goHome();
 });
 </script>
-<script src="/scripts/aula23.js"></script><script src="/scripts/romanos.js"></script>
+<script src="/scripts/aula23.js"></script>
 <script src="/scripts/numero23.js"></script></body>
 </html>

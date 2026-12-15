@@ -266,5 +266,5 @@
       'Romanos',
     );
   };
-  if (!document.getElementById('open-roman')) window.startRomans();
+  window.startRomans();
 })();

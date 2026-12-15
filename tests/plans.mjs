@@ -4,7 +4,7 @@ import {onRequest} from '../functions/api/[[route]].js';
 import {onRequestGet} from '../functions/codigo/[code].js';
 import {BUILT_IN_APPS, aggregateDashboard} from '../functions/_lib/core.mjs';
 import {ensureDb} from '../functions/_lib/db.js';
-import {assignment, evidence, reading} from '../functions/_lib/plans.mjs';
+import {assignment, evidence, reading, currentTask} from '../functions/_lib/plans.mjs';
 globalThis.window={};
 await import('../public/scripts/book.js');
 const fakePcc={groups:{1:15,2:85},items:{'1.1':{weight:7.5},'1.2':{weight:7.5},'2.1':{weight:85}}};
@@ -18,6 +18,19 @@ console.log('✓ PCC · pesos por criterio, rúbrica, ceros, cobertura y exclusi
 await import('../public/scripts/lecturas.js');
 await import('../public/scripts/retos.js');
 const {topics,make}=window.Retos;
+for(const [app,target] of [['mercadito','banco-aula'],['reloj-medidas','mi-agenda']]){
+  for(const topic of topics[target]){
+    assert.ok(!topics[app].includes(topic));
+    const legacy={app,topic,choices:4,level:3};
+    const updated=currentTask(legacy);
+    assert.equal(updated.app,target);
+    assert.equal(legacy.app,app);
+    assert.deepEqual(make(legacy,2,109),make(updated,2,109));
+  }
+  for(const topic of topics[app])assert.equal(currentTask({app,topic}).app,app);
+}
+assert.equal(topics['ruta-acentuacion'].length,6);
+assert.equal(currentTask({app:'lectura',workshop:0}).app,'lectura');
 let total=0;
 for(const app of BUILT_IN_APPS) for(const topic of topics[app.id]){
   for(let level=1;level<=4;level++) for(let choices=2;choices<=5;choices++) for(let i=0;i<50;i++){
@@ -268,6 +281,7 @@ await plan({kind:'template',key:'readcase',value:sampleWorkshop});
 const assigned=(await plan({kind:'assign',key:'readcase',value:['Test B']})).sessions[0];
 const readToken=(await call('sessions/resolve?code='+assigned.code)).url.split('#sesion=')[1];
 const rp=(await call('sessions/info?token='+readToken)).plan;
+assert.equal(rp.app,'detectives-lectura');
 assert.deepEqual([rp.workshop,rp.round,rp.count],[3,4,4]);
 const readEvents=[['a','attempt',true],['b','attempt',false],['b','attempt',true],['c','hint'],['c','attempt',true],['d','reveal'],['e','written'],['f','attempt',false]].map(([taskId,kind,correct],i)=>({taskId,kind,id:'reading'+i,mode:'Detectives · Busco pistas',correct,clientAt:new Date(1770123456789+i*1000).toISOString()}));
 await call('events',{token:readToken,events:readEvents},'POST');
@@ -368,6 +382,10 @@ assert.equal(madridStart(when),'2026-03-29T22:00:00.000Z');
 assert.equal(madridStart(Date.parse('2026-03-29T16:30Z')),'2026-03-28T23:00:00.000Z');
 assert.equal(madridStart(Date.parse('2026-10-25T18:00Z')),'2026-10-24T22:00:00.000Z');
 const stamp={app:'calculadora',date:new Date(when).toISOString(),tasks:[{tries:2,correct:true},{tries:1,correct:true,first:true},{tries:0,reveal:true}]};
+for(const {id} of BUILT_IN_APPS){
+  const tested=rewards([{...stamp,app:id,tasks:[{tries:1,correct:true}]}],when);
+  assert.equal(tested.stamps.reduce((sum,s)=>sum+s.count,0),id==='pizarra-aula'?0:1,id);
+}
 const rewards16=rewards([stamp,{...stamp,excluded:true},{...stamp,date:'2026-03-29T21:59Z',tasks:Array(12).fill({tries:1})}],when);
 assert.deepEqual([rewards16.missions[0].goal,rewards16.daily,rewards16.week,rewards16.days,rewards16.coins],[15,2,14,2,23]);
 assert.deepEqual(rewards16.missions.map(m=>m.count),[2,1,1]);
@@ -551,12 +569,12 @@ console.log('✓ Detectives · 3200 casos, equilibrio y variedad en las cuatro o
         assert.ok(s.grid.every(v=>v>=0&&v<=5));
         if(m===2)assert.equal(+answers[0],s.grid.reduce((a,b)=>a+Math.max(0,b-1),0));
       }
-      if(app==='reloj-medidas'&&m===0){
+      if(app==='mi-agenda'&&m===0){
         const {year,month,day}=s.calendar;
         assert.equal(answers[0],weekdays[(new Date(Date.UTC(year,month,day)).getUTCDay()+6)%7]);
         assert.equal(+answers.at(-1),new Date(Date.UTC(year,month+1,0)).getUTCDate());
       }
-      if(app==='mercadito'&&m===0){
+      if(app==='banco-aula'&&m===0){
         const [start,income,cost,last]=s.rows.map(r=>parseInt(r[1].replace(/^[+−] /,'')));
         assert.equal(+answers.at(-1),start+income-cost+last);
       }
@@ -575,18 +593,18 @@ console.log('✓ Detectives · 3200 casos, equilibrio y variedad en las cuatro o
   };
   const schedules = new Set(), conflicts = new Set(), offers = new Set();
   for(let level=1;level<=4;level++) for(let i=0;i<100;i++){
-    const plan = sample('reloj-medidas',3,i,level);
+    const plan = sample('mi-agenda',3,i,level);
     if(level===3) schedules.add(JSON.stringify(plan.rows));
     assert.equal(plan.rows[weekdays.indexOf(plan.steps[0].a)][1],'Libre');
     if(level>=3) assert.equal(plan.rows[weekdays.indexOf(plan.steps[2].a)][1],plan.steps[1].a);
-    const clash = sample('reloj-medidas',4,i,level);
+    const clash = sample('mi-agenda',4,i,level);
     const [[a,b],[c,d]] = clash.rows.map(([,slot])=>slot.split(' – ').map(minutes));
     const overlap = Math.max(0, Math.min(b,d)-Math.max(a,c));
     conflicts.add(Math.sign(c-b));
     assert.equal(clash.steps[0].a,overlap?'Sí':'No');
     assert.equal(+clash.steps[1].a,overlap);
     if(level>=2) assert.equal(+clash.steps[2].a,Math.max(0,c-b));
-    const shops = sample('mercadito',3,i,level);
+    const shops = sample('banco-aula',3,i,level);
     const [items,price,bundle] = shops.rows.map(([,v])=>parseInt(v));
     const difference = items*price-bundle;
     offers.add(Math.sign(difference));
@@ -624,7 +642,7 @@ console.log('✓ Detectives · 3200 casos, equilibrio y variedad en las cuatro o
   assert.equal(schoolDays('2027-12-31','2028-01-02').length,3);
   assert.equal(schoolDays('2028-03-02','2028-03-01').length,0);
   for(let i=0;i<60;i++){
-    const s=life('reloj-medidas',lifeTopics['reloj-medidas'][7],3,i,42);
+    const s=life('mi-agenda',lifeTopics['mi-agenda'][7],3,i,42);
     assert.equal(s.steps[0].a,s.calendar.year===2028?'Sí':'No');
   }
   console.log('✓ Calendario escolar · intervalos inclusivos, fines de semana, festivos y año bisiesto');
@@ -638,7 +656,7 @@ console.log('✓ Detectives · 3200 casos, equilibrio y variedad en las cuatro o
     const reserve=plan.budget-plan.weeks.reduce((sum,w)=>sum+w.fixed+w.unexpected,0);
     assert.ok(reserve>=plan.goal);
     assert.ok(reserve-plan.weeks.reduce((sum,w)=>sum+w.price,0)<plan.goal);
-    const offer=life('mercadito',lifeTopics.mercadito[6],level,i,133);
+    const offer=life('banco-aula',lifeTopics['banco-aula'][6],level,i,133);
     const [[,promo],[,qty],[,cost]]=offer.rows;
     const price=parseInt(cost);
     let total=0;
@@ -647,7 +665,7 @@ console.log('✓ Detectives · 3200 casos, equilibrio y variedad en las cuatro o
       total+=promo==='Segunda unidad al 50 %'&&j%2===0?price/2:price;
     }
     assert.equal(+offer.steps[2].a,total);
-    const units=life('mercadito',lifeTopics.mercadito[7],level,i,133);
+    const units=life('banco-aula',lifeTopics['banco-aula'][7],level,i,133);
     units.rows.forEach(([,text],j)=>{
       const [quantity,cost]=text.match(/\d+/g).map(Number);
       assert.equal(+units.steps[j].a,cost/quantity);

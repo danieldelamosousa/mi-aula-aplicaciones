@@ -164,13 +164,13 @@ export async function history(db,save,name){
 const madrid=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'});
 const day=86400000;
 const skills=[
-  ['Cálculo',['calculadora','calculo-mental','operaciones-caja','penaltis-tablas','entrenamiento-tablas','taller-multiplicacion','numero-protagonista']],
-  ['Resolución de problemas',['taller-problemas','mercadito','fracciones-decimales']],
-  ['Espacio, medidas y datos',['reloj-medidas','geometria-robot','graficos-datos']],
-  ['Comunicación',['expresion-oral','taller-escritura','dictados']],
-  ['Comprensión lectora',['lectura']],
+  ['Cálculo',['calculadora','calculo-mental','operaciones-caja','penaltis-tablas','entrenamiento-tablas','taller-multiplicacion','numero-protagonista','numeros-romanos','matematicas-manipulativas','detectives-error']],
+  ['Resolución de problemas',['taller-problemas','mercadito','fracciones-decimales','banco-aula','misiones','logica-balanzas']],
+  ['Espacio, medidas y datos',['reloj-medidas','geometria-robot','graficos-datos','arquitectos','mi-agenda']],
+  ['Comunicación',['expresion-oral','taller-escritura','dictados','de-palabras-a-texto']],
+  ['Comprensión lectora',['lectura','detectives-lectura']],
   ['Fluidez lectora',['laboratorio-lectura']],
-  ['Lengua y vocabulario',['palabras','ortografia','taller-lengua-u3','clases-palabras']]
+  ['Lengua y vocabulario',['palabras','ortografia','taller-lengua-u3','clases-palabras','laboratorio-palabras','detectives-lengua','constructor-oraciones','ruta-acentuacion']]
 ];
 export function rewards(rows,now=Date.now()){
   const today=madrid.format(now),end=Date.parse(today);

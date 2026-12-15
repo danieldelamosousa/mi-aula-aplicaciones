@@ -1,6 +1,6 @@
 'use strict';
 const {challenge,adapt,shuffle}=require('../public/scripts/taller.js');
-const apps=["mercadito","palabras","ortografia","taller-lengua-u3","calculadora","numero-protagonista","taller-multiplicacion","penaltis-tablas","taller-problemas","clases-palabras","expresion-oral","calculo-mental","operaciones-caja","dictados","reloj-medidas","fracciones-decimales","geometria-robot","taller-escritura","graficos-datos"];
+const apps=["mercadito","palabras","ortografia","calculadora","numero-protagonista","penaltis-tablas","taller-problemas","clases-palabras","expresion-oral","calculo-mental","operaciones-caja","dictados","reloj-medidas","fracciones-decimales","geometria-robot","taller-escritura","graficos-datos"];
 function check(value,msg){if(!value)throw new Error(msg);}
 for(const app of apps){
   for(const level of [0,1,2]){
@@ -22,7 +22,6 @@ for(const app of apps){
       }
       if(app==='calculadora')check(+answer[0]+ +answer[2]===nums[0],app);
       if(app==='numero-protagonista')check(answer.reduce((acc,s)=>acc+Number(s),0)===nums[0],app);
-      if(app==='taller-multiplicacion')check(answer.filter(t=>t!=='+').length===nums[0]&&+answer[0]===nums[1],app);
       if(app==='penaltis-tablas')check(result===nums[0]*nums[1],app);
       if(app==='taller-problemas')check(+answer[4]===nums[0]+nums[1],app);
       if(['calculo-mental','operaciones-caja'].includes(app))check(result===nums[0]+nums[1],app);
@@ -37,7 +36,8 @@ check(String(adapt(1,0,true))==='1,1'&&String(adapt(1,1,true))==='2,0','Subir');
 check(String(adapt(1,1,false))==='0,0'&&String(adapt(0,0,false))==='0,0','Bajar');
 check(String(adapt(2,1,true))==='2,0','Límite');
 check(challenge('guia',0)===null&&challenge('ruta',0)===null,'Fuera de las rutas');
-console.log('Piezas · 5.700 retos generados en 19 aplicaciones y tres ritmos');
+for(const id of ['taller-lengua-u3','taller-multiplicacion'])check(challenge(id,0)===null,'Taller retirado '+id);
+console.log('Piezas · '+apps.length*300+' retos generados en '+apps.length+' aplicaciones y tres ritmos');
 
 const {languageModes,languageChallenge}=require('../public/scripts/taller.js');
 let languageCount=0;

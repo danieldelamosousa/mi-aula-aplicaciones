@@ -25,12 +25,6 @@
       ['🐦','Forma el nombre del animal que tiene alas y pico.','pá|ja|ro','pa|ga','Es una palabra esdrújula.'],
       ['🌳','Forma la palabra árbol.','ár|bol','ar|vol','La primera sílaba suena con más fuerza.']
     ],
-    'taller-lengua-u3':[
-      ['🏠','Forma el diminutivo de casa.','cas|ita','ona|azo','Imagina una casa pequeña.'],
-      ['🌻','Une dos palabras para nombrar esta flor.','gira|sol','luna|mira','Se orienta hacia el sol.'],
-      ['🥛','Forma el aumentativo de vaso terminado en -azo.','vas|azo','ito|illo','Quita la o final antes de añadir la terminación.'],
-      ['🕸️','Ordena las sílabas de telaraña.','te|la|ra|ña','sol|nata','Empieza por tela.']
-    ],
     'clases-palabras':[
       ['🐈','Ordena el artículo, el nombre y el adjetivo.','El|gato|negro','juega|cantan','Comienza por el artículo.'],
       ['🐶','Ordena el sujeto y el verbo.','Los|perros|corren.','corre.|La','El verbo debe ir en plural.'],
@@ -86,9 +80,6 @@
         return make('Descompón '+places.join('')+' de mayor a menor.',tag(places.join('')),parts,
           'Mira cuánto vale la primera cifra según su posición.',[0,...(level?[parts[0]+10]:[])]);
       }
-      case 'taller-multiplicacion':
-        return make('Construye la suma de '+b+' grupos de '+a+'.',many(b,dots(a)),
-          range(2*b-1).map(i=>i%2?'+':a),'Cuenta las fichas de un grupo y repite esa cantidad.',[a+1,...(level?[a-1]:[])]);
       case 'penaltis-tablas':
         return digits('Marca gol. ¿Cuánto es '+a+' × '+b+'?',tag(a+' × '+b)+many(b,dots(a,'grass')),a*b,'Suma '+a+' un total de '+b+' veces.');
       case 'taller-problemas':
@@ -166,7 +157,7 @@
         ["Mis dos mejores amigos llegaron.", "Mis dos mejores amigos, llegaron.", "Evita la coma entre sujeto y verbo."], ["¡Qué alegría verte!", "¡Qué alegría verte!.", "No se añade punto después del cierre."]]
     ]
   };
-  const freeModes={palabras:'Laboratorio de palabras','clases-palabras':'Amplía la oración','taller-escritura':'De palabras a texto'};
+
   // Dos modelos mínimos por curso para las series que antes usaban un único banco.
   const courseRows={
     palabras:[
@@ -327,15 +318,7 @@
     return streak>=1?[Math.min(max,level+1),0]:[level,streak+1];
   }
   if(typeof module!=='undefined' && module.exports){module.exports={gradedChallenge,compose,editorBanks,wordLab,challenge,adapt,shuffle,languageModes,languageChallenge};return;}
-  const card=document.documentElement.dataset.activity;
-  const direct={
-    'laboratorio-palabras':'palabras',
-    'constructor-oraciones':'clases-palabras',
-    'detectives-lengua':'clases-palabras',
-    'de-palabras-a-texto':'taller-escritura'
-  }[card];
-  const app=direct||card;
-  const detective=card==='detectives-lengua';
+  const app=document.documentElement.dataset.activity;
   const launch=document.getElementById('aula-pieces');
   if(!launch || !challenge(app,0))return;
   const dialog=document.createElement('dialog');
@@ -361,118 +344,18 @@
   const speech='speechSynthesis' in window && 'SpeechSynthesisUtterance' in window;
   action('read').hidden=!speech;
   let round,tiles,chosen=[],level=1,streak=0,misses=0,helped=false,done=false;
-  const modes=detective?languageModes[app].filter(m=>m.startsWith('Detectives')):languageModes[app];
-  const tracked=direct ? new URLSearchParams(location.search).has('aula')||launch.dataset.record==='yes' : launch.dataset.record==='yes';
+  const modes=app==='clases-palabras'?['Construir oraciones']:languageModes[app];
+  const tracked=launch.dataset.record==='yes';
   let previous='',section=null,entry=launch;
-  // La composición admite varias soluciones. Solo los retos cerrados reciben nota.
-  let course,studio,creation='',printCreation,readCreation,challengeNodes;
-  const drafts=new Map();
-  function openStudio(){
-    const grade=Number(course.value||'2');
-    let resetCreation;
-    const writing=app==='taller-escritura';
-    const lab=app==='palabras';
-    const state=drafts.get(grade)||{base:0,prefix:'',suffix:'',indices:Array(7).fill(0),text:grades[grade].parts.map(()=>''),target:0};
-    drafts.set(grade,state);
-    studio.replaceChildren();
-    function part(parent,tag,text,cls=''){
-      const node=document.createElement(tag);node.textContent=text;node.className=cls;parent.append(node);return node;
-    }
-    function button(parent,text,handler){
-      const b=part(parent,'button',text);b.type='button';b.onclick=handler;return b;
-    }
-    function select(parent,name,options,index,handler){
-      const label=part(parent,'label',name);
-      const input=part(label,'select','');
-      input.setAttribute('aria-label',name);
-      options.forEach((v,i)=>input.add(new Option(v||'Sin añadir',i)));
-      input.selectedIndex=index;input.onchange=()=>handler(input.selectedIndex);
-      return input;
-    }
-    part(studio,'h2',creation);
-    part(studio,'p','Creación libre · Sin nota. Se conserva mientras la página esté abierta.','studio-note');
-    const guide=part(studio,'p',lab?'Elige una base y prueba qué cambia al añadir piezas.':writing?grades[grade].goal:'Elige quién realiza la acción. Amplía el sujeto y el predicado.');
-    const form=part(studio,'div','','studio-form');
-    const result=part(studio,'div','','studio-result');
-    result.setAttribute('aria-live','polite');
-    const notes=part(studio,'p','','studio-note');
-    if(lab){
-      const available=wordLab.slice(0,2+grade*2);
-      const bases=available.map(row=>row[0]);
-      const prefix=['','des','re','in','i'].slice(0,[1,3,4,5][grade]);
-      const suffix=['',...new Set(available.flatMap(row=>row.slice(1).map(w=>w.split('|').at(-1)).filter(w=>w!==row[0])))];
-      const pre=select(form,'Prefijo',prefix,0,i=>{state.prefix=prefix[i];update()});
-      if(!grade)pre.parentElement.hidden=true;
-      select(form,'Base',bases,state.base,i=>{state.base=i;state.prefix=state.suffix='';update()});
-      const post=select(form,'Sufijo',suffix,0,i=>{state.suffix=suffix[i];update()});
-      function update(){
-        const [base,...words]=available[state.base];
-        const pieces=[state.prefix,base,state.suffix].filter(Boolean);
-        const known=pieces.length===1||words.includes(pieces.join('|'));
-        result.textContent=pieces.join(' + ')+(known&&pieces.length>1?' → '+pieces.join(''):'');
-        notes.textContent=known?(pieces.length===1?'Prueba a formar una palabra de la misma familia.':'Explica qué significa «'+pieces.join('')+'».'):'Esta combinación no está en el banco. Prueba otra o consúltala con tu docente.';
-        pre.selectedIndex=prefix.indexOf(state.prefix);post.selectedIndex=suffix.indexOf(state.suffix);
-        const examples=words.map(w=>w.replaceAll('|',' + '));
-        help.textContent=examples.join('  ·  ');
-        printCreation=()=>[guide.textContent,result.textContent,notes.textContent,...examples];
-        readCreation=()=>known?pieces.join('')+'. '+notes.textContent:notes.textContent;
-      }
-      const details=part(studio,'details','');
-      part(details,'summary','Ver combinaciones de ejemplo');
-      const help=part(details,'p','');
-      resetCreation=()=>{state.prefix=state.suffix='';update()};
-      update();
-    }else{
-      const fields=editorBanks(grade).map(([name,options],i)=>select(form,name,
-        i===1?['','Añadir adjetivo']:options,state.indices[i],index=>{state.indices[i]=index;update()}));
-      const sentence=()=>compose(grade,state.indices).join(' ');
-      function update(){
-        const [subject,predicate]=compose(grade,state.indices);
-        result.replaceChildren();
-        part(result,'span',subject,'studio-subject');result.append(' ');part(result,'span',predicate,'studio-predicate');
-        notes.textContent='Sujeto · '+subject+'  /  Predicado · '+predicate;
-      }
-      update();
-      resetCreation=()=>{fields.forEach((field,i)=>field.selectedIndex=state.indices[i]=0);update()};
-      printCreation=()=>[guide.textContent,sentence(),notes.textContent];
-      readCreation=sentence;
-      if(writing){
-        const actions=part(studio,'div','','tools');
-        const parts=grades[grade].parts;
-        const target=select(actions,'Párrafo',parts,state.target,i=>state.target=i);
-        button(actions,'Añadir oración',()=>{
-          const field=areas[state.target];
-          field.value=(field.value.trim()+' '+sentence()).trim();
-          state.text[state.target]=field.value;
-          field.focus();
-        });
-        const areas=parts.map((name,i)=>{
-          const label=part(studio,'label',name);
-          const field=part(label,'textarea','');
-          field.rows=3;field.value=state.text[i];field.placeholder='Escribe o añade una oración…';
-          field.onfocus=()=>target.selectedIndex=state.target=i;
-          field.oninput=()=>state.text[i]=field.value;
-          return field;
-        });
-        part(studio,'p','Revisa las mayúsculas, los puntos y el orden de las ideas. Imprime tu texto antes de salir.');
-        readCreation=()=>state.text.filter(t=>t.trim()).join('\n\n')||sentence();
-        printCreation=()=>[guide.textContent,...parts.map((name,i)=>name+'\n'+(state.text[i].trim()||'___________________________________'))];
-      }
-    }
-    const actions=part(studio,'div','','tools');
-    if(speech)button(actions,writing?'Escuchar texto':'Escuchar',speak);
-    button(actions,lab?'Quitar afijos':'Reiniciar oración',resetCreation);
-    if(!direct)button(actions,'Volver a los retos',()=>{section.selectedIndex=0;next()});
-    dialog.scrollTop=0;
-  }
+  let course;
   const taskName=()=>section?'Piezas · '+section.value:'Piezas';
   if(modes){
     dialog.classList.add('language-pieces');
     el('#piece-title').textContent=tracked?'Piezas · sesión registrada':'Piezas · práctica libre';
     const choices=document.createElement('div');choices.className='tools';
     section=document.createElement('select');section.setAttribute('aria-label','Taller de Lengua');
-    if(!direct||detective)modes.forEach(name=>section.add(new Option(name,name)));
-    if(!detective&&freeModes[app])section.add(new Option(freeModes[app],freeModes[app]));
+    modes.forEach(name=>section.add(new Option(name,name)));
+
     course=document.createElement('select');course.setAttribute('aria-label','Curso de práctica');
     course.add(new Option('Curso automático',''));
     for(let i=0;i<4;i++)course.add(new Option((i+1)+'.º de Primaria',String(i)));
@@ -488,9 +371,6 @@
       if(dialog.open)next();
     };
     course.onchange=()=>{streak=0;next()};
-    challengeNodes=[...dialog.children].slice(1);
-    studio=document.createElement('div');studio.className='studio';studio.hidden=true;
-    dialog.append(studio);
     section.onchange=()=>{streak=0;next()};
     pace.add(new Option('Desafío','3'));
     const print=document.createElement('button');print.textContent='Imprimir ficha';print.type='button';
@@ -499,26 +379,16 @@
       const add=(tag,text)=>{const part=page.document.createElement(tag);part.textContent=text;page.document.body.append(part)};
       add('style','body{font:17px/1.5 system-ui;margin:2em}p{border:1px dashed #555;padding:12px;white-space:pre-line}');add('h1',section.value);
       add('div','Nombre _______________________________   Fecha ______________');
-      if(creation){
-        for(const line of printCreation())add('p',line);
-        page.print();return;
-      }
       add('h3',round.print||round.prompt);
       for(const token of tiles)add('p',token);
       add('div','Recorta y coloca las piezas. Explica tu elección.');
       page.print();
     };
     choices.append(section,course,print);el('.scene').before(choices);
-    if(!direct&&freeModes[app]){
-      const create=document.createElement('button');
-      create.type='button';create.className='create-now';create.textContent=freeModes[app];
-      create.onclick=()=>{section.value=freeModes[app];next()};
-      choices.append(create);
-    }
-    const host=!direct&&document.querySelector(({palabras:'main .hero','clases-palabras':'#welcomeView .welcome-lead',ortografia:'main .hero','taller-escritura':'.mode-pills'})[app]);
+    const host=document.querySelector(({palabras:'main .hero','clases-palabras':'#welcomeView .welcome-lead',ortografia:'main .hero','taller-escritura':'.mode-pills'})[app]);
     if(host){
       const shortcut=document.createElement('button');shortcut.type='button';shortcut.className='open-language-pieces';
-      shortcut.textContent=({palabras:'Letras, familias y laboratorio','clases-palabras':'Detectives y oraciones',ortografia:'Practicar con piezas','taller-escritura':'3. Construir textos'})[app]+' ↗';
+      shortcut.textContent=({palabras:'Letras, sílabas y familias','clases-palabras':'Ordenar oraciones',ortografia:'Practicar con piezas','taller-escritura':'4. Párrafos y textos breves'})[app]+' ↗';
       shortcut.onclick=()=>openWorkshop(shortcut);
       if(app==='taller-escritura')host.append(shortcut);else host.after(shortcut);
     }
@@ -530,10 +400,10 @@
   function speak(){
     if(!speech)return;
     speechSynthesis.cancel();
-    const voice=new SpeechSynthesisUtterance(creation?readCreation():round.voice);
+    const voice=new SpeechSynthesisUtterance(round.voice);
     voice.lang='es-ES';
     voice.rate=document.getElementById('aula-tts-rate')?.getAttribute('aria-pressed')==='true' ? 0.74 : 0.93;
-    if(!creation&&(app==='dictados'||round.print))voice.onerror=e=>{
+    if((app==='dictados'||round.print))voice.onerror=e=>{
       if(dialog.open && !['canceled','interrupted'].includes(e.error) && round.voice===voice.text)
         el('h2').textContent=round.print||'Lee y reconstruye la frase. '+round.voice;
     };
@@ -601,19 +471,6 @@
   }
   function next(){
     if(speech)speechSynthesis.cancel();
-    if(modes){
-      creation=section.value===freeModes[app]?section.value:'';
-      for(const node of challengeNodes)node.hidden=!!creation;
-      studio.hidden=!creation;
-      if(!direct&&freeModes[app])el('.create-now').hidden=!!creation;
-      if(creation){
-        if(tracked)Aula.activate(previous);
-        course.options[0].textContent='Por defecto · 3.º';
-        openStudio();return;
-      }
-      course.options[0].textContent='Curso automático';
-      studio.replaceChildren();
-    }
     let candidate;
     for(let i=0;i<8;i++){
       candidate=modes?gradedChallenge(app,course.value,level,section.value):challenge(app,level);
@@ -672,7 +529,7 @@
       else [level,streak]=adapt(level,streak,true,modes?3:2);
     }
     done=true;
-    const separator=['palabras','ortografia','taller-lengua-u3','operaciones-caja','calculo-mental','penaltis-tablas','graficos-datos','reloj-medidas','fracciones-decimales'].includes(app)?'':app==='numero-protagonista'?' + ':' ';
+    const separator=['palabras','ortografia','operaciones-caja','calculo-mental','penaltis-tablas','graficos-datos','reloj-medidas','fracciones-decimales'].includes(app)?'':app==='numero-protagonista'?' + ':' ';
     show('✓ Muy bien. '+round.answer.join(round.join??separator)+(round.why?' · '+round.why:''),'ok');
     draw();
   };
@@ -684,23 +541,12 @@
   pace.onchange=()=>{level=pace.value==='auto'?1:Number(pace.value);streak=0;next();};
   dialog.addEventListener('keydown',e=>e.stopPropagation());
   dialog.onclose=()=>{if(speech)speechSynthesis.cancel();if(tracked)Aula.activate(previous);entry.focus();};
-  if(direct){
-    document.querySelector('.direct-studio').append(dialog);
-    dialog.classList.add('direct-panel');
-    action('close').hidden=true;
-    section.hidden=!detective;
-    el('#piece-title').textContent=detective?'Elige qué quieres revisar':'Crea a tu ritmo';
-    if(!detective)course.value='2';
-    dialog.show();
-    next();
-    return;
-  }
   launch.hidden=false;
   function openWorkshop(trigger){
     entry=trigger;
     if(tracked)previous=Aula.activeMode;
-    if(trigger!==launch&&section&&section.selectedIndex&&!creation){section.selectedIndex=0;round=null;streak=0}
-    dialog.showModal();if(!round||creation)next();else if(tracked)Aula.activate(taskName());
+    if(trigger!==launch&&section&&section.selectedIndex){section.selectedIndex=0;round=null;streak=0}
+    dialog.showModal();if(!round)next();else if(tracked)Aula.activate(taskName());
   }
   launch.onclick=()=>openWorkshop(launch);
 })();

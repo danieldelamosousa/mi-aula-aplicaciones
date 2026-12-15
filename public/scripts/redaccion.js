@@ -135,13 +135,26 @@
   const s=Escenas[sample],box=el(root,'div','','sheet'),key='rewrite'+sample;
   frame(box,s,1);el(box,'p',s.lines[0]+' '+s.lines[1]+' '+s.name+' hace algo.','story');
   const msg=el(box,'p','Sustituye «hace algo» por una solución más precisa.');
-  if(!support)mix([s,Escenas[(sample+1)%30],Escenas[(sample+2)%30]]).forEach(x=>btn(box,x.lines[4],()=>msg.textContent=x===s?'✓ La acción soluciona el problema.':'¿Resuelve esa dificultad?'));
+  const mode='Mejora este texto · '+['Elegir','Ordenar','Reescribir'][support];
+  Aula.activate(mode);
+  if(support!==2)Aula.begin(mode,box.querySelector('.story').textContent,3);
+  let solved=false;
+  function check(ok,answer,yes,no){
+   if(solved)return;
+   Aula.attempt(mode,ok,answer);solved=ok;
+   msg.textContent=ok?yes:no;
+  }
+  if(!support)mix([s,Escenas[(sample+1)%30],Escenas[(sample+2)%30]]).forEach(x=>btn(box,x.lines[4],()=>check(x===s,x.lines[4],'✓ La acción soluciona el problema.','¿Resuelve esa dificultad?')));
   else if(support===1){
    const list=mix([2,3,4]),area=el(box,'div');
    function paint(){area.replaceChildren();flow(area,list,i=>s.lines[i],(a,b)=>{move(list,a,b);paint();});}
-   paint();btn(box,'Comprobar',()=>msg.textContent=list.join('')==='234'?'✓ Secuencia completa.':'Piensa qué hay que hacer primero.');
+   paint();btn(box,'Comprobar',()=>check(list.join('')==='234',list.map(i=>s.lines[i]).join(' '),'✓ Secuencia completa.','Piensa qué hay que hacer primero.'));
   }else{
    const f=input(box,'Mi versión',read(key,''),v=>save(key,v));
+   if(tracked)btn(box,'Enviar al docente',e=>{
+    if(!f.value.trim())return;
+    Aula.begin(mode,s.name,3);Aula.written(mode,f.value);e.currentTarget.disabled=true;e.currentTarget.textContent='Enviado';
+   });
    btn(box,'Escuchar',()=>listen(f.value));btn(box,'Imprimir',()=>printText(f.value));
   }
  }

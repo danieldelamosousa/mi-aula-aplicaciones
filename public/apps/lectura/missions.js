@@ -59,7 +59,7 @@
 })();
 
 // Impresión local. No se incluyen nombres ni respuestas del registro.
-window.Missions.print=(root,node,button)=>{
+window.Missions.print=(root,node,button,dailyOnly=false)=>{
   const groups=window.Detectives, day=window.Missions.daily();
   const dialog=node(root,'dialog','','casePrint');
   dialog.setAttribute('aria-label','Personalizar ficha');
@@ -72,6 +72,7 @@ window.Missions.print=(root,node,button)=>{
     return el;
   };
   const group=select('Contenido',['Reto del día',...groups.map(g=>g.name),'Mezclar talleres']);
+  if(dailyOnly)group.parentElement.hidden=true;
   const mixed=node(dialog,'fieldset');
   node(mixed,'legend','Elige los talleres');
   function tick(parent,title,on=false){
@@ -80,6 +81,7 @@ window.Missions.print=(root,node,button)=>{
   }
   const checks=groups.map(g=>tick(mixed,g.name,true));
   const round=select('Ronda de partida',Array.from({length:6},(_,i)=>'Ronda '+(i+1)));
+  if(dailyOnly)round.parentElement.hidden=true;
   const count=select('Número de retos',['3','5','10']);count.value=1;
   const type=select('Cómo responder',['Con opciones','Con dos opciones cuando sea posible','Respuesta escrita']);
   const big=tick(dialog,'Letra grande y más espacio');
@@ -104,7 +106,7 @@ window.Missions.print=(root,node,button)=>{
     const items=Array.from({length:size},(_,i)=>group.value==='0'?day.items[i]:
       chosen[i%chosen.length].items[(5*Number(round.value)+Math.floor(i/chosen.length))%30]);
     const pages=node(root,'div','','sheets caseSheets'+(big.checked?' largePrint':''));
-    const title=group.value==='0'?'Reto del día · '+day.key.split('-').reverse().join('/'):group.value==='8'?'Detectives de palabras':group.selectedOptions[0].text+' · Ronda '+(Number(round.value)+1);
+    const title=group.value==='0'?'Reto del día · '+day.key.split('-').reverse().join('/'):group.value==='8'?'Detectives de lectura':group.selectedOptions[0].text+' · Ronda '+(Number(round.value)+1);
     const sheet=node(pages,'section');
     node(sheet,'h2',title);
     node(sheet,'p','Nombre ___________________________________   Fecha ______________');

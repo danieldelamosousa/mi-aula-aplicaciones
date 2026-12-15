@@ -7,6 +7,9 @@
   const $ = id => document.getElementById(id);
   const query = new URLSearchParams(location.search);
   const appId = query.get('app');
+  if(['taller-lengua-u3','taller-multiplicacion'].includes(appId)){
+    location.replace('/apps/'+appId+'/');return;
+  }
   const activity = window.AulaCatalog?.shortcuts?.[appId]?.find?.(item => item.key === query.get('actividad'));
   const suffix = activity ? '&actividad=' + encodeURIComponent(activity.key) : '';
   const qrSuffix = suffix.replace('&','?');

@@ -1,28 +1,10 @@
-body.vidaPage,
-body.vActive {
+body.vidaPage {
   margin: 0;
   background: #f4f4ed;
   color: #173746;
   font:
     17px/1.45 system-ui,
     sans-serif;
-}
-body.vActive > header,
-body.vActive > main {
-  display: none !important;
-}
-body:has(#vOpen) .top-inner {
-  flex-wrap: wrap;
-}
-body #vOpen {
-  font: 700 16px system-ui;
-  color: #fff;
-  background: #166355;
-  border: 1px solid #166355;
-  min-height: 44px;
-  cursor: pointer;
-  padding: 9px 16px;
-  border-radius: 12px;
 }
 #vida20,
 #vida20 * {
@@ -53,11 +35,11 @@ body #vOpen {
   --accent: #2259a3;
   --light: #deebff;
 }
-#vida20[data-app='reloj-medidas'] {
+#vida20[data-app='mi-agenda'] {
   --accent: #6e428f;
   --light: #f2e7fb;
 }
-#vida20[data-app='mercadito'] {
+#vida20[data-app='banco-aula'] {
   --accent: #146352;
   --light: #dbf5e6;
 }

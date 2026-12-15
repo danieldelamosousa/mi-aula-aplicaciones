@@ -115,11 +115,11 @@ dialog{width:min(420px,92vw);border:1px solid var(--line);border-radius:20px;pad
 .shopBreakTip{margin:8px 0 0;font-size:12.5px;color:#3d5c4d}
 @media(max-width:940px){.shopGrid1,.shopGrid2,.shopPayTop{grid-template-columns:1fr}.shopCatalog{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}}
 @media(max-width:660px){.shopTopBar,.shopListCard,.shopCatalogCard,.shopCalcCard{padding:14px}.shopStep{font-size:12.5px;padding:6px 10px}.shopCatalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.shopItem{min-height:192px}.shopItemStage{height:94px}.shopItemStage img{height:74px}.shopItemName{font-size:14.5px}.shopPriceTag{font-size:13.5px;padding:3px 6px}.shopCoins{gap:6px 8px}.shopNotes{gap:8px}}
-</style><link rel="stylesheet" href="/styles/vida.css"></head>
+</style></head>
 <body><script src="/registro.js"></script>
 <header><div class="nav"><div class="brand"><span class="brandIcon" data-icon="store"></span>El mercadito</div><button class="help" id="help"><span data-icon="help"></span>Cómo jugar</button></div></header>
 <main>
-<div class="modes" role="group" aria-label="Modo de juego"><button id="buyMode" aria-pressed="true">Voy de compras</button><button id="cashMode" aria-pressed="false">Soy cajero</button><button id="shopMode" aria-pressed="false">Me voy de compras</button><button id="vOpen" type="button">El banco del aula ↗</button></div><div class="intro"><div><h1 id="heading" data-aula-read="1">¡Vamos de compras!</h1><p id="instruction" data-aula-read="2">Mira el precio y paga con el dinero exacto.</p></div><div class="score"><span data-icon="basket"></span><span id="score">0 compras</span></div></div>
+<div class="modes" role="group" aria-label="Modo de juego"><button id="buyMode" aria-pressed="true">Voy de compras</button><button id="cashMode" aria-pressed="false">Soy cajero</button><button id="shopMode" aria-pressed="false">Me voy de compras</button></div><div class="intro"><div><h1 id="heading" data-aula-read="1">¡Vamos de compras!</h1><p id="instruction" data-aula-read="2">Mira el precio y paga con el dinero exacto.</p></div><div class="score"><span data-icon="basket"></span><span id="score">0 compras</span></div></div>
 <div class="shelves" id="classicShelves">
 <section id="productCard" class="card product" aria-label="Producto de la compra"><div class="buyLevelBar"><label for="buyDifficulty">Nivel</label><select id="buyDifficulty"><option value="all">Todos los precios</option><option value="1">Nivel 1 · Euros enteros</option><option value="2">Nivel 2 · Euros y 50 ct</option><option value="3">Nivel 3 · Con céntimos (5 en 5)</option></select></div><div class="stage"><div class="awning"></div><img id="productPhoto" alt=""><strong class="price" id="price" data-aula-read="4"></strong></div><div class="productInfo"><div><div class="category" id="category"></div><h2 id="productName" data-aula-read="3"></h2><small id="unit"></small><br class="mobilePrice" hidden><strong class="price mobilePrice" hidden id="mobilePrice"></strong></div><button class="shuffle" id="shuffle" title="Cambiar de producto" aria-label="Cambiar de producto" data-icon="shuffle"></button></div></section>
 <section id="cashCard" class="cashdesk" hidden aria-label="Pago del cliente y ticket de compra">
@@ -1086,7 +1086,7 @@ $('shopHint3').onclick=showShopHint3;
 $('shopUndoPay').onclick=()=>{if(modes.shop.solved||!modes.shop.trayIds.length)return;modes.shop.trayIds.pop();modes.shop.feedback3='';renderShopStep3();};
 $('shopClearPay').onclick=()=>{if(modes.shop.solved)return;modes.shop.trayIds=[];modes.shop.feedback3='';renderShopStep3();};
 document.addEventListener('keydown',e=>{
- if(document.body.classList.contains('vActive'))return;
+
  if(!shopping()||modes.shop.step!==2||e.altKey||e.ctrlKey||e.metaKey||$('guide').open)return;
  if(e.target&&/SELECT|INPUT|TEXTAREA/.test(e.target.tagName))return;
  if(/^\d$/.test(e.key)){e.preventDefault();enterShopKey(e.key);}
@@ -1097,12 +1097,4 @@ document.addEventListener('keydown',e=>{
 });
 $('help').onclick=()=>$('guide').showModal();
 renderWallet();chooseRound();
-window.resumeStore=()=>window.Aula?.activate(shopping()?['shop-lista','shop-suma','shop-pago'][modes.shop.step-1]:mode);
-</script><section id="vida20" data-app="mercadito" hidden>
-<div class="vHead"><div><small>MATEMÁTICAS &nbsp; / &nbsp; TALLER</small><h1 data-aula-read="1">El banco del aula</h1></div>
-<div class="vTools"><label>Ritmo <select id="vLevel"><option value="1">Primeros pasos</option><option value="2">Con calma</option><option value="3" selected>En marcha</option><option value="4">Desafío</option></select></label>
-<button id="vPrint">Imprimir</button></div></div>
-<nav id="vNav" aria-label="Contenidos"></nav>
-<div id="vBoard"><section id="vDoc"></section><section id="vWork"></section></div>
-</section>
-<script src="/scripts/retos.js"></script><script src="/scripts/vida.js"></script></body></html>
+</script></body></html>
