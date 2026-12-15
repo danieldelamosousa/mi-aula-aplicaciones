@@ -259,7 +259,7 @@
       const word=parts.replaceAll('|',''),answer=mode==='Letras'?[...word]:parts.split('|');
       const extra=shuffle((mode==='Letras'?[...'mslnptrcoae']:['pa','te','ro','la','ma','co']).filter(t=>!answer.includes(t))).slice(0,level);
       const item=make(art,'Forma la palabra '+(level===0?'«'+word+'»': 'que representa el dibujo')+' con '+mode.toLowerCase()+'. Puedes escucharla.',answer,extra,'Empieza por «'+answer[0]+'».','Por sílabas · '+parts.split('|').join(' · '),'');
-      item.voice='Forma la palabra '+word+'. '+word+'.';item.print='Forma «'+word+'» con '+mode.toLowerCase()+'.';return item;
+      item.voice='Forma la palabra '+word+'. '+word+'.';item.visualPrompt='Forma «'+word+'» con '+mode.toLowerCase()+'.';return item;
     }
     if(mode==='Familias de palabras'){
       const [base,...other]=pick(families),correct=pick(other.slice(0,level+1));
@@ -373,18 +373,7 @@
     course.onchange=()=>{streak=0;next()};
     section.onchange=()=>{streak=0;next()};
     pace.add(new Option('Desafío','3'));
-    const print=document.createElement('button');print.textContent='Imprimir ficha';print.type='button';
-    print.onclick=()=>{
-      const page=window.open('','_blank');if(!page){show('Permite ventanas emergentes para imprimir.');return}
-      const add=(tag,text)=>{const part=page.document.createElement(tag);part.textContent=text;page.document.body.append(part)};
-      add('style','body{font:17px/1.5 system-ui;margin:2em}p{border:1px dashed #555;padding:12px;white-space:pre-line}');add('h1',section.value);
-      add('div','Nombre _______________________________   Fecha ______________');
-      add('h3',round.print||round.prompt);
-      for(const token of tiles)add('p',token);
-      add('div','Recorta y coloca las piezas. Explica tu elección.');
-      page.print();
-    };
-    choices.append(section,course,print);el('.scene').before(choices);
+    choices.append(section,course);el('.scene').before(choices);
     const host=document.querySelector(({palabras:'main .hero','clases-palabras':'#welcomeView .welcome-lead',ortografia:'main .hero','taller-escritura':'.mode-pills'})[app]);
     if(host){
       const shortcut=document.createElement('button');shortcut.type='button';shortcut.className='open-language-pieces';
@@ -403,9 +392,9 @@
     const voice=new SpeechSynthesisUtterance(round.voice);
     voice.lang='es-ES';
     voice.rate=document.getElementById('aula-tts-rate')?.getAttribute('aria-pressed')==='true' ? 0.74 : 0.93;
-    if((app==='dictados'||round.print))voice.onerror=e=>{
+    if((app==='dictados'||round.visualPrompt))voice.onerror=e=>{
       if(dialog.open && !['canceled','interrupted'].includes(e.error) && round.voice===voice.text)
-        el('h2').textContent=round.print||'Lee y reconstruye la frase. '+round.voice;
+        el('h2').textContent=round.visualPrompt||'Lee y reconstruye la frase. '+round.voice;
     };
     speechSynthesis.speak(voice);
   }
@@ -475,7 +464,7 @@
     for(let i=0;i<8;i++){
       candidate=modes?gradedChallenge(app,course.value,level,section.value):challenge(app,level);
       if(candidate.caseId&&candidate.caseId===round?.caseId)continue;
-      if(!round||(modes?(candidate.print||candidate.prompt)+candidate.answer.join('|')!==(round.print||round.prompt)+round.answer.join('|'):candidate.answer.join('|')!==round.answer.join('|')))break;
+      if(!round||(modes?(candidate.visualPrompt||candidate.prompt)+candidate.answer.join('|')!==(round.visualPrompt||round.prompt)+round.answer.join('|'):candidate.answer.join('|')!==round.answer.join('|')))break;
     }
     round=candidate;
     chosen=[];done=false;misses=0;helped=false;
@@ -486,7 +475,7 @@
       el('.guide').textContent=round.answer.length===1?'Elige una opción y comprueba tu respuesta.':'Toca o arrastra por orden. Toca una pieza colocada para quitarla.';
       if(tracked){
         Aula.activate(taskName());
-        const prompt=round.print||round.prompt;
+        const prompt=round.visualPrompt||round.prompt;
         Aula.begin(taskName(),['Ordenar párrafos','Textos breves'].includes(section.value)?prompt+' '+tiles.join(' / '):prompt,(course.value===''?'Automático':(Number(course.value)+1)+'.º')+' · Ritmo '+(level+1));
         if(!level)Aula.hint(taskName());
       }
@@ -496,7 +485,7 @@
     scene.setAttribute('role','img');
     scene.setAttribute('aria-hidden',round.description?'false':'true');
     scene.setAttribute('aria-label',round.description||'');
-    el('h2').textContent=!speech&&round.print?round.print:app==='dictados'&&!speech?'Lee y reconstruye la frase. '+round.voice:round.prompt;
+    el('h2').textContent=!speech&&round.visualPrompt?round.visualPrompt:app==='dictados'&&!speech?'Lee y reconstruye la frase. '+round.voice:round.prompt;
     show(level===0?round.hint:'');
     draw();
     el('h2').focus({preventScroll:true});

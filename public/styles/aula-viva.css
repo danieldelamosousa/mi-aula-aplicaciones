@@ -44,7 +44,7 @@
 .debate-map span:nth-child(2){background:#fff0aa}
 .debate-map span:nth-child(3){background:#cef6db}
 .debate-map span:last-child{background:#e8ddff}
-.modo-pdi .module-header p,.modo-pdi .topbar-tools :is(#btn-open-custom,#btn-open-print),.modo-pdi .brand-sub{display:none}
+.modo-pdi .module-header p,.modo-pdi .topbar-tools #btn-open-custom,.modo-pdi .brand-sub{display:none}
 .modo-pdi .stage-card{padding:12px}
 .modo-pdi .topbar{position:static}
 .topbar-nav{flex-wrap:wrap}

@@ -30,7 +30,7 @@ start(tabs,({grade,tab,page,refresh})=>{
  const s=sessions[key]??={topics:new Set(),deck:[],round:null,allow:true};
  const topics=[...new Set(pool.map(x=>tab===5?tabs[x.area]:x.topic))];
  const allowed=pool.filter(x=>!s.topics.size||s.topics.has(tab===5?tabs[x.area]:x.topic));
- const menu=add(page,'details','','noprint');
+ const menu=add(page,'details','');
  add(menu,'summary',allowed.length+(tab===5?' pendientes · Filtrar repaso':' casos · Configurar'));
  const filters=add(menu,'div','','row');
  function check(label,on,fn){
@@ -98,14 +98,14 @@ start(tabs,({grade,tab,page,refresh})=>{
    b.disabled=r.done||phase!==0||!!w.fixed;
    if(phase&&w===r.target)b.setAttribute('aria-pressed','true');
  }
- const row=add(page,'div','','row noprint');
+ const row=add(page,'div','','row');
  if(!r.done){
    if(!phase&&item.area!==4)btn(row,'Está bien',()=>answer(valid,'Está bien'));
    if(phase===2)add(row,'strong',r.target.raw+' → '+r.target.right);
    if(phase)for(const opt of r.choices)btn(row,opt,()=>answer(opt===(phase===1?r.target.right:r.target.why),opt));
  }
  add(page,'p',r.message,r.done?'ok':'warn').setAttribute('role','status');
- const tools=add(page,'div','','row noprint');
+ const tools=add(page,'div','','row');
  if(r.done)btn(tools,'Siguiente →',()=>{s.round=null;refresh()},'primary');
  btn(tools,'Escuchar',()=>speak(sentence));
  if(!r.done){
@@ -116,6 +116,6 @@ start(tabs,({grade,tab,page,refresh})=>{
      add(page,'p',phase===1?r.target.why:phase===2?'Fíjate en qué ha cambiado y busca su regla.':clue,'box');
    }
  }else if(!valid)for(const w of words.filter(w=>w.fixed))add(page,'p',w.raw+' → '+w.right+' · '+w.why);
- add(page,'p',phases.map((x,i)=>x+' '+stats[i].join('/')).join(' · ')+' · Repaso '+misses.size,'info noprint');
+ add(page,'p',phases.map((x,i)=>x+' '+stats[i].join('/')).join(' · ')+' · Repaso '+misses.size,'info');
 });
 })();

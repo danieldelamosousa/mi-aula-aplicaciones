@@ -1080,7 +1080,6 @@ async function runTests() {
   }));
 
   suites.push(test('El club de lectura · scripts, integración y caché',()=>{
-  execFileSync(process.execPath,[path.join(ROOT,'tests','lectura-print.cjs')]);
   const read=file=>fs.readFileSync(path.join(ROOT,'public',file),'utf8');
   for(const file of ['scripts/lecturas.js','apps/lectura/reader.js','apps/lectura/bank.js','apps/lectura/missions.js','apps/lectura/detectives.js']){
     new vm.Script(read(file));

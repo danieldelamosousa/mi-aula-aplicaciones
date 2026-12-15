@@ -43,7 +43,6 @@ window.TallerUI=(()=>{
     }
     for(const ev of ['pointerdown','keydown','input'])root.addEventListener(ev,()=>touched=true,{once:true});
     window.workshopSupport=n=>{if(!touched&&[1,2,3,4].includes(+n)&&grade!==+n){grade=+n;course.selectedIndex=grade-1;refresh()}};
-    btn(header,'Imprimir ficha',()=>window.print(),'print');
     refresh();
   }
   return {add,btn,select,shuffle,speak,piece,drop,start};

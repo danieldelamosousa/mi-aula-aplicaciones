@@ -60,7 +60,7 @@ for(const [app,modes] of Object.entries(languageModes))for(const mode of modes){
       };
       check(corrected(c.answer[0])===c.why&&!c.extra.some(x=>corrected(x)===c.why),mode);
     }
-    if(mode==='Letras'||mode==='Sílabas')check(c.print.includes('«'+c.answer.join('')+'»'),mode);
+    if(mode==='Letras'||mode==='Sílabas')check(c.visualPrompt.includes('«'+c.answer.join('')+'»'),mode);
     if(mode==='Ordenar párrafos')check(c.answer.length>=3&&!c.extra.length,mode);
     languageCount++;
   }
