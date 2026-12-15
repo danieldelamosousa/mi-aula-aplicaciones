@@ -45,12 +45,14 @@ input{width:1.15em;height:1.15em;vertical-align:middle;accent-color:#00675e}
 [hidden]{display:none!important}
 @media(max-width:740px){.layout{grid-template-columns:minmax(0,1fr);gap:.75rem}nav{grid-template-columns:repeat(2,minmax(0,1fr))}nav button{font-size:.9rem;padding:.4rem;overflow-wrap:anywhere}nav button span{display:none}main{margin-top:.65rem}#page{min-height:165px}.tools{gap:.4rem}#ratings{grid-template-columns:1fr}}
 </style>
+<link rel="stylesheet" href="/styles/cuaderno.css">
 </head>
 <body>
 <script src="/registro.js"></script>
 <main>
 <header><div><small>LENGUA · FLUIDEZ</small><h1>Laboratorio de lectura</h1></div>
 <label>Nivel <select id="level"><option value="1">Primeros pasos</option><option value="2">Con calma</option><option value="3" selected>En marcha</option><option value="4">Desafío</option></select></label><label>Ronda <select id="size" aria-label="Ejercicios por ronda"><option>5</option><option>10</option><option>15</option><option>20</option></select></label></header>
+<label><input id="must" type="checkbox"> Pedir respuesta de comprensión antes de avanzar</label>
 <div class="layout">
 <nav id="modes" aria-label="Talleres de lectura"></nav>
 <section aria-labelledby="title">
@@ -316,6 +318,7 @@ input{width:1.15em;height:1.15em;vertical-align:middle;accent-color:#00675e}
     $('who').disabled=$('save').disabled=true;
   };
   $('next').onclick=()=>{
+    if($('must').checked&&check.length&&!answered){$('result').textContent='Responde a la pregunta antes de seguir.';$('question').hidden=false;return;}
     touched=true;
     if(!$('save').disabled)Aula.written(modes[mode][0],'Lectura recorrida · Sin valoración oral');
     remember();
@@ -338,5 +341,8 @@ input{width:1.15em;height:1.15em;vertical-align:middle;accent-color:#00675e}
   reset();
 })();
 </script>
+<script src="/scripts/escenas.js"></script>
+<script src="/scripts/cuaderno.js"></script>
+<script src="/scripts/fluidez-extra.js"></script>
 </body>
 </html>

@@ -420,6 +420,23 @@ for(const g of workshops){
   }
 }
 console.log('✓ Detectives · 7 talleres, 42 rondas y 210 situaciones distintas');
+await import('../public/scripts/escenas.js');
+await import('../public/scripts/casos-lectura.js');
+assert.equal(window.Escenas.length,30);
+assert.equal(window.Casos.length,10);
+for(const g of window.Casos){
+  assert.equal(g.items.length,60);
+  assert.equal(new Set(g.items.map(x=>x.text+x.q)).size,60);
+  for(const item of g.items){
+    const choices=item.answers.concat(item.advanced||[]);
+    assert.equal(new Set(choices).size,choices.length);
+    assert.ok(choices.every(x=>x.trim()));
+    if(item.parts)assert.equal(item.parts.join(''),item.text);
+    if(item.repair)assert.equal(new Set(item.repair).size,3);
+  }
+}
+assert.equal(workshops.flatMap(x=>x.items).length,210);
+console.log('✓ Detectives independiente · 600 retos sin alterar el Club');
 await import('../public/apps/lectura/missions.js');
 const {links,daily}=window.Missions;
 for(const b of books){

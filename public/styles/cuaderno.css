@@ -1,0 +1,23 @@
+.notebook{color:#203957;line-height:1.55;font:500 1.05rem/1.55 system-ui;overflow-wrap:anywhere;min-width:0}
+.notebook [hidden],.notebook[hidden]{display:none!important}
+.notebook :is(button,input,textarea,select){max-width:100%;font:inherit;box-sizing:border-box;border:1.5px solid #aac9d4;background:white;border-radius:13px;color:#153656;padding:9px 13px;min-height:44px}
+.notebook :is(button,select){font-weight:650;cursor:pointer;margin:3px;white-space:normal}
+.notebook button:hover{border-color:#00766e;background:#e4f6f2;color:#024641}
+.notebook button.chosen{background:#086a63;color:white}
+.notebook button:disabled{opacity:.55;cursor:default}
+.notebook :focus-visible{outline:3px solid #cf7311;outline-offset:1px}
+.notebook label{display:block;font-weight:650;margin:9px 0}
+.notebook :is(textarea,input:not([type=checkbox])){width:100%;display:block;font-weight:400}
+.notebook textarea{min-height:100px;resize:vertical}
+.notebook .sheet{background:white;border:1px solid #cee1e6;border-radius:20px;padding:clamp(12px,2vw,24px);margin:14px 0;box-shadow:0 6px 20px #23455109}
+.notebook .story{white-space:pre-wrap;font-size:1.2em;line-height:1.75;background:#fff8df;border-radius:12px;padding:14px}
+.notebook .strip{display:flex;align-items:center;gap:3px;border-bottom:1px solid #d5e6f0;padding:7px 0}
+.notebook .strip strong{flex:1}
+.notebook .vignette{display:inline-flex;align-items:flex-end;justify-content:space-evenly;vertical-align:middle;min-width:120px;padding:8px 4px;background:linear-gradient(167deg,#c8edff,#fffbdf 64%,#c9e8bc 65%);border-radius:14px;font-size:1.65rem;line-height:1.5}
+.vignette b{font-size:1.45em}
+.vignette span:first-child{align-self:flex-start;font-size:.78em}
+.notebook .notice{color:#006259;font-weight:700}
+.notebook .word{border:0;padding:3px;margin:0;font:inherit;min-height:36px;background:transparent}
+.notebook .word.marked{background:#ffde9e;text-decoration:underline}
+.notebook .word.last{border-right:4px solid teal}
+@media print{body.paperOnly>*:not(.folio){display:none!important}.folio{white-space:pre-wrap;overflow-wrap:anywhere;font:14pt/1.7 serif;color:black}}

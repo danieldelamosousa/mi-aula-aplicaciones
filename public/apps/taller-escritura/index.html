@@ -218,6 +218,7 @@
       .card { box-shadow: none; border: 0; padding: 0; }
     }
   </style>
+<link rel="stylesheet" href="/styles/cuaderno.css">
 </head>
 <body>
   <main>
@@ -251,37 +252,8 @@
 
     <!-- MODO 2: REDACTOR GUIADO -->
     <section id="redactorView" hidden>
-      <div class="genre-tabs" id="genreTabs" role="group" aria-label="Elegir tipo de texto"></div>
-      <div class="writer-grid">
-        <div class="card">
-          <h2 id="genreTitle" style="margin-top:0;"></h2>
-          <p id="genreTip" style="color:var(--muted);margin-top:0;" data-aula-read="3"></p>
-          <div id="writerFields"></div>
-          <div class="actions-row no-print">
-            <button class="btn btn-primary" type="button" id="previewBtn">📄 Ver texto completo</button>
-            <button class="btn" type="button" id="printTextBtn">🖨️ Imprimir texto</button>
-            <button class="btn" type="button" id="clearTextBtn">Limpiar</button>
-          </div>
-          <div id="previewBox" class="preview-box" hidden></div>
-        </div>
-
-        <aside class="card no-print">
-          <h3 style="margin-top:0;">Banco de conectores</h3>
-          <p style="font-size:.86rem;color:var(--muted);margin-top:0;">Pulsa un conector para insertarlo en el cuadro donde estás escribiendo.</p>
-          <div class="chips" id="connectorChips"></div>
-
-          <h3>Lista de revisión DUA</h3>
-          <div class="checklist" id="reviewChecklist">
-            <label><input type="checkbox"> He puesto un título claro y con mayúscula inicial.</label>
-            <label><input type="checkbox"> Cada frase empieza con mayúscula y termina con punto.</label>
-            <label><input type="checkbox"> He usado al menos dos conectores para unir las ideas.</label>
-            <label><input type="checkbox"> He releído mi texto despacio para comprobar que se entiende.</label>
-          </div>
-        </aside>
-      </div>
     </section>
   </main>
-
   <script src="/registro.js" data-app="taller-escritura"></script>
   <script>
     const CHALLENGES = [
@@ -539,204 +511,8 @@
     ];
 
     const $ = id => document.getElementById(id);
-    let retoIdx = 0;
-    let solved = false;
-    let usedHint = false;
-    let score = 0;
-    let attempts = 0;
-    let activeGenre = GENRES[0];
-    let lastFocusedInput = null;
-
-    function renderReto() {
-      solved = false;
-      usedHint = false;
-      const c = CHALLENGES[retoIdx];
-      $('retoTag').textContent = c.category;
-      $('retoCounter').textContent = `Reto ${retoIdx + 1} de ${CHALLENGES.length} · Aciertos: ${score} / ${attempts}`;
-      $('retoPrompt').textContent = c.prompt;
-      $('retoSentence').innerHTML = c.sentence.replace('_____', '<span class="blank" id="blankSlot">_____</span>');
-      $('retoFeedback').hidden = true;
-      $('nextBtn').hidden = true;
-      $('hintBtn').disabled = false;
-      $('revealBtn').disabled = false;
-
-      const box = $('retoOptions');
-      box.replaceChildren();
-      c.options.forEach((opt, i) => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'opt-btn';
-        b.textContent = opt;
-        b.onclick = () => checkReto(i, b);
-        box.append(b);
-      });
-
-      if (window.Aula) {
-        window.Aula.activate(c.category);
-        window.Aula.begin(c.category, [c.prompt,c.sentence].filter(Boolean).join(' '), '3.º-4.º');
-      }
-    }
-
-    function checkReto(idx, btn) {
-      if (solved) return;
-      const c = CHALLENGES[retoIdx];
-      const ok = idx === c.answer;
-      attempts++;
-      if (window.Aula) {
-        window.Aula.activate(c.category);
-        window.Aula.attempt(c.category,ok,c.options[idx]);
-      }
-      if (ok) {
-        solved = true;
-        score++;
-        btn.classList.add('correct');
-        const slot = $('blankSlot');
-        if (slot) slot.textContent = c.options[idx];
-        $('retoOptions').querySelectorAll('button').forEach(b => b.disabled = true);
-        $('retoFeedback').className = 'feedback ok';
-        $('retoFeedback').textContent = `¡Genial! ${c.explain}`;
-        $('retoFeedback').hidden = false;
-        $('nextBtn').hidden = false;
-        $('hintBtn').disabled = true;
-        $('revealBtn').disabled = true;
-      } else {
-        btn.classList.add('wrong');
-        btn.disabled = true;
-        $('retoFeedback').className = 'feedback bad';
-        $('retoFeedback').textContent = 'Prueba con otra opción o pulsa «Pista» para pensar la relación entre las frases.';
-        $('retoFeedback').hidden = false;
-      }
-      $('retoCounter').textContent = `Reto ${retoIdx + 1} de ${CHALLENGES.length} · Aciertos: ${score} / ${attempts}`;
-    }
-
-    $('hintBtn').onclick = () => {
-      if (solved) return;
-      usedHint = true;
-      const c = CHALLENGES[retoIdx];
-      $('retoFeedback').className = 'feedback hint';
-      $('retoFeedback').textContent = `Pista: ${c.hint}`;
-      $('retoFeedback').hidden = false;
-      if (window.Aula) window.Aula.hint(c.category);
-    };
-
-    $('revealBtn').onclick = () => {
-      if (solved) return;
-      solved = true;
-      const c = CHALLENGES[retoIdx];
-      const slot = $('blankSlot');
-      if (slot) slot.textContent = c.options[c.answer];
-      $('retoOptions').querySelectorAll('button').forEach((b, i) => {
-        b.disabled = true;
-        if (i === c.answer) b.classList.add('correct');
-      });
-      $('retoFeedback').className = 'feedback hint';
-      $('retoFeedback').textContent = `Solución: «${c.options[c.answer]}». ${c.explain}`;
-      $('retoFeedback').hidden = false;
-      $('nextBtn').hidden = false;
-      $('hintBtn').disabled = true;
-      $('revealBtn').disabled = true;
-      if (window.Aula) window.Aula.reveal(c.category);
-    };
-
-    $('nextBtn').onclick = () => {
-      retoIdx = (retoIdx + 1) % CHALLENGES.length;
-      renderReto();
-    };
-
-    function renderGenreTabs() {
-      const box = $('genreTabs');
-      box.replaceChildren();
-      GENRES.forEach(g => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'genre-btn';
-        b.textContent = g.label;
-        b.setAttribute('aria-pressed', String(g.id === activeGenre.id));
-        b.onclick = () => {
-          activeGenre = g;
-          renderWriter();
-        };
-        box.append(b);
-      });
-    }
-
-    function renderWriter() {
-      renderGenreTabs();
-      $('genreTitle').textContent = activeGenre.title;
-      $('genreTip').textContent = activeGenre.tip;
-      const fields = $('writerFields');
-      fields.replaceChildren();
-      activeGenre.fields.forEach((f, idx) => {
-        const wrap = document.createElement('div');
-        wrap.className = 'block-field';
-        const lbl = document.createElement('label');
-        lbl.setAttribute('for', f.id);
-        lbl.textContent = f.label;
-        const sm = document.createElement('small');
-        sm.textContent = f.help;
-        const el = document.createElement(f.single ? 'input' : 'textarea');
-        el.id = f.id;
-        if (!f.single) el.rows = 3;
-        el.addEventListener('focus', () => { lastFocusedInput = el; });
-        if (idx === 1) lastFocusedInput = el;
-        wrap.append(lbl, sm, el);
-        fields.append(wrap);
-      });
-
-      const chips = $('connectorChips');
-      chips.replaceChildren();
-      activeGenre.connectors.forEach(conn => {
-        const b = document.createElement('button');
-        b.type = 'button';
-        b.className = 'chip';
-        b.textContent = conn;
-        b.onclick = () => {
-          const target = lastFocusedInput || fields.querySelector('textarea') || fields.querySelector('input');
-          if (!target) return;
-          const prefix = target.value && !target.value.endsWith(' ') && !target.value.endsWith('\n') ? ' ' : '';
-          target.value += `${prefix}${conn} `;
-          target.focus();
-        };
-        chips.append(b);
-      });
-      $('previewBox').hidden = true;
-    }
-
-    $('previewBtn').onclick = () => {
-      const parts = activeGenre.fields.map(f => ($(f.id)?.value || '').trim()).filter(Boolean);
-      if (!parts.length) {
-        $('previewBox').textContent = 'Escribe primero en los cuadros de arriba para ver tu texto completo.';
-      } else {
-        $('previewBox').textContent = parts.join('\n\n');
-      }
-      $('previewBox').hidden = false;
-    };
-    $('printTextBtn').onclick = () => {
-      $('previewBtn').click();
-      window.print();
-    };
-    $('clearTextBtn').onclick = () => {
-      activeGenre.fields.forEach(f => { if ($(f.id)) $(f.id).value = ''; });
-      $('previewBox').hidden = true;
-    };
-
-    $('modeRetosBtn').onclick = () => {
-      $('modeRetosBtn').setAttribute('aria-pressed', 'true');
-      $('modeRedactorBtn').setAttribute('aria-pressed', 'false');
-      $('retosView').hidden = false;
-      window.Aula?.activate(CHALLENGES[retoIdx].category);
-      $('redactorView').hidden = true;
-    };
-    $('modeRedactorBtn').onclick = () => {
-      $('modeRetosBtn').setAttribute('aria-pressed', 'false');
-      $('modeRedactorBtn').setAttribute('aria-pressed', 'true');
-      $('retosView').hidden = true;
-      window.Aula?.activate('Redactor guiado');
-      $('redactorView').hidden = false;
-    };
-
-    renderReto();
-    renderWriter();
   </script>
-</body>
-</html>
+<script src="/scripts/escenas.js"></script>
+<script src="/scripts/cuaderno.js"></script>
+<script src="/scripts/redaccion.js"></script>
+</body></html>

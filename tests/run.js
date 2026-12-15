@@ -231,7 +231,7 @@ async function runTests() {
       assert.equal(new Set(items.map(item=>item.key)).size,items.length);
       assert.ok(items.every(item=>item.label && item.selector && /^[a-z0-9-]+$/.test(item.key)));
     }
-    assert.equal(shortcuts['laboratorio-lectura'].length,8);
+    assert.equal(shortcuts['laboratorio-lectura'].length,12);
     assert.equal(shortcuts['penaltis-tablas'][0].selector,'#tab-sums');
   }));
 
@@ -272,14 +272,16 @@ async function runTests() {
         html.includes('data-aula-read'),
         `App ${app.id} missing data-aula-read for DUA TTS`
       );
+      const code = html + Array.from(html.matchAll(/<script src="(\/scripts\/[a-z-]+\.js)"/g),
+        ([,src])=>fs.readFileSync(path.join(ROOT,'public',src),'utf8')).join('\n');
       if (app.id === 'taller-problemas' || app.id === 'clases-palabras' || fullAulaApps.has(app.id)) {
-        assert.ok(html.includes('Aula.begin('), `App ${app.id} missing Aula.begin(...)`);
-        assert.ok(html.includes('Aula.attempt('), `App ${app.id} missing Aula.attempt(...)`);
+        assert.ok(code.includes('Aula.begin('), `App ${app.id} missing Aula.begin(...)`);
+        assert.ok(code.includes('Aula.attempt('), `App ${app.id} missing Aula.attempt(...)`);
       }
       if (fullAulaApps.has(app.id)) {
-        assert.ok(html.includes('Aula.activate('), `${app.id} missing Aula.activate(...)`);
-        assert.ok(html.includes('Aula.hint('), `${app.id} missing Aula.hint(...)`);
-        assert.ok(html.includes('Aula.reveal('), `${app.id} missing Aula.reveal(...)`);
+        assert.ok(code.includes('Aula.activate('), `${app.id} missing Aula.activate(...)`);
+        assert.ok(code.includes('Aula.hint('), `${app.id} missing Aula.hint(...)`);
+        assert.ok(code.includes('Aula.reveal('), `${app.id} missing Aula.reveal(...)`);
       }
       assert.ok(
         swText.includes(`/apps/${app.id}/`),
