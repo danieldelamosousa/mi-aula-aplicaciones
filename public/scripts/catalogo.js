@@ -44,7 +44,7 @@
     'clases-palabras':'gramática concordancia colores sujeto predicado tren oraciones',
     ortografia:'tildes mayúsculas signos puntuación',
     dictados:'escuchar escucha audio revisión',
-    lectura:'biblioteca comprensión cuentos',
+    lectura:'biblioteca comprensión lectora cuentos leer textos',
     'taller-escritura':'párrafos cohesión orden secuencias conectores redacción',
     'pizarra-aula':'temporizador equipos rotaciones rutinas ruleta pizarra estaciones multinivel',
     'expresion-oral':'hablar conversación teatro exposición oral escucha activa'
@@ -69,8 +69,8 @@
   modes('geometria-robot',[['robot','Robot de las flechas','rutas'],['simetria','Simetría en cuadrícula'],['perimetros','Perímetros'],['figuras','Rectas, ángulos y figuras']]);
   modes('calculo-mental',[['cadenas','Cadenas de operaciones'],['amigos','Amigos del 10, 100 y 1000'],['trucos','Sumas y restas con truco'],['dobles','Dobles y mitades'],['series','Series y saltos'],['estimacion','Estimación y redondeo']]);
   modes('fracciones-decimales',[['colorear','Colorea y lee fracciones'],['comparar','Comparar fracciones'],['operar','Sumar y restar fracciones'],['cantidad','Fracción de una cantidad'],['decimales','Decimales y porcentajes']]);
-  modes('operaciones-caja',[['suma','Sumas en columna'],['resta','Restas en columna','préstamo llevadas'],['multiplicar','Multiplicar en columna','multiplicación'],['division','División en caja','dividir'],['prueba','Prueba de la resta y división']]);
-  modes('reloj-medidas',[['leer-reloj','Leer el reloj'],['poner-hora','Poner la hora'],['duracion','Duración y horarios'],['escalera','Escalera de medidas','unidades metros litros gramos'],['compleja','Comparar y estimar medidas']]);
+  modes('operaciones-caja',[['suma','Sumas en columna','sumar llevadas'],['resta','Restas en columna','préstamo llevadas'],['multiplicar','Multiplicar en columna','multiplicación multiplicar por dos cifras 2 cifras'],['division','División en caja','dividir'],['prueba','Prueba de la resta y división']]);
+  modes('reloj-medidas',[['leer-reloj','Leer el reloj','qué hora es horas reloj analógico digital'],['poner-hora','Poner la hora'],['duracion','Duración y horarios'],['escalera','Escalera de medidas','unidades metros litros gramos'],['compleja','Comparar y estimar medidas']]);
   function topics(app, list) {
     list.forEach((label,i)=>add(app,'tema-'+i,label,'','#vNav button:nth-child('+(i+1)+')'));
   }
@@ -80,7 +80,48 @@
   topics('misiones',['Excursión','Cumpleaños','Restaurante','Torneo','Mi habitación','Viaje en tren','Receta','Parque de atracciones','Campamento','Compra semanal','Protectora de animales','Fiesta del colegio','Viaje por Aragón','Huerto escolar','Cine']);
   modes('laboratorio-lectura',[['silabas','Sílabas','directas inversas mixtas trabadas grupos consonánticos'],['palabras','Palabras frecuentes'],['inventadas','Pseudopalabras','palabras inventadas'],['crece','Frases progresivas'],['grupos','Grupos de palabras','pausas'],['eco','Lectura eco','escuchar imitar'],['repite','Lectura repetida','repetición'],['voz','Entonación','exclamación interrogación'],['crono','Lectura cronometrada','precisión palabras por minuto'],['piramide','Pirámides de lectura'],['pausas','Lectura con pausas','puntuación'],['complejas','Sílabas complejas','trabadas inversas mixtas']]);
   modes('pizarra-aula',[['stations','Estaciones y tiempo'],['teams','Equipos y turnos'],['board','Pizarra por turnos'],['routine','Rutinas'],['tools','Herramientas rápidas'],['split','Multinivel','pantalla dividida']],'view');
-  const catalog = {blocks, keywords, shortcuts};
+  add('mercadito','comprar','Voy de compras','comprar con euros pagar monedas billetes precio pago exacto','#buyMode');
+  add('mercadito','cambio','Soy cajero','devolver el cambio dar vueltas ticket calcular cambio','#cashMode');
+  add('ruta-acentuacion','diptongos','Diptongos e hiatos','diptongo hiato separar vocales','#ruta-stages [data-stage="diptongos"]');
+  for(let n=1;n<=10;n++){
+    add('penaltis-tablas','tabla-'+n,'Tabla del '+n,'tablas multiplicar multiplicación '+n,'#mode-practice');
+    shortcuts['penaltis-tablas'].at(-1).initialTable=n;
+  }
+  const ignored=new Set('el la los las un una unos unas de del para por con y e en que es'.split(' '));
+  function words(value){
+    return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().match(/[a-z0-9]+/g)||[];
+  }
+  // One insertion, omission, substitution or transposition in a long word.
+  function close(a,b){
+    if(a.length<5||Math.abs(a.length-b.length)>1)return false;
+    let i=0;
+    while(i<a.length&&a[i]===b[i])i++;
+    if(a.length!==b.length)return a.slice(i+Number(a.length>b.length))===b.slice(i+Number(b.length>a.length));
+    return a.slice(i+1)===b.slice(i+1)||(a[i]===b[i+1]&&a[i+1]===b[i]&&a.slice(i+2)===b.slice(i+2));
+  }
+  function matches(term,w){
+    if(/^\d+$/.test(term))return w===term;
+    return w.startsWith(term)||(term.length>3&&(term===w+'s'||term===w+'es'))||close(term,w);
+  }
+  function query(value){
+    const tokens=words(value).filter(t=>!ignored.has(t)).slice(0,12);
+    const number=tokens.find(t=>/^\d+$/.test(t));
+    const table=number&&tokens.some(t=>/^tablas?$/.test(t));
+    function fits(text){
+      const pool=words(text);
+      return tokens.every(t=>pool.some(w=>matches(t,w)));
+    }
+    function activities(id,title){
+      return (shortcuts[id]||[]).filter(item=>{
+        if(table&&id==='penaltis-tablas'&&!item.initialTable)return false;
+        if(item.initialTable)return !!table&&String(item.initialTable)===number&&fits(item.label+' '+item.aliases+' '+title);
+        const label=item.label+' '+item.aliases;
+        return fits(label+' '+title)&&tokens.some(t=>words(label).some(w=>matches(t,w)));
+      });
+    }
+    return {fits,activities,active:tokens.length>0};
+  }
+  const catalog = {blocks,keywords,shortcuts,query};
   if (typeof module !== 'undefined' && module.exports) module.exports = catalog;
   else window.AulaCatalog = catalog;
 })();

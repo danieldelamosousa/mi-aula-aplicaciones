@@ -24,7 +24,7 @@
     script.src='/scripts/catalogo.js';
     script.onload=()=>{
       const item=window.AulaCatalog.shortcuts[app]?.find?.(x=>x.key===params.get('actividad'));
-      if (!item) return;
+      if (!item || item.initialTable) return;
       const open=()=>document.querySelector(item.selector)?.click();
       if(document.readyState==='complete') open();
       else window.addEventListener('load',open,{once:true});
@@ -215,8 +215,122 @@
     // Ignore storage errors
   }
 
+  // Free practice stays in this tab. Only retain basic arithmetic after a reload.
+  const journalKey='mi-aula:repaso:'+app;
+  const journal=[];
+  const practicePath=location.pathname+location.search;
+  try{
+    const raw=sessionStorage.getItem(journalKey);
+    sessionStorage.removeItem(journalKey);
+    if(free&&performance.getEntriesByType('navigation')[0]?.type==='reload'&&raw){
+      const saved=JSON.parse(raw);
+      if(saved.path===practicePath&&Date.now()-saved.at<3600000&&Array.isArray(saved.items)){
+        attemptCount=saved.attempts;
+        correctCount=saved.correct;
+        journal.push(...saved.items);
+      }
+    }
+  }catch{}
+  function remember(t,ok,answer){
+    if(!t.prompt||app==='guia'&&free)return;
+    let entry=journal.find(row=>row.id===t.id);
+    if(!ok&&!entry){
+      entry={id:t.id,prompt:t.prompt.slice(0,500)};
+      // An uncorrected penalty has no later successful attempt to compare against.
+      const factors=app==='penaltis-tablas'&&t.mode==='tiros'&&/^(\d{1,2}) × (\d{1,2}) = \?$/.exec(t.prompt);
+      if(factors)entry.answer=String(Number(factors[1])*Number(factors[2]));
+      journal.push(entry);
+      if(journal.length>40)journal.shift();
+    }
+    if(entry&&ok){
+      entry.solved=true;
+      const value=String(answer??'').trim();
+      if(value.length<=80&&value!=='[object Object]')entry.answer=value;
+    }
+  }
+  function popup(title){
+    const dialog=document.createElement('dialog');
+    dialog.className='aula-support';
+    dialog.setAttribute('aria-label',title);
+    const add=(tag,text)=>{
+      const el=document.createElement(tag);el.textContent=text;dialog.append(el);return el;
+    };
+    const close=add('button','Cerrar');
+    close.onclick=()=>dialog.close();
+    add('h2',title);
+    document.body.append(dialog);
+    dialog.onclose=()=>dialog.remove();
+    dialog.addEventListener('keydown',e=>e.stopPropagation());
+    dialog.showModal();
+    return {add,dialog};
+  }
+  function review(){
+    stopSpeech();
+    const {add,dialog}=popup('Mi progreso');
+    dialog.id='aula-review';
+    add('p',correctCount+' aciertos en '+attemptCount+' intentos');
+    if(attemptCount){
+      const progress=add('progress','');
+      progress.max=attemptCount;progress.value=correctCount;
+      progress.setAttribute('aria-label','Aciertos sobre intentos');
+    }
+    if(!journal.length){
+      add('p',attemptCount?'No hay errores guardados para repasar.':'Aquí verás tus resultados al responder.');
+      return;
+    }
+    add('p','Repasa los últimos errores sin cambiar tu puntuación.');
+    const list=journal.slice();
+    const step=add('strong',''),question=add('p',''),input=add('input',''),answer=add('p','');
+    input.placeholder='Escribe tu respuesta';
+    input.autocomplete='off';
+    input.setAttribute('aria-label','Respuesta de repaso');
+    const reveal=add('button','Comprobar'),next=add('button','Siguiente');
+    answer.setAttribute('aria-live','polite');
+    question.setAttribute('aria-live','polite');
+    let i=0;
+    function draw(){
+      step.textContent='Reto '+(i+1)+' de '+list.length;
+      question.textContent=list[i].prompt;
+      answer.textContent='';
+      input.value='';
+      reveal.hidden=!list[i].answer;
+      reveal.textContent='Comprobar';
+      next.textContent=i===list.length-1?'Terminar repaso':'Siguiente';
+      if(reveal.hidden)answer.textContent='Explica cómo lo resolverías. Puedes revisar tu respuesta con tu docente.';
+    }
+    reveal.onclick=()=>{
+      if(reveal.textContent==='Ver respuesta'){
+        answer.textContent='Respuesta de referencia · '+list[i].answer;next.focus();return;
+      }
+      if(!input.value.trim()){input.focus();return;}
+      if(input.value.trim().normalize()===list[i].answer.normalize()){
+        answer.textContent='¡Coincide con tu respuesta correcta!';next.focus();
+      }else{
+        answer.textContent='Revisa tu respuesta o compárala con la de referencia.';
+        reveal.textContent='Ver respuesta';
+      }
+    };
+    input.oninput=()=>{if(!reveal.hidden){reveal.textContent='Comprobar';answer.textContent='';}};
+    input.onkeydown=e=>{if(e.key==='Enter'&&!reveal.hidden){e.preventDefault();reveal.click();}};
+    next.onclick=()=>{if(++i===list.length)dialog.close();else{draw();input.focus();}};
+    draw();
+  }
+  function reviewButton(parent){
+    const button=document.createElement('button');
+    button.type='button';button.textContent='Mi progreso';
+    button.setAttribute('aria-haspopup','dialog');
+    button.onclick=review;
+    parent.prepend(button);return button;
+  }
   function persist() {
-    if (free) return;
+    if(finished)return;
+    if(free){
+      if(attemptCount&&app!=='guia')try{
+        const items=journal.filter(row=>/^[0-9., +−×÷=()?¿%€-]+$/.test(row.prompt)&&(!row.answer||/^[0-9., +−×÷-]+$/.test(row.answer)));
+        sessionStorage.setItem(journalKey,JSON.stringify({path:practicePath,at:Date.now(),attempts:attemptCount,correct:correctCount,items}));
+      }catch{}
+      return;
+    }
     try {
       localStorage.setItem(storeKey, JSON.stringify({ queue, activeMs, attemptCount, correctCount }));
     } catch {
@@ -235,13 +349,6 @@
     const div = document.createElement('div');
     div.textContent = String(text ?? '');
     return div.innerHTML;
-  }
-
-  function formatStudentList(names) {
-    if (!Array.isArray(names) || !names.length) return '';
-    if (names.length === 1) return names[0];
-    if (names.length === 2) return `${names[0]} y ${names[1]}`;
-    return `${names.slice(0, -1).join(', ')} y ${names[names.length - 1]}`;
   }
 
   function updateHud() {
@@ -341,6 +448,7 @@
         return;
       }
       const ids = new Set(data.saved || []);
+      if(!queue.some(e=>ids.has(e.id)))throw Error('Sin confirmación de guardado');
       if(queue.some(e=>e.kind==='end' && ids.has(e.id))) endSaved=true;
       queue = queue.filter(e => !ids.has(e.id));
       retryDelayMs = 1500;
@@ -360,8 +468,12 @@
   }
 
   // Resync any pending event queues left in localStorage from earlier offline sessions
+  let syncingOther=false;
   async function flushOtherStoredQueues() {
     if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    if(syncingOther)return;
+    syncingOther=true;
+    let remaining=false;
     try {
       const prefix = 'aula-pendiente:';
       const keys = [];
@@ -384,11 +496,13 @@
         const res = await fetch('/api/events', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ token: otherToken, events: saved.queue.slice(0, 30) })
+          body: JSON.stringify({ token: otherToken, events: saved.queue.slice(0, 15) })
         });
         if (!res.ok) {
           if (res.status === 403 || res.status === 404 || res.status === 410) {
             localStorage.removeItem(k);
+            localStorage.removeItem('avance:'+otherToken);
+            localStorage.removeItem('guia:'+otherToken);
           }
           continue;
         }
@@ -396,13 +510,22 @@
         const ids = new Set(data.saved || []);
         const current=JSON.parse(localStorage.getItem(k)||'null');
         if(!current?.queue) continue;
+        if(!current.queue.some(e=>ids.has(e.id)))continue;
         const closed=current.queue.some(e=>e.kind==='end' && ids.has(e.id));
         current.queue=current.queue.filter(e=>!ids.has(e.id));
-        if(closed && !current.queue.length) localStorage.removeItem(k);
+        if(current.queue.length)remaining=true;
+        if(closed && !current.queue.length){
+          localStorage.removeItem(k);
+          localStorage.removeItem('avance:'+otherToken);
+          localStorage.removeItem('guia:'+otherToken);
+        }
         else localStorage.setItem(k, JSON.stringify(current));
       }
     } catch {
-      // Offline or storage unavailable
+      // A later online event or periodic check will retry unconfirmed batches.
+    }finally{
+      syncingOther=false;
+      if(remaining)setTimeout(flushOtherStoredQueues,900);
     }
   }
 
@@ -611,8 +734,7 @@
     const existing = document.getElementById('aula-summary-overlay');
     if (existing) existing.remove();
 
-    const namesText = formatStudentList(sessionStudents);
-    const greeting = namesText ? `¡Buen trabajo, ${namesText}!` : '¡Buen trabajo!';
+    const greeting = '¡Buen trabajo!';
     const pct = attemptCount > 0 ? Math.round((correctCount / attemptCount) * 100) : null;
 
     let encouragement = 'Sesión cerrada correctamente. ¡Hasta la próxima!';
@@ -661,6 +783,8 @@
       </div>
     `;
 
+    if(journal.length&&activePlan?.purpose!=='Prueba'&&!activePlan?.rotation)
+      reviewButton(overlay.querySelector('.aula-summary-actions')).className='aula-sum-btn';
     document.body.append(overlay);
     const homeBtn = document.getElementById('aula-summary-home');
     if (homeBtn) homeBtn.focus();
@@ -761,6 +885,7 @@
       const t = tasks[m];
       if (!t || t.done) return;
       consecutive=ok?0:consecutive+1;
+      remember(t,ok,answer);
       attemptCount++;
       if (ok) correctCount++;
       const tally=document.getElementById('aula-tally');
@@ -776,6 +901,7 @@
       }
       updateHud();
       enqueue('attempt', t, answer, !!ok);
+      if(free)persist();
       if (ok) t.done = true;
       if(!ok && preferences?.gradual){
         const hint=[...document.querySelectorAll('button[id*="hint" i],button[id*="pista" i]')].find(el=>!el.disabled&&el.getClientRects().length);
@@ -845,6 +971,7 @@
     if (!free && !finished) {
       enqueue('heartbeat', null);
       flush();
+      flushOtherStoredQueues();
     }
   }, 30000);
 
@@ -1339,6 +1466,21 @@
       caption.textContent=label;
       row.append(caption,button);prefs.append(row);
     }
+    const guidance=document.createElement('button');
+    guidance.type='button';guidance.textContent='Ayuda paso a paso';
+    guidance.onclick=()=>{
+      settings.open=false;
+      const {dialog,add}=popup('Ayuda paso a paso');
+      dialog.id='aula-guidance';
+      const steps=language?['Lee o escucha la consigna. ¿Qué te pide hacer?','Busca las palabras clave. Relee la frase completa.','Prueba tu respuesta dentro de la frase y revisa si tiene sentido.']:
+        ['Lee o escucha la pregunta. ¿Qué tienes que averiguar?','Localiza los datos y representa el problema con un dibujo.','Explica cada paso y comprueba si el resultado tiene sentido.'];
+      let i=0;
+      const text=add('p',steps[0]),more=add('button','Otra pista');
+      text.setAttribute('aria-live','polite');
+      more.onclick=()=>{if(++i===steps.length){dialog.close();return;}text.textContent=steps[i];if(i===steps.length-1)more.textContent='Volver';};
+      if(!free&&tasks[mode]&&!tasks[mode].assisted)window.Aula.hint(mode);
+    };
+    if(app!=='guia'&&app!=='pizarra-aula')prefs.append(guidance);
     option('tts-rate','Velocidad');
     option('text-size','Texto grande');
     option('dua-spacing','Más espacio');
@@ -1357,6 +1499,13 @@
     tally.id='aula-tally';
     tally.hidden=true;
     mainTools.append(tally);
+    if(free&&app!=='guia'){
+      const progress=reviewButton(prefs);
+      progress.id='aula-progress';
+      progress.onclick=()=>{settings.open=false;review();};
+      if(attemptCount){tally.hidden=false;tally.textContent=correctCount+'/'+attemptCount+' aciertos';}
+    }
+    tally.setAttribute('role','status');
     const arrange=()=>{
       if(small.matches){
         if(free)prefs.prepend(tally);
@@ -1387,10 +1536,11 @@
       !el.closest('#aula-bar,dialog,[hidden],[inert]')&&!el.disabled&&el.getAttribute('aria-disabled')!=='true'&&
       el.getClientRects().length&&getComputedStyle(el).visibility==='visible'&&/pista/i.test(el.textContent+' '+el.title+' '+el.getAttribute('aria-label')));
     // Keep every hint inside its own exercise and use the app's original action.
-    if(free){
-      actions.prepend(assist);
+    if(free||app!=='guia'){
+      if(free)actions.prepend(assist);
+      else prefs.append(assist);
       const syncHint=()=>{assist.hidden=!findHint();};
-      assist.onclick=()=>{const hint=findHint();if(hint){hint.click();hint.scrollIntoView({block:'center'});}};
+      assist.onclick=()=>{const hint=findHint();if(hint){settings.open=false;hint.click();hint.scrollIntoView({block:'center'});}};
       syncHint();
       let frame;
       const observer=new MutationObserver(changes=>{
@@ -1649,7 +1799,7 @@
             window.cuadernoAlumno?.(sessionStudents);
             if(app==='laboratorio-lectura')window.fluencyReader?.(sessionStudents);
             const pill = document.getElementById('aula-mode-pill');
-            if (pill) pill.textContent = 'En el aula · ' + info.students.join(', ');
+            if (pill) pill.textContent = 'Trabajo en el aula';
           }
           if (info.appTitle) sessionAppTitle = info.appTitle;
           const codePill = document.getElementById('aula-code-pill');

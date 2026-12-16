@@ -1839,3 +1839,7 @@ html.portal-dark .fav-btn {
   font-weight:750; line-height:1.28; text-decoration:none;
 }
 .activity-links a:is(:hover,:focus-visible) { background:#bde9dc; text-decoration:underline; }
+
+#searchLinks:not([hidden]){display:flex;gap:8px;flex-wrap:wrap;width:100%;margin-top:12px}
+#searchLinks a{display:inline-flex;align-items:center;min-height:44px;padding:8px 15px;border-radius:14px;background:#175b49;color:white;font:inherit;font-weight:750;text-decoration:none;overflow-wrap:anywhere;max-width:100%}
+#searchLinks a:is(:hover,:focus-visible){background:#123d34;text-decoration:underline;outline:3px solid #e8ab42;outline-offset:2px}

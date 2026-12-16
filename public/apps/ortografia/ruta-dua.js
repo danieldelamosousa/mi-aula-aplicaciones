@@ -87,6 +87,7 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.className = 'ruta-stage-btn';
+      btn.dataset.stage = st.id;
       btn.setAttribute('aria-pressed', String(st.id === currentStage));
       btn.innerHTML = `<span>${st.num}. ${st.short}</span><span class="ruta-stage-pct">${stagePct(st.id)}%</span>`;
       btn.onclick = () => onPickStage(st.id);

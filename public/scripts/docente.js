@@ -1195,13 +1195,23 @@
       const warnMsg = mode === 'replace'
         ? '¿Seguro que quieres REEMPLAZAR todo el alumnado, sesiones, tareas y cuaderno con esta copia? (Tu PIN y claves actuales se conservan).'
         : '¿Fusionar los datos de esta copia con los actuales? No se borrará ningún dato existente.';
-      if (!confirm(warnMsg)) return;
 
       const btn = $('restoreBackupBtn');
       btn.disabled = true;
-      if (statusEl) statusEl.textContent = 'Restaurando copia…';
+      if (statusEl) statusEl.textContent = 'Revisando copia…';
       try {
         const parsed = JSON.parse(await file.text());
+        const count=k=>Array.isArray(parsed?.[k])?parsed[k].length:0;
+        if(!['students','apps','sessions','planning'].some(k=>Array.isArray(parsed?.[k])))
+          throw Error('No se reconoce esta copia.');
+        const marks=(parsed.planning||[]).filter(r=>r?.kind==='support27'&&(r.value??r.payload)===true).length;
+        const summary=[count('students')+' alumnos',count('sessions')+' sesiones',count('apps')+' aplicaciones',
+          count('planning')+' registros de planificación y cuaderno',marks+' marcas de ayuda docente'].join(' · ');
+        const when=Date.parse(parsed.exportedAt);
+        const info=(Number.isFinite(when)?new Date(when).toLocaleString('es-ES')+' · ':'')+summary;
+        if(statusEl)statusEl.textContent=info;
+        if(!confirm(info+'\n\n'+warnMsg))return;
+        if(statusEl)statusEl.textContent='Restaurando copia…';
         const res = await fetch('/api/teacher/restore', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },

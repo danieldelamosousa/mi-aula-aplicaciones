@@ -1311,7 +1311,7 @@ export async function onRequest(context) {
           db.prepare('SELECT * FROM apps ORDER BY position ASC, id ASC').all(),
           db.prepare('SELECT * FROM sessions ORDER BY created_at DESC').all(),
           db.prepare('SELECT * FROM events ORDER BY received_at ASC').all(),
-          Promise.resolve(db.prepare('SELECT kind, ref, payload FROM planning').all()).catch(() => ({ results: [] }))
+          db.prepare('SELECT kind, ref, payload FROM planning').all()
         ]);
         const payload = {
           version: 1,
@@ -1346,7 +1346,7 @@ export async function onRequest(context) {
         const rawBackup = body.backup && typeof body.backup === 'object' ? body.backup : body;
         let normalized;
         try {
-          normalized = normalizeBackupPayload(rawBackup);
+          normalized = normalizeBackupPayload(rawBackup,mode);
         } catch (err) {
           return jsonResponse({ error: err.message }, 400);
         }

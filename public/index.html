@@ -102,7 +102,7 @@
             <path d="m16 16 5 5"/>
           </svg>
           <label class="sr-only" for="searchInput">Buscar aplicaciones</label>
-          <input id="searchInput" type="search" placeholder="Buscar actividad" autocomplete="off">
+          <input id="searchInput" type="search" placeholder="Buscar actividad" maxlength="100" aria-controls="searchLinks" autocomplete="off">
           <button id="clearSearchBtn" class="search-clear" type="button" aria-label="Borrar búsqueda" hidden>×</button>
         </div>
       </div>
@@ -121,6 +121,7 @@
             </select>
           </div>
       </div>
+      <nav id="searchLinks" aria-label="Sugerencias de búsqueda" hidden></nav>
       <div id="recentStrip" class="recent-strip" hidden><div id="recentList"></div></div>
       <span id="resultCount" class="result-count" role="status" aria-live="polite" aria-atomic="true">Cargando…</span>
     </section>

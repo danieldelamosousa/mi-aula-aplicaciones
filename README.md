@@ -185,3 +185,19 @@ En el panel docente, abre **Mapa de aprendizaje** y elige alumno, área, aplicac
 
 - El mapa consulta hasta 300 sesiones individuales por estudiante. Excluye sesiones descartadas y de grupo. Solo cuenta omisiones si la aplicación registra el salto. Las respuestas escritas se muestran aparte.
 - La autonomía mide aciertos al primer intento sin ayuda. Los límites se toman del cuaderno. Las propuestas de grupos son orientativas. La evolución por criterio utiliza solo evidencias docentes evaluables. Los CSV requieren asignar columnas al importar en Additio.
+
+### Buscar, practicar y repasar
+
+En la portada, escribe «tabla del 7», «devolver el cambio», «diptongos» o «qué hora es». Las sugerencias conservan los filtros activos. Usa la flecha hacia abajo para llegar a los enlaces. Intro abre una sugerencia única y Escape borra la búsqueda. El buscador admite tildes, plurales y una errata en palabras de cinco o más letras.
+
+En práctica libre, abre **Ajustes → Mi progreso**. Puedes volver a intentar hasta 40 ejercicios con errores sin cambiar la puntuación. El repaso compara tu respuesta con una respuesta correcta anterior o con el resultado del penalti. Si falta una referencia, el ejercicio queda para revisión personal. Tras recargar la misma pestaña en menos de una hora, se recuperan los contadores y los retos aritméticos compatibles. El estado visual de cada juego depende de la aplicación.
+
+**Ayuda paso a paso** ofrece tres orientaciones por área. En una sesión registrada, pedir esta ayuda en un ejercicio activo cuenta como una pista. El repaso final está desactivado en pruebas y rotaciones. Para proteger la privacidad al proyectar, la barra y el resumen común no muestran los nombres.
+
+Antes de restaurar, comprueba los recuentos y la fecha de la copia. Las copias parciales solo se pueden fusionar. Guarda los archivos de respaldo en un lugar privado. La sincronización de respuestas pendientes requiere abrir una sesión registrada en el mismo navegador y que la sesión anterior siga siendo válida.
+
+### Comprobaciones
+
+- Ejecuta `npm test` con Node 22 o superior. Incluye las rutas internas, la búsqueda y la recuperación de marcas de ayuda docente.
+- Para las pruebas de navegador instala Playwright para Python y Chromium con `python3 -m pip install playwright` y `python3 -m playwright install chromium`. Ejecuta `npm run test:browser`. La variable opcional `CHROMIUM` permite usar un navegador instalado.
+- Las pruebas usan datos temporales, cuatro anchos de pantalla y sesiones simuladas a través de la interfaz común. También abren accesos directos y prueban la recuperación de envíos pendientes.

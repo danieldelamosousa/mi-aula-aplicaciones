@@ -709,29 +709,44 @@
     activityMatches.clear();
     const rawQuery = $('searchInput').value;
     $('clearSearchBtn').hidden = !rawQuery;
-    const terms = normalize(rawQuery).split(/\s+/).filter(Boolean);
+    const query = window.AulaCatalog.query(rawQuery);
 
     const filtered = allApps.filter(app => {
       if (onlyFavorites && !favorites.has(app.id)) return false;
       if (!onlyFavorites && selectedArea && app.area !== selectedArea) return false;
       if (selectedCourse && !matchesCourse(app, selectedCourse)) return false;
       if (selectedUnit && (app.unit || '').trim() !== selectedUnit) return false;
-      if (!terms.length) return true;
+      if (!query.active) return true;
       const haystack = normalize([app.title, app.description, app.area, app.cycle, app.unit,blockOf(app)?.name,app.builtIn?keywords[app.id]:''].join(' '));
       if (app.builtIn) {
-        const matches = (window.AulaCatalog?.shortcuts?.[app.id] || []).filter(item => {
-          const label = normalize(item.label + ' ' + item.aliases);
-          return terms.some(t => label.includes(t)) &&
-            terms.every(t => label.includes(t) || normalize(app.title).includes(t));
-        });
+        const matches = query.activities(app.id,app.title);
         if (matches.length) {
           activityMatches.set(app.id, matches);
           return true;
         }
       }
-      return terms.every(term => haystack.includes(term));
+      return query.fits(haystack);
     });
 
+    const links=$('searchLinks');
+    links.replaceChildren();
+    if(query.active){
+      const targets=[];
+      for(const app of filtered){
+        for(const item of activityMatches.get(app.id)||[])targets.push([app,item]);
+      }
+      if(!targets.length)for(const app of filtered)targets.push([app,null]);
+      for(const [app,item] of targets.slice(0,4)){
+        const link=document.createElement('a');
+        link.href=getAppHref(app)+(item?'&actividad='+encodeURIComponent(item.key):'');
+        link.textContent=(item?item.label:app.title)+' →';
+        if(item)link.title=app.title;
+        if(!app.builtIn)link.rel='noopener noreferrer';
+        link.onclick=()=>recordRecent(app.id);
+        links.append(link);
+      }
+    }
+    links.hidden=!links.childElementCount;
     renderCards(filtered);
 
     document.querySelectorAll('#areaFilters .filter-pill[data-area]').forEach(btn => {
@@ -926,6 +941,13 @@
 
   // Search & extra filter controls
   $('searchInput').addEventListener('input', applyFilters);
+  $('searchInput').addEventListener('keydown',e=>{
+    if(e.isComposing)return;
+    const links=$('searchLinks');
+    if(e.key==='Escape')$('clearSearchBtn').click();
+    if(e.key==='ArrowDown'&&links.firstChild){e.preventDefault();links.firstChild.focus();}
+    if(e.key==='Enter'&&links.childElementCount===1)links.firstChild.click();
+  });
   if ($('unitSelect')) {
     $('unitSelect').addEventListener('change', e => {
       selectedUnit = e.target.value;

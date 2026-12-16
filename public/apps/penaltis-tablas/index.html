@@ -2317,8 +2317,14 @@
   setupDuel();
 
   drawKeeper();
+  const requestedTable = /^tabla-(10|[1-9])$/.exec(new URLSearchParams(location.search).get('actividad'));
+  if(requestedTable){
+    practiceRadio.checked=true;
+    tableCheckboxes.forEach(box=>box.checked=box.value===requestedTable[1]);
+  }
   updateShotSettings();
-  startGame(false);
+  if(requestedTable)startShotMode.click();
+  else startGame(false);
 })();
 </script>
 </body>

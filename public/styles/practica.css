@@ -227,3 +227,19 @@ html[data-activity] body:has(.direct-studio){background:var(--school-soft);margi
 #aula-workshop.direct-panel{position:static;width:100%;height:auto;max-height:none;overflow:visible;box-shadow:0 12px 32px #34215910}
 #aula-workshop.direct-panel .tools:first-child{justify-content:center;margin-bottom:12px}
 #aula-workshop.direct-panel .studio h2{display:none}
+
+html body dialog.aula-support{
+  box-sizing:border-box;width:min(440px,93vw);max-height:88dvh;overflow:auto;
+  color:var(--school-ink);background:var(--school-paper);border:1px solid var(--school-edge);
+  border-radius:22px;box-shadow:0 12px 50px #102f3450;margin:auto;padding:22px;
+  font:17px/1.5 var(--school-text);overflow-wrap:anywhere;text-align:left
+}
+.aula-support::backdrop{background:#102f3466}
+html body dialog.aula-support button{font:700 16px/1.35 var(--school-title);min-height:44px;background:#215449;color:white;border:0;border-radius:12px;padding:10px 14px;margin:4px;cursor:pointer}
+html body dialog.aula-support [hidden]{display:none!important}
+#aula-review progress{display:block;width:100%;accent-color:#248967;margin:10px 0}
+.aula-support h2{color:inherit;margin:0;font:800 24px/1.3 var(--school-title)}
+.aula-support button:first-child{float:right}
+#aula-review strong{display:block;color:inherit;margin-top:18px}
+#aula-summary-overlay .aula-summary-card{max-height:90dvh;overflow:auto}
+#aula-review input{box-sizing:border-box;width:100%;font:inherit;padding:12px;border:1px solid var(--school-edge);border-radius:12px;background:var(--school-paper);color:inherit}
