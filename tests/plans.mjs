@@ -119,6 +119,7 @@ const detail=await call('teacher/sessions/'+token);
 assert.equal(detail.evidence[0].recovered,1);
 assert.equal(detail.evidence[0].attempts,2);
 const history=()=>call('teacher/history?student=Test%20A');
+
 assert.equal((await history())[0].tasks[0].tries,2);
 assert.equal((await call('passport',{token,avatar:1},'POST')).recovered,1);
 assert.equal((await call('passport',{token,avatar:5},'POST')).avatar,1);
@@ -147,6 +148,11 @@ await call('teacher/export-additio.csv');
 await plan({kind:'exclude',key:token,value:false});
 assert.equal((await call('teacher/book')).records[0].value.include,true);
 assert.equal((await call('teacher/dashboard?range=week')).metrics.totalAttempts,2);
+for(const value of [true,false]){
+  const task=(await history())[0].tasks[0];
+  await call('teacher/book',{kind:'support27',key:JSON.stringify([code,task.id]),value});
+  assert.equal(!!(await history())[0].tasks[0].teacher,value);
+}
 for(let i=0;i<2;i++) await call('events',{token,events:[{kind:'end',id:'closed'}]},'POST');
 await import('../public/scripts/qrcode.js');
 const {roundAt}=await import('../functions/_lib/plans.mjs');
@@ -323,6 +329,15 @@ const qr=async(kind,value)=>{
  return {id,s,plan:(await call('sessions/info?token='+id)).plan};
 };
 assert.equal(make({app:'penaltis-tablas',topic:'Tablas',product:[7,6],choices:4},4,42).correct,'42');
+const batchSupport=await plan({kind:'reinforce',key:'ref',value:{task:t,names:['Test A Renovado','Test B','Test A Renovado']}});
+assert.equal(batchSupport.sessions.length,2);
+assert.notEqual(batchSupport.sessions[0].code,batchSupport.sessions[1].code);
+for(const [i,s] of batchSupport.sessions.entries()){
+  const id=(await call('sessions/resolve?code='+s.code)).url.split('#sesion=')[1];
+  const info=(await call('sessions/info?token='+id)).plan;
+  assert.equal(info.purpose,'Refuerzo');
+  assert.equal(info.level,i?4:2);
+}
 const sheet=await qr('worksheet',{ids:[stored.id],directed:true});
 await editBank([{...stored,q:'4 + 3'}]);
 assert.equal((await call('sessions/info?token='+sheet.id)).plan.items[0].q,ex.q);

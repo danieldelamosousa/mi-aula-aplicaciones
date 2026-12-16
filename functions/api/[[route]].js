@@ -608,12 +608,13 @@ export async function onRequest(context) {
             method, body: method==='PUT' ? await readJson(request) : {},
             store: plans.cloudStore(db), apps: await getApps(db,false), students: await getStudents(db), hours: cfg.sessionTtlHours || 8,
             async history(name){
-              const {results}=await db.prepare(`SELECT e.session_token AS session,e.task_id AS task,e.mode,e.prompt,e.kind,e.received_at AS at,e.correct AS ok,e.assisted AS help
+              const {results}=await db.prepare(`SELECT s.code,e.session_token AS session,e.task_id AS task,e.mode,e.prompt,e.kind,e.received_at AS at,e.correct AS ok,e.assisted AS help
                 FROM events e JOIN sessions s ON s.token=e.session_token
                 WHERE s.students_json=? AND e.kind IN ('attempt','reveal')
                 AND NOT EXISTS (SELECT 1 FROM planning p WHERE p.kind='exclude' AND p.ref=s.token AND p.payload='true')
                 ORDER BY e.received_at DESC,e.rowid DESC LIMIT 1000`).bind(JSON.stringify([name])).all();
-              return results.reverse();
+              const helped=await learning.supportLookup(db,null);
+              return results.reverse().map(e=>({...e,help:!!e.help||helped(e.code,e.task)}));
             },
             async control(token,action) {
               const end=action==='finish';
@@ -811,7 +812,8 @@ export async function onRequest(context) {
                GROUP BY session_token`
             ).bind(...chunk).all(),
             db.prepare(
-              `SELECT s.created_at AS session_date, s.app_id, s.app_title, e.mode, e.level, e.correct, e.kind, e.assisted, e.session_token, e.task_id
+              `SELECT s.created_at AS session_date, s.app_id, s.app_title, e.mode, e.level, e.correct, e.kind,
+                (e.assisted OR EXISTS(SELECT 1 FROM planning x WHERE x.kind='support27' AND x.ref=json_array(s.code,e.task_id) AND x.payload='true')) AS assisted, e.session_token, e.task_id
                FROM events e
                JOIN sessions s ON s.token = e.session_token
                WHERE (e.kind = 'attempt' OR (s.app_id IN ('lectura','detectives-lectura') AND e.kind IN ('hint','reveal')))
@@ -858,7 +860,7 @@ export async function onRequest(context) {
         const session = await db.prepare('SELECT * FROM sessions WHERE token = ?').bind(token).first();
         if (!session) return jsonResponse({ error: 'Sesión no encontrada.' }, 404);
         const { results: evs } = await db.prepare('SELECT * FROM events WHERE session_token = ? ORDER BY rowid ASC').bind(token).all();
-        const tasks = buildTasksFromDbEvents(evs || []);
+        const tasks = await learning.annotateTasks(db,null,session.code,buildTasksFromDbEvents(evs || []));
         return jsonResponse({
           summary: summarizeSessionRow(session, evs || []),
           note:(await plans.cloudStore(db).get('control',token))?.note||'',

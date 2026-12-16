@@ -62,7 +62,7 @@ export function assignment(t, app, pref, hours, now = Date.now()) {
 export function evidence(tasks) {
   const groups = new Map();
   for (const t of tasks) {
-    if(t.written!=null)continue;
+    if(t.written!=null||(!t.attempts.length&&!t.revealed))continue;
     const key = JSON.stringify([t.mode,t.level]);
     if (!groups.has(key)) groups.set(key,{mode:t.mode,level:t.level,exercises:0,attempts:0,first:0,recovered:0,helped:0,revealed:0,ms:0});
     const g = groups.get(key);
@@ -71,7 +71,7 @@ export function evidence(tasks) {
     g.attempts += t.attempts.length;
     const i = t.attempts.findIndex(a=>a.correct);
     if (t.revealed) g.revealed++;
-    else if (i>=0 && (t.attempts[i].assisted ?? t.assisted)) g.helped++;
+    else if (i>=0 && (t.teacher||t.attempts[i].assisted||t.assisted)) g.helped++;
     else if (i===0) g.first++;
     else if (i>0) g.recovered++;
   }
@@ -154,10 +154,11 @@ export async function planner({method,body,store,apps,students,issue,hours,contr
     await store.set(kind,key,template(value,apps));
   } else if (kind==='exclude') {
     await store.set(kind,key,!!value);
-  } else if (kind==='assign') {
-    const t = currentTask(await store.get('template',key));
+  } else if (kind==='assign'||kind==='reinforce') {
+    const direct=kind==='reinforce';
+    const t = direct?template({...value.task,purpose:'Refuerzo',start:'',end:''},apps):currentTask(await store.get('template',key));
     const app = apps.find(a=>a.id===t?.app && a.builtIn);
-    const names = [...new Set(value || [])];
+    const names = [...new Set((direct?value.names:value) || [])];
     if (!app || !names.length || !names.every(n=>students.some(s=>(s.name||s)===n))) throw Error('Revisa la tarea y los participantes.');
     const sessions = [];
     for (const name of names) {

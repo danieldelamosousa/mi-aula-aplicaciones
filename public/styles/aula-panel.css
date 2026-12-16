@@ -62,3 +62,23 @@
 .ap-report table{table-layout:fixed}
 .ap-report th,.ap-report td{padding:1mm;font-size:8pt}
 }
+
+/* Mapa de aprendizaje */
+#tab-mapa .ap-assignment{margin:12px 0;padding:12px;border:1px solid #cbd9e7;border-radius:14px;background:white;color:#193450}
+#tab-mapa .ap-assignment summary{cursor:pointer;font-weight:750;color:#145581}
+#tab-mapa .ap-assignment form:not([hidden]),#tab-mapa .ap-assignment a{display:grid;gap:10px;margin-top:12px}
+#tab-mapa .ap-assignment :is(select,label,fieldset,form,button){min-width:0;max-width:100%;box-sizing:border-box;overflow-wrap:anywhere;white-space:normal}
+#tab-mapa .ap-assignment select{display:block;width:100%;padding:8px}
+#tab-mapa .ap-assignment fieldset{display:flex;flex-wrap:wrap;gap:12px;border:1px solid #ccdbea;border-radius:10px}
+#tab-mapa .ap-assignment input{width:20px;height:20px;vertical-align:middle}
+#tab-mapa .ap-bar progress{display:block;max-width:100%;width:92px;accent-color:#157564}
+@media(max-width:720px){
+  #tab-mapa .ap-scroll,#tab-mapa :is(table,tbody,tr,th,td){display:block;box-sizing:border-box;width:100%;min-width:0;max-width:none;white-space:normal;overflow-wrap:anywhere}
+  #tab-mapa thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  #tab-mapa tbody tr{margin-bottom:12px;border:1px solid #cbd9e7;border-radius:12px;overflow:hidden}
+  #tab-mapa tbody tr>th{position:static;background:#e6eff9;color:#16395c;text-align:left;max-width:none;min-width:0}
+  #tab-mapa tbody tr>td{display:grid;grid-template-columns:minmax(0,9fr) minmax(0,11fr);gap:10px;align-items:center;text-align:left;min-width:0}
+  #tab-mapa td::before{content:attr(data-field);font-weight:650;color:#38536c}
+  #tab-mapa .ap-cell{white-space:normal;min-width:0;width:100%}
+  #tab-mapa .ap-groups{grid-template-columns:minmax(0,1fr)}
+}
