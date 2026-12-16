@@ -6,7 +6,7 @@
   skin.rel='stylesheet';skin.href='/styles/practica.css';
   document.head.append(skin);
   document.documentElement.dataset.activity=app;
-  const language=['laboratorio-lectura','detectives-lectura','laboratorio-palabras','constructor-oraciones','detectives-lengua','de-palabras-a-texto','ruta-acentuacion','lectura','palabras','ortografia','clases-palabras','expresion-oral','dictados','taller-escritura'].includes(app);
+  const language=['diccionario','laboratorio-lectura','detectives-lectura','laboratorio-palabras','constructor-oraciones','detectives-lengua','de-palabras-a-texto','ruta-acentuacion','lectura','palabras','ortografia','clases-palabras','expresion-oral','dictados','taller-escritura'].includes(app);
   document.documentElement.dataset.subject=language?'lengua':'mates';
   const params = new URLSearchParams(location.search);
   // Old bookmarks may open a free activity. Never transfer a classroom token.
@@ -56,6 +56,8 @@
   let autoSpeak = false, preferences=null;
   function languageSteps(){
     switch(app){
+      case 'diccionario':
+        return ['Lee la palabra en su frase.', 'Busca su forma en el diccionario.', 'Comprueba que el significado encaja.'];
       case 'laboratorio-lectura':
         return ['Mira el texto.', 'Lee sin prisa y respeta las pausas.', 'Vuelve a leer para entenderlo.'];
       case 'detectives-lectura':case 'lectura':

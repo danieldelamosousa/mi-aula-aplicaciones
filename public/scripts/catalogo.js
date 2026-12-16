@@ -5,12 +5,12 @@
       {name:'Numeración y fracciones',ids:['numero-protagonista','numeros-romanos','matematicas-manipulativas','fracciones-decimales']},
       {name:'Cálculo mental y tablas',ids:['calculo-mental','penaltis-tablas','entrenamiento-tablas','calculadora']},
       {name:'Operaciones y problemas',ids:['operaciones-caja','detectives-error','taller-problemas']},
-      {name:'Medidas, dinero y vida cotidiana',ids:['reloj-medidas','mi-agenda','mercadito','banco-aula','misiones']},
+      {name:'Medidas, dinero y vida cotidiana',ids:['laboratorio-medidas','reloj-medidas','mi-agenda','mercadito','banco-aula','misiones']},
       {name:'Geometría y espacio',ids:['geometria-robot','arquitectos']},
       {name:'Lógica, datos y probabilidad',ids:['logica-balanzas','graficos-datos']}
     ],
     lengua: [
-      {name:'Palabras y gramática',ids:['palabras','laboratorio-palabras','clases-palabras','constructor-oraciones','detectives-lengua']},
+      {name:'Palabras y gramática',ids:['diccionario','palabras','laboratorio-palabras','clases-palabras','constructor-oraciones','detectives-lengua']},
       {name:'Ortografía y dictados',ids:['ortografia','ruta-acentuacion','dictados']},
       {name:'Lectura',ids:['lectura','detectives-lectura','laboratorio-lectura']},
       {name:'Escritura',ids:['taller-escritura','de-palabras-a-texto']},
@@ -18,6 +18,9 @@
     ]
   };
   const keywords = {
+    diccionario:'orden alfabético palabras guía abreviaturas acepciones vocabulario infinitivo lema',
+    'laboratorio-medidas':'litros mililitros báscula masa capacidad longitud cinta métrica regla pesas trasvases',
+    'taller-problemas':'falta un dato datos que sobran inventa la pregunta problema inverso dos estrategias interpretar el resto',
     'banco-aula':'mi banco dinero euros ahorro huchas cajero descuentos ofertas gastos',
     'mi-agenda':'horario escolar fechas calendario año bisiesto',
     'detectives-lectura':'inferencias preguntas pistas emociones entre líneas',
@@ -44,7 +47,7 @@
     'clases-palabras':'gramática concordancia colores sujeto predicado tren oraciones',
     ortografia:'tildes mayúsculas signos puntuación',
     dictados:'escuchar escucha audio revisión',
-    lectura:'biblioteca comprensión lectora cuentos leer textos',
+    lectura:'biblioteca comprensión lectora cuentos leer textos predicción resumen evidencia subrayar intrusa reconstruir comparar párrafos vocabulario',
     'taller-escritura':'párrafos cohesión orden secuencias conectores redacción',
     'pizarra-aula':'temporizador equipos rotaciones rutinas ruleta pizarra estaciones multinivel',
     'expresion-oral':'hablar conversación teatro exposición oral escucha activa'
@@ -62,6 +65,8 @@
   add('matematicas-manipulativas','grupos','Regletas · Grupos iguales','sumas repetidas','#modes button:nth-child(3)');
   add('penaltis-tablas','duelo','Duelo PDI · 2 a 4 jugadores','competición competitivo dos jugadores fútbol goles penaltis','#duel-open');
   modes('matematicas-manipulativas',[['abaco','Ábaco'],['bloques-base','Bloques multibase','base diez'],['regletas','Regletas · Trenes']],'tool');
+  modes('laboratorio-medidas',[['peso','La báscula'],['agua','Trasvases'],['regla','Cinta métrica'],['estima','Estima y comprueba'],['crea','Construye la medida'],['razona','¿Es razonable?']]);
+  modes('diccionario',[['orden','Orden alfabético'],['guia','Palabras guía'],['busca','Busca la entrada'],['lema','Forma de diccionario'],['contexto','Significado en contexto'],['abrevia','Abreviaturas']]);
   modes('graficos-datos',[['crear','Construye gráficos'],['encuesta','Encuesta de aula'],['bolsa','Experimenta con la bolsa'],['barras','Gráfico de barras'],['pictograma','Pictograma'],['tabla','Tabla de datos','doble entrada'],['lineas','Líneas y moda'],['probabilidad','Probabilidad','azar sucesos']]);
   modes('logica-balanzas',[['scales','Balanzas','equilibrio'],['patterns','Patrones y máquinas','reglas series'],['vitrinas','Vitrinas y pistas']],'tab');
   modes('clases-palabras',[['agree','Concordancia'],['sentence','Oraciones','sujeto predicado'],['tense','Tiempos verbales'],['conjugate','Conjugación','conjugar verbos'],['modality','Modalidad oracional'],['classify','Clasifica palabras','sustantivos adjetivos pronombres']],'tab');

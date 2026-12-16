@@ -147,3 +147,7 @@ html.aula-dark .reader button.major{background:#6845a4}
 .reader .kit37{font-size:1.8rem}
 .reader .news37{background:white;border:solid #213552;border-width:2px 0;font:700 1.15em Georgia,serif}
 .reader .route37{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}.reader .route37 b{border-radius:8px;background:white;padding:6px}
+.reader button.select56{display:block;width:100%;text-align:left;font:inherit;line-height:inherit;white-space:pre-line;background:#fff9de;color:#283450;border:2px dashed #99712d;border-radius:12px;padding:10px}
+.reader button.select56:hover,.reader button.select56:focus-visible{text-decoration:underline;text-decoration-color:#8f64de;text-decoration-thickness:3px}
+.reader .answers .reply{white-space:pre-line}
+.reader .answers .mini{text-align:left;white-space:normal;overflow-wrap:anywhere}

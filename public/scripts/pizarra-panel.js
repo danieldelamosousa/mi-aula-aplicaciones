@@ -34,7 +34,7 @@ window.mountPdi=({state:s,persist,renderStations,renderTeams,buildFairTeams,rend
  const auto=check(setup,'Rotar al acabar el tiempo'),gap=number(setup,'Transición (s)',15,120,1);
  el(setup,'p','La ronda común dura lo que marque el reloj. Cada rincón puede tener su propio tiempo de tarea.');
  el(config,'strong','','notice').id='waiting';
- const apps=['Sin enlace','lectura','expresion-oral','taller-escritura','calculo-mental','taller-problemas','matematicas-manipulativas','ortografia','clases-palabras','laboratorio-lectura','de-palabras-a-texto','penaltis-tablas'];
+ const apps=['Sin enlace','laboratorio-medidas','diccionario','lectura','expresion-oral','taller-escritura','calculo-mental','taller-problemas','matematicas-manipulativas','ortografia','clases-palabras','laboratorio-lectura','de-palabras-a-texto','penaltis-tablas'];
  function station(card,st,i){
   const info=el(card,'div','','notebook'),title=el(info,'strong',(st.icon||'📍')+' '+st.name,'only-screen');
   el(info,'p',st.task,'only-screen');

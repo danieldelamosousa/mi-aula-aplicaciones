@@ -1,5 +1,7 @@
 (() => {
   const apps=[
+  {"id": "laboratorio-medidas","title":"Laboratorio de medidas","area":"Matemáticas","builtIn":true},
+  {"id": "diccionario","title":"Detectives del diccionario","area":"Lengua","builtIn":true},
   {"id": "laboratorio-lectura","title":"Laboratorio de lectura","area":"Lengua","builtIn":true},
   {"id": "banco-aula","title": "El banco del aula","area": "Matemáticas","builtIn": true},
   {"id": "mi-agenda","title": "Mi agenda","area": "Matemáticas","builtIn": true},

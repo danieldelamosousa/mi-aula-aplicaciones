@@ -190,13 +190,111 @@
     panel.setAttribute('aria-label','Actividades');
     let paragraph=0,highlight=-1;
     function move(el){el.tabIndex=-1;el.focus({preventScroll:true});el.scrollIntoView({block:'start'});}
+    // Continue the same reading and reuse the reader's saved progress.
+    const options56=[['proof','Subraya la prueba en el texto'],['pause','Pausa de detective tras el segundo párrafo'],['prediction','Anticipa y comprueba tu predicción'],['intruder','Detecta la frase intrusa'],['rebuild','Reconstruye el texto'],['compare','Compara dos lecturas'],['deepen','Reto final de interpretación']];
+    for(const [k] of options56)state[k]??=!!plan?.[k];
+    state.work56??={};
+    const work=state.work56;
+    let proofPick=null;
+    const normalize=s=>s.toLowerCase().replace(/[«»]/g,'').replace(/\s+/g,' ').trim();
+    const sentences=s=>s.match(/[^.!?]+[.!?]+[»”]?|[^.!?]+$/g)?.filter(x=>x.trim())||[s];
+    // If a question needs several sentences, keep the full passage as evidence.
+    function fragments(s){
+      if(!proofPick)return [s];
+      const q=book.questions[state.index],needle=normalize(state.index===2&&book.word?book.word:q.answer);
+      if(!sentences(cleanParts()[q.at]).some(v=>normalize(v).includes(needle)))return [s];
+      return sentences(s);
+    }
+    const cleanParts=()=>texts().map(s=>s.split('\n\n')[0]);
+    const peers=stories.filter(s=>s.id!==book.id&&s.theme===book.theme);
+    const other=(peers.length?peers:stories.filter(s=>s.id!==book.id));
+    const pair=other[state.seed%other.length];
+    const third=stories.find((s,i)=>i>=state.seed%Math.max(1,stories.length-8)&&s.theme!==book.theme&&s.id!==book.id&&!book.short.includes(s.short[0]))||stories.find(s=>s.id!==book.id&&!book.short.includes(s.short[0]));
+    function extensions(){
+      const kind=['prediction','intruder','rebuild','compare'].find(k=>state[k]&&!work[k]);
+      if(!kind)return false;
+      const title=options56.find(([k])=>k===kind)[1],task=title;
+      const prompt={prediction:'Vuelve a tu predicción. ¿Qué acertaste? ¿Qué cambió? Cita un detalle.',
+        compare:'Compara los dos textos. Explica una semejanza y una diferencia con ejemplos.',
+        rebuild:'Pulsa los párrafos en el orden de la lectura.',
+        intruder:'Una de estas frases procede de otra lectura. ¿Cuál es?'}[kind];
+      node(panel,'span',title,'kicker');node(panel,'h2',prompt).dataset.aulaRead='4';
+      const stage=node(panel,'div','','answers');
+      const status=node(panel,'p','','message');status.setAttribute('role','status');
+      const advance=()=>{work[kind]=true;save();exercise();};
+      const modeId='club-'+state.seed+'-'+kind;
+      Aula.begin(task,book.title+' · '+prompt+(kind==='compare'?' · '+pair.title:''),level(),{id:modeId,assisted:!!work[kind+'Hint']});Aula.activate(task);
+      const note=kind+'Draft';
+      if(kind==='compare'||kind==='prediction'){
+        if(kind==='compare'){
+          node(stage,'b',pair.title+' · '+pair.genre);
+          for(const s of state.version===0?pair.support:pair.short)node(stage,'p',s,'prose37');
+          node(stage,'small','Puedes comparar el tema, la intención, los personajes o el formato.');
+        }else node(stage,'p','Antes de leer pensaba… '+work.before+(work.midDone?' · '+work.midDone:''),'reply');
+        const field=node(stage,'textarea');field.setAttribute('aria-label',prompt);field.maxLength=700;field.value=work[note]||'';
+        field.oninput=()=>{work[note]=field.value;save();};
+        button(panel,recorded?'Enviar y continuar →':'Guardar y continuar →',()=>{
+          const answer=field.value.trim();
+          if(!answer){status.textContent='Escribe tu explicación.';return;}
+          Aula.written?.(task,kind==='prediction'?'Antes · '+work.before+' / Después · '+answer:answer);advance();
+        },'major');
+      }else{
+        const rebuild=kind==='rebuild';
+        const parts=rebuild?cleanParts():[...book.short,third.short[0]];
+        const order=rebuild?[[1,2,0],[2,0,1],[0,2,1],[2,1,0],[1,0,2]][state.seed%5]:[0,1,2];
+        if(!rebuild)order.splice(state.seed%4,0,3);
+        const chosen=[];
+        const picked=node(stage,'div','','reply');
+        const actions=node(stage,'div','','answers');
+        const draw=()=>{
+          picked.textContent=chosen.map((n,i)=>(i+1)+'. '+parts[n]).join('\n');
+          picked.hidden=!chosen.length;
+          actions.replaceChildren();
+          for(const n of order)if(!chosen.includes(n)){
+            const b=button(actions,parts[n],()=>{
+              if(rebuild){chosen.push(n);draw();return;}
+              b.disabled=true;evaluate(n===3,parts[n]);
+            },'mini');b.dataset.aulaRead='5';
+          }
+          if(rebuild){
+            if(chosen.length)button(actions,'Deshacer',()=>{chosen.pop();draw();},'mini');
+            if(chosen.length===3)button(actions,'Comprobar orden',()=>evaluate(chosen.join()==='0,1,2',chosen.map(n=>n+1).join(' → ')),'major');
+          }
+        };
+        function evaluate(ok,value){
+          Aula.attempt(task,ok,value);
+          if(!ok){status.textContent=rebuild?'Fíjate en qué sucede antes. Puedes deshacer los pasos.':'Esa idea sí aparece. Busca un cambio de tema.';return;}
+          actions.replaceChildren();status.textContent=rebuild?'✓ Has reconstruido las tres partes.':'✓ La frase intrusa es de «'+third.title+'».';
+          button(actions,'Continuar →',advance,'major');
+        }
+        draw();
+        if(!plan||plan.hints)button(panel,'Pista',e=>{
+          work[kind+'Hint']=true;save();Aula.hint(task);
+          status.textContent=rebuild?'El texto empieza por «'+parts[0].slice(0,32)+'…».':'La frase intrusa pertenece a «'+third.title+'».';
+          e.currentTarget.disabled=true;
+        },'mini');
+      }
+      move(panel);return true;
+    }
     function display(){
       focus.setAttribute('aria-pressed',String(!!state.focus));
       focus.textContent=state.focus?'Ver todo':'Por párrafos';
       text.replaceChildren();nav.replaceChildren();
+      if(state.prediction&&!work.beforeDone){
+        node(text,'p','Antes de descubrir el texto, escribe qué crees que ocurrirá.','reply');return;
+      }
       texts().forEach((p,i)=>{
         if(state.focus&&i!==paragraph)return;
         if(state.pause&&!state.paused&&i===2)return;
+        if(i===2&&state.prediction&&!state.pause&&!work.midDone&&!state.reading){
+          const box=node(text,'div','','reply');
+          node(box,'b','Después del segundo párrafo, ¿mantienes tu predicción?');
+          node(box,'p',work.before);
+          for(const label of ['La mantengo','He cambiado de idea'])button(box,label,()=>{
+            work.midDone=label;save();display();move(text);
+          },'mini');
+          return;
+        }
         const section=node(text,'div','','section'+(highlight===i?' focus':''));
         const row=node(section,'div','','line');
         node(row,'span','Párrafo '+(i+1)+' de 3','minor');
@@ -208,7 +306,13 @@
         b.setAttribute('aria-label',b.textContent+' · párrafo '+(i+1));
         if(book.genre==='Instrucciones')node(section,'b',['1 · Prepara','2 · Sigue los pasos','3 · Termina'][i]);
         const body=node(section,'p',p,'prose37');body.dataset.aulaRead=String(i+1);
-        if(highlight===i&&state.step>=2){
+        if(proofPick){
+          body.replaceChildren();
+          for(const fragment of fragments(cleanParts()[i])){
+            const hit=button(body,fragment,()=>proofPick(i,fragment,hit),'select56');
+            hit.setAttribute('aria-label','Subrayar en el párrafo '+(i+1)+' · '+fragment);
+          }
+        }else if(highlight===i&&state.step>=2){
           body.replaceChildren();let last=0;
           for(const m of p.matchAll(anchors[book.id]||new RegExp(book.word,'gi'))){
             body.append(p.slice(last,m.index));node(body,'mark',m[0]);last=m.index+m[0].length;
@@ -228,12 +332,19 @@
       node(panel,'p','Piensa en una respuesta. Después lee el texto y comprueba tu idea.');
       node(panel,'p','Puedes cambiar solo el párrafo que quieras con «Frases cortas».','minor');
       node(panel,'p',total+' preguntas para comprobar y 3 para escribir. '+(recorded?'Tu docente podrá revisar lo que escribas.':'En práctica libre tus respuestas se quedan en esta pantalla.'),'minor');
+      const draft=node(panel,'textarea');draft.placeholder='Creo que…';draft.maxLength=220;
+      draft.setAttribute('aria-label','Mi predicción');draft.hidden=!state.prediction;draft.value=work.before||'';
+      draft.oninput=()=>{work.before=draft.value;save();};
       if(!plan){
-        for(const [key,title] of [['proof','Demuestra tu respuesta · localizar pruebas en el texto'],['pause','Pausa de detective tras el segundo párrafo'],['deepen','Reto final de interpretación']]){
-          const label=node(panel,'label','','caseToggle');
+        const settings=node(panel,'details','','outline37');
+        const summary=node(settings,'summary','Personalizar la lectura');
+        const recount=()=>{summary.textContent='Personalizar la lectura · '+options56.filter(([k])=>state[k]).length+' opciones activas';};
+        recount();
+        for(const [key,title] of options56){
+          const label=node(settings,'label','','caseToggle');
           const input=node(label,'input');input.type='checkbox';input.checked=state[key];
           input.onchange=()=>{
-            state[key]=input.checked;save();
+            state[key]=input.checked;recount();save();if(key==="prediction")draft.hidden=!input.checked;
             if(state.pause)paragraph=Math.min(paragraph,1);
             display();
           };
@@ -243,7 +354,28 @@
         if(state.pause)node(panel,'p','Lee hasta el segundo párrafo. Resuelve la pausa para descubrir el final.');
         if(state.deepen)node(panel,'p','Al terminar podrás resolver un reto de interpretación.');
       }
-      button(panel,'Empezar las preguntas →',()=>{state.reading=true;save();exercise();},'major');
+      const begin=button(panel,'Empezar las preguntas →',()=>{
+        if(state.prediction&&!work.beforeDone){
+          if(!draft.value.trim()){draft.focus();draft.placeholder='Escribe tu predicción antes de leer.';return;}
+          work.beforeDone=true;save();display();draft.readOnly=true;
+          panel.querySelectorAll('input').forEach(el=>el.disabled=true);
+          begin.textContent='Empezar las preguntas →';move(text);return;
+        }
+        if(state.prediction&&!state.pause&&!work.midDone){
+          paragraph=2;display();move(text.querySelector('.reply')||text);return;
+        }
+        state.reading=true;save();exercise();
+      },'major');
+      if(plan){
+        const enabled=options56.filter(([key])=>state[key]&&!['pause','deepen'].includes(key)).map(x=>x[1]);
+        if(enabled.length)node(panel,'p',enabled.join(' · '),'minor');
+      }
+      if(work.beforeDone){
+        draft.readOnly=true;
+        panel.querySelectorAll('input').forEach(el=>el.disabled=true);
+      }
+      const update=()=>{begin.textContent=state.prediction&&!work.beforeDone?'Descubrir la lectura →':'Empezar las preguntas →';};
+      panel.addEventListener('change',update);update();
     }
     function exercise(){
       const i=state.index;
@@ -263,6 +395,7 @@
       }
       display();
       if(i>=n){
+        if(extensions())return;
         state.finished=true;save();
         node(panel,'span','Lectura terminada','kicker');
         node(panel,'h2',state.solved+' de '+total+' preguntas resueltas');
@@ -272,6 +405,9 @@
         node(recap,'summary','Repasar mis respuestas');
         book.questions.slice(0,total).forEach(q=>{node(recap,'b',q.q);node(recap,'p',q.answer,'reply');});
         replies.forEach((v,j)=>{node(recap,'b',book.write[j][0]);node(recap,'p',v,'reply');});
+        for(const [key,label] of options56)if(work[key+'Draft']){
+          node(recap,'b',label);node(recap,'p',work[key+'Draft'],'reply');
+        }
         button(panel,finish?'Terminar tarea':'Elegir otra lectura',exit,'major');
         move(panel);return;
       }
@@ -307,11 +443,23 @@
       }
       if(open){
         if(j===0){
-          const guide=node(panel,'details','','outline37');node(guide,'summary','Organiza tu resumen');
+          const guide=node(panel,'details','','outline37');node(guide,'summary','Resumen por párrafos');
           ['Palabras clave',...book.organizer,'Idea principal'].forEach((prompt,k)=>{
-            const label=node(guide,'label',prompt),line=node(label,'input');
+            const label=node(guide,'label',k>=1&&k<=3?'¶ '+k+' · '+prompt:prompt),line=node(label,'input');
+            line.maxLength=180;
+            if(k>=1&&k<=3){
+              line.placeholder='Una idea con tus palabras';
+              button(guide,'Leer párrafo '+k,()=>{paragraph=highlight=k-1;display();move(text.querySelector('.focus')||text);},'mini');
+            }
             line.value=state.notes[k]||'';line.oninput=()=>{state.notes[k]=line.value;save()};
           });
+          button(guide,'Unir ideas en el borrador',()=>{
+            const ideas=[1,2,3].map(k=>state.notes[k]?.trim()).filter(Boolean).join(' ');
+            if(!ideas)return lineMessage.textContent='Escribe una idea en los apartados numerados.';
+            if(field.value.trim()&&!confirm('¿Sustituir el borrador por tus ideas?'))return;
+            field.value=ideas;field.oninput();field.focus();
+          },'mini');
+          const lineMessage=node(guide,'span','','minor');
         }
         const field=node(panel,'textarea');field.value=state.drafts[j]||'';
         field.maxLength=1000;field.setAttribute('aria-label',title);
@@ -334,6 +482,20 @@
         },'major');
       }else{
         const q=book.questions[i],answers=node(panel,'div','','answers');
+        if(i===2){
+          const context=node(panel,'div','','reply');
+          node(context,'small','Deduce el significado por el contexto');
+          const phrase=node(context,'p',cleanParts()[q.at]);
+          if(book.word){
+            const pos=phrase.textContent.toLowerCase().indexOf(book.word.toLowerCase());
+            if(pos>=0){
+              const value=phrase.textContent;
+              phrase.textContent=value.slice(0,pos);
+              node(phrase,'b',value.slice(pos,pos+book.word.length));
+              phrase.append(value.slice(pos+book.word.length));
+            }
+          }
+        }
         const msg=node(panel,'div','','message');msg.setAttribute('role','status');
         const tools=node(panel,'div','','line');
         const clue=button(tools,'Pista',()=>{
@@ -369,25 +531,29 @@
                 for(const b of answers.children)b.disabled=true;
                 clue.hidden=solution.hidden=true;
                 const proofTask=mode+' · Evidencia '+(i+1);
-                const ask='Busca el fragmento que ayuda a responder.';
-                msg.textContent='✓ Ahora demuestra tu respuesta.';
+                const ask='Subraya en la lectura el fragmento que justifica tu respuesta.';
+                msg.textContent=ask;
                 Aula.activate(proofTask);Aula.begin(proofTask,ask+' '+q.q,level());
                 const pane=node(panel,'div','','proof37');node(pane,'strong',ask);
-                const parts=book.word?book.short:texts().map(p=>p.split('\n\n')[0]);
-                const excerpts=parts.map((p,n)=>{
-                  const split=p.match(/[^.!?]+[.!?]?/g)||[p];
-                  const match=book.word&&i===2?split.find(x=>x.toLowerCase().includes(book.word.toLowerCase())):null;
-                  const snippet=book.word?(match||p.split(/\s+/).slice(-12).join(' ')):p;
-                  return {snippet,n};
-                });
-                for(const {snippet,n} of excerpts){
-                  const b=button(pane,snippet,()=>{
-                    const ok=n===q.at;Aula.attempt(proofTask,ok,snippet);b.disabled=true;
-                    if(ok){pane.remove();complete(true);msg.textContent='✓ Prueba encontrada en el párrafo '+(n+1)+'.'}
-                    else{state.errors++;msg.textContent='Vuelve a leer la pregunta. Busca otra prueba.'}
-                  },'mini');
-                }
-                move(pane);
+                button(pane,'Ir al texto',()=>move(text),'mini');
+                const oldFocus=state.focus;
+                state.focus=false;highlight=-1;
+                proofPick=(n,fragment,hit)=>{
+                  const needle=normalize(i===2&&book.word?book.word:q.answer);
+                  const ok=n===q.at&&(fragments(cleanParts()[n]).length===1||normalize(fragment).includes(needle));
+                  Aula.attempt(proofTask,ok,fragment.slice(0,300));
+                  if(ok){
+                    proofPick=null;state.focus=oldFocus;paragraph=n;pane.remove();complete(true);
+                    for(const el of text.querySelectorAll('.select56'))el.disabled=true;
+                    hit.replaceChildren();node(hit,'mark',fragment);
+                    msg.textContent='✓ Prueba encontrada en el párrafo '+(n+1)+'.';
+                    move(panel);
+                  }else{
+                    state.errors++;save();hit.disabled=true;
+                    hit.textContent='Vuelve a buscar · '+fragment;
+                  }
+                };
+                display();move(text);
               }else complete(true);
               return;
             }

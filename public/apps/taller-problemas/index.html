@@ -645,6 +645,12 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   .keypad { max-width: 260px; }
   .custom-row { grid-template-columns: 1fr; }
 }
+#stepper[hidden]{display:none}
+#practice52{max-width:100%;font-size:1rem}
+#stepArea .reason-map{font-weight:bold;font-size:1.15em;padding:14px;background:#e6f4ff;color:#183954;border-radius:12px}
+#stepArea :is(textarea,input[type=number]){max-width:100%;box-sizing:border-box;font:inherit;padding:12px;border:2px solid #91afcb;border-radius:12px}
+#stepArea textarea{width:100%}
+#stepArea .btn{white-space:normal;max-width:100%;margin:4px 2px}
 </style>
 </head>
 <body data-level="3">
@@ -692,7 +698,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
           <button class="mode-btn" id="modeDirectBtn" type="button" aria-pressed="false">Modo directo</button>
         </div>
         <div class="toolbar-right">
-          <button class="tool-btn" id="onlyHardBtn" type="button" aria-pressed="false" hidden>🎯 Datos que sobran</button>
+          <label>Tipo de problema <select class="tool-btn" id="practice52"><option value="">Práctica variada</option><option value="hard">Datos que sobran</option></select></label>
           <button class="tool-btn warn-pill" id="reviewMissedBtn" type="button" hidden>Repasar fallos (0)</button>
           <button class="tool-btn" id="openCustomBtn" type="button">✏️ Crear problema</button>
           <div class="score-pill">
@@ -776,6 +782,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
   </dialog>
 
   <script src="/registro.js"></script>
+  <script src="/scripts/retos.js"></script>
   <script>
   (() => {
     'use strict';
@@ -2432,18 +2439,94 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 
     let onlyDistractors = false;
 
-    function updateHardBtn() {
-      const btn = $('onlyHardBtn');
-      if (!btn || !currentLevel) return;
-      const hasHard = currentLevel !== 'inicial';
-      btn.hidden = !hasHard;
-      if (!hasHard) onlyDistractors = false;
-      btn.setAttribute('aria-pressed', String(onlyDistractors));
-      btn.classList.toggle('warn-pill', onlyDistractors);
-      btn.textContent = onlyDistractors ? '🎯 Solo datos que sobran: Sí' : '🎯 Datos que sobran';
+    const practice=$('practice52');
+    Retos.reasoning.forEach(t=>practice.add(new Option(t,t)));
+    function updateHardBtn(){
+      practice.options[1].disabled=currentLevel==='inicial';
+      if(currentLevel==='inicial'&&practice.value==='hard')practice.value='';
+      onlyDistractors=practice.value==='hard';
     }
-
+    function makeDeck(){
+      const topic=practice.value;
+      if(!Retos.reasoning.includes(topic))return generateDeck(currentLevel,onlyDistractors);
+      const level=Number(currentLevel)||2,seed=randInt(1,999999);
+      return Array.from({length:18},(_,i)=>{
+        const item=Retos.make({app:'taller-problemas',topic,level,choices:level+1},i,seed);
+        const d=item.workshopData;
+        return {topic,lines:[d.lines],question:d.ask,steps:[],item,level:currentLevel};
+      });
+    }
+    function reason(p,box){
+      const {workshopData:d,options,correct,hint}=p.item;
+      const type=Retos.reasoning.indexOf(p.topic);
+      const make=(tag,label,cls='')=>{
+        const el=document.createElement(tag);el.className=cls;el.textContent=label;box.append(el);return el;
+      };
+      const action=(text,fn)=>{
+        const b=make('button',text,'btn');b.type='button';b.onclick=fn;return b;
+      };
+      let revealed=false;
+      function stage(last){
+        box.replaceChildren();setHint('');setFeedback('');
+        const prompt=last?d.follow:d.ask;
+        const expected=last?String(d.value):correct;
+        if(last){
+          Aula.begin(p.topic,d.lines+' '+prompt,LEVEL_LABELS[currentLevel]);
+          Aula.activate(p.topic);
+        }
+        make('h2',last?prompt:guidedMode?'Primero, razona':'Elige la respuesta','step-title');
+        if(guidedMode||last){
+          const diagram=type===3&&correct.includes('×')?d.calc:type===3?correct.split(' + ').map(v=>'▣ '+v).join('   '):
+            type===4?d.calc.split(' = ')[0]+' = □ y sobran □':type===0&&!last?'¿Qué dato conoces?  →  ¿Qué necesitas saber?':d.calc;
+          make('p',diagram,'reason-map');
+        }
+        let field;
+        if(last){
+          field=make('input','');field.type='number';field.min=0;field.inputMode='numeric';
+          field.setAttribute('aria-label','Resultado');
+          field.onkeydown=e=>{if(e.key==='Enter')submit();};
+          const submit=()=>{if(field.value!=='')evaluate(field.value);else setFeedback('Escribe un número.');};
+          action('Comprobar',submit);
+        }else for(const v of options){
+          const b=action(v,()=>{b.disabled=true;evaluate(v);});
+        }
+        function evaluate(v){
+          const ok=v===expected;
+          Aula.attempt(p.topic,ok,v);
+          if(!ok){markProblemMissed();setFeedback(last?'Comprueba el cálculo y vuelve a intentar.':hint,'bad');return;}
+          if(!last&&guidedMode){stage(true);return;}
+          finish(true);
+        }
+        function finish(ok){
+          box.replaceChildren();setHint('');
+          const success=ok&&!revealed;
+          if(success){solvedCount++;$('solvedText').textContent=solvedCount+' resueltos';}
+          make('h2',success?'¡Bien razonado!':'Revisa el modelo','step-title');
+          make('p',correct+' · '+d.calc.replace('□',correct),'reason-map');
+          make('p',d.follow+' → '+d.value);
+          make('p',hint);
+          if(p.questionDraft)make('p','Tu pregunta · '+p.questionDraft);
+          action('Siguiente problema →',goNextProblem);
+          setFeedback('');
+        }
+        action('Pista',()=>{Aula.hint(p.topic);setHint(last?d.calc:hint);}).id='hintStepBtn';
+        action('Ver solución',()=>{revealed=true;markProblemMissed();Aula.reveal(p.topic);finish(false);});
+      }
+      if(type!==1)return stage(false);
+      box.replaceChildren();
+      make('h2','Inventa la pregunta','step-title');
+      const draft=make('textarea','');draft.maxLength=350;draft.rows=3;draft.placeholder='¿Cuántos…?';draft.setAttribute('aria-label','Tu pregunta');
+      draft.value=p.questionDraft||'';
+      draft.oninput=()=>{p.questionDraft=draft.value;};
+      make('p','Necesitas los dos datos. Tu pregunta se revisa aparte del cálculo.');
+      action('Comparar con un modelo',()=>{
+        if(!draft.value.trim()){setFeedback('Escribe tu pregunta primero.');return;}
+        Aula.written?.(p.topic,draft.value.trim());
+        Aula.begin(p.topic,p.item.q,LEVEL_LABELS[currentLevel]);stage(false);
+      });
+    }
     function selectLevel(lvl) {
+      if(currentLevel!==lvl)missedProblems=[];
       currentLevel = lvl;
       if (lvl === 'inicial') onlyDistractors = false;
       document.body.dataset.level = lvl;
@@ -2453,7 +2536,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
       $('welcomeView').hidden = true;
       $('workView').hidden = false;
       updateHardBtn();
-      deck = generateDeck(lvl, onlyDistractors);
+      deck = makeDeck();
       index = 0;
       totalShown = 1;
       solvedCount = 0;
@@ -2485,12 +2568,14 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
       $('problemQuestion').textContent = p.question;
       $('progressText').textContent = `Problema #${totalShown}`;
       $('solvedText').textContent = `${solvedCount} ${solvedCount === 1 ? 'resuelto' : 'resueltos'}`;
-      $('stepper').hidden = !guidedMode;
+      $('stepper').hidden = !guidedMode||!!p.item;
+      $('modeGuidedBtn').textContent=p.item?'Paso a paso':'Paso a paso (4 pasos)';
 
       setFeedback('');
       setHint('');
 
-      Aula.begin(aulaMode(), `${p.topic}: ${plainTextProblem(p)}`, LEVEL_LABELS[currentLevel]);
+      if(p.item)Aula.activate(p.topic);
+      Aula.begin(p.item?p.topic:aulaMode(), `${p.topic}: ${plainTextProblem(p)}`, LEVEL_LABELS[currentLevel]);
 
       renderStep();
     }
@@ -2597,6 +2682,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
     function renderStep() {
       const p = currentProblem();
       const box = $('stepArea');
+      if(p.item)return reason(p,box);
       if (!guidedMode) {
         renderDirectMode(p, box);
         return;
@@ -2966,20 +3052,16 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
       index++;
       totalShown++;
       if (index >= deck.length) {
-        deck = generateDeck(currentLevel, onlyDistractors);
+        deck = makeDeck();
         index = 0;
       }
       loadProblem();
     }
 
-    $('onlyHardBtn').addEventListener('click', () => {
-      if (!currentLevel || currentLevel === 'inicial') return;
-      onlyDistractors = !onlyDistractors;
+    practice.onchange=()=>{
       updateHardBtn();
-      deck = generateDeck(currentLevel, onlyDistractors);
-      index = 0;
-      loadProblem();
-    });
+      deck=makeDeck();index=0;totalShown=1;solvedCount=0;loadProblem();
+    };
 
     document.querySelectorAll('.pick-card').forEach(btn => {
       btn.addEventListener('click', () => selectLevel(btn.dataset.level));
@@ -3014,6 +3096,10 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
     $('reviewMissedBtn').addEventListener('click', () => {
       if (!missedProblems.length) return;
       const missed = missedProblems.shift();
+      if(missed.item)practice.value=missed.topic;
+      else practice.value=missed.hard?'hard':'';
+      updateHardBtn();
+      deck=makeDeck();index=0;
       deck.splice(index, 0, missed);
       updateMissedBtn();
       loadProblem();
@@ -3100,6 +3186,9 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
         hint1: `Fíjate en los dos datos clave (${a} y ${b}) y en lo que pregunta el enunciado.`,
         hint2: `Calcula ${expr} ?`
       };
+      if(practice.value){
+        practice.value='';updateHardBtn();deck=makeDeck();index=0;
+      }
       deck.splice(index, 0, customProblem);
       cpDialog.close();
       $('customProblemForm').reset();
