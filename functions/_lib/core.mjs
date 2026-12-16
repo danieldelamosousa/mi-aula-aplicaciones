@@ -734,13 +734,22 @@ export function renameInPlanningRow(kind, key, value, from, to) {
   return { changed, key: nextKey, value: nextValue };
 }
 
-export function normalizeBackupPayload(raw) {
+export function normalizeBackupPayload(raw,mode='merge') {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
     throw new Error('Archivo de copia de seguridad no válido.');
   }
   const hasAnySection = Array.isArray(raw.students) || Array.isArray(raw.sessions) || Array.isArray(raw.apps) || Array.isArray(raw.planning);
   if (!hasAnySection) {
     throw new Error('La copia no contiene secciones reconocibles (alumnado, sesiones, aplicaciones o planificación).');
+  }
+
+  if(mode==='replace'&&(!['students','sessions','apps','planning'].every(k=>Array.isArray(raw[k]))||
+      !raw.apps.length||raw.source==='mi-aula-cloudflare'&&!Array.isArray(raw.events))){
+    throw Error('Para reemplazar necesitas una copia completa. Puedes fusionar las copias parciales.');
+  }
+  for(const [key,max] of Object.entries({students:500,apps:200,sessions:10000,events:100000,planning:5000})){
+    if(raw[key]!==undefined&&(!Array.isArray(raw[key])||raw[key].length>max))
+      throw Error('La sección '+key+' no es válida o supera el límite de '+max+'. No se han importado datos.');
   }
 
   // Config (only non-secret display/classroom settings)
@@ -816,7 +825,7 @@ export function normalizeBackupPayload(raw) {
     if (!id) return;
     if (!eventsByToken.has(token)) eventsByToken.set(token, []);
     const list = eventsByToken.get(token);
-    if (list.length >= 2000) return;
+    if (list.length >= 2000) throw Error('Una sesión supera los 2000 eventos. No se han importado datos.');
     list.push({
       id,
       kind: String(ev.kind || 'attempt').slice(0, 32),
@@ -844,7 +853,7 @@ export function normalizeBackupPayload(raw) {
   // Planning
   const planning = [];
   const seenPlanning = new Set();
-  const ALLOWED_KINDS = new Set(['bank', 'template', 'profile', 'exclude', 'session', 'control', 'room', 'seat', 'profile8', 'mark', 'rubric', 'rules', 'links', 'avatar', 'curriculum']);
+  const ALLOWED_KINDS = new Set(['bank', 'template', 'profile', 'exclude', 'session', 'control', 'room', 'seat', 'profile8', 'mark', 'rubric', 'rules', 'links', 'avatar', 'curriculum', 'support27']);
   for (const row of (Array.isArray(raw.planning) ? raw.planning : []).slice(0, 5000)) {
     if (!row || typeof row !== 'object') continue;
     const kind = String(row.kind || '').trim();
@@ -857,6 +866,7 @@ export function normalizeBackupPayload(raw) {
     const pk = `${kind}\0${key}`;
     if (seenPlanning.has(pk)) continue;
     seenPlanning.add(pk);
+    if(kind==='support27'&&typeof value!=='boolean')throw Error('Marca de ayuda docente no válida.');
     planning.push({ kind, key, value });
   }
 
@@ -920,5 +930,11 @@ export function normalizeBackupPayload(raw) {
     });
   }
 
+  if(mode==='replace'){
+    const events=(raw.events?.length||0)+raw.sessions.reduce((n,r)=>n+(r?.events?.length||0),0);
+    if(students.length!==raw.students.length||sessions.length!==raw.sessions.length||
+       apps.length!==raw.apps.length||sessions.reduce((n,r)=>n+r.events.length,0)!==events)
+      throw Error('La copia contiene datos duplicados o incompletos. Revisa el archivo antes de reemplazar.');
+  }
   return { config, students, apps, sessions, planning };
 }

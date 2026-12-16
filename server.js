@@ -1529,7 +1529,7 @@ const server = http.createServer(async (req, res) => {
         const rawBackup = body.backup && typeof body.backup === 'object' ? body.backup : body;
         let normalized;
         try {
-          normalized = core.normalizeBackupPayload(rawBackup);
+          normalized = core.normalizeBackupPayload(rawBackup,mode);
         } catch (err) {
           return sendJson(res, 400, { error: err.message });
         }

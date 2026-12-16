@@ -1,8 +1,9 @@
 // Service Worker para Mi aula · Aplicaciones (PWA + modo offline completo en el aula)
-const CACHE_NAME = 'mi-aula-v63';
+const CACHE_NAME = 'mi-aula-v64';
 const PRECACHE_URLS = [
   '/',
   '/abrir',
+  '/api/apps',
   '/favicon.svg',
   '/icon-192.png',
   '/icon-512.png',
@@ -186,7 +187,7 @@ self.addEventListener('fetch', event => {
   // Network-first with cache fallback for portal, apps, JS and CSS
   // Use pathname-only key for app documents and /abrir so query params share cached HTML cleanly
   const isPathOnlyDoc =
-    url.pathname === '/abrir' ||
+    url.pathname === '/' || url.pathname === '/abrir' ||
     (url.pathname.startsWith('/apps/') && (url.pathname.endsWith('/') || url.pathname.endsWith('.html')));
   const cacheKey = isPathOnlyDoc ? new Request(url.origin + url.pathname) : request;
 
