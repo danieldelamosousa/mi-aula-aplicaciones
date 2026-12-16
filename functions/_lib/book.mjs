@@ -138,6 +138,18 @@ export function exercises(events,extended=false){
   }
   return [...map.values()].filter(t=>t.tries||t.reveal||t.skipped||t.written);
 }
+// The teacher can undo a mark. Never overwrite the original attempts.
+export async function supportLookup(db,save){
+  const rows=save?(db.planning||[]).filter(r=>r.kind==='support27'&&r.value===true).map(r=>r.key):
+    (await db.prepare("SELECT ref FROM planning WHERE kind='support27' AND payload='true'").all()).results.map(r=>r.ref);
+  const keys=new Set(rows);
+  return (code,id)=>keys.has(JSON.stringify([code,id]));
+}
+export async function annotateTasks(db,save,code,tasks){
+  const helped=await supportLookup(db,save);
+  for(const t of tasks)if(helped(code,t.taskId))t.teacher=true;
+  return tasks;
+}
 export async function history(db,save,name,extended=false){
   if(!name)return [];
   let rows=[];
@@ -160,6 +172,26 @@ export async function history(db,save,name,extended=false){
       }
       for(const s of subset)rows.push({code:s.code,app:s.app,title:s.title,date:s.date,plan:JSON.parse(s.payload||'null'),tasks:exercises(group.get(s.token)||[],extended)});
     }
+  }
+  const helped=await supportLookup(db,save);
+  for(const row of rows)for(const task of row.tasks){
+    // A daily review can mix several apps. Use the saved item, never guess from its title.
+    if(extended&&row.app==='repaso'&&Array.isArray(row.plan?.items)){
+      const index=/^guia-\d+-(\d+)$/.exec(task.id)?.[1];
+      const item=row.plan.items[index];
+      if(item?.app&&item.topic){
+        task.sourceApp=item.app;
+        task.sourceTopic=item.topic;
+      }
+    }
+    if(!helped(row.code,task.id))continue;
+    if(extended){
+      task.rawFirst=task.first;
+      task.rawHelp=task.help;
+    }
+    task.teacher=true;
+    task.help=true;
+    task.first=false;
   }
   return rows.filter(s=>s.tasks.length).map(s=>({...s,plan:s.plan?{topic:s.plan.topic,tables:s.plan.tables,title:s.plan.title,level:s.plan.level,purpose:s.plan.purpose||'Entrenamiento',unit:s.plan.unit||0}:null}));
 }

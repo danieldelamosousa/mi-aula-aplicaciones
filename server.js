@@ -1020,9 +1020,10 @@ const server = http.createServer(async (req, res) => {
           const result = await plans.planner({
             method, body: method==='PUT' ? await readJsonBody(req) : {},
             store: plans.localStore(db,saveDb), apps: db.apps, students: db.students, hours: db.config.sessionTtlHours || 8,
-            history(name){
+            async history(name){
+              const helped=await learning.supportLookup(db,saveDb);
               return db.sessions.filter(s=>s.students.length===1 && s.students[0]===name && !plans.localStore(db,saveDb).get('exclude',s.token))
-                .flatMap(s=>s.events.filter(e=>['attempt','reveal'].includes(e.kind)).map(e=>({session:s.token,task:e.taskId,mode:e.mode,prompt:e.prompt,kind:e.kind,at:e.receivedAt,ok:e.correct,help:e.assisted})))
+                .flatMap(s=>s.events.filter(e=>['attempt','reveal'].includes(e.kind)).map(e=>({session:s.token,task:e.taskId,mode:e.mode,prompt:e.prompt,kind:e.kind,at:e.receivedAt,ok:e.correct,help:e.assisted||helped(s.code,e.taskId)})))
                 .sort((a,b)=>Date.parse(b.at)-Date.parse(a.at)).slice(0,1000);
             },
             async control(token,action) {
@@ -1128,11 +1129,12 @@ const server = http.createServer(async (req, res) => {
         ).filter(s => s.students.length===1 && s.students.includes(studentName) && !plans.localStore(db,saveDb).get('exclude',s.token));
 
         const summaries = scopedSessions.map(summarizeSession);
+        const helped=await learning.supportLookup(db,saveDb);
         const attemptEvents = [], readingEvents=[];
         for (const rawSession of scopedSessions) {
           for (const ev of rawSession.events || []) {
             if(['lectura','detectives-lectura'].includes(rawSession.app))readingEvents.push({session:rawSession.token,id:ev.taskId,at:rawSession.createdAt,
-              mode:ev.mode,kind:ev.kind,correct:ev.correct,assisted:ev.assisted});
+              mode:ev.mode,kind:ev.kind,correct:ev.correct,assisted:ev.assisted||helped(rawSession.code,ev.taskId)});
             if (ev.kind !== 'attempt') continue;
             attemptEvents.push({
               at:rawSession.createdAt,
@@ -1165,7 +1167,7 @@ const server = http.createServer(async (req, res) => {
         const token = decodeURIComponent(pathname.slice('/api/teacher/sessions/'.length));
         const session = db.sessions.find(s => s.token === token);
         if (!session) return sendJson(res, 404, { error: 'Sesión no encontrada.' });
-        const tasks = buildSessionTasks(session);
+        const tasks = await learning.annotateTasks(db,saveDb,session.code,buildSessionTasks(session));
         return sendJson(res, 200, {
           summary: summarizeSession(session),
           note:(await plans.localStore(db,saveDb).get('control',token))?.note||'',

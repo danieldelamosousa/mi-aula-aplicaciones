@@ -17,14 +17,15 @@ assert.equal(rows.length,1);
 assert.deepEqual(rows[0].tasks,exercises(events,true));
 assert.equal(exercises(events).length,6);
 for(const value of [true,false]){
-  await book(db,save,{kind:'support27',key:'ayuda',value});
+  await book(db,save,{kind:'support27',key:JSON.stringify(['1','a']),value});
   assert.equal(db.planning.find(x=>x.kind==='support27').value,value);
+  assert.equal((await history(db,save,'Ejemplo'))[0].tasks[0].first,!value);
 }
 const tasks=rows[0].tasks;
 tasks.at(-1).teacher=true;
 const rules={min:5,cuts:[40,60,80,90]};
 const metrics=PanelAula.stats(tasks,rules);
-assert.equal(metrics.n,7);
+assert.equal(metrics.n,6);
 for(const key of ['first','retry','hint','solution','teacher','skip','pending','written','band'])assert.equal(metrics[key],1,key);
 for(const [n,first,band] of [[4,4,0],[5,3,2],[5,4,3]])assert.equal(PanelAula.stats(Array.from({length:n},(_,i)=>({first:i<first})),rules).band,band);
 
@@ -67,3 +68,9 @@ for(const file of pages){
   }
 }
 console.log('Enlaces internos revisados en '+pages.length+' páginas');
+
+const review={...row,app:'repaso',plan:{items:[{app:'calculo-mental',topic:'Suma'},{app:'palabras',topic:'Prefijos'}]},
+  events:[{kind:'attempt',taskId:'guia-123-1',correct:true}]};
+const [mixed]=await history({sessions:[review]},save,'Ejemplo',true);
+assert.equal(mixed.tasks[0].sourceApp,'palabras');
+assert.equal(mixed.tasks[0].sourceTopic,'Prefijos');

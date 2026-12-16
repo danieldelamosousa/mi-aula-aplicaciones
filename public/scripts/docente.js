@@ -202,6 +202,7 @@
   });
 
   $('logoutBtn').addEventListener('click', async () => {
+    window.resetMapFilters?.();
     window.stopStations?.();
     $('tab-turnos').replaceChildren();
     $('tab-turnos').hidden=true;
@@ -567,6 +568,7 @@
       body.innerHTML = tasks.map((t, idx) => {
         const flags = [];
         if (t.hints > 0) flags.push(`${t.hints} ${t.hints === 1 ? 'pista' : 'pistas'}`);
+        if (t.teacher) flags.push('Ayuda docente');
         if (t.revealed) flags.push('Solución revelada');
         if (t.skipped && !t.solved) flags.push('Omitida');
 
