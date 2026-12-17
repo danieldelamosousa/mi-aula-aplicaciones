@@ -1,0 +1,1972 @@
+<!doctype html>
+<html lang="es" data-activity="taller-division" data-subject="mates">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Taller manipulativo de la división por pestañas: arrastra monedas de 1 €, lápices o pinturas para repartir entre personas, forma agrupamientos, arrastra términos a la caja y comprueba la propiedad del resto.">
+  <title>Taller de la división · Mi aula</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg: #f4f7f2;
+      --paper: #ffffff;
+      --ink: #143444;
+      --muted: #526d7a;
+      --teal: #056965;
+      --teal-dark: #034d4a;
+      --teal-soft: #e3f5f1;
+      --teal-border: #b4ddd4;
+      --gold: #b45309;
+      --gold-soft: #fef3c7;
+      --gold-border: #f59e0b;
+      --sky: #0369a1;
+      --sky-soft: #e0f2fe;
+      --sky-border: #7dd3fc;
+      --violet: #6d28d9;
+      --violet-soft: #f2edff;
+      --violet-border: #c4b5fd;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --ok-border: #86efac;
+      --err: #b91c1c;
+      --err-soft: #fee2e2;
+      --err-border: #fca5a5;
+      --radius: 22px;
+      --shadow: 0 14px 36px rgba(20, 52, 68, .09);
+      --shadow-sm: 0 4px 12px rgba(20, 52, 68, .06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 10% 8%, rgba(245, 158, 11, .08), transparent 36%),
+        radial-gradient(circle at 90% 10%, rgba(5, 105, 101, .09), transparent 40%),
+        linear-gradient(180deg, #f5f8f2 0%, #edf4f2 100%);
+      color: var(--ink);
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+      overscroll-behavior: contain;
+    }
+    .shell {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 16px 16px 48px;
+    }
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .brand-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #056965 0%, #0d9488 100%);
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.55rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 18px rgba(5, 105, 101, .24);
+    }
+    .brand small {
+      display: block;
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 3vw, 1.75rem);
+      line-height: 1.15;
+    }
+    .hud-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: .84rem;
+      font-weight: 800;
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      border: 1px solid var(--teal-border);
+    }
+
+    /* Tabs */
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .tab-btn {
+      min-height: 52px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      border: 2px solid var(--teal-border);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: .9rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-align: center;
+      transition: transform .12s, background .14s, border-color .14s, box-shadow .14s;
+    }
+    .tab-btn:hover { border-color: var(--teal); transform: translateY(-1px); }
+    .tab-btn[aria-selected="true"] {
+      background: linear-gradient(135deg, var(--teal) 0%, #0d9488 100%);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(5, 105, 101, .22);
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1.5px solid rgba(180, 221, 212, .9);
+      border-radius: var(--radius);
+      padding: clamp(16px, 2.8vw, 26px);
+      box-shadow: var(--shadow);
+    }
+
+    .controls-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .chip-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .chip {
+      min-height: 38px;
+      padding: 6px 13px;
+      border-radius: 999px;
+      border: 1.5px solid var(--teal-border);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: .84rem;
+      cursor: pointer;
+      transition: background .12s, border-color .12s;
+    }
+    .chip:hover { border-color: var(--teal); }
+    .chip[aria-pressed="true"] {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+
+    /* Free mode controls bar */
+    .free-bar {
+      background: var(--sky-soft);
+      border: 1.5px solid var(--sky-border);
+      border-radius: 14px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-weight: 800;
+      font-size: .9rem;
+      color: var(--sky);
+    }
+    .free-bar label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .free-bar input[type="range"] { accent-color: var(--sky); cursor: pointer; }
+
+    .prompt-banner {
+      background: linear-gradient(90deg, #effaf6 0%, #fffbeb 100%);
+      border: 1.5px solid var(--teal-border);
+      border-radius: 16px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .prompt-text {
+      margin: 0;
+      font-size: clamp(1.05rem, 2.4vw, 1.24rem);
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .prompt-eq {
+      font-size: 1.25rem;
+      font-weight: 900;
+      padding: 5px 14px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1.5px solid var(--teal-border);
+      color: var(--teal-dark);
+      white-space: nowrap;
+    }
+
+    /* Realistic draggable tokens */
+    .token-item {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform .12s, box-shadow .12s;
+    }
+    .coin-1e {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 32% 30%, #ffffff 0%, #cbd5e1 62%, #94a3b8 100%);
+      border: 4px solid #eab308;
+      box-shadow: inset 0 0 0 1.5px #fef08a, 0 3px 6px rgba(15, 23, 42, .2);
+      color: #713f12;
+      font-weight: 900;
+      font-size: .8rem;
+      letter-spacing: -.5px;
+    }
+    .emoji-tok {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: #fff;
+      border: 1.5px solid #cde2dc;
+      font-size: 1.4rem;
+      box-shadow: 0 2px 6px rgba(20, 52, 68, .1);
+    }
+    .drag-token {
+      border: 0;
+      padding: 0;
+      background: transparent;
+      cursor: grab;
+      touch-action: none;
+    }
+    .drag-token:active { cursor: grabbing; }
+    .drag-token:hover .token-item { transform: scale(1.12); }
+    .drag-token.is-dragging { opacity: .28; }
+
+    /* Floating ghost while dragging */
+    .drag-ghost {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      transform: translate(-50%, -50%) scale(1.22);
+      filter: drop-shadow(0 10px 18px rgba(20, 52, 68, .28));
+    }
+
+    /* Drop targets */
+    .drop-zone {
+      transition: transform .14s, border-color .14s, box-shadow .14s, background .14s;
+    }
+    .drop-zone.is-drop-over {
+      border-color: var(--teal) !important;
+      background: #ddf6ee !important;
+      box-shadow: 0 0 0 4px rgba(5, 105, 101, .22), var(--shadow-sm) !important;
+      transform: scale(1.03);
+    }
+
+    /* Tray of remaining items */
+    .tray-box {
+      background: #f8fbf9;
+      border: 2px dashed var(--teal-border);
+      border-radius: 18px;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .tray-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .tray-title {
+      font-weight: 800;
+      font-size: .92rem;
+      color: var(--teal-dark);
+    }
+    .tray-sub {
+      font-size: .8rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .tray-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      min-height: 48px;
+      align-items: center;
+    }
+    .tray-empty {
+      color: var(--ok);
+      font-weight: 800;
+      font-size: .94rem;
+    }
+
+    /* Equity status bar */
+    .equity-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+      font-size: .86rem;
+      font-weight: 800;
+    }
+    .eq-badge {
+      padding: 4px 12px;
+      border-radius: 999px;
+      border: 1.5px solid transparent;
+    }
+    .eq-badge.even { background: var(--ok-soft); color: var(--ok); border-color: var(--ok-border); }
+    .eq-badge.uneven { background: var(--gold-soft); color: var(--gold); border-color: var(--gold-border); }
+    .eq-badge.neutral { background: #edf3f2; color: var(--muted); border-color: #d5e3e0; }
+
+    /* People grid */
+    .people-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .person-card {
+      background: #fff;
+      border: 2px solid var(--teal-border);
+      border-radius: 18px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .person-card:hover {
+      border-color: var(--teal);
+      box-shadow: var(--shadow-sm);
+      background: #f6fcf9;
+    }
+    .person-card.is-uneven { border-color: var(--gold-border); background: #fffdf5; }
+    .person-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .person-id {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 900;
+      font-size: .96rem;
+    }
+    .person-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-size: 1.25rem;
+      background: var(--sky-soft);
+      border: 1.5px solid var(--sky-border);
+    }
+    .person-count {
+      min-width: 30px;
+      height: 28px;
+      padding: 0 8px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      font-weight: 900;
+      font-size: .9rem;
+      display: grid;
+      place-items: center;
+    }
+    .person-plate {
+      min-height: 58px;
+      padding: 8px;
+      border-radius: 12px;
+      background: #f5f9f7;
+      border: 1.5px dashed #cbe3dd;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-content: flex-start;
+    }
+    .person-hint {
+      font-size: .74rem;
+      color: var(--muted);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    /* Grouping interactive zone */
+    .groups-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      min-height: 96px;
+      margin-bottom: 16px;
+      align-items: stretch;
+    }
+    .group-bag {
+      background: #fff;
+      border: 2px solid var(--violet-border);
+      border-radius: 16px;
+      padding: 10px 12px;
+      min-width: 145px;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .group-bag.is-open {
+      border-style: dashed;
+      border-color: var(--teal);
+      background: #f4fbf9;
+      cursor: pointer;
+    }
+    .group-bag-title {
+      font-size: .78rem;
+      font-weight: 900;
+      color: var(--violet);
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .group-bag.is-open .group-bag-title { color: var(--teal-dark); }
+    .group-bag-items {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .group-slot {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 2px dashed var(--teal-border);
+      background: rgba(255, 255, 255, .7);
+      display: grid;
+      place-items: center;
+      color: #9ab8b1;
+      font-weight: 900;
+    }
+
+    /* Answer strip */
+    .answer-strip {
+      background: #f7fbf9;
+      border: 1.5px solid var(--teal-border);
+      border-radius: 16px;
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .ans-field {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: .98rem;
+    }
+    .ans-input {
+      width: 76px;
+      height: 46px;
+      border: 2.5px solid var(--teal);
+      border-radius: 12px;
+      font-size: 1.35rem;
+      font-weight: 900;
+      text-align: center;
+      color: var(--ink);
+      background: #fff;
+    }
+    .ans-input:focus { outline: none; box-shadow: 0 0 0 4px rgba(5, 105, 101, .18); }
+
+    /* Interactive draggable terms matching */
+    .term-board {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+    .term-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .term-chip {
+      padding: 9px 15px;
+      border-radius: 14px;
+      border: 2px solid var(--violet-border);
+      background: var(--violet-soft);
+      color: var(--violet);
+      font-weight: 900;
+      font-size: .94rem;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      box-shadow: 0 3px 0 rgba(109, 40, 217, .18);
+    }
+    .term-chip.is-selected {
+      background: var(--violet);
+      color: #fff;
+      border-color: var(--violet);
+    }
+    .term-chip.is-placed { opacity: .4; cursor: default; }
+    .term-drop-slot {
+      min-width: 128px;
+      min-height: 36px;
+      padding: 4px 10px;
+      border-radius: 10px;
+      border: 2px dashed var(--teal-border);
+      background: #f5fbf9;
+      font-size: .82rem;
+      font-weight: 800;
+      color: var(--muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .term-drop-slot.is-filled {
+      border-style: solid;
+      border-color: var(--violet);
+      background: var(--violet-soft);
+      color: var(--violet);
+    }
+    .term-drop-slot.is-ok { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+    .term-drop-slot.is-err { border-color: var(--err); background: var(--err-soft); color: var(--err); }
+
+    .div-showcase {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 0;
+      margin: 10px auto 16px;
+      font-size: clamp(1.5rem, 3.6vw, 2.15rem);
+      font-weight: 900;
+    }
+    .div-show-left {
+      padding: 8px 18px 8px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 14px;
+    }
+    .div-show-right {
+      border-left: 3.5px solid var(--ink);
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .div-show-divisor {
+      border-bottom: 3.5px solid var(--ink);
+      padding: 8px 22px 10px 4px;
+      min-width: 90px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .div-show-quotient {
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .term-cell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+    }
+    .term-hl {
+      padding: 2px 10px;
+      border-radius: 10px;
+      background: var(--gold-soft);
+      border: 2px solid var(--gold-border);
+      color: var(--gold);
+    }
+
+    /* Visual remainder comparison for Tab 4 */
+    .resto-visual-aid {
+      background: #f8fbf9;
+      border: 1.5px dashed var(--teal-border);
+      border-radius: 16px;
+      padding: 12px 16px;
+      margin: 0 auto 16px;
+      max-width: 540px;
+      text-align: center;
+    }
+    .resto-aid-row {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .opt-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .opt-btn {
+      min-height: 54px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 2px solid var(--teal-border);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform .1s, border-color .12s, background .12s;
+    }
+    .opt-btn:hover:enabled { border-color: var(--teal); background: var(--teal-soft); transform: translateY(-1px); }
+    .opt-btn.is-ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+    .opt-btn.is-err { background: var(--err-soft); border-color: var(--err); color: var(--err); }
+
+    .btn {
+      min-height: 44px;
+      padding: 9px 16px;
+      border-radius: 13px;
+      border: 1.5px solid var(--teal-border);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: .92rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: background .12s, transform .1s, border-color .12s;
+    }
+    .btn:hover:enabled { border-color: var(--teal); background: #f2faf7; transform: translateY(-1px); }
+    .btn:disabled { opacity: .45; cursor: default; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--teal) 0%, #0d9488 100%);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 6px 16px rgba(5, 105, 101, .22);
+    }
+    .btn-primary:hover:enabled { background: var(--teal-dark); }
+    .btn-gold {
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: var(--gold);
+    }
+    .btn-gold:hover:enabled { background: #fde68a; }
+
+    .feedback {
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: .95rem;
+      margin-bottom: 14px;
+    }
+    .feedback.ok { background: var(--ok-soft); color: var(--ok); border: 1.5px solid var(--ok-border); }
+    .feedback.err { background: var(--err-soft); color: var(--err); border: 1.5px solid var(--err-border); }
+    .feedback.info { background: var(--gold-soft); color: var(--gold); border: 1.5px solid var(--gold-border); }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .actions-left, .actions-right {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    @media (max-width: 720px) {
+      .tabs-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">÷</div>
+        <div>
+          <small>Matemáticas · 3.º y 4.º de Primaria</small>
+          <h1 data-aula-read="1">Taller de la división</h1>
+        </div>
+      </div>
+      <div class="hud-pills">
+        <span id="scorePill" class="pill">Aciertos: 0</span>
+        <span id="donePill" class="pill">Retos: 0</span>
+      </div>
+    </header>
+
+    <nav class="tabs-bar" role="tablist" aria-label="Talleres de la división">
+      <button class="tab-btn" type="button" role="tab" data-tab="reparto" aria-selected="true">🤝 Reparto manipulativo</button>
+      <button class="tab-btn" type="button" role="tab" data-tab="agrupar" aria-selected="false">📦 Agrupamientos</button>
+      <button class="tab-btn" type="button" role="tab" data-tab="terminos" aria-selected="false">🏷️ Términos y tipo</button>
+      <button class="tab-btn" type="button" role="tab" data-tab="resto" aria-selected="false">⚖️ Resto (r &lt; d) y prueba</button>
+    </nav>
+
+    <main class="card">
+      <!-- TAB 1: REPARTO MANIPULATIVO -->
+      <section id="panel-reparto">
+        <div class="controls-row">
+          <div class="chip-group" role="group" aria-label="Tipo de reparto">
+            <button class="chip" type="button" data-share-mode="mixto" aria-pressed="true">Mezcla</button>
+            <button class="chip" type="button" data-share-mode="exacta" aria-pressed="false">Solo exacto</button>
+            <button class="chip" type="button" data-share-mode="resto" aria-pressed="false">Con resto</button>
+            <button class="chip" type="button" data-share-mode="libre" aria-pressed="false">✨ Reparto libre</button>
+          </div>
+          <div class="chip-group" role="group" aria-label="Objeto a repartir">
+            <button class="chip" type="button" data-item-pick="monedas" aria-pressed="true">🪙 Monedas 1 €</button>
+            <button class="chip" type="button" data-item-pick="lapices" aria-pressed="false">✏️ Lápices</button>
+            <button class="chip" type="button" data-item-pick="pinturas" aria-pressed="false">🖍️ Pinturas</button>
+            <button class="chip" type="button" data-item-pick="auto" aria-pressed="false">🎲 Variado</button>
+          </div>
+        </div>
+
+        <div id="freeBar" class="free-bar" hidden>
+          <label>Objetos: <strong id="freeTotalVal">14</strong> <input id="freeTotalRange" type="range" min="4" max="36" value="14"></label>
+          <label>Personas: <strong id="freePeopleVal">4</strong> <input id="freePeopleRange" type="range" min="2" max="6" value="4"></label>
+        </div>
+
+        <div class="prompt-banner">
+          <p id="sharePrompt" class="prompt-text" data-aula-read="1"></p>
+          <span id="shareEq" class="prompt-eq"></span>
+        </div>
+
+        <div id="shareTrayZone" class="tray-box drop-zone" data-drop="tray">
+          <div class="tray-head">
+            <div>
+              <div id="trayTitle" class="tray-title">Bandeja · Quedan por repartir: 0</div>
+              <div class="tray-sub">Arrastra cada objeto a una persona (o toca una persona para darle 1)</div>
+            </div>
+            <div class="chip-group">
+              <button id="dealRoundBtn" class="btn btn-gold" type="button">+1 a cada persona</button>
+              <button id="resetShareBtn" class="btn" type="button">↺ Vaciar</button>
+            </div>
+          </div>
+          <div id="trayItems" class="tray-items" aria-live="polite"></div>
+        </div>
+
+        <div class="equity-bar">
+          <span id="equityBadge" class="eq-badge neutral">Empieza a repartir arrastrando los objetos</span>
+          <span id="liveFormula" style="color:var(--teal-dark);"></span>
+        </div>
+
+        <div id="peopleGrid" class="people-grid"></div>
+
+        <div id="shareAnswerStrip" class="answer-strip">
+          <label class="ans-field">Cada persona recibe: <input id="shareQInput" class="ans-input" type="number" min="0" max="99" inputmode="numeric"></label>
+          <label class="ans-field">Sobran: <input id="shareRInput" class="ans-input" type="number" min="0" max="99" inputmode="numeric"></label>
+          <button id="checkShareBtn" class="btn btn-primary" type="button">Comprobar reparto ✓</button>
+        </div>
+      </section>
+
+      <!-- TAB 2: AGRUPAMIENTOS -->
+      <section id="panel-agrupar" hidden>
+        <div class="prompt-banner">
+          <p id="groupPrompt" class="prompt-text" data-aula-read="1"></p>
+          <span id="groupEq" class="prompt-eq"></span>
+        </div>
+
+        <div id="groupTrayZone" class="tray-box drop-zone" data-drop="group-tray">
+          <div class="tray-head">
+            <div>
+              <div id="groupTrayTitle" class="tray-title">Objetos sin agrupar: 0</div>
+              <div class="tray-sub">Arrastra objetos al grupo abierto para llenarlo (o pulsa el botón rápido)</div>
+            </div>
+            <div class="chip-group">
+              <button id="makeGroupBtn" class="btn btn-gold" type="button">+ Llenar grupo</button>
+              <button id="undoGroupBtn" class="btn" type="button">− Deshacer</button>
+            </div>
+          </div>
+          <div id="groupTrayItems" class="tray-items"></div>
+        </div>
+
+        <div id="groupsGrid" class="groups-grid"></div>
+
+        <div class="answer-strip">
+          <label class="ans-field">Grupos completos: <input id="groupQInput" class="ans-input" type="number" min="0" max="99" inputmode="numeric"></label>
+          <label class="ans-field">Sobran: <input id="groupRInput" class="ans-input" type="number" min="0" max="99" inputmode="numeric"></label>
+          <button id="checkGroupBtn" class="btn btn-primary" type="button">Comprobar grupos ✓</button>
+        </div>
+      </section>
+
+      <!-- TAB 3: TÉRMINOS Y TIPO -->
+      <section id="panel-terminos" hidden>
+        <div class="prompt-banner">
+          <p id="termPrompt" class="prompt-text" data-aula-read="1"></p>
+          <span id="termBadge" class="prompt-eq">Términos</span>
+        </div>
+        <div id="termInteractiveWrap" class="term-board"></div>
+        <div id="termOptions" class="opt-grid"></div>
+      </section>
+
+      <!-- TAB 4: PROPIEDAD DEL RESTO Y PRUEBA -->
+      <section id="panel-resto" hidden>
+        <div class="prompt-banner">
+          <p id="restoPrompt" class="prompt-text" data-aula-read="1"></p>
+          <span id="restoBadge" class="prompt-eq">r &lt; d</span>
+        </div>
+        <div id="restoVisual" class="div-showcase"></div>
+        <div id="restoAid" class="resto-visual-aid" hidden></div>
+        <div id="restoOptions" class="opt-grid"></div>
+      </section>
+
+      <div id="feedbackBox" class="feedback" hidden aria-live="polite"></div>
+
+      <div class="actions-row">
+        <div class="actions-left">
+          <button id="speakBtn" class="btn" type="button">🔊 Escuchar</button>
+          <button id="hintBtn" class="btn" type="button">💡 Pista</button>
+          <button id="revealBtn" class="btn" type="button">👁 Ver solución</button>
+        </div>
+        <div class="actions-right">
+          <button id="nextBtn" class="btn btn-primary" type="button">Siguiente reto →</button>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/registro.js"></script>
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+
+    /* === GENERATOR_START === */
+    const ITEMS = {
+      monedas: { key: 'monedas', label: 'monedas de 1 €', singular: 'moneda de 1 €', container: 'montón', containerPl: 'montones', coin: true },
+      lapices: { key: 'lapices', label: 'lápices', singular: 'lápiz', container: 'estuche', containerPl: 'estuches', emoji: '✏️' },
+      pinturas: { key: 'pinturas', label: 'pinturas', singular: 'pintura', container: 'caja', containerPl: 'cajas', emoji: '🖍️' },
+      cromos: { key: 'cromos', label: 'cromos', singular: 'cromo', container: 'sobre', containerPl: 'sobres', emoji: '⭐' },
+      galletas: { key: 'galletas', label: 'galletas', singular: 'galleta', container: 'bolsa', containerPl: 'bolsas', emoji: '🍪' },
+      libros: { key: 'libros', label: 'libros', singular: 'libro', container: 'lote', containerPl: 'lotes', emoji: '📘' }
+    };
+
+    const PEOPLE_POOL = [
+      { name: 'Lucía', avatar: '👧🏻' },
+      { name: 'Mateo', avatar: '👦🏽' },
+      { name: 'Alba', avatar: '👧🏽' },
+      { name: 'Hugo', avatar: '👦🏻' },
+      { name: 'Sofía', avatar: '👧🏾' },
+      { name: 'Leo', avatar: '👦🏼' }
+    ];
+
+    const TABS = [
+      { key: 'reparto', label: 'Reparto manipulativo' },
+      { key: 'agrupar', label: 'Agrupamientos' },
+      { key: 'terminos', label: 'Términos y tipo' },
+      { key: 'resto', label: 'Resto (r < d) y prueba' }
+    ];
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function genShareChallenge(shareMode = 'mixto', itemKey = 'monedas', customTotal = 14, customPeople = 4) {
+      const item = itemKey === 'auto'
+        ? ITEMS[pick(Object.keys(ITEMS))]
+        : (ITEMS[itemKey] || ITEMS.monedas);
+      let divisor, quotient, remainder, dividend;
+      if (shareMode === 'libre') {
+        divisor = Math.max(2, Math.min(6, Number(customPeople) || 4));
+        dividend = Math.max(4, Math.min(36, Number(customTotal) || 14));
+        quotient = Math.floor(dividend / divisor);
+        remainder = dividend % divisor;
+      } else {
+        divisor = randInt(2, 6);
+        quotient = randInt(2, divisor <= 4 ? 6 : 5);
+        const wantRem = shareMode === 'resto' ? true : (shareMode === 'exacta' ? false : Math.random() < 0.55);
+        remainder = wantRem ? randInt(1, divisor - 1) : 0;
+        dividend = divisor * quotient + remainder;
+      }
+      const people = PEOPLE_POOL.slice(0, divisor);
+      return {
+        tab: 'reparto',
+        freeMode: shareMode === 'libre',
+        item,
+        dividend,
+        divisor,
+        quotient,
+        remainder,
+        people,
+        prompt: `Reparte ${dividend} ${item.label} en partes iguales entre ${divisor} personas.`,
+        expr: `${dividend} : ${divisor}`,
+        hint: `Arrastra 1 ${item.singular} a cada persona por rondas hasta que queden menos de ${divisor} en la bandeja.`,
+        solutionText: `${dividend} : ${divisor} = ${quotient}${remainder ? ` y sobran ${remainder}` : ' (reparto exacto, resto 0)'}.`
+      };
+    }
+
+    function genGroupChallenge() {
+      const item = ITEMS[pick(['monedas', 'lapices', 'pinturas', 'galletas', 'cromos'])];
+      const divisor = randInt(2, 6);
+      const quotient = randInt(2, 6);
+      const remainder = Math.random() < 0.55 ? randInt(1, divisor - 1) : 0;
+      const dividend = divisor * quotient + remainder;
+      return {
+        tab: 'agrupar',
+        item,
+        dividend,
+        divisor,
+        quotient,
+        remainder,
+        prompt: `Tienes ${dividend} ${item.label} y pones ${divisor} en cada ${item.container}. ¿Cuántos ${item.containerPl} completos formas y cuántos sobran?`,
+        expr: `${dividend} : ${divisor}`,
+        hint: `Arrastra ${divisor} ${item.label} al ${item.container} abierto para completarlo.`,
+        solutionText: `Con ${dividend} ${item.label} en grupos de ${divisor} salen ${quotient} ${item.containerPl}${remainder ? ` y sobran ${remainder}` : ' exactos (resto 0)'}.`
+      };
+    }
+
+    function genTermChallenge() {
+      const divisor = randInt(2, 9);
+      const quotient = randInt(3, 18);
+      const isExact = Math.random() < 0.45;
+      const remainder = isExact ? 0 : randInt(1, divisor - 1);
+      const dividend = divisor * quotient + remainder;
+      const askType = Math.random() < 0.42;
+
+      if (askType) {
+        const answer = isExact ? 'Exacta (resto = 0)' : 'Inexacta o entera (resto > 0)';
+        return {
+          tab: 'terminos',
+          kind: 'type',
+          dividend,
+          divisor,
+          quotient,
+          remainder,
+          highlight: 'remainder',
+          prompt: `Observa el resto de esta división (${dividend} : ${divisor}). ¿Es exacta o inexacta?`,
+          options: ['Exacta (resto = 0)', 'Inexacta o entera (resto > 0)'],
+          answer,
+          hint: 'Una división es exacta cuando su resto es 0, e inexacta (o entera) cuando sobra algo (r > 0).',
+          solutionText: isExact
+            ? `Es exacta porque el resto es 0 (${divisor} × ${quotient} = ${dividend}).`
+            : `Es inexacta porque el resto es ${remainder} (mayor que 0).`
+        };
+      }
+
+      return {
+        tab: 'terminos',
+        kind: 'dragTerms',
+        dividend,
+        divisor,
+        quotient,
+        remainder,
+        prompt: `Arrastra (o toca) cada etiqueta a su lugar en la división ${dividend} : ${divisor}.`,
+        options: ['Dividendo (D)', 'Divisor (d)', 'Cociente (c)', 'Resto (r)'],
+        answer: 'Dividendo (D)',
+        hint: 'Dividendo = total a repartir; Divisor = partes; Cociente = resultado; Resto = lo que sobra.',
+        solutionText: `Dividendo = ${dividend}, Divisor = ${divisor}, Cociente = ${quotient}, Resto = ${remainder}.`
+      };
+    }
+
+    function genRestoChallenge() {
+      const kind = pick(['validResto', 'maxResto', 'findDividend', 'checkProof']);
+      if (kind === 'validResto') {
+        const divisor = randInt(3, 8);
+        const possible = Math.random() < 0.45;
+        const proposedR = possible ? randInt(0, divisor - 1) : randInt(divisor, divisor + 3);
+        const answer = possible ? 'Sí, es posible (r < d)' : 'No, es imposible (r ≥ d)';
+        return {
+          tab: 'resto',
+          kind,
+          dividend: '?',
+          divisor,
+          quotient: '?',
+          remainder: proposedR,
+          highlight: 'remainder',
+          prompt: `Al dividir entre ${divisor} personas, ¿puede quedar un resto de ${proposedR}?`,
+          options: ['Sí, es posible (r < d)', 'No, es imposible (r ≥ d)'],
+          answer,
+          hint: `Mira las ${proposedR} monedas sobrantes: si hay ${divisor} o más, todavía puedes dar 1 más a cada persona.`,
+          solutionText: possible
+            ? `Sí es posible porque ${proposedR} < ${divisor} (no llega para otra ronda).`
+            : `No es posible porque ${proposedR} ≥ ${divisor}: todavía podrías dar al menos 1 más a cada una de las ${divisor} personas.`
+        };
+      }
+      if (kind === 'maxResto') {
+        const divisor = randInt(3, 12);
+        const maxR = divisor - 1;
+        const opts = shuffle([String(maxR), String(divisor), String(divisor + 1), String(Math.max(1, maxR - 1))]);
+        return {
+          tab: 'resto',
+          kind,
+          dividend: '?',
+          divisor,
+          quotient: '?',
+          remainder: '?',
+          highlight: 'divisor',
+          prompt: `Si el divisor es ${divisor}, ¿cuál es el resto más grande que puede quedar?`,
+          options: opts,
+          answer: String(maxR),
+          hint: `El resto siempre es menor que el divisor (${divisor}). ¿Qué número va justo antes de ${divisor}?`,
+          solutionText: `El resto máximo al dividir entre ${divisor} es ${maxR} (porque r < ${divisor}).`
+        };
+      }
+      if (kind === 'findDividend') {
+        const divisor = randInt(3, 9);
+        const quotient = randInt(4, 15);
+        const remainder = randInt(1, divisor - 1);
+        const dividend = divisor * quotient + remainder;
+        const opts = shuffle([
+          String(dividend),
+          String(divisor * quotient),
+          String(dividend + divisor),
+          String(Math.max(1, dividend - remainder))
+        ].filter((v, i, a) => a.indexOf(v) === i));
+        while (opts.length < 4) opts.push(String(dividend + opts.length + 1));
+        return {
+          tab: 'resto',
+          kind,
+          dividend: '?',
+          divisor,
+          quotient,
+          remainder,
+          highlight: 'dividend',
+          prompt: `Usa la prueba (D = d × c + r): si d = ${divisor}, c = ${quotient} y r = ${remainder}, ¿cuál es el dividendo?`,
+          options: shuffle(opts),
+          answer: String(dividend),
+          hint: `Multiplica primero ${divisor} × ${quotient} = ${divisor * quotient} y después súmale el resto (${remainder}).`,
+          solutionText: `D = ${divisor} × ${quotient} + ${remainder} = ${divisor * quotient} + ${remainder} = ${dividend}.`
+        };
+      }
+      const divisor = randInt(3, 8);
+      const quotient = randInt(4, 12);
+      const realR = randInt(1, divisor - 1);
+      const dividend = divisor * quotient + realR;
+      const isRight = Math.random() < 0.5;
+      const shownR = isRight ? realR : (Math.random() < 0.5 ? divisor : realR + 1);
+      const shownQ = isRight ? quotient : (shownR === divisor ? quotient - 1 : quotient);
+      const shownD = isRight ? dividend : (shownR === divisor ? divisor * shownQ + shownR : dividend);
+      const answer = isRight ? 'Sí, está bien hecha' : 'No, hay un error';
+      return {
+        tab: 'resto',
+        kind,
+        dividend: shownD,
+        divisor,
+        quotient: shownQ,
+        remainder: shownR,
+        highlight: 'remainder',
+        prompt: `Comprueba esta división: ${shownD} : ${divisor} → c = ${shownQ}, r = ${shownR}. ¿Está bien hecha?`,
+        options: ['Sí, está bien hecha', 'No, hay un error'],
+        answer,
+        hint: `Comprueba las dos reglas: 1) r < d (${shownR} < ${divisor}) y 2) d × c + r = D (${divisor} × ${shownQ} + ${shownR}).`,
+        solutionText: isRight
+          ? `Está bien hecha: ${shownR} < ${divisor} y ${divisor} × ${shownQ} + ${shownR} = ${shownD}.`
+          : (shownR >= divisor
+            ? `Hay un error: el resto (${shownR}) no puede ser mayor o igual que el divisor (${divisor}).`
+            : `Hay un error: ${divisor} × ${shownQ} + ${shownR} = ${divisor * shownQ + shownR}, no coincide con ${shownD}.`)
+      };
+    }
+
+    function generateChallenge(tabKey, opts = {}) {
+      if (tabKey === 'reparto') {
+        return genShareChallenge(opts.shareMode || 'mixto', opts.itemKey || 'monedas', opts.freeTotal, opts.freePeople);
+      }
+      if (tabKey === 'agrupar') return genGroupChallenge();
+      if (tabKey === 'terminos') return genTermChallenge();
+      return genRestoChallenge();
+    }
+    /* === GENERATOR_END === */
+
+    // ---- APP STATE ----
+    let activeTab = 'reparto';
+    let shareMode = 'mixto';
+    let itemPick = 'monedas'; // Starts with 1€ coins!
+    let freeTotal = 14;
+    let freePeople = 4;
+    let current = null;
+    let doneCount = 0;
+    let okCount = 0;
+    let challengeDone = false;
+    let challengeMissed = false;
+
+    // Manipulative states
+    let peopleCounts = [];
+    let completedGroups = 0;
+    let openGroupCount = 0;
+    let placedTerms = {}; // { dividend, divisor, quotient, remainder }
+    let selectedTermChip = null;
+
+    function getTabLabel(key) {
+      return (TABS.find(t => t.key === key) || TABS[0]).label;
+    }
+
+    function createTokenEl(item) {
+      const span = document.createElement('span');
+      if (item.coin) {
+        span.className = 'token-item coin-1e';
+        span.textContent = '1€';
+        span.title = 'Moneda de 1 €';
+      } else {
+        span.className = 'token-item emoji-tok';
+        span.textContent = item.emoji;
+        span.title = item.singular;
+      }
+      return span;
+    }
+
+    // ---- UNIVERSAL POINTER DRAG & DROP (Touch, Stylus/PDI, Mouse) ----
+    function startPointerDrag(e, sourceEl, ghostNode, onDrop, onTap) {
+      if (challengeDone) return;
+      if (e.button && e.button !== 0) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let dragging = false;
+      let ghost = null;
+      let lastZone = null;
+
+      function clearHighlight() {
+        if (lastZone) lastZone.classList.remove('is-drop-over');
+        lastZone = null;
+      }
+
+      function onMove(ev) {
+        const dx = ev.clientX - startX;
+        const dy = ev.clientY - startY;
+        if (!dragging && Math.hypot(dx, dy) > 7) {
+          dragging = true;
+          sourceEl.classList.add('is-dragging');
+          ghost = document.createElement('div');
+          ghost.className = 'drag-ghost';
+          ghost.append(ghostNode);
+          document.body.append(ghost);
+        }
+        if (!dragging) return;
+        ghost.style.left = ev.clientX + 'px';
+        ghost.style.top = ev.clientY + 'px';
+
+        const under = document.elementFromPoint(ev.clientX, ev.clientY);
+        const zone = under ? under.closest('.drop-zone') : null;
+        if (zone !== lastZone) {
+          clearHighlight();
+          if (zone) {
+            zone.classList.add('is-drop-over');
+            lastZone = zone;
+          }
+        }
+      }
+
+      function onUp(ev) {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
+        sourceEl.classList.remove('is-dragging');
+        if (ghost) ghost.remove();
+        const dropZone = lastZone;
+        clearHighlight();
+
+        if (dragging) {
+          if (dropZone && onDrop) onDrop(dropZone);
+        } else if (onTap) {
+          onTap();
+        }
+      }
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+      window.addEventListener('pointercancel', onUp);
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text.replace(/:/g, ' entre ').replace(/×/g, ' por ').replace(/€/g, ' euros '));
+        u.lang = 'es-ES';
+        u.rate = 0.94;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function showFeedback(kind, text) {
+      const fb = $('feedbackBox');
+      fb.className = `feedback ${kind}`;
+      fb.textContent = text;
+      fb.hidden = false;
+    }
+
+    function updateHud() {
+      $('scorePill').textContent = `Aciertos: ${okCount}`;
+      $('donePill').textContent = `Retos: ${doneCount}`;
+    }
+
+    // ---- TAB 1: REPARTO MANIPULATIVO ----
+    function renderShareBoard() {
+      const ch = current;
+      const given = peopleCounts.reduce((a, b) => a + b, 0);
+      const remaining = ch.dividend - given;
+
+      $('freeBar').hidden = !ch.freeMode;
+      $('shareAnswerStrip').hidden = ch.freeMode;
+      $('sharePrompt').textContent = ch.prompt;
+      $('shareEq').textContent = ch.expr;
+      $('trayTitle').textContent = `Bandeja · Quedan por repartir: ${remaining} ${ch.item.label}`;
+      $('dealRoundBtn').disabled = challengeDone || remaining < ch.divisor;
+      $('resetShareBtn').disabled = challengeDone || given === 0;
+
+      const tray = $('trayItems');
+      tray.replaceChildren();
+      if (remaining === 0) {
+        const msg = document.createElement('span');
+        msg.className = 'tray-empty';
+        msg.textContent = '¡Bandeja vacía! Todo está repartido.';
+        tray.append(msg);
+      } else {
+        for (let i = 0; i < remaining; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'drag-token';
+          btn.setAttribute('aria-label', `Arrastrar ${ch.item.singular} a una persona`);
+          btn.append(createTokenEl(ch.item));
+          btn.addEventListener('pointerdown', e => {
+            startPointerDrag(
+              e,
+              btn,
+              createTokenEl(ch.item),
+              zone => {
+                if (zone.dataset.drop === 'person') {
+                  const pIdx = Number(zone.dataset.personIdx);
+                  peopleCounts[pIdx]++;
+                  renderShareBoard();
+                }
+              },
+              () => {
+                // Tap on a tray token gives it to the person with the fewest items (fair quick-deal!)
+                const minVal = Math.min(...peopleCounts);
+                const idx = peopleCounts.indexOf(minVal);
+                peopleCounts[idx]++;
+                renderShareBoard();
+              }
+            );
+          });
+          tray.append(btn);
+        }
+      }
+
+      const maxC = Math.max(...peopleCounts);
+      const minC = Math.min(...peopleCounts);
+      const allEqual = maxC === minC;
+      const eqBadge = $('equityBadge');
+      const liveFormula = $('liveFormula');
+
+      if (given === 0) {
+        eqBadge.className = 'eq-badge neutral';
+        eqBadge.textContent = 'Arrastra objetos de la bandeja a cada persona';
+        liveFormula.textContent = '';
+      } else if (!allEqual) {
+        eqBadge.className = 'eq-badge uneven';
+        eqBadge.textContent = '⚖️ Aún no tienen todos lo mismo (puedes mover objetos entre personas)';
+        liveFormula.textContent = '';
+      } else if (remaining >= ch.divisor) {
+        eqBadge.className = 'eq-badge even';
+        eqBadge.textContent = `✓ Todos tienen ${minC} · Aún puedes dar más rondas`;
+        liveFormula.textContent = ch.freeMode ? `Llevas: ${ch.divisor} × ${minC} + ${remaining} = ${ch.dividend}` : '';
+      } else {
+        eqBadge.className = 'eq-badge even';
+        eqBadge.textContent = `✓ ¡Reparto completo en partes iguales! (${minC} cada uno, sobran ${remaining})`;
+        liveFormula.textContent = ch.freeMode ? `${ch.dividend} : ${ch.divisor} = ${minC} (resto ${remaining})` : '';
+      }
+
+      const grid = $('peopleGrid');
+      grid.replaceChildren();
+      ch.people.forEach((person, idx) => {
+        const card = document.createElement('div');
+        card.className = 'person-card drop-zone' + (!allEqual && given > 0 && peopleCounts[idx] === maxC ? ' is-uneven' : '');
+        card.dataset.drop = 'person';
+        card.dataset.personIdx = String(idx);
+        card.setAttribute('aria-label', `${person.name}. Tiene ${peopleCounts[idx]} ${ch.item.label}. Suelta aquí o toca para darle 1.`);
+
+        const head = document.createElement('div');
+        head.className = 'person-head';
+        const pid = document.createElement('div');
+        pid.className = 'person-id';
+        const av = document.createElement('span');
+        av.className = 'person-avatar';
+        av.textContent = person.avatar;
+        pid.append(av, document.createTextNode(person.name));
+        const cnt = document.createElement('span');
+        cnt.className = 'person-count';
+        cnt.textContent = String(peopleCounts[idx]);
+        head.append(pid, cnt);
+
+        const plate = document.createElement('div');
+        plate.className = 'person-plate';
+        for (let k = 0; k < peopleCounts[idx]; k++) {
+          const tBtn = document.createElement('button');
+          tBtn.type = 'button';
+          tBtn.className = 'drag-token';
+          tBtn.title = 'Arrastra a otra persona o a la bandeja (o toca para devolver)';
+          tBtn.append(createTokenEl(ch.item));
+          tBtn.addEventListener('pointerdown', e => {
+            startPointerDrag(
+              e,
+              tBtn,
+              createTokenEl(ch.item),
+              zone => {
+                if (zone.dataset.drop === 'tray') {
+                  peopleCounts[idx] = Math.max(0, peopleCounts[idx] - 1);
+                  renderShareBoard();
+                } else if (zone.dataset.drop === 'person') {
+                  const destIdx = Number(zone.dataset.personIdx);
+                  if (destIdx !== idx) {
+                    peopleCounts[idx]--;
+                    peopleCounts[destIdx]++;
+                    renderShareBoard();
+                  }
+                }
+              },
+              () => {
+                peopleCounts[idx] = Math.max(0, peopleCounts[idx] - 1);
+                renderShareBoard();
+              }
+            );
+          });
+          plate.append(tBtn);
+        }
+
+        const hint = document.createElement('div');
+        hint.className = 'person-hint';
+        hint.textContent = remaining > 0 ? 'Suelta aquí o toca para +1' : 'Arrastra para mover o devolver';
+
+        card.append(head, plate, hint);
+        card.addEventListener('click', () => {
+          if (challengeDone) return;
+          const left = ch.dividend - peopleCounts.reduce((a, b) => a + b, 0);
+          if (left <= 0) return;
+          peopleCounts[idx]++;
+          renderShareBoard();
+        });
+        grid.append(card);
+      });
+    }
+
+    // ---- TAB 2: AGRUPAMIENTOS MANIPULATIVOS ----
+    function addOneToOpenGroup() {
+      if (challengeDone) return;
+      const used = completedGroups * current.divisor + openGroupCount;
+      if (used >= current.dividend) return;
+      openGroupCount++;
+      if (openGroupCount >= current.divisor) {
+        completedGroups++;
+        openGroupCount = 0;
+      }
+      renderGroupBoard();
+    }
+
+    function renderGroupBoard() {
+      const ch = current;
+      const used = completedGroups * ch.divisor + openGroupCount;
+      const remaining = ch.dividend - used;
+
+      $('groupPrompt').textContent = ch.prompt;
+      $('groupEq').textContent = ch.expr;
+      $('groupTrayTitle').textContent = `Sin agrupar: ${remaining} ${ch.item.label}`;
+      $('makeGroupBtn').textContent = `+ Completar ${ch.item.container} de ${ch.divisor}`;
+      $('makeGroupBtn').disabled = challengeDone || (remaining + openGroupCount) < ch.divisor;
+      $('undoGroupBtn').disabled = challengeDone || (completedGroups === 0 && openGroupCount === 0);
+
+      const tray = $('groupTrayItems');
+      tray.replaceChildren();
+      if (remaining === 0) {
+        const msg = document.createElement('span');
+        msg.className = 'tray-empty';
+        msg.textContent = 'No quedan objetos en la bandeja.';
+        tray.append(msg);
+      } else {
+        for (let i = 0; i < remaining; i++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'drag-token';
+          btn.append(createTokenEl(ch.item));
+          btn.addEventListener('pointerdown', e => {
+            startPointerDrag(
+              e,
+              btn,
+              createTokenEl(ch.item),
+              zone => {
+                if (zone.dataset.drop === 'open-group') addOneToOpenGroup();
+              },
+              () => addOneToOpenGroup()
+            );
+          });
+          tray.append(btn);
+        }
+      }
+
+      const grid = $('groupsGrid');
+      grid.replaceChildren();
+      for (let g = 0; g < completedGroups; g++) {
+        const bag = document.createElement('div');
+        bag.className = 'group-bag';
+        const title = document.createElement('div');
+        title.className = 'group-bag-title';
+        title.innerHTML = `<span>${ch.item.container} ${g + 1}</span><span>✓ ${ch.divisor}/${ch.divisor}</span>`;
+        const itemsWrap = document.createElement('div');
+        itemsWrap.className = 'group-bag-items';
+        for (let k = 0; k < ch.divisor; k++) itemsWrap.append(createTokenEl(ch.item));
+        bag.append(title, itemsWrap);
+        grid.append(bag);
+      }
+
+      // Open group drop zone (if enough items remain to form or fill one)
+      if (!challengeDone && (remaining > 0 || openGroupCount > 0)) {
+        const openBag = document.createElement('div');
+        openBag.className = 'group-bag is-open drop-zone';
+        openBag.dataset.drop = 'open-group';
+        const title = document.createElement('div');
+        title.className = 'group-bag-title';
+        title.innerHTML = `<span>${ch.item.container} ${completedGroups + 1}</span><span>${openGroupCount}/${ch.divisor}</span>`;
+        const itemsWrap = document.createElement('div');
+        itemsWrap.className = 'group-bag-items';
+        for (let k = 0; k < openGroupCount; k++) {
+          const tBtn = document.createElement('button');
+          tBtn.type = 'button';
+          tBtn.className = 'drag-token';
+          tBtn.title = 'Toca o arrastra a la bandeja para sacar';
+          tBtn.append(createTokenEl(ch.item));
+          tBtn.addEventListener('pointerdown', e => {
+            startPointerDrag(
+              e,
+              tBtn,
+              createTokenEl(ch.item),
+              zone => {
+                if (zone.dataset.drop === 'group-tray') {
+                  openGroupCount = Math.max(0, openGroupCount - 1);
+                  renderGroupBoard();
+                }
+              },
+              () => {
+                openGroupCount = Math.max(0, openGroupCount - 1);
+                renderGroupBoard();
+              }
+            );
+          });
+          itemsWrap.append(tBtn);
+        }
+        for (let k = openGroupCount; k < ch.divisor; k++) {
+          const slot = document.createElement('div');
+          slot.className = 'group-slot';
+          slot.textContent = '+';
+          itemsWrap.append(slot);
+        }
+        openBag.append(title, itemsWrap);
+        openBag.addEventListener('click', addOneToOpenGroup);
+        grid.append(openBag);
+      }
+    }
+
+    // ---- TAB 3: TÉRMINOS (DRAG & DROP) Y TIPO ----
+    function renderDivisionShowcase(targetEl, ch) {
+      targetEl.replaceChildren();
+      const left = document.createElement('div');
+      left.className = 'div-show-left';
+      const dEl = document.createElement('div');
+      dEl.className = ch.highlight === 'dividend' ? 'term-hl' : '';
+      dEl.textContent = String(ch.dividend);
+      const rEl = document.createElement('div');
+      rEl.className = ch.highlight === 'remainder' ? 'term-hl' : '';
+      rEl.textContent = `r = ${ch.remainder}`;
+      left.append(dEl, rEl);
+
+      const right = document.createElement('div');
+      right.className = 'div-show-right';
+      const dvEl = document.createElement('div');
+      dvEl.className = 'div-show-divisor';
+      const dvSpan = document.createElement('span');
+      dvSpan.className = ch.highlight === 'divisor' ? 'term-hl' : '';
+      dvSpan.textContent = String(ch.divisor);
+      dvEl.append(dvSpan);
+
+      const qEl = document.createElement('div');
+      qEl.className = 'div-show-quotient';
+      const qSpan = document.createElement('span');
+      qSpan.className = ch.highlight === 'quotient' ? 'term-hl' : '';
+      qSpan.textContent = String(ch.quotient);
+      qEl.append(qSpan);
+
+      right.append(dvEl, qEl);
+      targetEl.append(left, right);
+    }
+
+    function renderTermsTab() {
+      const ch = current;
+      $('termPrompt').textContent = ch.prompt;
+      const wrap = $('termInteractiveWrap');
+      const opts = $('termOptions');
+      wrap.replaceChildren();
+      opts.replaceChildren();
+
+      if (ch.kind === 'type') {
+        $('termBadge').textContent = 'Exacta / Inexacta';
+        const show = document.createElement('div');
+        show.className = 'div-showcase';
+        renderDivisionShowcase(show, ch);
+        wrap.append(show);
+        ch.options.forEach(opt => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'opt-btn';
+          b.textContent = opt;
+          b.addEventListener('click', () => {
+            if (challengeDone) return;
+            if (opt === ch.answer) {
+              b.classList.add('is-ok');
+              finishChallenge(true, opt);
+            } else {
+              b.classList.add('is-err');
+              b.disabled = true;
+              challengeMissed = true;
+              if (window.Aula) window.Aula.attempt(getTabLabel(activeTab), false, opt);
+              showFeedback('err', 'Fíjate en el resto: 0 = exacta, mayor que 0 = inexacta.');
+            }
+          });
+          opts.append(b);
+        });
+        return;
+      }
+
+      // Interactive drag-and-drop terms matching!
+      $('termBadge').textContent = 'Arrastra las 4 etiquetas';
+      const chipsRow = document.createElement('div');
+      chipsRow.className = 'term-chips';
+      const usedLabels = new Set(Object.values(placedTerms));
+
+      const labels = ['Dividendo (D)', 'Divisor (d)', 'Cociente (c)', 'Resto (r)'];
+      labels.forEach(lbl => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'term-chip' + (usedLabels.has(lbl) ? ' is-placed' : '') + (selectedTermChip === lbl ? ' is-selected' : '');
+        chip.textContent = lbl;
+        if (!usedLabels.has(lbl) && !challengeDone) {
+          chip.addEventListener('pointerdown', e => {
+            const ghost = document.createElement('div');
+            ghost.className = 'term-chip is-selected';
+            ghost.textContent = lbl;
+            startPointerDrag(
+              e,
+              chip,
+              ghost,
+              zone => {
+                if (zone.dataset.drop === 'term-slot') {
+                  placedTerms[zone.dataset.slotKey] = lbl;
+                  selectedTermChip = null;
+                  renderTermsTab();
+                }
+              },
+              () => {
+                selectedTermChip = selectedTermChip === lbl ? null : lbl;
+                renderTermsTab();
+              }
+            );
+          });
+        }
+        chipsRow.append(chip);
+      });
+
+      const makeSlot = (slotKey, valueText) => {
+        const box = document.createElement('div');
+        box.className = 'term-cell';
+        const val = document.createElement('span');
+        val.textContent = valueText;
+        const slot = document.createElement('button');
+        slot.type = 'button';
+        slot.className = 'term-drop-slot drop-zone' + (placedTerms[slotKey] ? ' is-filled' : '');
+        slot.dataset.drop = 'term-slot';
+        slot.dataset.slotKey = slotKey;
+        slot.textContent = placedTerms[slotKey] || 'Suelta aquí';
+        slot.addEventListener('click', () => {
+          if (challengeDone) return;
+          if (selectedTermChip) {
+            placedTerms[slotKey] = selectedTermChip;
+            selectedTermChip = null;
+            renderTermsTab();
+          } else if (placedTerms[slotKey]) {
+            delete placedTerms[slotKey];
+            renderTermsTab();
+          }
+        });
+        box.append(val, slot);
+        return box;
+      };
+
+      const showcase = document.createElement('div');
+      showcase.className = 'div-showcase';
+      const left = document.createElement('div');
+      left.className = 'div-show-left';
+      left.append(makeSlot('dividend', String(ch.dividend)), makeSlot('remainder', String(ch.remainder)));
+      const right = document.createElement('div');
+      right.className = 'div-show-right';
+      const dv = document.createElement('div');
+      dv.className = 'div-show-divisor';
+      dv.append(makeSlot('divisor', String(ch.divisor)));
+      const q = document.createElement('div');
+      q.className = 'div-show-quotient';
+      q.append(makeSlot('quotient', String(ch.quotient)));
+      right.append(dv, q);
+      showcase.append(left, right);
+
+      const checkBtn = document.createElement('button');
+      checkBtn.type = 'button';
+      checkBtn.className = 'btn btn-primary';
+      checkBtn.textContent = 'Comprobar términos ✓';
+      checkBtn.disabled = challengeDone || Object.keys(placedTerms).length < 4;
+      checkBtn.addEventListener('click', () => {
+        const expected = {
+          dividend: 'Dividendo (D)',
+          divisor: 'Divisor (d)',
+          quotient: 'Cociente (c)',
+          remainder: 'Resto (r)'
+        };
+        let allOk = true;
+        wrap.querySelectorAll('.term-drop-slot').forEach(el => {
+          const k = el.dataset.slotKey;
+          el.classList.remove('is-ok', 'is-err');
+          if (placedTerms[k] === expected[k]) el.classList.add('is-ok');
+          else {
+            el.classList.add('is-err');
+            allOk = false;
+          }
+        });
+        if (allOk) {
+          finishChallenge(true, '4/4 términos');
+        } else {
+          challengeMissed = true;
+          if (window.Aula) window.Aula.attempt(getTabLabel(activeTab), false, 'error términos');
+          showFeedback('err', 'Revisa las etiquetas en rojo (toca una etiqueta para quitarla y recolocarla).');
+        }
+      });
+
+      wrap.append(chipsRow, showcase, checkBtn);
+    }
+
+    // ---- TAB 4: PROPIEDAD DEL RESTO Y PRUEBA ----
+    function renderRestoTab() {
+      const ch = current;
+      $('restoPrompt').textContent = ch.prompt;
+      renderDivisionShowcase($('restoVisual'), ch);
+
+      const aid = $('restoAid');
+      if (ch.kind === 'validResto') {
+        aid.hidden = false;
+        aid.replaceChildren();
+        const title = document.createElement('div');
+        title.style.cssText = 'font-weight:800;font-size:.86rem;color:var(--teal-dark);';
+        title.textContent = `Visualízalo: tienes ${ch.remainder} monedas sobrantes para ${ch.divisor} personas`;
+        const row = document.createElement('div');
+        row.className = 'resto-aid-row';
+        for (let i = 0; i < ch.remainder; i++) row.append(createTokenEl(ITEMS.monedas));
+        aid.append(title, row);
+      } else {
+        aid.hidden = true;
+      }
+
+      const wrap = $('restoOptions');
+      wrap.replaceChildren();
+      ch.options.forEach(opt => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'opt-btn';
+        b.textContent = opt;
+        b.addEventListener('click', () => {
+          if (challengeDone) return;
+          if (opt === ch.answer) {
+            b.classList.add('is-ok');
+            finishChallenge(true, opt);
+          } else {
+            b.classList.add('is-err');
+            b.disabled = true;
+            challengeMissed = true;
+            if (window.Aula) window.Aula.attempt(getTabLabel(activeTab), false, opt);
+            showFeedback('err', 'No exactamente. Comprueba r < d y la prueba D = d × c + r.');
+          }
+        });
+        wrap.append(b);
+      });
+    }
+
+    function finishChallenge(ok, userAnswer) {
+      challengeDone = true;
+      doneCount++;
+      if (ok && !challengeMissed) okCount++;
+      updateHud();
+      showFeedback('ok', `✓ ¡Muy bien! ${current.solutionText}`);
+      $('hintBtn').disabled = true;
+      $('revealBtn').disabled = true;
+      if (window.Aula) window.Aula.attempt(getTabLabel(activeTab), ok && !challengeMissed, userAnswer);
+    }
+
+    function loadChallenge() {
+      current = generateChallenge(activeTab, { shareMode, itemKey: itemPick, freeTotal, freePeople });
+      challengeDone = false;
+      challengeMissed = false;
+      $('feedbackBox').hidden = true;
+      $('hintBtn').disabled = Boolean(current.freeMode);
+      $('revealBtn').disabled = Boolean(current.freeMode);
+
+      if (activeTab === 'reparto') {
+        peopleCounts = Array(current.divisor).fill(0);
+        $('shareQInput').value = '';
+        $('shareRInput').value = '';
+        renderShareBoard();
+      } else if (activeTab === 'agrupar') {
+        completedGroups = 0;
+        openGroupCount = 0;
+        $('groupQInput').value = '';
+        $('groupRInput').value = '';
+        renderGroupBoard();
+      } else if (activeTab === 'terminos') {
+        placedTerms = {};
+        selectedTermChip = null;
+        renderTermsTab();
+      } else {
+        renderRestoTab();
+      }
+
+      if (window.Aula) {
+        const lbl = getTabLabel(activeTab);
+        window.Aula.activate(lbl);
+        window.Aula.begin(lbl, current.prompt, 'Taller');
+      }
+    }
+
+    function switchTab(tabKey) {
+      activeTab = tabKey;
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.setAttribute('aria-selected', String(b.dataset.tab === tabKey));
+      });
+      TABS.forEach(t => {
+        $('panel-' + t.key).hidden = t.key !== tabKey;
+      });
+      loadChallenge();
+    }
+
+    // Event wiring
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.querySelectorAll('[data-share-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        shareMode = btn.dataset.shareMode;
+        document.querySelectorAll('[data-share-mode]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        loadChallenge();
+      });
+    });
+    document.querySelectorAll('[data-item-pick]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        itemPick = btn.dataset.itemPick;
+        document.querySelectorAll('[data-item-pick]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+        loadChallenge();
+      });
+    });
+
+    $('freeTotalRange').addEventListener('input', e => {
+      freeTotal = Number(e.target.value);
+      $('freeTotalVal').textContent = String(freeTotal);
+      if (shareMode === 'libre') loadChallenge();
+    });
+    $('freePeopleRange').addEventListener('input', e => {
+      freePeople = Number(e.target.value);
+      $('freePeopleVal').textContent = String(freePeople);
+      if (shareMode === 'libre') loadChallenge();
+    });
+
+    $('dealRoundBtn').addEventListener('click', () => {
+      if (challengeDone) return;
+      const remaining = current.dividend - peopleCounts.reduce((a, b) => a + b, 0);
+      if (remaining < current.divisor) return;
+      for (let i = 0; i < peopleCounts.length; i++) peopleCounts[i]++;
+      renderShareBoard();
+    });
+    $('resetShareBtn').addEventListener('click', () => {
+      if (challengeDone) return;
+      peopleCounts = Array(current.divisor).fill(0);
+      renderShareBoard();
+    });
+    $('checkShareBtn').addEventListener('click', () => {
+      if (challengeDone) return;
+      const given = peopleCounts.reduce((a, b) => a + b, 0);
+      const remaining = current.dividend - given;
+      const allEqual = peopleCounts.every(c => c === peopleCounts[0]);
+      if (!allEqual) {
+        challengeMissed = true;
+        showFeedback('err', 'El reparto no es en partes iguales: arrastra objetos entre las personas para igualarlas.');
+        return;
+      }
+      if (remaining >= current.divisor) {
+        challengeMissed = true;
+        showFeedback('info', `Todavía quedan ${remaining} ${current.item.label} en la bandeja y hay ${current.divisor} personas: ¡puedes repartir al menos 1 más a cada una!`);
+        return;
+      }
+      const qVal = Number($('shareQInput').value);
+      const rVal = $('shareRInput').value.trim() === '' ? 0 : Number($('shareRInput').value);
+      if ($('shareQInput').value.trim() === '') {
+        showFeedback('info', 'Escribe cuántos recibe cada persona y cuántos sobran antes de comprobar.');
+        $('shareQInput').focus();
+        return;
+      }
+      if (qVal === current.quotient && rVal === current.remainder) {
+        finishChallenge(true, `c=${qVal}, r=${rVal}`);
+      } else {
+        challengeMissed = true;
+        if (window.Aula) window.Aula.attempt(getTabLabel(activeTab), false, `c=${qVal}, r=${rVal}`);
+        showFeedback('err', '¡Tu reparto visual está genial! Pero revisa los números que has escrito en las casillas.');
+      }
+    });
+
+    $('makeGroupBtn').addEventListener('click', () => {
+      if (challengeDone) return;
+      const needed = current.divisor - openGroupCount;
+      const used = completedGroups * current.divisor + openGroupCount;
+      const remaining = current.dividend - used;
+      if (remaining < needed) return;
+      completedGroups++;
+      openGroupCount = 0;
+      renderGroupBoard();
+    });
+    $('undoGroupBtn').addEventListener('click', () => {
+      if (challengeDone) return;
+      if (openGroupCount > 0) openGroupCount--;
+      else if (completedGroups > 0) completedGroups--;
+      renderGroupBoard();
+    });
+    $('checkGroupBtn').addEventListener('click', () => {
+      if (challengeDone) return;
+      if (openGroupCount > 0) {
+        showFeedback('info', `Tienes un ${current.item.container} a medio llenar (${openGroupCount}/${current.divisor}): complétalo o devuelve esos objetos a la bandeja.`);
+        return;
+      }
+      const remaining = current.dividend - completedGroups * current.divisor;
+      if (remaining >= current.divisor) {
+        challengeMissed = true;
+        showFeedback('info', `Aún quedan ${remaining} sin agrupar: ¡puedes formar al menos un ${current.item.container} más de ${current.divisor}!`);
+        return;
+      }
+      const qVal = Number($('groupQInput').value);
+      const rVal = $('groupRInput').value.trim() === '' ? 0 : Number($('groupRInput').value);
+      if ($('groupQInput').value.trim() === '') {
+        showFeedback('info', 'Escribe cuántos grupos completos has formado y cuántos sobran.');
+        $('groupQInput').focus();
+        return;
+      }
+      if (qVal === current.quotient && rVal === current.remainder) {
+        finishChallenge(true, `g=${qVal}, r=${rVal}`);
+      } else {
+        challengeMissed = true;
+        if (window.Aula) window.Aula.attempt(getTabLabel(activeTab), false, `g=${qVal}, r=${rVal}`);
+        showFeedback('err', 'Los grupos están bien hechos, pero revisa los números de las casillas.');
+      }
+    });
+
+    $('speakBtn').addEventListener('click', () => {
+      if (current) speakText(current.prompt);
+    });
+    $('hintBtn').addEventListener('click', () => {
+      if (challengeDone || !current) return;
+      if (window.Aula) window.Aula.hint(getTabLabel(activeTab));
+      showFeedback('info', `💡 Pista: ${current.hint}`);
+    });
+    $('revealBtn').addEventListener('click', () => {
+      if (challengeDone || !current) return;
+      challengeDone = true;
+      challengeMissed = true;
+      doneCount++;
+      updateHud();
+      if (activeTab === 'reparto') {
+        peopleCounts = Array(current.divisor).fill(current.quotient);
+        $('shareQInput').value = String(current.quotient);
+        $('shareRInput').value = String(current.remainder);
+        renderShareBoard();
+      } else if (activeTab === 'agrupar') {
+        completedGroups = current.quotient;
+        openGroupCount = 0;
+        $('groupQInput').value = String(current.quotient);
+        $('groupRInput').value = String(current.remainder);
+        renderGroupBoard();
+      } else if (activeTab === 'terminos' && current.kind === 'dragTerms') {
+        placedTerms = {
+          dividend: 'Dividendo (D)',
+          divisor: 'Divisor (d)',
+          quotient: 'Cociente (c)',
+          remainder: 'Resto (r)'
+        };
+        renderTermsTab();
+      } else {
+        const container = activeTab === 'terminos' ? $('termOptions') : $('restoOptions');
+        container.querySelectorAll('.opt-btn').forEach(b => {
+          b.disabled = true;
+          if (b.textContent === current.answer) b.classList.add('is-ok');
+        });
+      }
+      $('hintBtn').disabled = true;
+      $('revealBtn').disabled = true;
+      showFeedback('info', `Solución: ${current.solutionText}`);
+      if (window.Aula) window.Aula.reveal(getTabLabel(activeTab));
+    });
+    $('nextBtn').addEventListener('click', loadChallenge);
+
+    updateHud();
+    loadChallenge();
+  })();
+  </script>
+</body>
+</html>

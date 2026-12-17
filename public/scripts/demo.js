@@ -98,6 +98,12 @@
     "builtIn": true
   },
   {
+    "id": "taller-division",
+    "title": "Taller de la división",
+    "area": "Matemáticas",
+    "builtIn": true
+  },
+  {
     "id": "dictados",
     "title": "Taller de dictados con audio",
     "area": "Lengua",

@@ -8,7 +8,7 @@ const avg=xs=>xs.reduce((a,b)=>a+b,0)/xs.length;
 const blocks=['Pruebas','Trabajo diario','Actitud'],purposes=['Prueba','Inicial','Formativa','Entrenamiento','Refuerzo'];
 const areas={M:'Matemáticas',L:'Lengua'};
 const suggestions={
-  'entrenamiento-tablas':'2.2','operaciones-combinadas':'2.2','numeros-romanos':'5.1','banco-aula':'1.1 2.2','mi-agenda':'5.1 5.2',
+  'entrenamiento-tablas':'2.2','operaciones-combinadas':'2.2','taller-division':'2.2 5.1','numeros-romanos':'5.1','banco-aula':'1.1 2.2','mi-agenda':'5.1 5.2',
   'laboratorio-palabras':'9.1','constructor-oraciones':'9.1','detectives-lengua':'9.2',
   'de-palabras-a-texto':'5.1 5.2','detectives-lectura':'4.1 4.2','laboratorio-lectura':'4.1','ruta-acentuacion':'5.1 9.2',
   'misiones':'1.1 2.1 2.2','arquitectos':'4.1 5.1 6.1','matematicas-manipulativas':'2.2 5.1 6.1','detectives-error':'2.2 2.3',lectura:'4.1 4.2',mercadito:'1.1 2.2',calculadora:'2.1 4.1','numero-protagonista':'5.1 6.1','taller-multiplicacion':'2.2 5.1','penaltis-tablas':'2.2','taller-problemas':'1.1 2.1 2.2','calculo-mental':'2.1 2.2','operaciones-caja':'2.2','reloj-medidas':'5.1 5.2','fracciones-decimales':'5.1 6.1','geometria-robot':'4.1 4.2','graficos-datos':'3.1 6.1',palabras:'9.1',ortografia:'5.1 9.2','taller-lengua-u3':'9.1','clases-palabras':'9.1','expresion-oral':'3.1',dictados:'5.1 9.2','taller-escritura':'5.1 5.2','pizarra-aula':'3.1','logica-balanzas':'2.1 4.1'};

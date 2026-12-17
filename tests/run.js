@@ -300,8 +300,8 @@ async function runTests() {
     const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
     const standaloneText = fs.readFileSync(path.join(ROOT, 'build-standalone.js'), 'utf8');
 
-    assert.equal(core.BUILT_IN_APPS.length,38);
-    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Matemáticas').length,22);
+    assert.equal(core.BUILT_IN_APPS.length,39);
+    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Matemáticas').length,23);
     assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Lengua').length,15);
     assert.equal(core.BUILT_IN_APP_MAP.has('taller-multiplicacion'),false);
     assert.ok(fs.readFileSync(path.join(ROOT,'public/apps/penaltis-tablas/index.html'),'utf8').includes('id="tab-sums"'));
@@ -313,6 +313,7 @@ async function runTests() {
       'calculo-mental',
       'operaciones-caja',
       'operaciones-combinadas',
+      'taller-division',
       'dictados',
       'reloj-medidas',
       'fracciones-decimales',
@@ -667,6 +668,27 @@ async function runTests() {
       }
     }
     assert.strictEqual(count, 600);
+  }));
+
+  suites.push(test('Taller de la división generator (4 tabs × 30 runs = 120 challenges)', () => {
+    const gen = loadGenerator('taller-division', '({ TABS, ITEMS, generateChallenge });');
+    assert.strictEqual(gen.TABS.length, 4);
+    let count = 0;
+    for (const tab of gen.TABS) {
+      for (let i = 0; i < 30; i++) {
+        const c = gen.generateChallenge(tab.key, { shareMode: ['mixto', 'exacta', 'resto'][i % 3], itemKey: i === 0 ? 'monedas' : 'auto' });
+        assert.ok(c && typeof c.prompt === 'string' && c.prompt.length > 0);
+        if (tab.key === 'reparto' || tab.key === 'agrupar') {
+          assert.strictEqual(c.divisor * c.quotient + c.remainder, c.dividend);
+          assert.ok(c.remainder >= 0 && c.remainder < c.divisor);
+          if (tab.key === 'reparto') assert.strictEqual(c.people.length, c.divisor);
+        } else {
+          assert.ok(Array.isArray(c.options) && c.options.includes(c.answer));
+        }
+        count++;
+      }
+    }
+    assert.strictEqual(count, 120);
   }));
 
   suites.push(test('Taller de dictados con audio procedural generator & grading engine (25 rules, 150 static + 750 procedural)', () => {

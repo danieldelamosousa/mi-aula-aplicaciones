@@ -4,7 +4,7 @@
     mates: [
       {name:'Numeración y fracciones',ids:['numero-protagonista','numeros-romanos','matematicas-manipulativas','fracciones-decimales']},
       {name:'Cálculo mental y tablas',ids:['calculo-mental','penaltis-tablas','entrenamiento-tablas','calculadora']},
-      {name:'Operaciones y problemas',ids:['operaciones-caja','operaciones-combinadas','detectives-error','taller-problemas']},
+      {name:'Operaciones y problemas',ids:['operaciones-caja','operaciones-combinadas','taller-division','detectives-error','taller-problemas']},
       {name:'Medidas, dinero y vida cotidiana',ids:['laboratorio-medidas','reloj-medidas','mi-agenda','mercadito','banco-aula','misiones']},
       {name:'Geometría y espacio',ids:['geometria-robot','arquitectos']},
       {name:'Lógica, datos y probabilidad',ids:['logica-balanzas','graficos-datos']}
@@ -32,10 +32,11 @@
     'ruta-acentuacion':'sílaba tónica diptongo hiato',
     'numero-protagonista':'unidades decenas centenas millares aproximación',
     'matematicas-manipulativas':'ábacos base diez decenas centenas material manipulativo',
-    'entrenamiento-tablas':'producto factor oculto división inversa multiplicar tablas sin opciones',
+    'entrenamiento-tablas':'producto factor oculto división inversa multiplicar tablas sin opciones truco manos tabla del 9',
     'penaltis-tablas':'multiplicar multiplicaciones',
     'operaciones-caja':'llevadas divisiones multiplicaciones algoritmo vertical',
     'operaciones-combinadas':'paréntesis jerarquía prioridad operaciones combinadas orden calcular primero',
+    'taller-division':'reparto repartir agrupamientos términos dividendo divisor cociente resto exacta inexacta propiedad resto monedas lápices pinturas',
     'detectives-error':'errores corregir suma resta multiplicación división',
     'reloj-medidas':'longitud masa capacidad litros metros gramos tiempo',
     mercadito:'euros céntimos dinero cajero tienda',
@@ -77,6 +78,7 @@
   modes('fracciones-decimales',[['colorear','Colorea y lee fracciones'],['comparar','Comparar fracciones'],['operar','Sumar y restar fracciones'],['cantidad','Fracción de una cantidad'],['decimales','Decimales y porcentajes']]);
   modes('operaciones-caja',[['suma','Sumas en columna','sumar llevadas'],['resta','Restas en columna','préstamo llevadas'],['multiplicar','Multiplicar en columna','multiplicación multiplicar por dos cifras 2 cifras'],['division','División en caja','dividir dos cifras 2 cifras cero al cociente'],['prueba','Prueba de la resta y división']]);
   modes('operaciones-combinadas',[['jerarquia','Sin paréntesis (× y :)','jerarquía prioridad'],['parentesis','Con paréntesis','paréntesis'],['completo','Paréntesis y jerarquía','combinadas'],['detecta','¿Qué se hace primero?','prioridad orden']]);
+  modes('taller-division',[['reparto','Reparto manipulativo','repartir personas monedas lápices pinturas'],['agrupar','Agrupamientos','grupos bolsas estuches'],['terminos','Términos y tipo','dividendo divisor cociente resto exacta inexacta'],['resto','Resto (r < d) y prueba','propiedad resto prueba']],'tab');
   modes('reloj-medidas',[['leer-reloj','Leer el reloj','qué hora es horas reloj analógico digital'],['poner-hora','Poner la hora'],['duracion','Duración y horarios'],['escalera','Escalera de medidas','unidades metros litros gramos'],['compleja','Comparar y estimar medidas']]);
   function topics(app, list) {
     list.forEach((label,i)=>add(app,'tema-'+i,label,'','#vNav button:nth-child('+(i+1)+')'));

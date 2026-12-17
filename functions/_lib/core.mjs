@@ -80,6 +80,17 @@ export const BUILT_IN_APPS = [
     position: 36
   },
   {
+    id: 'taller-division',
+    title: 'Taller de la división',
+    area: 'Matemáticas',
+    cycle: '2.º ciclo',
+    courses: ['3.º', '4.º'],
+    unit: 'Operaciones',
+    description: 'Reparte monedas de 1 €, lápices o pinturas entre personas, forma agrupamientos, identifica los términos y comprueba la propiedad del resto (r < d).',
+    coverType: 'ops',
+    position: 37
+  },
+  {
     id: 'penaltis-tablas',
     title: 'Penaltis de las tablas',
     area: 'Matemáticas',
