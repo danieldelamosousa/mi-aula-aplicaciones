@@ -480,6 +480,7 @@
     'numero-protagonista': 'Lee, descompón y redondea un número.',
     'entrenamiento-tablas': 'Escribe productos, factores ocultos y divisiones inversas.',
     'operaciones-combinadas': 'Elige qué operación va primero y resuelve paréntesis y jerarquía paso a paso.',
+    'taller-division': 'Reparte entre personas, forma agrupamientos y domina los términos y el resto.',
     'penaltis-tablas': 'Practica las tablas o juega un duelo de penaltis en la PDI.',
     'taller-problemas': 'Elige los datos y resuelve el problema.',
     'calculo-mental': 'Calcula de cabeza paso a paso.',
