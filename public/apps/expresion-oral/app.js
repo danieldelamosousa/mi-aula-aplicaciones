@@ -47,8 +47,17 @@
       return;
     }
     try {
+      const str = String(text || '');
+      if (window.AulaVoice) {
+        const isVerse = /\n|\s\/\s|\/\//.test(str);
+        window.AulaVoice.speak(str, {
+          mode: isVerse ? 'verse' : 'prose',
+          rate: isVerse ? Math.min(rate, 0.87) : rate
+        });
+        return;
+      }
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(String(text || ''));
+      const utter = new SpeechSynthesisUtterance(str);
       utter.lang = 'es-ES';
       utter.rate = rate;
       const voices = window.speechSynthesis.getVoices();
@@ -674,7 +683,7 @@
     stopTabuTimer();
     if (window.ORAL_MODULOS_FASE2) window.ORAL_MODULOS_FASE2.stopTimers();
     clearRecording(true);
-    if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+    if (window.AulaVoice) window.AulaVoice.stop(); else if ('speechSynthesis' in window) window.speechSynthesis.cancel();
     state.view = view;
     if (view !== 'home' && view !== prevView) {
       randomizeStationOnEnter(view);

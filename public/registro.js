@@ -660,18 +660,128 @@
     return formatForSpeech(parts.slice(0, 4).join('. '));
   }
 
+  let voiceQueueId = 0;
+  let voiceQueueTimer = null;
+  let cachedSpanishVoice = null;
+
   function pickSpanishVoice() {
     try {
       const voices = window.speechSynthesis.getVoices() || [];
-      return (
-        voices.find(v => /^es[-_]ES$/i.test(v.lang)) ||
-        voices.find(v => /^es/i.test(v.lang)) ||
-        null
-      );
+      if (!voices.length) return cachedSpanishVoice;
+      const esVoices = voices.filter(v => /^es[-_]/i.test(v.lang) || v.lang === 'es');
+      if (!esVoices.length) return null;
+      const rank = v => {
+        let s = 0;
+        if (/^es[-_]ES$/i.test(v.lang)) s += 40;
+        if (/natural|neural|online|premium|enhanced/i.test(v.name)) s += 30;
+        if (/google|microsoft|m[oó]nica|luc[ií]a|elvira|alvaro|marisol|helena|elena|conchita/i.test(v.name)) s += 20;
+        if (v.localService) s += 5;
+        return s;
+      };
+      cachedSpanishVoice = esVoices.slice().sort((a, b) => rank(b) - rank(a))[0];
+      return cachedSpanishVoice;
     } catch {
       return null;
     }
   }
+
+  function stopVoiceQueue() {
+    voiceQueueId++;
+    if (voiceQueueTimer) { clearTimeout(voiceQueueTimer); voiceQueueTimer = null; }
+    try { if ('speechSynthesis' in window) window.speechSynthesis.cancel(); } catch {}
+  }
+
+  function makeVoiceUtterance(text, opts = {}) {
+    const line = String(text || '');
+    const u = new SpeechSynthesisUtterance(line);
+    u.lang = opts.lang || 'es-ES';
+    const v = pickSpanishVoice();
+    if (v) u.voice = v;
+    u.rate = typeof opts.rate === 'number' ? opts.rate : (opts.mode === 'slow' ? 0.72 : (opts.mode === 'verse' ? 0.86 : 0.92));
+    if (typeof opts.pitch === 'number') u.pitch = opts.pitch;
+    else if (/[¡!¿?]/.test(line)) u.pitch = 1.07;
+    else if (line.trim().endsWith('...')) u.pitch = 0.96;
+    else u.pitch = 1.01;
+    return u;
+  }
+
+  function speakVoiceQueue(steps, onDone) {
+    if (!('speechSynthesis' in window) || !Array.isArray(steps) || !steps.length) return false;
+    stopVoiceQueue();
+    const myId = voiceQueueId;
+    let i = 0;
+    const next = () => {
+      if (myId !== voiceQueueId) return;
+      if (i >= steps.length) {
+        if (typeof onDone === 'function') onDone();
+        return;
+      }
+      const step = steps[i++];
+      if (!step || !String(step.text || '').trim()) { next(); return; }
+      if (typeof step.onStart === 'function') { try { step.onStart(step, i - 1); } catch {} }
+      const u = makeVoiceUtterance(step.text, step);
+      u.onend = () => {
+        if (myId !== voiceQueueId) return;
+        const gap = typeof step.pause === 'number' ? step.pause : 280;
+        if (gap > 0 && i < steps.length) voiceQueueTimer = setTimeout(next, gap);
+        else next();
+      };
+      u.onerror = () => {
+        if (myId !== voiceQueueId) return;
+        if (typeof step.onError === 'function') { try { step.onError(); } catch {} }
+        voiceQueueTimer = setTimeout(next, 120);
+      };
+      window.speechSynthesis.speak(u);
+    };
+    next();
+    return true;
+  }
+
+  function speakWithVoice(text, opts = {}) {
+    if (!('speechSynthesis' in window)) return false;
+    const raw = String(text || '').trim();
+    if (!raw) return false;
+    if (opts.mode === 'verse') {
+      const blocks = raw.split(/\n\s*\n+|\/\//).map(b => b.trim()).filter(Boolean);
+      const queue = [];
+      blocks.forEach((blk, bIdx) => {
+        const lines = blk.split(/\n+|\s+\/\s+/).map(l => l.trim()).filter(Boolean);
+        lines.forEach((l, lIdx) => {
+          const isLastLine = lIdx === lines.length - 1;
+          const isLastBlk = bIdx === blocks.length - 1;
+          const pause = isLastLine ? (isLastBlk ? 0 : (opts.stanzaPause ?? 760)) : (/[.!?…]$/.test(l) ? 350 : (opts.pause ?? 270));
+          queue.push({ text: l, mode: 'verse', rate: opts.rate ?? 0.86, pause });
+        });
+      });
+      return speakVoiceQueue(queue, opts.onEnd);
+    }
+    if (opts.mode === 'steps') {
+      const parts = Array.isArray(text) ? text : raw.split(/\n+/).map(s => s.trim()).filter(Boolean);
+      const queue = parts.map((p, idx) => ({
+        text: p,
+        rate: opts.rate ?? 0.91,
+        pause: idx === parts.length - 1 ? 0 : (opts.pause ?? 440)
+      }));
+      return speakVoiceQueue(queue, opts.onEnd);
+    }
+    stopVoiceQueue();
+    const u = makeVoiceUtterance(raw, opts);
+    if (typeof opts.onEnd === 'function') u.onend = opts.onEnd;
+    if (typeof opts.onError === 'function') u.onerror = opts.onError;
+    window.speechSynthesis.speak(u);
+    return true;
+  }
+
+  if ('speechSynthesis' in window && typeof window.speechSynthesis.addEventListener === 'function') {
+    window.speechSynthesis.addEventListener('voiceschanged', pickSpanishVoice);
+  }
+  window.AulaVoice = {
+    pickBestEsVoice: pickSpanishVoice,
+    makeUtterance: makeVoiceUtterance,
+    speakQueue: speakVoiceQueue,
+    speak: speakWithVoice,
+    stop: stopVoiceQueue
+  };
 
   function toggleSpeech() {
     if (!('speechSynthesis' in window)) return;

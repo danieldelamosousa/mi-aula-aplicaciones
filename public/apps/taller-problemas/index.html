@@ -2433,7 +2433,7 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
         const u = new SpeechSynthesisUtterance(text);
         u.lang = 'es-ES';
         u.rate = 0.94;
-        window.speechSynthesis.speak(u);
+        const _v = window.AulaVoice && window.AulaVoice.pickBestEsVoice(); if (_v) u.voice = _v; window.speechSynthesis.speak(u);
       } catch {}
     }
 

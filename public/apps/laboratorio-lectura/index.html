@@ -186,7 +186,7 @@ input{width:1.15em;height:1.15em;vertical-align:middle;accent-color:#00675e}
     start();
   }
   function start(){
-    window.speechSynthesis?.cancel();
+    if(window.AulaVoice)window.AulaVoice.stop();else window.speechSynthesis?.cancel();
     cursor=step=pass=0;
     answered=false;
     ({parts,check}=deck[index]);
@@ -282,7 +282,7 @@ input{width:1.15em;height:1.15em;vertical-align:middle;accent-color:#00675e}
   function move(delta){
     touched=true;
     cursor=0;
-    window.speechSynthesis?.cancel();
+    if(window.AulaVoice)window.AulaVoice.stop();else window.speechSynthesis?.cancel();
     if(mode==='voz'||mode==='repite')pass+=delta;
     else step+=delta;
     paint();
@@ -297,12 +297,26 @@ input{width:1.15em;height:1.15em;vertical-align:middle;accent-color:#00675e}
     touched=true;
     const fallback=()=>$('status').textContent='Sin audio disponible. Pide a alguien que lea primero y repite después.';
     if(!window.speechSynthesis||!window.SpeechSynthesisUtterance)return fallback();
-    speechSynthesis.cancel();
     const units=segments();
-    const line=mode==='eco'||($('window').checked&&units.length>1)?units[step]:units.join(mode==='silabas'||mode==='inventadas'||mode==='palabras'?', ':' ');
+    const rate=$('slow').checked ? 0.68 : 0.90;
+    const single=mode==='eco'||($('window').checked&&units.length>1);
+    if(window.AulaVoice){
+      if(single){
+        window.AulaVoice.speak(units[step],{rate,onError:fallback});
+      }else if(units.length>1){
+        const pause=$('slow').checked ? 420 : (mode==='silabas'||mode==='inventadas'||mode==='palabras' ? 320 : 240);
+        window.AulaVoice.speakQueue(units.map((u,idx)=>({text:u,rate,pause:idx===units.length-1?0:pause,onError:fallback})));
+      }else{
+        window.AulaVoice.speak(units[0]||'',{rate,onError:fallback});
+      }
+      Aula.hint(modes[mode][0]);
+      return;
+    }
+    speechSynthesis.cancel();
+    const line=single?units[step]:units.join(mode==='silabas'||mode==='inventadas'||mode==='palabras'?', ':' ');
     const voice=new SpeechSynthesisUtterance(line);
     voice.lang='es-ES';
-    voice.rate=$('slow').checked ? 0.68 : 0.92;
+    voice.rate=rate;
     voice.onerror=e=>{if(!['interrupted','canceled'].includes(e.error))fallback();};
     speechSynthesis.speak(voice);
     Aula.hint(modes[mode][0]);
@@ -323,7 +337,7 @@ input{width:1.15em;height:1.15em;vertical-align:middle;accent-color:#00675e}
     if(!$('save').disabled)Aula.written(modes[mode][0],'Lectura recorrida · Sin valoración oral');
     remember();
     if(++index<deck.length)return start();
-    window.speechSynthesis?.cancel();
+    if(window.AulaVoice)window.AulaVoice.stop();else window.speechSynthesis?.cancel();
     for(const el of $('summary').parentNode.children)el.hidden=el!==$('summary');
     $('total').textContent=deck.length+' lecturas recorridas · '+notes+' valoraciones.'+
       (checks?' Comprensión al primer intento: '+correct+' de '+checks+' preguntas contestadas.':'');

@@ -1972,13 +1972,21 @@
     function speakText(text) {
       if (!('speechSynthesis' in window) || !text) return;
       try {
+        if (window.AulaVoice) {
+          if (Array.isArray(text)) {
+            window.AulaVoice.speak(text, { mode: 'steps', rate: 0.91, pause: 450 });
+          } else {
+            window.AulaVoice.speak(String(text), { mode: /\n/.test(String(text)) ? 'steps' : 'prose', rate: 0.91, pause: 420 });
+          }
+          return;
+        }
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(String(text));
+        const u = new SpeechSynthesisUtterance(Array.isArray(text) ? text.join('. ') : String(text));
         u.lang = 'es-ES';
-        u.rate = 0.88;
+        u.rate = 0.92;
         const voices = window.speechSynthesis.getVoices() || [];
-        const v = voices.find(x => /^es[-_]ES$/i.test(x.lang)) || voices.find(x => /^es/i.test(x.lang));
-        if (v) u.voice = v;
+        const es = voices.find(v => /^es[-_]?ES/i.test(v.lang)) || voices.find(v => /^es/i.test(v.lang));
+        if (es) u.voice = es;
         window.speechSynthesis.speak(u);
       } catch {}
     }
@@ -2462,7 +2470,7 @@
 
     $('speak-btn').onclick = () => {
       const parts = [activeItem.text, activeItem.quote || '', activeItem.q].filter(Boolean);
-      speakText(parts.join(' '));
+      speakText(parts);
     };
 
     $('dua-case').onclick = () => {
