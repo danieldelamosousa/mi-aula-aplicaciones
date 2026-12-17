@@ -80,6 +80,12 @@
     "builtIn": true
   },
   {
+    "id": "comunicacion-lenguas",
+    "title": "Comunicación y lenguas",
+    "area": "Lengua",
+    "builtIn": true
+  },
+  {
     "id": "calculo-mental",
     "title": "Cálculo mental exprés",
     "area": "Matemáticas",
