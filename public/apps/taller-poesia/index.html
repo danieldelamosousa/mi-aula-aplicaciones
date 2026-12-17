@@ -349,7 +349,9 @@
       background: rgba(255,255,255,0.8); padding: 9px 12px; border-radius: 10px; border: 1px solid var(--border);
     }
     .book-stanzas { display: flex; flex-direction: column; gap: 16px; }
-    .book-stanza { white-space: pre-line; line-height: 1.78; color: var(--ink); }
+    .book-stanza { line-height: 1.78; color: var(--ink); }
+    .book-verse { display: block; padding: 2px 8px; margin: 1px -8px; border-radius: 8px; transition: background 0.2s ease, color 0.2s ease; }
+    .book-verse.reciting { background: linear-gradient(90deg, #fef3c7 0%, #fde68a 100%); color: #5b2348; font-weight: 700; box-shadow: inset 3px 0 0 #b45309; }
     .stanza-num {
       display: inline-block; font-size: 0.76rem; font-weight: 700; color: var(--teal);
       background: #ccfbf1; padding: 2px 9px; border-radius: 999px; margin-bottom: 5px;
@@ -4532,17 +4534,140 @@
     let pairRightOrder = [];
     let clapCount = 0;
 
+    let speechSessionId = 0;
+    let speechTimer = null;
+    let isRecitingBook = false;
+    let cachedEsVoice = null;
+
+    function pickSpanishVoice() {
+      if (!('speechSynthesis' in window)) return null;
+      const voices = window.speechSynthesis.getVoices() || [];
+      if (!voices.length) return cachedEsVoice;
+      const esVoices = voices.filter(v => /^es[-_]/i.test(v.lang) || v.lang === 'es');
+      if (!esVoices.length) return null;
+      const scoreVoice = v => {
+        let s = 0;
+        if (/^es[-_]ES$/i.test(v.lang)) s += 40;
+        if (/natural|neural|online|premium|enhanced/i.test(v.name)) s += 30;
+        if (/google|microsoft|m[oó]nica|luc[ií]a|elvira|alvaro|marisol|helena|elena|conchita/i.test(v.name)) s += 20;
+        if (v.localService) s += 5;
+        return s;
+      };
+      cachedEsVoice = esVoices.slice().sort((a, b) => scoreVoice(b) - scoreVoice(a))[0];
+      return cachedEsVoice;
+    }
+    if ('speechSynthesis' in window) {
+      pickSpanishVoice();
+      if (typeof window.speechSynthesis.addEventListener === 'function') {
+        window.speechSynthesis.addEventListener('voiceschanged', pickSpanishVoice);
+      }
+    }
+
+    function clearVerseHighlights() {
+      document.querySelectorAll('.book-verse.reciting').forEach(el => el.classList.remove('reciting'));
+    }
+
+    function updateBookListenBtn() {
+      const btn = document.getElementById('book-listen-btn');
+      if (!btn) return;
+      btn.textContent = isRecitingBook ? '⏹️ Detener lectura' : '🔊 Escuchar poema completo';
+      btn.className = isRecitingBook ? 'btn btn-soft' : 'btn btn-primary';
+    }
+
     function stopSpeech() {
+      speechSessionId++;
+      if (speechTimer) { clearTimeout(speechTimer); speechTimer = null; }
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      clearVerseHighlights();
+      if (isRecitingBook) {
+        isRecitingBook = false;
+        updateBookListenBtn();
+      }
+    }
+
+    function makeUtterance(line, rate = 0.87) {
+      const u = new SpeechSynthesisUtterance(line);
+      u.lang = 'es-ES';
+      const voice = pickSpanishVoice();
+      if (voice) u.voice = voice;
+      u.rate = rate;
+      if (/[¡!¿?]/.test(line)) u.pitch = 1.08;
+      else if (line.trim().endsWith('...')) u.pitch = 0.96;
+      else u.pitch = 1.01;
+      return u;
+    }
+
+    function speakLinesQueue(queue, onDone) {
+      if (!('speechSynthesis' in window)) return;
+      stopSpeech();
+      const mySession = speechSessionId;
+      let i = 0;
+      const next = () => {
+        if (mySession !== speechSessionId) return;
+        if (i >= queue.length) {
+          clearVerseHighlights();
+          if (onDone) onDone();
+          return;
+        }
+        const step = queue[i++];
+        clearVerseHighlights();
+        if (step.el) {
+          step.el.classList.add('reciting');
+          if (typeof step.el.scrollIntoView === 'function') {
+            step.el.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          }
+        }
+        const u = makeUtterance(step.text, step.rate || 0.87);
+        u.onend = () => {
+          if (mySession !== speechSessionId) return;
+          speechTimer = setTimeout(next, step.pause ?? 300);
+        };
+        u.onerror = () => {
+          if (mySession !== speechSessionId) return;
+          speechTimer = setTimeout(next, 150);
+        };
+        window.speechSynthesis.speak(u);
+      };
+      next();
     }
 
     function speakText(text) {
       if (!('speechSynthesis' in window)) return;
-      stopSpeech();
-      const u = new SpeechSynthesisUtterance(text.replace(/\n+/g, '. '));
-      u.lang = 'es-ES';
-      u.rate = 0.92;
-      window.speechSynthesis.speak(u);
+      const lines = String(text || '').split(/\n+/).map(s => s.trim()).filter(Boolean);
+      if (lines.length <= 1) {
+        stopSpeech();
+        window.speechSynthesis.speak(makeUtterance(lines[0] || '', 0.89));
+        return;
+      }
+      const queue = lines.map(l => ({
+        text: l,
+        rate: 0.86,
+        pause: /[.!?…]$/.test(l) ? 380 : 260
+      }));
+      speakLinesQueue(queue);
+    }
+
+    function reciteOpenBookPoem(poem, poet) {
+      if (isRecitingBook) { stopSpeech(); return; }
+      const queue = [
+        { text: `${poem.title}, de ${poet.name}.`, rate: 0.88, pause: 580 }
+      ];
+      const verseEls = Array.from(document.querySelectorAll('.book-verse'));
+      let vIdx = 0;
+      poem.stanzas.forEach((st, sIdx) => {
+        st.forEach((line, lIdx) => {
+          const isLastInStanza = lIdx === st.length - 1;
+          const isLastStanza = sIdx === poem.stanzas.length - 1;
+          const pause = isLastInStanza ? (isLastStanza ? 200 : 780) : (/[.!?…]$/.test(line) ? 360 : 270);
+          queue.push({ text: line, el: verseEls[vIdx++] || null, rate: 0.85, pause });
+        });
+      });
+      isRecitingBook = true;
+      updateBookListenBtn();
+      speakLinesQueue(queue, () => {
+        isRecitingBook = false;
+        updateBookListenBtn();
+      });
     }
 
     function shuffleDifferent(arr, keyFn) {
@@ -5153,9 +5278,10 @@
       tLeft.append(smaller, bigger, numBtn);
 
       const listenBtn = document.createElement('button');
-      listenBtn.type = 'button'; listenBtn.className = 'btn btn-primary';
-      listenBtn.textContent = '🔊 Escuchar poema completo';
-      listenBtn.onclick = () => speakText(`${poem.title}, de ${poet.name}. ` + poem.stanzas.map(s => s.join(', ')).join('. '));
+      listenBtn.id = 'book-listen-btn';
+      listenBtn.type = 'button'; listenBtn.className = isRecitingBook ? 'btn btn-soft' : 'btn btn-primary';
+      listenBtn.textContent = isRecitingBook ? '⏹️ Detener lectura' : '🔊 Escuchar poema completo';
+      listenBtn.onclick = () => reciteOpenBookPoem(poem, poet);
       toolbar.append(tLeft, listenBtn);
 
       const titleBlock = document.createElement('div');
@@ -5171,7 +5297,18 @@
         const stDiv = document.createElement('div');
         stDiv.className = 'book-stanza';
         stDiv.style.fontSize = readingFontSize + 'px';
-        stDiv.innerHTML = (readingShowStanzaNums ? `<span class="stanza-num">Estrofa ${i + 1} (${st.length} versos)</span>\n` : '') + st.join('\n');
+        if (readingShowStanzaNums) {
+          const num = document.createElement('span');
+          num.className = 'stanza-num';
+          num.textContent = `Estrofa ${i + 1} (${st.length} versos)`;
+          stDiv.append(num);
+        }
+        st.forEach(line => {
+          const sp = document.createElement('span');
+          sp.className = 'book-verse';
+          sp.textContent = line;
+          stDiv.append(sp);
+        });
         stanzasWrap.append(stDiv);
       });
 
@@ -5255,7 +5392,7 @@
       if (currentMode === 'lecturas') {
         const poem = ANT.POEM_BY_ID[readingPoemId] || ANT.POEMS[0];
         const poet = ANT.POET_BY_ID[poem.poetId];
-        speakText(`${poem.title}, de ${poet.name}. ` + poem.stanzas.map(s => s.join(', ')).join('. '));
+        reciteOpenBookPoem(poem, poet);
         return;
       }
       if (currentMode === 'lab') {
