@@ -24,6 +24,7 @@ const APP_IDS = [
   'taller-problemas',
   'clases-palabras',
   'expresion-oral',
+  'comunicacion-lenguas',
   'calculo-mental',
   'operaciones-caja',
   'dictados',
@@ -173,6 +174,16 @@ function bundleApp(appId) {
     html=html.replace('<link rel="stylesheet" href="styles.css">',()=>'<style>'+inlineImages(fs.readFileSync(path.join(dir,'styles.css'),'utf8'))+'</style>');
     for(const src of ['data/bancos.js','data/bancos_fase2.js','fase4_docente.js','modulos_fase2.js','app.js']){
       html=html.replace('<script src="'+src+'"></script>',()=>'<script>'+inlineImages(fs.readFileSync(path.join(dir,src),'utf8'))+'</script>');
+    }
+  }
+  if(appId==='comunicacion-lenguas'){
+    const imgDir=path.join(dir,'img');
+    if(fs.existsSync(imgDir)){
+      const map={};
+      for(const f of fs.readdirSync(imgDir).filter(x=>x.endsWith('.webp')).sort()){
+        map[f.replace(/\.webp$/,'')]='data:image/webp;base64,'+fs.readFileSync(path.join(imgDir,f)).toString('base64');
+      }
+      html=html.replace('</head>',()=>'<script>window.LSE_INLINE_IMAGES='+JSON.stringify(map)+';</script></head>');
     }
   }
   // Las tarjetas independientes utilizan los mismos recursos que las actividades integradas.
@@ -824,6 +835,7 @@ const finalHtml = `<!doctype html>
       { id: 'taller-problemas', title: 'Taller de problemas paso a paso', area: 'Matemáticas', cycle: '3.º y 4.º', unit: 'Problemas', description: 'Lee despacio, selecciona los datos clave, elige el esquema visual y resuelve problemas de nivel inicial, 3.º y 4.º paso a paso.', cover: 'problems', visible: true, builtIn: true },
       { id: 'clases-palabras', title: 'Clases de palabras, verbos y oraciones', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Gramática', description: 'Clasifica palabras y trabaja concordancia, sujeto y predicado, tiempos verbales, conjugación y modalidades de oración.', cover: 'grammar', visible: true, builtIn: true },
       { id: 'expresion-oral', title: 'Taller de Expresión Oral', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Expresión oral', description: 'Ocho estaciones para describir, jugar con palabras, contar historias, adivinar, dramatizar, recitar, escuchar y exponer.', cover: 'oral', visible: true, builtIn: true },
+      { id: 'comunicacion-lenguas', title: 'Comunicación y lenguas', area: 'Lengua', cycle: '2.º ciclo', unit: 'Comunicación y lenguas', description: 'Elementos de la comunicación, lenguaje coloquial y formal, gestos, lengua de signos (LSE), Braille, lenguas de España, aragonés y variedades del español.', cover: 'oral', visible: true, builtIn: true },
       { id: 'calculo-mental', title: 'Cálculo mental exprés', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Cálculo mental', description: 'Entrena estrategias de cálculo mental en tres niveles con trucos visuales paso a paso, teclado táctil u opciones y repaso de fallos.', cover: 'mental', visible: true, builtIn: true },
       { id: 'operaciones-caja', title: 'Operaciones y división en caja', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Operaciones', description: 'Sumas y restas con préstamo en columna, multiplicación por 1 y 2 cifras, división española en caja con resto y pruebas de la operación.', cover: 'ops-box', visible: true, builtIn: true },
       { id: 'dictados', title: 'Taller de dictados con audio', area: 'Lengua', cycle: '2.º ciclo', unit: 'Ortografía', description: 'Dictados interactivos con voz normal o lenta, signos dictados, tres modos DUA (huecos, guiado y completo) y corrección palabra a palabra.', cover: 'dictation', visible: true, builtIn: true },

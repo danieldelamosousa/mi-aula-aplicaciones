@@ -498,6 +498,7 @@ zapato|s. m.|calzado que cubre el pie|zapatos|Me até los zapatos.
     'penaltis-tablas':['Tablas','Sumas repetidas','Grupos iguales'],
     'taller-problemas':['Añadir','Quitar',...reasoning],'clases-palabras':['Sustantivos','Adjetivos','Verbos y conjugación'],
     'expresion-oral':['Describir en voz alta','Narrar en voz alta'],
+    'comunicacion-lenguas':['Elementos de la comunicación','Coloquial y formal','Lenguas y dialectos'],
     'calculo-mental':['Suma','Resta','Cadenas de operaciones'],'operaciones-caja':['Multiplicar','Dividir'],
     'operaciones-combinadas':['Paréntesis (+ y −)','Paréntesis','Jerarquía'],
     dictados:['Palabras con b y v','Palabras con h'],'reloj-medidas':['Horas a minutos','Metros a centímetros'],
@@ -784,6 +785,48 @@ zapato|s. m.|calzado que cubre el pie|zapatos|Me até los zapatos.
         q='¿A qué conjugación pertenece el verbo «'+inf+'»?';
         answer=grp;pool=['1.ª (-ar)','2.ª (-er)','3.ª (-ir)'];
         hint='Fíjate en las dos últimas letras del infinitivo «'+inf+'».';break;
+      }
+      case 'Elementos de la comunicación':{
+        const items=[
+          ['Quien envía el mensaje es el…','Emisor',['Emisor','Receptor','Canal','Código']],
+          ['Quien recibe el mensaje es el…','Receptor',['Receptor','Emisor','Canal','Mensaje']],
+          ['El medio por el que viaja el mensaje (aire, papel, radio) es el…','Canal',['Canal','Código','Emisor','Receptor']],
+          ['El idioma o sistema de signos compartido es el…','Código',['Código','Canal','Mensaje','Receptor']],
+          ['La información que se transmite es el…','Mensaje',['Mensaje','Canal','Emisor','Código']],
+          ['Un semáforo en verde es comunicación…','No verbal',['No verbal','Verbal oral','Verbal escrita','Formal']],
+          ['Una conversación en el patio es comunicación…','Verbal oral',['Verbal oral','Verbal escrita','No verbal','Braille']],
+          ['Un cartel con texto en la biblioteca es comunicación…','Verbal escrita',['Verbal escrita','Verbal oral','No verbal','Gestual']]
+        ];
+        const [prompt,ans,opts]=row(items);
+        q=prompt;answer=ans;pool=opts;hint='Recuerda los cinco elementos: emisor, receptor, mensaje, canal y código.';break;
+      }
+      case 'Coloquial y formal':{
+        const items=[
+          ['«¡Este libro mola un montón!» usa lenguaje…','Coloquial',['Coloquial','Formal','No verbal']],
+          ['«Estimada directora: le escribimos para…» usa lenguaje…','Formal',['Formal','Coloquial','Gestual']],
+          ['Hablar con tu mejor amigo en el recreo requiere registro…','Coloquial',['Coloquial','Formal','Oficial']],
+          ['Escribir una carta al Ayuntamiento requiere registro…','Formal',['Formal','Coloquial','De broma']],
+          ['«Échale un ojo a este cómic» es una expresión…','Coloquial',['Coloquial','Formal','Científica']],
+          ['«Le recomiendo este ejemplar» es una expresión…','Formal',['Formal','Coloquial','No verbal']],
+          ['«¡Hola, compi! ¿Qué tal?» usa registro…','Coloquial',['Coloquial','Formal','Oficial']],
+          ['«Buenos días, ¿podría prestarme este libro?» usa registro…','Formal',['Formal','Coloquial','Gestual']]
+        ];
+        const [prompt,ans,opts]=row(items);
+        q=prompt;answer=ans;pool=opts;hint='Piensa si hay mucha confianza (coloquial) o trato respetuoso y cuidado (formal).';break;
+      }
+      case 'Lenguas y dialectos':{
+        const items=[
+          ['En Aragón, «laminero» significa…','Goloso',['Goloso','Rápido','Cansado','Triste']],
+          ['En Aragón, «esbarizaculos» significa…','Tobogán',['Tobogán','Columpio','Puente','Libro']],
+          ['En Aragón, «chipiar» significa…','Mojarse mucho',['Mojarse mucho','Dormir','Cantar','Correr']],
+          ['En Aragón, «boira» significa…','Niebla',['Niebla','Viento','Sol','Nieve']],
+          ['En Canarias, «guagua» significa…','Autobús',['Autobús','Barco','Tren','Avión']],
+          ['En México, «computadora» significa…','Ordenador',['Ordenador','Cuaderno','Reloj','Radio']],
+          ['En euskera, «Kaixo» significa…','Hola',['Hola','Adiós','Gracias','Libro']],
+          ['En catalán, «Bon dia» significa…','Buenos días',['Buenos días','Buenas noches','Hasta pronto','Por favor']]
+        ];
+        const [prompt,ans,opts]=row(items);
+        q=prompt;answer=ans;pool=opts;hint='Todas las lenguas y variedades del español enriquecen nuestra comunicación.';break;
       }
       case 'Reto PDI · Mates':
         q='Reto PDI en gran grupo: '+a+' + '+b;

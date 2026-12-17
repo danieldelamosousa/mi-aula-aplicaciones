@@ -218,7 +218,7 @@ async function runTests() {
 
   suites.push(test('Catálogo · cada app de Matemáticas y Lengua aparece exactamente una vez en su área', () => {
     const {blocks} = require('../public/scripts/catalogo.js');
-    for (const [key, area, count] of [['mates','Matemáticas',6],['lengua','Lengua',5]]) {
+    for (const [key, area, count] of [['mates','Matemáticas',6],['lengua','Lengua',6]]) {
       const expected = core.BUILT_IN_APPS.filter(app => app.area === area).map(app => app.id);
       assert.equal(blocks[key].length, count);
       assert.ok(blocks[key].every(block => block.name && block.ids.length));
@@ -317,9 +317,9 @@ async function runTests() {
     const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
     const standaloneText = fs.readFileSync(path.join(ROOT, 'build-standalone.js'), 'utf8');
 
-    assert.equal(core.BUILT_IN_APPS.length,38);
+    assert.equal(core.BUILT_IN_APPS.length,39);
     assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Matemáticas').length,22);
-    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Lengua').length,15);
+    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Lengua').length,16);
     assert.equal(core.BUILT_IN_APP_MAP.has('taller-multiplicacion'),false);
     assert.ok(fs.readFileSync(path.join(ROOT,'public/apps/penaltis-tablas/index.html'),'utf8').includes('id="tab-sums"'));
     assert.ok(!fs.readFileSync(path.join(ROOT,'public/index.html'),'utf8').includes('id="workshopView"'));
@@ -335,7 +335,8 @@ async function runTests() {
       'fracciones-decimales',
       'geometria-robot',
       'taller-escritura',
-      'graficos-datos'
+      'graficos-datos',
+      'comunicacion-lenguas'
     ]);
 
     for (const app of core.BUILT_IN_APPS) {
@@ -801,6 +802,41 @@ async function runTests() {
         assert.strictEqual(deck.length, 18, `Bad deck length for clases-palabras/${tab}/${lvl}`);
       }
     }
+
+    const comGen = loadGenerator('comunicacion-lenguas', '({ LEVELS, MODES, BANK, BRAILLE_MAP, LSE_HANDS, generateDeck });');
+    assert.strictEqual(comGen.MODES.length, 5, 'Expected 5 modes in comunicacion-lenguas');
+    let totalComItems = 0;
+    let brailleBuildCount = 0;
+    let spotInformalCount = 0;
+    for (const m of comGen.MODES) {
+      for (const lvl of comGen.LEVELS) {
+        const d = comGen.generateDeck(m.id, lvl);
+        assert.ok(d.length >= 12, `Expected >=12 items for comunicacion-lenguas/${m.id}/${lvl}, got ${d.length}`);
+        totalComItems += d.length;
+        for (const it of d) {
+          assert.ok(it.opts.includes(it.ans), `Missing answer in opts for ${m.id}/${lvl}`);
+          assert.strictEqual(new Set(it.opts).size, it.opts.length, `Duplicate opts in ${m.id}/${lvl}`);
+          assert.ok(it.hint && it.q && it.text);
+          if (it.type === 'braille-build') brailleBuildCount++;
+          if (it.type === 'spot-informal') spotInformalCount++;
+        }
+      }
+    }
+    assert.ok(totalComItems >= 188, `Expected at least 188 challenges in comunicacion-lenguas, got ${totalComItems}`);
+    assert.ok(brailleBuildCount >= 6, `Expected at least 6 braille-build challenges, got ${brailleBuildCount}`);
+    assert.ok(spotInformalCount >= 6, `Expected at least 6 spot-informal challenges, got ${spotInformalCount}`);
+    assert.ok(Object.keys(comGen.BRAILLE_MAP).length >= 26, 'Expected complete A-Z Braille map');
+    const vis = require('../public/apps/comunicacion-lenguas/visuales-lse-braille.js');
+    assert.strictEqual(vis.LSE_ENTRIES.length, 27, 'Expected 27 LSE letters (A-Z + Ñ)');
+    assert.strictEqual(vis.BRAILLE_ENTRIES.length, 32, 'Expected 32 Spanish Braille entries (A-Z + Ñ + 5 accented vowels)');
+    assert.ok(vis.LSE_COMMON_SIGNS.length >= 20, `Expected at least 20 common LSE signs, got ${vis.LSE_COMMON_SIGNS.length}`);
+    assert.ok(vis.LSE_SIGN_BY_ID.socorro && vis.LSE_SIGN_BY_ID.gracias && vis.LSE_SIGN_BY_ID.por_favor && vis.LSE_SIGN_BY_ID.bano);
+    assert.ok(vis.renderLseHandSvg('Ñ').includes('<img') && vis.renderBrailleCellSvg('Á').includes('<svg') && vis.renderLseSignSvg('socorro').includes('<img'));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public/apps/comunicacion-lenguas/img/lse_ny.webp')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public/apps/comunicacion-lenguas/img/lse_u.webp')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public/apps/comunicacion-lenguas/img/sign_socorro.webp')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public/apps/comunicacion-lenguas/img/sign_bano.webp')));
+    assert.ok(swText.includes('/apps/comunicacion-lenguas/visuales-lse-braille.js'), 'visuales-lse-braille.js must be precached in public/sw.js');
 
     const logicGen = loadGenerator('logica-balanzas', '({ generateLogicChallenge, countSolutions });');
     for (const tab of ['scales', 'vitrinas', 'patterns']) {

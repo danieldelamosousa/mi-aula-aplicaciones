@@ -85,6 +85,8 @@ const PRECACHE_URLS = [
   '/apps/expresion-oral/fase4_docente.js',
   '/apps/expresion-oral/modulos_fase2.js',
   '/apps/expresion-oral/app.js',
+  '/apps/comunicacion-lenguas/',
+  '/apps/comunicacion-lenguas/visuales-lse-braille.js',
   '/apps/calculo-mental/',
   '/apps/operaciones-caja/',
   '/apps/dictados/',
