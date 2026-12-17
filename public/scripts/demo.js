@@ -86,6 +86,12 @@
     "builtIn": true
   },
   {
+    "id": "taller-poesia",
+    "title": "Taller de poesía",
+    "area": "Lengua",
+    "builtIn": true
+  },
+  {
     "id": "calculo-mental",
     "title": "Cálculo mental exprés",
     "area": "Matemáticas",

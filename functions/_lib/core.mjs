@@ -135,6 +135,17 @@ export const BUILT_IN_APPS = [
     position: 11.5
   },
   {
+    id: 'taller-poesia',
+    title: 'Taller de poesía',
+    area: 'Lengua',
+    cycle: '2.º ciclo',
+    courses: ['3.º', '4.º'],
+    unit: 'Poesía y literatura',
+    description: 'Prosa y verso, estrofas, rimas consonantes y asonantes, ritmo, recursos literarios, laboratorio de estrofas y antología infantil con Gloria Fuertes, Lorca, Machado y canciones tradicionales.',
+    coverType: 'oral',
+    position: 11.7
+  },
+  {
     id: 'calculo-mental',
     title: 'Cálculo mental exprés',
     area: 'Matemáticas',

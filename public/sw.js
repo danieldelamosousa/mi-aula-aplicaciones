@@ -87,6 +87,8 @@ const PRECACHE_URLS = [
   '/apps/expresion-oral/app.js',
   '/apps/comunicacion-lenguas/',
   '/apps/comunicacion-lenguas/visuales-lse-braille.js',
+  '/apps/taller-poesia/',
+  '/apps/taller-poesia/antologia.js',
   '/apps/calculo-mental/',
   '/apps/operaciones-caja/',
   '/apps/dictados/',

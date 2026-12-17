@@ -493,6 +493,7 @@
     'clases-palabras': 'Clasifica, analiza sustantivos (común/propio), determinantes (artículos y demostrativos) y concordancia.',
     'expresion-oral': 'Ordena tus ideas y cuéntalas en voz alta.',
     'comunicacion-lenguas': 'Elementos de la comunicación, coloquial y formal, gestos, LSE, Braille y dialectos.',
+    'taller-poesia': 'Prosa y verso, rimas, sílabas, recursos literarios, creador de estrofas y antología infantil.',
     dictados: 'Escucha, escribe y revisa.',
     'taller-escritura': 'Ordena párrafos, enlaza ideas y escribe tus propios textos.',
     'pizarra-aula': 'Temporizador, semáforo, equipos y retos en gran grupo.',
