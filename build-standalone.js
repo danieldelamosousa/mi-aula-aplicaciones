@@ -113,6 +113,15 @@ window.Aula={
     t.done=true;
   }
 };
+window.AulaVoice=(()=>{
+  let id=0,tm=null,cached=null;
+  const pick=()=>{try{const vs=speechSynthesis.getVoices()||[];if(!vs.length)return cached;const es=vs.filter(v=>/^es/i.test(v.lang));if(!es.length)return null;const rk=v=>(/^es[-_]ES$/i.test(v.lang)?40:0)+(/natural|neural|online|premium|enhanced/i.test(v.name)?30:0)+(/google|microsoft|m[oó]nica|luc[ií]a|elvira|alvaro|marisol|elena|conchita/i.test(v.name)?20:0)+(v.localService?5:0);return cached=es.slice().sort((a,b)=>rk(b)-rk(a))[0];}catch{return null;}};
+  const stop=()=>{id++;if(tm){clearTimeout(tm);tm=null;}try{speechSynthesis.cancel();}catch{}};
+  const make=(t,o={})=>{const s=String(t||''),u=new SpeechSynthesisUtterance(s);u.lang=o.lang||'es-ES';const v=pick();if(v)u.voice=v;u.rate=typeof o.rate==='number'?o.rate:(o.mode==='slow'?0.72:o.mode==='verse'?0.86:0.92);u.pitch=typeof o.pitch==='number'?o.pitch:/[¡!¿?]/.test(s)?1.07:1.01;return u;};
+  const speakQueue=(steps,done)=>{if(!('speechSynthesis'in window)||!steps||!steps.length)return false;stop();const my=id;let i=0;const next=()=>{if(my!==id)return;if(i>=steps.length){if(done)done();return;}const st=steps[i++];if(!st||!String(st.text||'').trim())return next();if(st.onStart)try{st.onStart(st,i-1);}catch{}const u=make(st.text,st);u.onend=()=>{if(my!==id)return;const g=typeof st.pause==='number'?st.pause:280;if(g>0&&i<steps.length)tm=setTimeout(next,g);else next();};u.onerror=()=>{if(my!==id)return;tm=setTimeout(next,120);};speechSynthesis.speak(u);};next();return true;};
+  const speak=(t,o={})=>{if(!('speechSynthesis'in window))return false;if(o.mode==='verse'){const q=[];String(t||'').split(/\n\s*\n+|\/\//).filter(Boolean).forEach((b,bi,bs)=>b.split(/\n+|\s+\/\s+/).map(x=>x.trim()).filter(Boolean).forEach((l,li,ls)=>q.push({text:l,mode:'verse',rate:o.rate??0.86,pause:li===ls.length-1?(bi===bs.length-1?0:760):270})));return speakQueue(q,o.onEnd);}if(o.mode==='steps'){const ps=Array.isArray(t)?t:String(t||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);return speakQueue(ps.map((p,i)=>({text:p,rate:o.rate??0.91,pause:i===ps.length-1?0:(o.pause??440)})),o.onEnd);}stop();const u=make(t,o);if(o.onEnd)u.onend=o.onEnd;speechSynthesis.speak(u);return true;};
+  return {pickBestEsVoice:pick,makeUtterance:make,speakQueue,speak,stop};
+})();
 for(const ev of ['pointerdown','keydown','touchstart','pointermove']){
   document.addEventListener(ev,()=>{lastAction=Date.now();},{passive:true});
 }
