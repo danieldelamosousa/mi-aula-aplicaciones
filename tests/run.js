@@ -118,13 +118,14 @@ async function runTests() {
     }
   }));
 
-  suites.push(test('Detectives de Lengua · 320 casos con una corrección y una explicación', () => {
+  suites.push(test('Detectives de Lengua · 330 casos con una corrección y una explicación', () => {
     const sandbox={window:{}};
     vm.runInNewContext(fs.readFileSync(path.join(ROOT,'public/scripts/casos.js'),'utf8'),sandbox);
     const cases=sandbox.window.CasosLengua;
-    assert.equal(cases.length,320);
-    assert.equal(new Set(cases.map(c=>c.id)).size,320);
-    assert.equal(new Set(cases.map(c=>c.line)).size,320);
+    assert.equal(cases.length,330);
+    assert.equal(new Set(cases.map(c=>c.id)).size,330);
+    assert.equal(new Set(cases.map(c=>c.line)).size,330);
+    assert.ok(cases.filter(c=>c.topic==='Punto y coma').length>=6);
     for(const c of cases){
       const parts=c.line.match(/^[^\[\]]*\[([^|\]]+)\|([^\]]+)\][^\[\]]*$/);
       assert.ok(parts,c.line);
@@ -134,7 +135,7 @@ async function runTests() {
     }
     for(const grade of [1,2,3,4]){
       const group=cases.filter(c=>c.grade===grade);
-      assert.equal(group.length,[50,65,95,110][grade-1]);
+      assert.equal(group.length,[50,65,99,116][grade-1]);
       assert.equal(new Set(group.map(c=>c.area)).size,4);
     }
   }));
@@ -144,7 +145,8 @@ async function runTests() {
     const source=html.slice(html.indexOf('const CATS ='),html.indexOf('/* === GENERATOR_START'))+
       html.slice(html.indexOf('const grammarTabs='),html.indexOf('function renderGrammar()'));
     const DATA={};
-    vm.runInNewContext(source,{DATA,shuffle:arr=>arr});
+    const ctx={DATA,shuffle:arr=>arr};
+    vm.runInNewContext(source+';globalThis.__MORPH_SUBDECKS=MORPH_SUBDECKS;',ctx);
     for(const tab of ['analysis','morph','transform']){
       for(const level of ['inicial','3','4']){
         const deck=DATA[tab][level];
@@ -157,6 +159,21 @@ async function runTests() {
         }
       }
     }
+    for(const sub of ['nouns','dets']){
+      for(const level of ['inicial','3','4']){
+        const deck=ctx.__MORPH_SUBDECKS[sub][level];
+        assert.equal(deck.length,18);
+        for(const item of deck){
+          assert.ok(item.fields.length && !item.sentence.includes('undefined'));
+          for(const field of item.fields){
+            assert.equal(field.options.filter(x=>x===field.answer).length,1);
+          }
+        }
+      }
+    }
+    assert.ok(ctx.__MORPH_SUBDECKS.nouns['3'].some(x=>x.fields.some(f=>f.label==='Tipo'&&f.answer==='Propio')));
+    assert.ok(ctx.__MORPH_SUBDECKS.dets['4'].some(x=>x.fields.some(f=>f.label==='Tipo'&&f.answer==='Artículo indeterminado')));
+    assert.ok(ctx.__MORPH_SUBDECKS.dets['4'].some(x=>x.fields.some(f=>f.label==='Distancia'&&f.answer==='Lejanía')));
   }));
 
 
@@ -201,7 +218,7 @@ async function runTests() {
 
   suites.push(test('Catálogo · cada app de Matemáticas y Lengua aparece exactamente una vez en su área', () => {
     const {blocks} = require('../public/scripts/catalogo.js');
-    for (const [key, area, count] of [['mates','Matemáticas',6],['lengua','Lengua',5]]) {
+    for (const [key, area, count] of [['mates','Matemáticas',6],['lengua','Lengua',7]]) {
       const expected = core.BUILT_IN_APPS.filter(app => app.area === area).map(app => app.id);
       assert.equal(blocks[key].length, count);
       assert.ok(blocks[key].every(block => block.name && block.ids.length));
@@ -300,9 +317,9 @@ async function runTests() {
     const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
     const standaloneText = fs.readFileSync(path.join(ROOT, 'build-standalone.js'), 'utf8');
 
-    assert.equal(core.BUILT_IN_APPS.length,39);
+    assert.equal(core.BUILT_IN_APPS.length,41);
     assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Matemáticas').length,23);
-    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Lengua').length,15);
+    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Lengua').length,17);
     assert.equal(core.BUILT_IN_APP_MAP.has('taller-multiplicacion'),false);
     assert.ok(fs.readFileSync(path.join(ROOT,'public/apps/penaltis-tablas/index.html'),'utf8').includes('id="tab-sums"'));
     assert.ok(!fs.readFileSync(path.join(ROOT,'public/index.html'),'utf8').includes('id="workshopView"'));
@@ -319,7 +336,9 @@ async function runTests() {
       'fracciones-decimales',
       'geometria-robot',
       'taller-escritura',
-      'graficos-datos'
+      'graficos-datos',
+      'comunicacion-lenguas',
+      'taller-poesia'
     ]);
 
     for (const app of core.BUILT_IN_APPS) {
@@ -787,12 +806,14 @@ async function runTests() {
     assert.ok(orthoCtx.LETTERS.length >= 70, 'Expected at least 70 LETTERS items in ortografia');
     assert.ok(orthoCtx.LETTERS.some(x => x.group === 'lly'), 'Missing ll/y items in ortografia');
     assert.ok(orthoCtx.LETTERS.some(x => x.group === 'dz'), 'Missing -d/-z items in ortografia');
-    assert.ok(orthoCtx.SIGNS.length >= 16, 'Expected at least 16 SIGNS items in ortografia');
+    assert.ok(orthoCtx.SIGNS.length >= 24, 'Expected at least 24 SIGNS items in ortografia');
+    assert.ok(orthoCtx.SIGNS.some(x => x.group === 'puntoycoma'), 'Missing puntoycoma items in ortografia');
     assert.strictEqual(orthoCtx.RUTA_STAGES.length, 6, 'Expected 6 progressive stages in Ruta DUA');
     assert.ok(orthoCtx.DIPTONGOS_HIATOS.length >= 24, 'Expected at least 24 diptongo/hiato items');
     assert.ok(orthoCtx.DIACRITICAS.length >= 20, 'Expected at least 20 tilde diacrítica items');
     assert.strictEqual(orthoCtx.generateCapsDynamic(12).length, 12);
     assert.strictEqual(orthoCtx.generateSignsDynamic('all', 18).length, 18);
+    assert.ok(orthoCtx.generateSignsDynamic('puntoycoma', 12).length >= 10);
 
     const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
     assert.ok(swText.includes('/apps/ortografia/ruta-dua.js'), 'ruta-dua.js must be precached in public/sw.js');
@@ -804,6 +825,81 @@ async function runTests() {
         assert.strictEqual(deck.length, 18, `Bad deck length for clases-palabras/${tab}/${lvl}`);
       }
     }
+
+    const comGen = loadGenerator('comunicacion-lenguas', '({ LEVELS, MODES, BANK, BRAILLE_MAP, LSE_HANDS, generateDeck });');
+    assert.strictEqual(comGen.MODES.length, 5, 'Expected 5 modes in comunicacion-lenguas');
+    let totalComItems = 0;
+    let brailleBuildCount = 0;
+    let spotInformalCount = 0;
+    for (const m of comGen.MODES) {
+      for (const lvl of comGen.LEVELS) {
+        const d = comGen.generateDeck(m.id, lvl);
+        assert.ok(d.length >= 12, `Expected >=12 items for comunicacion-lenguas/${m.id}/${lvl}, got ${d.length}`);
+        totalComItems += d.length;
+        for (const it of d) {
+          assert.ok(it.opts.includes(it.ans), `Missing answer in opts for ${m.id}/${lvl}`);
+          assert.strictEqual(new Set(it.opts).size, it.opts.length, `Duplicate opts in ${m.id}/${lvl}`);
+          assert.ok(it.hint && it.q && it.text);
+          if (it.type === 'braille-build') brailleBuildCount++;
+          if (it.type === 'spot-informal') spotInformalCount++;
+        }
+      }
+    }
+    assert.ok(totalComItems >= 188, `Expected at least 188 challenges in comunicacion-lenguas, got ${totalComItems}`);
+    assert.ok(brailleBuildCount >= 6, `Expected at least 6 braille-build challenges, got ${brailleBuildCount}`);
+    assert.ok(spotInformalCount >= 6, `Expected at least 6 spot-informal challenges, got ${spotInformalCount}`);
+    assert.ok(Object.keys(comGen.BRAILLE_MAP).length >= 26, 'Expected complete A-Z Braille map');
+    const vis = require('../public/apps/comunicacion-lenguas/visuales-lse-braille.js');
+    assert.strictEqual(vis.LSE_ENTRIES.length, 27, 'Expected 27 LSE letters (A-Z + Ñ)');
+    assert.strictEqual(vis.BRAILLE_ENTRIES.length, 32, 'Expected 32 Spanish Braille entries (A-Z + Ñ + 5 accented vowels)');
+    assert.ok(vis.LSE_COMMON_SIGNS.length >= 20, `Expected at least 20 common LSE signs, got ${vis.LSE_COMMON_SIGNS.length}`);
+    assert.ok(vis.LSE_SIGN_BY_ID.socorro && vis.LSE_SIGN_BY_ID.gracias && vis.LSE_SIGN_BY_ID.por_favor && vis.LSE_SIGN_BY_ID.bano);
+    assert.ok(vis.renderLseHandSvg('Ñ').includes('<img') && vis.renderBrailleCellSvg('Á').includes('<svg') && vis.renderLseSignSvg('socorro').includes('<img'));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public/apps/comunicacion-lenguas/img/lse_ny.webp')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public/apps/comunicacion-lenguas/img/lse_u.webp')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public/apps/comunicacion-lenguas/img/sign_socorro.webp')));
+    assert.ok(fs.existsSync(path.join(ROOT, 'public/apps/comunicacion-lenguas/img/sign_bano.webp')));
+    assert.ok(swText.includes('/apps/comunicacion-lenguas/visuales-lse-braille.js'), 'visuales-lse-braille.js must be precached in public/sw.js');
+
+    const poesiaGen = loadGenerator('taller-poesia', '({ LEVELS, MODES, BANK, generateDeck });');
+    assert.strictEqual(poesiaGen.MODES.length, 5, 'Expected 5 practice modes in taller-poesia');
+    let totalPoesiaItems = 0;
+    let spotVerseCount = 0;
+    let orderStanzaCount = 0;
+    let pairRhymeCount = 0;
+    let clapCountTotal = 0;
+    for (const m of poesiaGen.MODES) {
+      for (const lvl of poesiaGen.LEVELS) {
+        const d = poesiaGen.generateDeck(m.id, lvl);
+        assert.ok(d.length >= 12, `Expected >=12 items for taller-poesia/${m.id}/${lvl}, got ${d.length}`);
+        totalPoesiaItems += d.length;
+        for (const it of d) {
+          assert.ok(it.opts.includes(it.ans), `Missing answer in opts for taller-poesia/${m.id}/${lvl}`);
+          assert.strictEqual(new Set(it.opts).size, it.opts.length, `Duplicate opts in taller-poesia/${m.id}/${lvl}`);
+          assert.ok(it.hint && it.q && it.text);
+          if (it.type === 'spot-verse') spotVerseCount++;
+          if (it.type === 'order-stanza') orderStanzaCount++;
+          if (it.type === 'pair-rhyme') pairRhymeCount++;
+          if (it.type === 'clap-count') clapCountTotal++;
+        }
+      }
+    }
+    assert.ok(totalPoesiaItems >= 195, `Expected at least 195 challenges in taller-poesia, got ${totalPoesiaItems}`);
+    assert.ok(spotVerseCount >= 6 && orderStanzaCount >= 6 && pairRhymeCount >= 6 && clapCountTotal >= 6);
+    const ant = require('../public/apps/taller-poesia/antologia.js');
+    assert.strictEqual(ant.POETS.length, 14, 'Expected 14 poets/tradition entries in antologia.js');
+    assert.ok(ant.POEMS.length >= 25, `Expected >=25 poems in antologia.js, got ${ant.POEMS.length}`);
+    assert.ok(ant.POET_BY_ID.labordeta && ant.POET_BY_ID.becquer, 'Expected Aragonese/linked poets Labordeta & Bécquer');
+    assert.ok(ant.POEM_BY_ID['canto-a-la-libertad'].stanzas.length >= 7, 'Expected full Canto a la libertad');
+    assert.ok(ant.POEM_BY_ID['senor-don-gato'].stanzas.length >= 8, 'Expected full Señor Don Gato poem');
+    assert.ok(ant.POEM_BY_ID['el-burro-flautista'].stanzas.length >= 7, 'Expected full El burro flautista poem');
+    assert.ok(ant.POEM_BY_ID['la-cigarra-y-la-hormiga'].stanzas.length >= 8, 'Expected full La cigarra y la hormiga poem');
+    assert.ok(ant.POEM_BY_ID['el-lagarto-esta-llorando'].stanzas.length >= 4, 'Expected full El lagarto está llorando poem');
+    assert.ok(ant.RHYME_FAMILIES.length >= 10 && ant.STANZA_TEMPLATES.length >= 4);
+    for (const p of ant.POETS) {
+      assert.ok(fs.existsSync(path.join(ROOT, `public/apps/taller-poesia/img/${p.id}.webp`)), `Missing portrait ${p.id}.webp`);
+    }
+    assert.ok(swText.includes('/apps/taller-poesia/antologia.js'), 'antologia.js must be precached in public/sw.js');
 
     const logicGen = loadGenerator('logica-balanzas', '({ generateLogicChallenge, countSolutions });');
     for (const tab of ['scales', 'vitrinas', 'patterns']) {
@@ -848,14 +944,15 @@ async function runTests() {
     assert.strictEqual(maxima.size,5);
     const words=source('palabras');
     const entries=vm.runInNewContext(words.slice(words.indexOf('const LEX_DATA='),words.indexOf('const lexTopic='))+';LEX_DATA');
-    assert.strictEqual(new Set(entries.map(x=>x.q)).size,200);
+    assert.strictEqual(new Set(entries.map(x=>x.q)).size,224);
+    assert.ok(entries.some(x=>x.cat==='Sinónimos de la salud'));
     for(const entry of entries){
       assert.ok(entry.opts.includes(entry.ans));
       assert.strictEqual(new Set(entry.opts).size,entry.opts.length);
       if(entry.left)assert.strictEqual(entry.left+entry.ans,entry.result);
     }
     for(const course of ['3','4']){
-      assert.strictEqual(new Set(entries.filter(x=>!x.course||x.course===course).map(x=>x.cat)).size,10);
+      assert.strictEqual(new Set(entries.filter(x=>!x.course||x.course===course).map(x=>x.cat)).size,11);
     }
   }));
 

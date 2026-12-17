@@ -25,6 +25,8 @@ const APP_IDS = [
   'taller-problemas',
   'clases-palabras',
   'expresion-oral',
+  'comunicacion-lenguas',
+  'taller-poesia',
   'calculo-mental',
   'operaciones-caja',
   'dictados',
@@ -112,6 +114,15 @@ window.Aula={
     t.done=true;
   }
 };
+window.AulaVoice=(()=>{
+  let id=0,tm=null,cached=null;
+  const pick=()=>{try{const vs=speechSynthesis.getVoices()||[];if(!vs.length)return cached;const es=vs.filter(v=>/^es/i.test(v.lang));if(!es.length)return null;const rk=v=>(/^es[-_]ES$/i.test(v.lang)?40:0)+(/natural|neural|online|premium|enhanced/i.test(v.name)?30:0)+(/google|microsoft|m[oó]nica|luc[ií]a|elvira|alvaro|marisol|elena|conchita/i.test(v.name)?20:0)+(v.localService?5:0);return cached=es.slice().sort((a,b)=>rk(b)-rk(a))[0];}catch{return null;}};
+  const stop=()=>{id++;if(tm){clearTimeout(tm);tm=null;}try{speechSynthesis.cancel();}catch{}};
+  const make=(t,o={})=>{const s=String(t||''),u=new SpeechSynthesisUtterance(s);u.lang=o.lang||'es-ES';const v=pick();if(v)u.voice=v;u.rate=typeof o.rate==='number'?o.rate:(o.mode==='slow'?0.72:o.mode==='verse'?0.86:0.92);u.pitch=typeof o.pitch==='number'?o.pitch:/[¡!¿?]/.test(s)?1.07:1.01;return u;};
+  const speakQueue=(steps,done)=>{if(!('speechSynthesis'in window)||!steps||!steps.length)return false;stop();const my=id;let i=0;const next=()=>{if(my!==id)return;if(i>=steps.length){if(done)done();return;}const st=steps[i++];if(!st||!String(st.text||'').trim())return next();if(st.onStart)try{st.onStart(st,i-1);}catch{}const u=make(st.text,st);u.onend=()=>{if(my!==id)return;const g=typeof st.pause==='number'?st.pause:280;if(g>0&&i<steps.length)tm=setTimeout(next,g);else next();};u.onerror=()=>{if(my!==id)return;tm=setTimeout(next,120);};speechSynthesis.speak(u);};next();return true;};
+  const speak=(t,o={})=>{if(!('speechSynthesis'in window))return false;if(o.mode==='verse'){const q=[];String(t||'').split(/\n\s*\n+|\/\//).filter(Boolean).forEach((b,bi,bs)=>b.split(/\n+|\s+\/\s+/).map(x=>x.trim()).filter(Boolean).forEach((l,li,ls)=>q.push({text:l,mode:'verse',rate:o.rate??0.86,pause:li===ls.length-1?(bi===bs.length-1?0:760):270})));return speakQueue(q,o.onEnd);}if(o.mode==='steps'){const ps=Array.isArray(t)?t:String(t||'').split(/\n+/).map(x=>x.trim()).filter(Boolean);return speakQueue(ps.map((p,i)=>({text:p,rate:o.rate??0.91,pause:i===ps.length-1?0:(o.pause??440)})),o.onEnd);}stop();const u=make(t,o);if(o.onEnd)u.onend=o.onEnd;speechSynthesis.speak(u);return true;};
+  return {pickBestEsVoice:pick,makeUtterance:make,speakQueue,speak,stop};
+})();
 for(const ev of ['pointerdown','keydown','touchstart','pointermove']){
   document.addEventListener(ev,()=>{lastAction=Date.now();},{passive:true});
 }
@@ -174,6 +185,26 @@ function bundleApp(appId) {
     html=html.replace('<link rel="stylesheet" href="styles.css">',()=>'<style>'+inlineImages(fs.readFileSync(path.join(dir,'styles.css'),'utf8'))+'</style>');
     for(const src of ['data/bancos.js','data/bancos_fase2.js','fase4_docente.js','modulos_fase2.js','app.js']){
       html=html.replace('<script src="'+src+'"></script>',()=>'<script>'+inlineImages(fs.readFileSync(path.join(dir,src),'utf8'))+'</script>');
+    }
+  }
+  if(appId==='comunicacion-lenguas'){
+    const imgDir=path.join(dir,'img');
+    if(fs.existsSync(imgDir)){
+      const map={};
+      for(const f of fs.readdirSync(imgDir).filter(x=>x.endsWith('.webp')).sort()){
+        map[f.replace(/\.webp$/,'')]='data:image/webp;base64,'+fs.readFileSync(path.join(imgDir,f)).toString('base64');
+      }
+      html=html.replace('</head>',()=>'<script>window.LSE_INLINE_IMAGES='+JSON.stringify(map)+';</script></head>');
+    }
+  }
+  if(appId==='taller-poesia'){
+    const imgDir=path.join(dir,'img');
+    if(fs.existsSync(imgDir)){
+      const map={};
+      for(const f of fs.readdirSync(imgDir).filter(x=>x.endsWith('.webp')).sort()){
+        map[f.replace(/\.webp$/,'')]='data:image/webp;base64,'+fs.readFileSync(path.join(imgDir,f)).toString('base64');
+      }
+      html=html.replace('</head>',()=>'<script>window.POESIA_INLINE_IMAGES='+JSON.stringify(map)+';</script></head>');
     }
   }
   // Las tarjetas independientes utilizan los mismos recursos que las actividades integradas.
@@ -826,6 +857,8 @@ const finalHtml = `<!doctype html>
       { id: 'taller-problemas', title: 'Taller de problemas paso a paso', area: 'Matemáticas', cycle: '3.º y 4.º', unit: 'Problemas', description: 'Lee despacio, selecciona los datos clave, elige el esquema visual y resuelve problemas de nivel inicial, 3.º y 4.º paso a paso.', cover: 'problems', visible: true, builtIn: true },
       { id: 'clases-palabras', title: 'Clases de palabras, verbos y oraciones', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Gramática', description: 'Clasifica palabras y trabaja concordancia, sujeto y predicado, tiempos verbales, conjugación y modalidades de oración.', cover: 'grammar', visible: true, builtIn: true },
       { id: 'expresion-oral', title: 'Taller de Expresión Oral', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Expresión oral', description: 'Ocho estaciones para describir, jugar con palabras, contar historias, adivinar, dramatizar, recitar, escuchar y exponer.', cover: 'oral', visible: true, builtIn: true },
+      { id: 'comunicacion-lenguas', title: 'Comunicación y lenguas', area: 'Lengua', cycle: '2.º ciclo', unit: 'Comunicación y lenguas', description: 'Elementos de la comunicación, lenguaje coloquial y formal, gestos, lengua de signos (LSE), Braille, lenguas de España, aragonés y variedades del español.', cover: 'oral', visible: true, builtIn: true },
+      { id: 'taller-poesia', title: 'Taller de poesía', area: 'Lengua', cycle: '2.º ciclo', unit: 'Poesía y literatura', description: 'Prosa y verso, estrofas, rimas consonantes y asonantes, ritmo, recursos literarios, laboratorio de estrofas y antología infantil con Gloria Fuertes, Lorca, Machado y canciones tradicionales.', cover: 'oral', visible: true, builtIn: true },
       { id: 'calculo-mental', title: 'Cálculo mental exprés', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Cálculo mental', description: 'Entrena estrategias de cálculo mental en tres niveles con trucos visuales paso a paso, teclado táctil u opciones y repaso de fallos.', cover: 'mental', visible: true, builtIn: true },
       { id: 'operaciones-caja', title: 'Operaciones y división en caja', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Operaciones', description: 'Sumas y restas con préstamo en columna, multiplicación por 1 y 2 cifras, división española en caja con resto y pruebas de la operación.', cover: 'ops-box', visible: true, builtIn: true },
       { id: 'dictados', title: 'Taller de dictados con audio', area: 'Lengua', cycle: '2.º ciclo', unit: 'Ortografía', description: 'Dictados interactivos con voz normal o lenta, signos dictados, tres modos DUA (huecos, guiado y completo) y corrección palabra a palabra.', cover: 'dictation', visible: true, builtIn: true },

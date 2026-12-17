@@ -1,0 +1,2511 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <title>Comunicación y lenguas · Lengua 2.º ciclo</title>
+  <meta name="description" content="Elementos de la comunicación, lenguaje coloquial y formal, gestos, lengua de signos (LSE), comunicación accesible, lenguas de España, aragonés y variedades del español.">
+  <style>
+    :root {
+      --bg: #f7f9f8;
+      --paper: #ffffff;
+      --ink: #162a2c;
+      --muted: #556a6d;
+      --line: #d6e2e1;
+      --teal: #0f766e;
+      --teal-soft: #e6f6f4;
+      --indigo: #3730a3;
+      --indigo-soft: #eef0ff;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --violet: #6d28d9;
+      --violet-soft: #f3ecff;
+      --terra: #9a3412;
+      --terra-soft: #ffedd5;
+      --good: #166534;
+      --good-bg: #dcfce7;
+      --warn: #92400e;
+      --warn-bg: #fef3c7;
+      --radius: 18px;
+      --shadow: 0 8px 26px rgba(22, 42, 44, 0.06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Arial, 'Liberation Sans', Helvetica, sans-serif;
+      line-height: 1.5;
+      font-size: 16px;
+    }
+    body.upper-mode .prompt-card,
+    body.upper-mode .option-btn,
+    body.upper-mode .feedback,
+    body.upper-mode .ref-card {
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    button, select { font: inherit; }
+    button { cursor: pointer; min-height: 46px; }
+    button:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid #f59e0b;
+      outline-offset: 3px;
+    }
+
+    header {
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+      padding: 14px max(20px, calc((100vw - 1140px) / 2));
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 19px;
+    }
+    .brand-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
+      background: var(--teal);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      font-size: 22px;
+      flex-shrink: 0;
+    }
+    .brand small {
+      display: block;
+      font-size: 11px;
+      letter-spacing: 1.6px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .dua-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .dua-btn {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 0 14px;
+      min-height: 40px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--ink);
+    }
+    .dua-btn[aria-pressed="true"] {
+      background: var(--teal-soft);
+      border-color: var(--teal);
+      color: var(--teal);
+    }
+
+    main {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 20px 18px 40px;
+    }
+    .hero {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(24px, 3.6vw, 36px);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+    .hero h1 em {
+      font-style: normal;
+      color: var(--teal);
+    }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      max-width: 68ch;
+      font-size: 15px;
+    }
+
+    .level-bar {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .level-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-right: 4px;
+    }
+    .level-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 8px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      min-height: 42px;
+    }
+    .level-btn[aria-pressed="true"] {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .session-pill {
+      margin-left: auto;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 99px;
+      padding: 6px 14px;
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+    .session-pill b { color: var(--teal); font-size: 16px; }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .mode-tab {
+      border: 1px solid var(--line);
+      background: #fff;
+      border-radius: 14px;
+      padding: 10px 12px;
+      text-align: left;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+    }
+    .mode-tab:hover { transform: translateY(-1px); border-color: var(--teal); }
+    .mode-tab .m-ico { font-size: 20px; line-height: 1; }
+    .mode-tab strong { font-size: 14px; line-height: 1.2; }
+    .mode-tab small { font-size: 12px; color: var(--muted); line-height: 1.25; }
+    .mode-tab[aria-selected="true"] {
+      border-width: 2px;
+      box-shadow: var(--shadow);
+    }
+    .mode-tab[data-mode="elementos"][aria-selected="true"] { background: var(--teal-soft); border-color: var(--teal); }
+    .mode-tab[data-mode="registros"][aria-selected="true"] { background: var(--indigo-soft); border-color: var(--indigo); }
+    .mode-tab[data-mode="gestos"][aria-selected="true"] { background: var(--amber-soft); border-color: var(--amber); }
+    .mode-tab[data-mode="signos"][aria-selected="true"] { background: var(--violet-soft); border-color: var(--violet); }
+    .mode-tab[data-mode="lenguas"][aria-selected="true"] { background: var(--terra-soft); border-color: var(--terra); }
+
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 300px;
+      gap: 18px;
+      align-items: start;
+    }
+    .card {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 12px;
+      border-radius: 99px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      background: var(--teal-soft);
+      color: var(--teal);
+    }
+    .badge.registros { background: var(--indigo-soft); color: var(--indigo); }
+    .badge.gestos { background: var(--amber-soft); color: var(--amber); }
+    .badge.signos { background: var(--violet-soft); color: var(--violet); }
+    .badge.lenguas { background: var(--terra-soft); color: var(--terra); }
+    .counter { font-size: 13px; color: var(--muted); font-weight: 700; }
+
+    .subbar {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .subpill {
+      border: 1px solid var(--line);
+      background: #f9fbfb;
+      color: var(--ink);
+      border-radius: 99px;
+      padding: 6px 13px;
+      min-height: 36px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .subpill[aria-pressed="true"] {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: #fff;
+    }
+    .ref-toggle {
+      margin-left: auto;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--teal);
+      border-radius: 99px;
+      padding: 6px 13px;
+      min-height: 36px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .ref-card {
+      background: #f4f8f7;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+    .ref-card h4 { margin: 0 0 8px; font-size: 15px; color: var(--ink); }
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+    }
+    .ref-box {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+    }
+    .ref-box strong { display: block; margin-bottom: 4px; color: var(--teal); }
+
+    .prompt-card {
+      background: #f9fbfb;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+    .scene-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .scene-visual {
+      width: 68px;
+      height: 68px;
+      border-radius: 16px;
+      background: #fff;
+      border: 1px solid var(--line);
+      display: grid;
+      place-items: center;
+      font-size: 34px;
+      flex-shrink: 0;
+    }
+    .scene-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      margin-bottom: 4px;
+    }
+    .scene-text {
+      margin: 0 0 8px;
+      font-size: 17px;
+      line-height: 1.5;
+    }
+    .scene-quote {
+      background: #fff;
+      border-left: 4px solid var(--teal);
+      border-radius: 8px;
+      padding: 10px 14px;
+      margin: 8px 0 10px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .question-title {
+      margin: 6px 0 0;
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+    .speak-btn {
+      margin-top: 10px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--teal);
+      border-radius: 99px;
+      padding: 6px 14px;
+      min-height: 36px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* Visual Braille & LSE interactive widgets */
+    .visual-widget {
+      margin-top: 12px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .braille-cells {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .braille-cell {
+      background: #f5f3ff;
+      border: 2px solid #c4b5fd;
+      border-radius: 10px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: repeat(2, 14px);
+      gap: 6px;
+      text-align: center;
+    }
+    .b-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 2px solid #a78bfa;
+      background: #fff;
+    }
+    .b-dot.on { background: #4c1d95; border-color: #4c1d95; }
+    .braille-caption {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .lse-strip {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: stretch;
+    }
+    .lse-card {
+      background: #f5f3ff;
+      border: 2px solid #c4b5fd;
+      border-radius: 12px;
+      padding: 8px 10px;
+      min-width: 78px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .lse-hand {
+      font-size: 28px;
+      line-height: 1.1;
+    }
+    .lse-desc {
+      font-size: 11px;
+      color: #4c1d95;
+      line-height: 1.25;
+      max-width: 96px;
+    }
+    .lse-letter {
+      font-size: 15px;
+      font-weight: 800;
+      color: #4c1d95;
+      background: #fff;
+      border-radius: 6px;
+      padding: 1px 8px;
+      border: 1px solid #ddd6fe;
+    }
+
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .option-btn {
+      border: 2px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 14px;
+      padding: 13px 16px;
+      text-align: left;
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.35;
+      transition: border-color 0.12s ease, background 0.12s ease, transform 0.1s ease;
+    }
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--teal);
+      background: #f4fbfa;
+      transform: translateY(-1px);
+    }
+    .option-btn.selected {
+      border-color: var(--teal);
+      background: var(--teal-soft);
+    }
+    .option-btn.correct {
+      border-color: var(--good);
+      background: var(--good-bg);
+      color: var(--good);
+    }
+    .option-btn.wrong {
+      border-color: #b91c1c;
+      background: #fee2e2;
+      color: #991b1b;
+    }
+    .option-btn:disabled { cursor: default; opacity: 0.92; }
+
+    .feedback {
+      min-height: 24px;
+      border-radius: 12px;
+      font-size: 15px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .feedback.filled {
+      padding: 13px 16px;
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid #fcd34d;
+    }
+    .feedback.good {
+      background: var(--good-bg);
+      color: var(--good);
+      border-color: #86efac;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 12px;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .btn.primary {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .btn.review {
+      background: #fff7ed;
+      border-color: #fdba74;
+      color: #9a3412;
+    }
+    .btn.next { margin-left: auto; }
+    .btn:disabled { opacity: 0.5; cursor: default; }
+
+    aside {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .side-card {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+    .side-card h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      color: var(--ink);
+    }
+    .side-rule {
+      border-left: 3px solid var(--teal);
+      padding-left: 12px;
+      margin: 10px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .side-rule strong {
+      display: block;
+      color: var(--ink);
+      margin-bottom: 2px;
+    }
+
+    /* Interactive Alphabet Explorer modal/panel inside LSE */
+    .explorer-box {
+      margin-top: 14px;
+      background: #faf7ff;
+      border: 1px solid #ddd6fe;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .explorer-box h4 {
+      margin: 0 0 8px;
+      font-size: 14px;
+      color: var(--violet);
+    }
+    .explorer-input-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .explorer-input {
+      flex: 1;
+      min-width: 150px;
+      border: 1px solid #c4b5fd;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font: inherit;
+      font-size: 15px;
+    }
+    .ref-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .ref-tab {
+      border: 1px solid #c4b5fd;
+      background: #fff;
+      color: var(--violet);
+      border-radius: 99px;
+      padding: 6px 13px;
+      min-height: 36px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .ref-tab[aria-selected="true"],
+    .ref-tab[aria-pressed="true"] {
+      background: var(--violet);
+      border-color: var(--violet);
+      color: #fff;
+    }
+    .alpha-legend {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0 0 10px;
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .vowel-chip {
+      display: inline-block;
+      background: #fef08a;
+      border: 1px solid #eab308;
+      color: #854d0e;
+      border-radius: 6px;
+      padding: 1px 8px;
+      font-weight: 700;
+    }
+    .alpha-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+      gap: 8px;
+    }
+    .alpha-tile {
+      background: #fff;
+      border: 1.5px solid #ddd6fe;
+      border-radius: 12px;
+      padding: 6px 4px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      color: var(--ink);
+      min-height: 112px;
+    }
+    .alpha-tile.vowel {
+      background: #fefce8;
+      border-color: #eab308;
+    }
+    .alpha-tile:hover {
+      border-color: var(--violet);
+      transform: translateY(-1px);
+    }
+    .alpha-tile strong {
+      font-size: 16px;
+      color: var(--violet);
+    }
+    .alpha-tile.vowel strong { color: #854d0e; }
+    .alpha-tile small {
+      font-size: 10px;
+      color: var(--muted);
+      line-height: 1.2;
+    }
+    .alpha-detail {
+      margin-top: 10px;
+      background: #fff;
+      border: 1.5px solid #c4b5fd;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      gap: 14px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .sign-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 10px;
+    }
+    .sign-tile {
+      background: #fff;
+      border: 1.5px solid #ddd6fe;
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 6px;
+    }
+    .sign-tile strong { font-size: 15px; color: var(--violet); }
+    .sign-tile .sign-cat {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      background: #f3f4f6;
+      border-radius: 99px;
+      padding: 2px 8px;
+    }
+    .sign-tile p {
+      margin: 0;
+      font-size: 12px;
+      color: var(--ink);
+      line-height: 1.35;
+      text-align: left;
+    }
+    .resource-banner {
+      margin-top: 14px;
+      background: #fff;
+      border: 1.5px solid #a7f3d0;
+      border-left: 5px solid var(--teal);
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .resource-banner p {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .resource-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--teal);
+      color: #fff;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 9px 14px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .resource-link:hover { filter: brightness(1.06); }
+    .braille-builder {
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      flex-wrap: wrap;
+      background: #faf7ff;
+      border: 2px solid #c4b5fd;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+    }
+    .b-pad {
+      display: grid;
+      grid-template-columns: repeat(2, 54px);
+      gap: 12px;
+      background: #fff;
+      border: 2px solid #a78bfa;
+      border-radius: 14px;
+      padding: 14px;
+    }
+    .b-pad-dot {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      border: 2.5px solid #8b5cf6;
+      background: #fff;
+      color: #6d28d9;
+      font-weight: 800;
+      font-size: 16px;
+      display: grid;
+      place-items: center;
+    }
+    .b-pad-dot[aria-pressed="true"] {
+      background: #4c1d95;
+      border-color: #4c1d95;
+      color: #fff;
+    }
+    .spot-sentence {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #f9fbfb;
+      border: 2px solid var(--line);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .spot-word {
+      border: 1.5px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 13px;
+      min-height: 42px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .spot-word:hover:not(:disabled) { border-color: var(--indigo); background: var(--indigo-soft); }
+    .spot-word.correct { border-color: var(--good); background: var(--good-bg); color: var(--good); }
+    .spot-word.wrong { border-color: #b91c1c; background: #fee2e2; color: #991b1b; }
+
+    details.curriculum {
+      margin-top: 22px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    details.curriculum summary {
+      cursor: pointer;
+      font-weight: 700;
+      padding: 8px 0;
+    }
+    .curriculum-body {
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px 18px;
+      line-height: 1.7;
+    }
+
+    footer {
+      margin-top: 22px;
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 920px) {
+      .mode-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .workspace { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .mode-tabs { grid-template-columns: 1fr; }
+      .scene-row { flex-direction: column; }
+      .session-pill { margin-left: 0; }
+      .btn.next { margin-left: 0; width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <script src="/registro.js"></script>
+  <header>
+    <a class="brand" href="./" aria-label="Comunicación y lenguas, inicio">
+      <span class="brand-icon" aria-hidden="true">💬</span>
+      <span>Comunicación y lenguas<small>LENGUA · 2.º CICLO · LOMLOE ARAGÓN</small></span>
+    </a>
+    <div class="dua-bar" role="group" aria-label="Adaptaciones DUA">
+      <button id="dua-case" class="dua-btn" type="button" aria-pressed="false" title="Alternar entre minúsculas y MAYÚSCULAS">a / A · minúsculas</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div>
+        <h1>Comunicar, <em>escuchar y descubrir lenguas.</em></h1>
+        <p>Explora los elementos de la comunicación, el registro coloquial y formal, los gestos, la lengua de signos (LSE), el Braille y la riqueza de las lenguas y dialectos.</p>
+      </div>
+    </section>
+
+    <div class="level-bar" role="group" aria-label="Nivel de práctica">
+      <span class="level-label">Nivel:</span>
+      <button type="button" class="level-btn" data-level="inicial" aria-pressed="false">Nivel inicial</button>
+      <button type="button" class="level-btn" data-level="3" aria-pressed="false">3.º de Primaria</button>
+      <button type="button" class="level-btn" data-level="4" aria-pressed="true">4.º de Primaria</button>
+      <span class="session-pill" aria-live="polite">Aciertos: <b id="score">0</b></span>
+    </div>
+
+    <nav class="mode-tabs" role="tablist" aria-label="Talleres de comunicación y lenguas">
+      <button type="button" class="mode-tab" role="tab" data-mode="elementos" aria-selected="true">
+        <span class="m-ico" aria-hidden="true">📡</span>
+        <strong>Elementos de la comunicación</strong>
+        <small>Emisor, receptor, mensaje, canal y código</small>
+      </button>
+      <button type="button" class="mode-tab" role="tab" data-mode="registros" aria-selected="false">
+        <span class="m-ico" aria-hidden="true">🗣️</span>
+        <strong>Coloquial y formal</strong>
+        <small>Registros, cortesía y lectura</small>
+      </button>
+      <button type="button" class="mode-tab" role="tab" data-mode="gestos" aria-selected="false">
+        <span class="m-ico" aria-hidden="true">👋</span>
+        <strong>Gestos y no verbal</strong>
+        <small>Expresión, postura y señales</small>
+      </button>
+      <button type="button" class="mode-tab" role="tab" data-mode="signos" aria-selected="false">
+        <span class="m-ico" aria-hidden="true">🤟</span>
+        <strong>Lengua de signos y accesibilidad</strong>
+        <small>LSE, Braille y pictogramas</small>
+      </button>
+      <button type="button" class="mode-tab" role="tab" data-mode="lenguas" aria-selected="false">
+        <span class="m-ico" aria-hidden="true">🗺️</span>
+        <strong>Lenguas y dialectos</strong>
+        <small>España, Aragón y el español</small>
+      </button>
+    </nav>
+
+    <div class="workspace">
+      <section class="card" aria-live="polite">
+        <div class="card-top">
+          <span class="badge" id="mode-badge">📡 Elementos de la comunicación</span>
+          <span class="counter" id="counter">Reto 1 de 12</span>
+        </div>
+
+        <div class="subbar" id="subbar"></div>
+        <div class="ref-card" id="ref-card" hidden></div>
+
+        <div class="prompt-card" id="prompt-card">
+          <div class="scene-row">
+            <div class="scene-visual" id="scene-visual" aria-hidden="true">📡</div>
+            <div style="flex:1;min-width:0">
+              <span class="scene-tag" id="scene-tag">Escena</span>
+              <p class="scene-text" id="scene-text" data-aula-read="1"></p>
+              <div class="scene-quote" id="scene-quote" data-aula-read="2" hidden></div>
+              <p class="question-title" id="question-title" data-aula-read="3"></p>
+              <button type="button" class="speak-btn" id="speak-btn">🔊 Escuchar reto</button>
+            </div>
+          </div>
+          <div id="visual-widget"></div>
+        </div>
+
+        <div class="options-grid" id="options-grid" role="group" aria-label="Opciones de respuesta"></div>
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+
+        <div class="actions">
+          <button type="button" class="btn" id="hint-btn">Una pista</button>
+          <button type="button" class="btn" id="reveal-btn">Ver solución</button>
+          <button type="button" class="btn review" id="review-btn" hidden>Repasar fallos (0)</button>
+          <button type="button" class="btn primary next" id="next-btn">Siguiente reto →</button>
+        </div>
+
+        <div class="explorer-box" id="explorer-box" hidden>
+          <h4>🤟 Apoyos visuales opcionales (pulsa para abrir o cerrar cuando necesites consultar)</h4>
+          <div class="ref-tabs" role="group" aria-label="Apoyos visuales LSE y Braille">
+            <button type="button" class="ref-tab" data-reftab="lse-alpha" aria-pressed="false">🤟 Abecedario LSE (A–Z + Ñ)</button>
+            <button type="button" class="ref-tab" data-reftab="lse-signs" aria-pressed="false">✋ Signos habituales (20)</button>
+            <button type="button" class="ref-tab" data-reftab="braille-alpha" aria-pressed="false">⠿ Abecedario Braille (con vocales)</button>
+            <button type="button" class="ref-tab" data-reftab="speller" aria-pressed="false">🔤 Deletreador LSE + Braille</button>
+          </div>
+          <div id="ref-panel-body" hidden></div>
+          <div class="resource-banner">
+            <div>
+              <strong>🖼️ Comunicador bidireccional con pictogramas · Nogales PT</strong>
+              <p>Comunicador interactivo de sistema aumentativo de la comunicación (SAC) con pictogramas para practicar en el aula.</p>
+            </div>
+            <a class="resource-link" href="https://nogalespt.app/" target="_blank" rel="noopener noreferrer">Abrir comunicador ↗</a>
+          </div>
+        </div>
+      </section>
+
+      <aside>
+        <div class="side-card">
+          <h3 id="side-title">Guía del taller</h3>
+          <div id="side-body"></div>
+        </div>
+        <div class="side-card">
+          <h3>Aprender comunicando</h3>
+          <p style="margin:0 0 12px;font-size:13px;color:var(--muted)">Todas las lenguas, variedades y formas de comunicarnos tienen el mismo valor. Puedes escuchar cada reto y pedir pistas sin prisa.</p>
+          <button type="button" class="btn" id="restart-btn" style="width:100%">Nueva ronda ↻</button>
+        </div>
+      </aside>
+    </div>
+
+    <details class="curriculum">
+      <summary>Ver contenidos trabajados (LOMLOE Aragón · 2.º ciclo)</summary>
+      <div class="curriculum-body">
+        <p><strong>Elementos de la comunicación:</strong> emisor, receptor, mensaje, canal y código; comunicación verbal (oral/escrita) y no verbal.</p>
+        <p><strong>Lenguaje coloquial y formal (U4 4.º):</strong> adecuación a la situación comunicativa, fórmulas de cortesía, vocabulario de la lectura y transformación entre registros.</p>
+        <p><strong>Gestos y comunicación no verbal:</strong> expresión facial, postura, gestos que acompañan o contradicen el mensaje oral y señales visuales cotidianas.</p>
+        <p><strong>Lengua de signos (LSE) y accesibilidad:</strong> abecedario dactilológico LSE (A–Z + Ñ), 17 signos habituales reales (hola, gracias, por favor, socorro, perdón, ayuda, baño, libro, leer…), abecedario Braille español con vocales y tildes, pictogramas (ARASAAC y comunicador de Nogales PT).</p>
+        <p><strong>Lenguas y dialectos:</strong> lenguas de España (castellano, catalán, gallego, euskera), lenguas y hablas de Aragón (aragonés, vocabulario aragonés) y variedades del español en España y América.</p>
+      </div>
+    </details>
+
+    <footer>
+      <span>Comunicación y lenguas · 3.º y 4.º de Primaria (y nivel inicial)</span>
+      <span>Diseño DUA · Sin tiempo límite</span>
+    </footer>
+  </main>
+
+  <script>
+// Repertorio visual preciso (SVG) de Abecedario LSE (A-Z + Ñ), Signos habituales LSE y Abecedario Braille español (ONCE).
+(() => {
+  'use strict';
+
+  const VOWELS = new Set(['A', 'E', 'I', 'O', 'U', 'Á', 'É', 'Í', 'Ó', 'Ú']);
+
+  // Braille español (ONCE): cuadrícula 2x3 en orden [1,4, 2,5, 3,6]
+  const BRAILLE_ENTRIES = [
+    { ch: 'A', dots: [1,0,0,0,0,0], nums: '1' },
+    { ch: 'B', dots: [1,0,1,0,0,0], nums: '1, 2' },
+    { ch: 'C', dots: [1,1,0,0,0,0], nums: '1, 4' },
+    { ch: 'D', dots: [1,1,0,1,0,0], nums: '1, 4, 5' },
+    { ch: 'E', dots: [1,0,0,1,0,0], nums: '1, 5' },
+    { ch: 'F', dots: [1,1,1,0,0,0], nums: '1, 2, 4' },
+    { ch: 'G', dots: [1,1,1,1,0,0], nums: '1, 2, 4, 5' },
+    { ch: 'H', dots: [1,0,1,1,0,0], nums: '1, 2, 5' },
+    { ch: 'I', dots: [0,1,1,0,0,0], nums: '2, 4' },
+    { ch: 'J', dots: [0,1,1,1,0,0], nums: '2, 4, 5' },
+    { ch: 'K', dots: [1,0,0,0,1,0], nums: '1, 3' },
+    { ch: 'L', dots: [1,0,1,0,1,0], nums: '1, 2, 3' },
+    { ch: 'M', dots: [1,1,0,0,1,0], nums: '1, 3, 4' },
+    { ch: 'N', dots: [1,1,0,1,1,0], nums: '1, 3, 4, 5' },
+    { ch: 'Ñ', dots: [1,1,1,1,0,1], nums: '1, 2, 4, 5, 6' },
+    { ch: 'O', dots: [1,0,0,1,1,0], nums: '1, 3, 5' },
+    { ch: 'P', dots: [1,1,1,0,1,0], nums: '1, 2, 3, 4' },
+    { ch: 'Q', dots: [1,1,1,1,1,0], nums: '1, 2, 3, 4, 5' },
+    { ch: 'R', dots: [1,0,1,1,1,0], nums: '1, 2, 3, 5' },
+    { ch: 'S', dots: [0,1,1,0,1,0], nums: '2, 3, 4' },
+    { ch: 'T', dots: [0,1,1,1,1,0], nums: '2, 3, 4, 5' },
+    { ch: 'U', dots: [1,0,0,0,1,1], nums: '1, 3, 6' },
+    { ch: 'V', dots: [1,0,1,0,1,1], nums: '1, 2, 3, 6' },
+    { ch: 'W', dots: [0,1,1,1,0,1], nums: '2, 4, 5, 6' },
+    { ch: 'X', dots: [1,1,0,0,1,1], nums: '1, 3, 4, 6' },
+    { ch: 'Y', dots: [1,1,0,1,1,1], nums: '1, 3, 4, 5, 6' },
+    { ch: 'Z', dots: [1,0,0,1,1,1], nums: '1, 3, 5, 6' },
+    { ch: 'Á', dots: [1,0,1,1,1,1], nums: '1, 2, 3, 5, 6', accented: true },
+    { ch: 'É', dots: [0,1,1,0,1,1], nums: '2, 3, 4, 6', accented: true },
+    { ch: 'Í', dots: [0,1,0,0,1,0], nums: '3, 4', accented: true },
+    { ch: 'Ó', dots: [0,1,0,0,1,1], nums: '3, 4, 6', accented: true },
+    { ch: 'Ú', dots: [0,1,1,1,1,1], nums: '2, 3, 4, 5, 6', accented: true }
+  ].map(e => ({ ...e, vowel: VOWELS.has(e.ch) }));
+
+  const BRAILLE_BY_CHAR = Object.fromEntries(BRAILLE_ENTRIES.map(e => [e.ch, e]));
+
+  // Abecedario dactilológico LSE (A-Z + Ñ) con configuración precisa de mano para diagrama SVG
+  const LSE_ENTRIES = [
+    { ch: 'A', shape: 'fist_thumb_side', desc: 'Puño cerrado con el pulgar estirado al lado.' },
+    { ch: 'B', shape: 'four_up_thumb_in', desc: 'Cuatro dedos juntos hacia arriba y pulgar sobre la palma.' },
+    { ch: 'C', shape: 'curve_c', desc: 'Mano de perfil curvada formando una C.' },
+    { ch: 'D', shape: 'index_up_circle', desc: 'Índice estirado arriba; el pulgar toca los otros dedos en círculo.' },
+    { ch: 'E', shape: 'claw_e', desc: 'Los cuatro dedos doblados en arco sobre el pulgar.' },
+    { ch: 'F', shape: 'pinch_three_up', desc: 'En LSE: índice doblado apoyado sobre el pulgar, con el resto de dedos cerrados.' },
+    { ch: 'G', shape: 'horiz_pinch', desc: 'En LSE: pulgar hacia arriba e índice curvado hacia delante en pequeño gancho.' },
+    { ch: 'H', shape: 'horiz_two', desc: 'En LSE: índice y corazón estirados hacia arriba con el pulgar en medio.' },
+    { ch: 'I', shape: 'pinky_up', desc: 'Meñique estirado hacia arriba y resto en puño.' },
+    { ch: 'J', shape: 'pinky_up', motion: 'j_curve', desc: 'Meñique arriba dibujando una curva en forma de J.' },
+    { ch: 'K', shape: 'k_shape', desc: 'En LSE: índice y corazón abiertos hacia arriba con el pulgar apoyado entre ambos.' },
+    { ch: 'L', shape: 'l_shape', desc: 'Índice arriba y pulgar horizontal formando una L.' },
+    { ch: 'M', shape: 'three_down', desc: 'En LSE: índice, corazón y anular estirados hacia abajo.' },
+    { ch: 'N', shape: 'two_down', desc: 'En LSE: índice y corazón estirados hacia abajo.' },
+    { ch: 'Ñ', shape: 'two_down', motion: 'wave', desc: 'En LSE: como la N (dos dedos abajo) con un suave balanceo lateral.' },
+    { ch: 'O', shape: 'circle_o', desc: 'Todos los dedos curvados tocando el pulgar formando una O.' },
+    { ch: 'P', shape: 'p_down', desc: 'En LSE: índice curvado hacia delante formando pinza vertical con el pulgar.' },
+    { ch: 'Q', shape: 'q_pinch_down', desc: 'En LSE: índice y pulgar unidos en círculo vertical al frente; resto doblados.' },
+    { ch: 'R', shape: 'crossed_r', desc: 'Índice y corazón cruzados hacia arriba.' },
+    { ch: 'S', shape: 'fist_thumb_front', desc: 'En LSE: índice y pulgar curvados formando un pequeño gancho en forma de S.' },
+    { ch: 'T', shape: 'thumb_between', desc: 'En LSE: índice doblado horizontalmente sobre el pulgar erguido formando una T.' },
+    { ch: 'U', shape: 'two_up_closed', desc: 'En LSE: índice y meñique estirados hacia arriba formando una U.' },
+    { ch: 'V', shape: 'two_up_v', desc: 'Índice y corazón abiertos hacia arriba en forma de V.' },
+    { ch: 'W', shape: 'three_up_w', desc: 'Índice, corazón y anular abiertos en forma de W.' },
+    { ch: 'X', shape: 'hook_x', desc: 'Dedo índice doblado en forma de gancho.' },
+    { ch: 'Y', shape: 'shaka_y', desc: 'Pulgar y meñique estirados hacia fuera; tres dedos centrales doblados.' },
+    { ch: 'Z', shape: 'index_up', motion: 'zigzag', desc: 'Índice estirado dibujando una Z en zigzag en el aire.' }
+  ].map(e => ({ ...e, vowel: VOWELS.has(e.ch) }));
+
+  const LSE_BY_CHAR = Object.fromEntries(LSE_ENTRIES.map(e => [e.ch, e]));
+
+  function imgSrc(key) {
+    if (typeof window !== 'undefined' && window.LSE_INLINE_IMAGES && window.LSE_INLINE_IMAGES[key]) {
+      return window.LSE_INLINE_IMAGES[key];
+    }
+    const base = (typeof window !== 'undefined' && window.LSE_IMG_BASE) || '/apps/comunicacion-lenguas/img/';
+    return `${base}${key}.webp`;
+  }
+
+  function lseKey(letter) {
+    const up = String(letter || '').toUpperCase();
+    return up === 'Ñ' ? 'lse_ny' : 'lse_' + up.toLowerCase();
+  }
+
+  // Ilustración realista de mano para el dactilológico LSE (WebP optimizada)
+  function renderLseHandSvg(letter, size = 84) {
+    const entry = LSE_BY_CHAR[String(letter || '').toUpperCase()];
+    if (!entry) return '';
+    const src = imgSrc(lseKey(entry.ch));
+    const border = entry.vowel ? '#eab308' : '#e5e7eb';
+    return `<img src="${src}" width="${size}" height="${size}" alt="Letra ${entry.ch} en dactilológico LSE" loading="lazy" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:10px;background:#fff;border:1.5px solid ${border};display:block;">`;
+  }
+
+  // Fallback legacy SVG conservado por compatibilidad si se llamara sin DOM
+  function _legacyUnusedSvg(letter, size = 76) {
+    const entry = LSE_BY_CHAR[String(letter || '').toUpperCase()];
+    if (!entry) return '';
+    const fill = entry.vowel ? '#fef08a' : '#fde6d2';
+    const palmStroke = '#1f2937';
+    const foldFill = entry.vowel ? '#fde047' : '#f3cfa9';
+    const accent = '#6d28d9';
+
+    // Base palma estándar (vertical)
+    const stdPalm = `<rect x="24" y="42" width="32" height="30" rx="10" fill="${fill}" stroke="${palmStroke}" stroke-width="2.2"/>
+      <path d="M31 72 L31 82 Q40 85 49 82 L49 72" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>`;
+    const folded = (x) => `<rect x="${x}" y="40" width="7.5" height="12" rx="3.5" fill="${foldFill}" stroke="${palmStroke}" stroke-width="2"/>`;
+    const up = (x, y = 14, h = 30, w = 7.5) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3.7" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>`;
+
+    let body = '';
+    switch (entry.shape) {
+      case 'fist_thumb_side':
+        body = `${stdPalm}${folded(25)}${folded(33)}${folded(41)}${folded(49)}
+          <path d="M24 54 L14 40 Q12 36 16 34 Q20 33 23 39 L26 48" fill="${fill}" stroke="${palmStroke}" stroke-width="2.2"/>`;
+        break;
+      case 'four_up_thumb_in':
+        body = `${stdPalm}${up(25,13,31)}${up(33,10,34)}${up(41,12,32)}${up(49,17,27)}
+          <path d="M24 56 Q34 50 43 56 Q38 63 26 62 Z" fill="${foldFill}" stroke="${palmStroke}" stroke-width="2"/>`;
+        break;
+      case 'curve_c':
+        body = `<path d="M52 20 C24 14, 14 34, 16 50 C18 68, 34 74, 52 68 L52 58 C38 62, 28 57, 27 48 C26 36, 35 28, 52 30 Z" fill="${fill}" stroke="${palmStroke}" stroke-width="2.2"/>
+          <path d="M46 66 L55 76" stroke="${palmStroke}" stroke-width="2.2" stroke-linecap="round"/>`;
+        break;
+      case 'index_up_circle':
+        body = `${stdPalm}${up(26,11,33)}
+          <circle cx="43" cy="48" r="10" fill="${foldFill}" stroke="${palmStroke}" stroke-width="2.2"/>
+          <circle cx="43" cy="48" r="4" fill="#fff" stroke="${palmStroke}" stroke-width="1.6"/>`;
+        break;
+      case 'claw_e':
+        body = `${stdPalm}
+          <path d="M25 44 C25 28, 32 28, 32 42 M33 44 C33 26, 40 26, 40 42 M41 44 C41 27, 48 27, 48 42 M49 45 C49 31, 55 31, 55 43" fill="${foldFill}" stroke="${palmStroke}" stroke-width="2.1"/>
+          <path d="M25 56 Q40 50 53 56 Q48 63 28 62 Z" fill="${foldFill}" stroke="${palmStroke}" stroke-width="2"/>`;
+        break;
+      case 'pinch_three_up':
+        body = `${stdPalm}${up(34,11,33)}${up(42,13,31)}${up(50,18,26)}
+          <circle cx="26" cy="44" r="7.5" fill="${foldFill}" stroke="${palmStroke}" stroke-width="2.2"/>
+          <circle cx="26" cy="44" r="3" fill="#fff" stroke="${palmStroke}" stroke-width="1.6"/>`;
+        break;
+      case 'horiz_pinch':
+        body = `<rect x="40" y="34" width="26" height="30" rx="9" fill="${fill}" stroke="${palmStroke}" stroke-width="2.2"/>
+          <rect x="12" y="35" width="30" height="8" rx="4" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>
+          <rect x="15" y="48" width="27" height="8" rx="4" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>
+          <rect x="44" y="52" width="16" height="9" rx="4" fill="${foldFill}" stroke="${palmStroke}" stroke-width="1.8"/>`;
+        break;
+      case 'horiz_two':
+        body = `<rect x="42" y="34" width="24" height="30" rx="9" fill="${fill}" stroke="${palmStroke}" stroke-width="2.2"/>
+          <rect x="10" y="36" width="34" height="8" rx="4" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>
+          <rect x="12" y="45" width="32" height="8" rx="4" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>
+          <rect x="45" y="54" width="15" height="8" rx="4" fill="${foldFill}" stroke="${palmStroke}" stroke-width="1.8"/>`;
+        break;
+      case 'pinky_up':
+        body = `${stdPalm}${folded(25)}${folded(33)}${folded(41)}${up(49,15,29)}
+          <path d="M24 55 Q33 50 42 54 Q39 60 26 60 Z" fill="${foldFill}" stroke="${palmStroke}" stroke-width="2"/>`;
+        break;
+      case 'k_shape':
+        body = `${stdPalm}${up(26,11,33)}
+          <path d="M35 44 L47 18 Q50 15 53 18 Q55 21 52 25 L41 46 Z" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>
+          ${folded(43)}${folded(50)}
+          <path d="M26 52 L38 36 Q41 34 42 38 L34 55 Z" fill="${foldFill}" stroke="${palmStroke}" stroke-width="2"/>`;
+        break;
+      case 'l_shape':
+        body = `${stdPalm}${up(26,11,33)}${folded(34)}${folded(42)}${folded(50)}
+          <rect x="8" y="48" width="20" height="8.5" rx="4" fill="${fill}" stroke="${palmStroke}" stroke-width="2.2"/>`;
+        break;
+      case 'three_down':
+        body = `<rect x="24" y="18" width="32" height="26" rx="9" fill="${fill}" stroke="${palmStroke}" stroke-width="2.2"/>
+          <rect x="26" y="42" width="7.5" height="31" rx="3.7" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>
+          <rect x="35" y="42" width="7.5" height="34" rx="3.7" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>
+          <rect x="44" y="42" width="7.5" height="30" rx="3.7" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>`;
+        break;
+      case 'two_down':
+        body = `<rect x="24" y="18" width="32" height="26" rx="9" fill="${fill}" stroke="${palmStroke}" stroke-width="2.2"/>
+          <rect x="29" y="42" width="8" height="33" rx="4" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>
+          <rect x="40" y="42" width="8" height="33" rx="4" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>`;
+        break;
+      case 'circle_o':
+        body = `<circle cx="40" cy="44" r="22" fill="${fill}" stroke="${palmStroke}" stroke-width="2.3"/>
+          <circle cx="40" cy="44" r="9.5" fill="#fff" stroke="${palmStroke}" stroke-width="2.2"/>
+          <path d="M31 66 L31 78 Q40 82 49 78 L49 66" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>`;
+        break;
+      case 'p_down':
+        body = `<rect x="24" y="16" width="30" height="24" rx="9" fill="${fill}" stroke="${palmStroke}" stroke-width="2.2"/>
+          <rect x="27" y="38" width="7.5" height="33" rx="3.7" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>
+          <path d="M37 38 L52 60 Q54 64 50 66 Q47 68 44 64 L34 42 Z" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>
+          <circle cx="38" cy="48" r="5" fill="${foldFill}" stroke="${palmStroke}" stroke-width="1.8"/>`;
+        break;
+      case 'q_pinch_down':
+        body = `<rect x="26" y="16" width="28" height="24" rx="9" fill="${fill}" stroke="${palmStroke}" stroke-width="2.2"/>
+          <path d="M31 38 L26 65 Q26 70 31 70 Q35 70 36 64 L38 40 Z" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>
+          <path d="M45 38 L50 63 Q50 68 45 68 Q41 68 40 62 L39 40 Z" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>`;
+        break;
+      case 'crossed_r':
+        body = `${stdPalm}${folded(42)}${folded(50)}
+          <path d="M27 44 L36 14 Q38 11 42 13 Q44 15 42 19 L34 45 Z" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>
+          <path d="M39 44 L28 14 Q26 11 23 13 Q21 15 23 19 L32 45 Z" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>`;
+        break;
+      case 'fist_thumb_front':
+        body = `${stdPalm}${folded(25)}${folded(33)}${folded(41)}${folded(49)}
+          <rect x="22" y="48" width="28" height="9" rx="4.5" fill="${foldFill}" stroke="${palmStroke}" stroke-width="2.2"/>`;
+        break;
+      case 'thumb_between':
+        body = `${stdPalm}${folded(25)}${folded(33)}${folded(41)}${folded(49)}
+          <ellipse cx="33" cy="45" rx="4.5" ry="7.5" fill="${fill}" stroke="${palmStroke}" stroke-width="2.2"/>`;
+        break;
+      case 'two_up_closed':
+        body = `${stdPalm}${up(31,11,33)}${up(39,11,33)}${folded(47)}${folded(24)}
+          <path d="M24 55 Q34 51 44 55 Q40 61 26 60 Z" fill="${foldFill}" stroke="${palmStroke}" stroke-width="2"/>`;
+        break;
+      case 'two_up_v':
+        body = `${stdPalm}${folded(42)}${folded(50)}
+          <path d="M32 45 L21 15 Q20 11 24 11 Q28 11 29 15 L37 44 Z" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>
+          <path d="M37 44 L47 15 Q49 11 53 12 Q56 13 54 17 L43 45 Z" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>`;
+        break;
+      case 'three_up_w':
+        body = `${stdPalm}${folded(50)}
+          <path d="M29 45 L18 17 Q17 13 21 13 Q25 13 26 17 L34 44 Z" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>
+          ${up(35,11,33)}
+          <path d="M43 44 L53 17 Q55 13 58 14 Q61 15 59 19 L49 45 Z" fill="${fill}" stroke="${palmStroke}" stroke-width="2"/>`;
+        break;
+      case 'hook_x':
+        body = `${stdPalm}${folded(33)}${folded(41)}${folded(49)}
+          <path d="M27 44 L27 22 Q27 14 36 16 Q42 18 40 24 Q38 28 34 25 L33 44 Z" fill="${fill}" stroke="${palmStroke}" stroke-width="2.2"/>`;
+        break;
+      case 'shaka_y':
+        body = `${stdPalm}${folded(28)}${folded(36)}${folded(44)}
+          <path d="M24 52 L10 38 Q7 35 10 32 Q13 29 16 32 L26 44 Z" fill="${fill}" stroke="${palmStroke}" stroke-width="2.2"/>
+          <path d="M54 46 L66 28 Q69 25 72 28 Q74 31 71 35 L56 54 Z" fill="${fill}" stroke="${palmStroke}" stroke-width="2.2"/>`;
+        break;
+      case 'index_up':
+      default:
+        body = `${stdPalm}${up(34,11,33)}${folded(42)}${folded(49)}${folded(26)}`;
+        break;
+    }
+
+    let motionSvg = '';
+    if (entry.motion === 'j_curve') {
+      motionSvg = `<path d="M58 26 Q66 48 54 62" fill="none" stroke="${accent}" stroke-width="2.6" stroke-dasharray="3 2" stroke-linecap="round"/>
+        <path d="M51 57 L53 64 L60 61" fill="none" stroke="${accent}" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>`;
+    } else if (entry.motion === 'wave') {
+      motionSvg = `<path d="M18 78 Q30 72 40 78 T62 78" fill="none" stroke="${accent}" stroke-width="2.6" stroke-linecap="round"/>
+        <path d="M58 74 L63 78 L58 82" fill="none" stroke="${accent}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    } else if (entry.motion === 'zigzag') {
+      motionSvg = `<path d="M50 16 L68 16 L52 32 L68 32" fill="none" stroke="${accent}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M64 28 L69 32 L64 36" fill="none" stroke="${accent}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>`;
+    }
+
+    return `<svg viewBox="0 0 80 88" width="${size}" height="${Math.round(size * 1.1)}" role="img" aria-label="Letra ${entry.ch} en dactilológico LSE">${body}${motionSvg}</svg>`;
+  }
+
+  // Repertorio de 20 signos habituales reales en LSE (Lengua de Signos Española)
+  const LSE_COMMON_SIGNS = [
+    {
+      id: 'hola', word: 'Hola', cat: 'Saludos y cortesía',
+      how: 'Mano abierta junto a la frente/sien moviéndose suavemente hacia fuera con una sonrisa.',
+      usage: 'Saludo cotidiano al llegar al aula o saludar a un compañero.',
+      svg: 'salute_out'
+    },
+    {
+      id: 'gracias', word: 'Gracias', cat: 'Saludos y cortesía',
+      how: 'Yemas de la mano plana tocando la barbilla y desplazándose hacia delante hacia la otra persona.',
+      usage: 'Para agradecer un favor o un préstamo en clase.',
+      svg: 'chin_out'
+    },
+    {
+      id: 'por_favor', word: 'Por favor', cat: 'Saludos y cortesía',
+      how: 'En LSE se unen las dos palmas delante del pecho (como pidiendo con amabilidad) con un suave movimiento.',
+      usage: 'Fórmula de cortesía al pedir algo.',
+      svg: 'chest_circle'
+    },
+    {
+      id: 'buenos_dias', word: 'Buenos días', cat: 'Saludos y cortesía',
+      how: 'Mano saliendo desde la barbilla («bueno») y brazos abriéndose hacia arriba como el amanecer («día»).',
+      usage: 'Saludo de la mañana al entrar en el colegio.',
+      svg: 'sunrise_open'
+    },
+    {
+      id: 'perdon', word: 'Perdón', cat: 'Saludos y cortesía',
+      how: 'Mano cerrada tocando suavemente la barbilla con un pequeño giro y expresión de disculpa.',
+      usage: 'Para pedir disculpas con respeto en el aula o el patio.',
+      svg: 'chin_sorry'
+    },
+    {
+      id: 'si', word: 'Sí', cat: 'Respuestas básicas',
+      how: 'En LSE se dobla el dedo índice hacia abajo con un gesto firme mientras asientes con la cabeza.',
+      usage: 'Para confirmar o estar de acuerdo.',
+      svg: 'fist_nod'
+    },
+    {
+      id: 'no', word: 'No', cat: 'Respuestas básicas',
+      how: 'Dedo índice estirado moviéndose de izquierda a derecha mientras niegas con la cabeza.',
+      usage: 'Para negar con claridad.',
+      svg: 'index_shake'
+    },
+    {
+      id: 'amigo', word: 'Amigo / Amiga', cat: 'En el aula',
+      how: 'En LSE se estrechan o agarran las dos manos juntas frente al pecho moviéndolas suavemente.',
+      usage: 'Para hablar de compañeros y amistades.',
+      svg: 'link_fingers'
+    },
+    {
+      id: 'libro', word: 'Libro', cat: 'En el aula',
+      how: 'Las dos palmas unidas frente al pecho se abren hacia los lados como las tapas de un libro.',
+      usage: 'Imprescindible en el rincón de lectura y biblioteca.',
+      svg: 'open_book'
+    },
+    {
+      id: 'leer', word: 'Leer', cat: 'En el aula',
+      how: 'Una palma abierta hace de página y los dedos índice y corazón de la otra mano recorren las líneas.',
+      usage: 'Para indicar la actividad de lectura.',
+      svg: 'read_palm'
+    },
+    {
+      id: 'silencio', word: 'Silencio', cat: 'En el aula',
+      how: 'Dedo índice vertical apoyado suavemente sobre los labios cerrados.',
+      usage: 'En la biblioteca o antes de empezar una explicación.',
+      svg: 'finger_lips'
+    },
+    {
+      id: 'ayuda', word: 'Ayuda', cat: 'Necesidades y emociones',
+      how: 'En LSE una mano abierta empuja suavemente hacia delante el antebrazo o codo del otro brazo.',
+      usage: 'Para pedir u ofrecer ayuda a un compañero.',
+      svg: 'lift_help'
+    },
+    {
+      id: 'socorro', word: 'Socorro', cat: 'Necesidades y emociones',
+      how: 'Las dos manos se elevan abiertas al frente con movimiento rápido y expresión facial de alerta.',
+      usage: 'Para pedir auxilio urgente ante una emergencia o peligro.',
+      svg: 'hands_urgent'
+    },
+    {
+      id: 'bano', word: 'Baño / Servicio', cat: 'Necesidades y emociones',
+      how: 'En LSE se eleva el puño junto al lado de la cabeza y se baja dos veces (como tirando de la cadena de la cisterna).',
+      usage: 'Para pedir permiso para ir al baño en clase.',
+      svg: 'side_shake'
+    },
+    {
+      id: 'agua', word: 'Agua', cat: 'Necesidades y emociones',
+      how: 'En LSE el dedo índice estirado da dos toques suaves en la barbilla o bajo el labio inferior.',
+      usage: 'Para pedir agua en clase o en el patio.',
+      svg: 'w_chin'
+    },
+    {
+      id: 'beber', word: 'Beber', cat: 'Necesidades y emociones',
+      how: 'Mano curvada en forma de C (como sujetando un vaso) inclinándose suavemente hacia la boca.',
+      usage: 'Acción cotidiana para pedir o indicar bebida.',
+      svg: 'w_chin'
+    },
+    {
+      id: 'comer', word: 'Comer', cat: 'Necesidades y emociones',
+      how: 'Las yemas de los dedos reunidas en pinza se acercan dos veces hacia la boca.',
+      usage: 'Acción cotidiana para el almuerzo o el comedor escolar.',
+      svg: 'w_chin'
+    },
+    {
+      id: 'dormir', word: 'Dormir', cat: 'Necesidades y emociones',
+      how: 'Las dos palmas juntas apoyadas en la mejilla mientras ladeas la cabeza y cierras los ojos.',
+      usage: 'Para hablar de descanso o rutinas diarias.',
+      svg: 'w_chin'
+    },
+    {
+      id: 'me_gusta', word: 'Me gusta', cat: 'Necesidades y emociones',
+      how: 'Palma abierta sobre el pecho deslizándose suavemente hacia delante con expresión alegre.',
+      usage: 'Para expresar agrado por un cuento, juego o actividad.',
+      svg: 'chest_smile'
+    },
+    {
+      id: 'aplauso', word: 'Aplauso visual', cat: 'Saludos y cortesía',
+      how: 'Las dos manos abiertas levantadas arriba agitándose con giros rápidos de muñeca.',
+      usage: 'Para felicitar en exposiciones y obras de teatro de forma inclusiva.',
+      svg: 'hands_wave_up'
+    }
+  ];
+
+  const LSE_SIGN_BY_ID = Object.fromEntries(LSE_COMMON_SIGNS.map(s => [s.id, s]));
+
+  // Ilustración realista de persona realizando el signo habitual en LSE (WebP optimizada)
+  function renderLseSignSvg(signId, size = 128) {
+    const s = LSE_SIGN_BY_ID[signId];
+    if (!s) return '';
+    const src = imgSrc('sign_' + s.id);
+    return `<img src="${src}" width="${size}" height="${size}" alt="Ilustración del signo ${s.word} en LSE" loading="lazy" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:12px;background:#fff;border:1.5px solid #ddd6fe;display:block;">`;
+  }
+
+  function _legacyUnusedSignSvg(signId, size = 112) {
+    const s = LSE_SIGN_BY_ID[signId];
+    if (!s) return '';
+    const skin = '#fde6d2';
+    const line = '#1f2937';
+    const shirt = '#e0f2fe';
+    const arrow = '#6d28d9';
+
+    // Silueta humana limpia (viewBox 0 0 120 104)
+    const figure = `
+      <circle cx="60" cy="28" r="16" fill="${skin}" stroke="${line}" stroke-width="2"/>
+      <circle cx="54" cy="26" r="1.6" fill="${line}"/><circle cx="66" cy="26" r="1.6" fill="${line}"/>
+      <path d="M55 34 Q60 38 65 34" fill="none" stroke="${line}" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="M32 96 C32 62, 42 52, 60 52 C78 52, 88 62, 88 96 Z" fill="${shirt}" stroke="${line}" stroke-width="2"/>`;
+
+    let overlay = '';
+    switch (s.svg) {
+      case 'salute_out':
+        overlay = `<rect x="76" y="14" width="14" height="20" rx="5" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <path d="M93 22 L109 16" stroke="${arrow}" stroke-width="3" stroke-linecap="round"/>
+          <path d="M104 13 L110 16 L106 21" fill="none" stroke="${arrow}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+        break;
+      case 'chin_out':
+        overlay = `<rect x="53" y="42" width="16" height="10" rx="4" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <path d="M68 48 Q84 52 96 62" fill="none" stroke="${arrow}" stroke-width="3" stroke-linecap="round"/>
+          <path d="M90 63 L97 63 L95 56" fill="none" stroke="${arrow}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`;
+        break;
+      case 'chest_circle':
+        overlay = `<rect x="52" y="64" width="16" height="16" rx="5" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <path d="M46 72 A14 14 0 1 1 62 86" fill="none" stroke="${arrow}" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M57 88 L63 86 L60 80" fill="none" stroke="${arrow}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>`;
+        break;
+      case 'sunrise_open':
+        overlay = `<rect x="20" y="54" width="14" height="18" rx="5" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <rect x="86" y="54" width="14" height="18" rx="5" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <path d="M44 68 Q34 52 24 44 M76 68 Q86 52 96 44" fill="none" stroke="${arrow}" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M24 50 L23 43 L30 45 M96 50 L97 43 L90 45" fill="none" stroke="${arrow}" stroke-width="2.3" stroke-linecap="round"/>`;
+        break;
+      case 'fist_nod':
+        overlay = `<circle cx="88" cy="56" r="10" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <path d="M104 44 L104 68" stroke="${arrow}" stroke-width="3" stroke-linecap="round"/>
+          <path d="M100 48 L104 43 L108 48 M100 64 L104 69 L108 64" fill="none" stroke="${arrow}" stroke-width="2.3" stroke-linecap="round"/>`;
+        break;
+      case 'index_shake':
+        overlay = `<rect x="84" y="42" width="7" height="22" rx="3.5" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <circle cx="88" cy="64" r="8" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <path d="M72 48 L104 48" stroke="${arrow}" stroke-width="2.8" stroke-linecap="round"/>
+          <path d="M76 44 L71 48 L76 52 M100 44 L105 48 L100 52" fill="none" stroke="${arrow}" stroke-width="2.2" stroke-linecap="round"/>`;
+        break;
+      case 'link_fingers':
+        overlay = `<path d="M36 68 L56 68 Q62 68 62 74 Q62 79 56 79" fill="none" stroke="${line}" stroke-width="5" stroke-linecap="round"/>
+          <path d="M84 76 L64 76 Q58 76 58 70 Q58 65 64 65" fill="none" stroke="${arrow}" stroke-width="5" stroke-linecap="round"/>`;
+        break;
+      case 'open_book':
+        overlay = `<path d="M60 66 L36 60 L36 82 L60 86 Z" fill="#fff" stroke="${line}" stroke-width="2"/>
+          <path d="M60 66 L84 60 L84 82 L60 86 Z" fill="#fff" stroke="${line}" stroke-width="2"/>
+          <path d="M44 54 Q34 54 28 60 M76 54 Q86 54 92 60" fill="none" stroke="${arrow}" stroke-width="2.6" stroke-linecap="round"/>`;
+        break;
+      case 'read_palm':
+        overlay = `<rect x="34" y="64" width="24" height="20" rx="5" fill="#fff" stroke="${line}" stroke-width="2"/>
+          <line x1="39" y1="70" x2="53" y2="70" stroke="#94a3b8" stroke-width="1.8"/>
+          <line x1="39" y1="76" x2="53" y2="76" stroke="#94a3b8" stroke-width="1.8"/>
+          <path d="M74 62 L62 72 M78 68 L64 78" stroke="${line}" stroke-width="3.2" stroke-linecap="round"/>
+          <path d="M64 86 L82 86" stroke="${arrow}" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M78 82 L83 86 L78 90" fill="none" stroke="${arrow}" stroke-width="2.2" stroke-linecap="round"/>`;
+        break;
+      case 'finger_lips':
+        overlay = `<rect x="57" y="28" width="6" height="24" rx="3" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <circle cx="60" cy="54" r="7" fill="${skin}" stroke="${line}" stroke-width="2"/>`;
+        break;
+      case 'lift_help':
+        overlay = `<rect x="44" y="76" width="32" height="7" rx="3.5" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <circle cx="60" cy="68" r="8" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <rect x="57" y="55" width="6" height="10" rx="3" fill="${skin}" stroke="${line}" stroke-width="1.8"/>
+          <path d="M90 80 L90 56" stroke="${arrow}" stroke-width="3" stroke-linecap="round"/>
+          <path d="M85 61 L90 55 L95 61" fill="none" stroke="${arrow}" stroke-width="2.4" stroke-linecap="round"/>`;
+        break;
+      case 'hands_urgent':
+        overlay = `<rect x="16" y="26" width="14" height="22" rx="5" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <rect x="90" y="26" width="14" height="22" rx="5" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <path d="M23 56 L23 16 M97 56 L97 16" stroke="${arrow}" stroke-width="3" stroke-linecap="round"/>
+          <path d="M18 21 L23 15 L28 21 M92 21 L97 15 L102 21" fill="none" stroke="${arrow}" stroke-width="2.4" stroke-linecap="round"/>`;
+        break;
+      case 'chin_sorry':
+        overlay = `<circle cx="60" cy="44" r="8" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <path d="M48 44 A12 12 0 1 1 70 50" fill="none" stroke="${arrow}" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M66 52 L71 50 L69 45" fill="none" stroke="${arrow}" stroke-width="2.2" stroke-linecap="round"/>`;
+        break;
+      case 'side_shake':
+        overlay = `<rect x="86" y="48" width="14" height="20" rx="5" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <path d="M76 42 Q93 36 108 42" fill="none" stroke="${arrow}" stroke-width="2.6" stroke-linecap="round"/>
+          <path d="M80 39 L75 42 L80 45 M104 39 L109 42 L104 45" fill="none" stroke="${arrow}" stroke-width="2.2" stroke-linecap="round"/>`;
+        break;
+      case 'w_chin':
+        overlay = `<path d="M56 44 L52 34 M60 44 L60 33 M64 44 L68 34" stroke="${line}" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="60" cy="48" r="7" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <path d="M74 44 L86 44" stroke="${arrow}" stroke-width="2.6" stroke-dasharray="3 2" stroke-linecap="round"/>`;
+        break;
+      case 'chest_smile':
+        overlay = `<rect x="52" y="64" width="16" height="15" rx="5" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <path d="M72 72 L94 72" stroke="${arrow}" stroke-width="3" stroke-linecap="round"/>
+          <path d="M89 67 L95 72 L89 77" fill="none" stroke="${arrow}" stroke-width="2.4" stroke-linecap="round"/>`;
+        break;
+      case 'hands_wave_up':
+        overlay = `<rect x="14" y="16" width="14" height="22" rx="5" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <rect x="92" y="16" width="14" height="22" rx="5" fill="${skin}" stroke="${line}" stroke-width="2"/>
+          <path d="M10 12 Q21 6 32 12 M88 12 Q99 6 110 12" fill="none" stroke="${arrow}" stroke-width="2.6" stroke-linecap="round"/>`;
+        break;
+    }
+
+    return `<svg viewBox="0 0 120 104" width="${size}" height="${Math.round(size * 0.87)}" role="img" aria-label="Diagrama del signo ${s.word} en LSE">${figure}${overlay}</svg>`;
+  }
+
+  function renderBrailleCellSvg(letter, size = 48, showNums = false) {
+    const entry = BRAILLE_BY_CHAR[String(letter || '').toUpperCase()];
+    if (!entry) return '';
+    const bg = entry.vowel ? '#fef9c3' : '#f5f3ff';
+    const border = entry.vowel ? '#eab308' : '#c4b5fd';
+    const onColor = entry.vowel ? '#854d0e' : '#4c1d95';
+    const coords = [
+      [16, 16, 1], [36, 16, 4],
+      [16, 34, 2], [36, 34, 5],
+      [16, 52, 3], [36, 52, 6]
+    ];
+    const dots = coords.map(([cx, cy, num], i) => {
+      const on = entry.dots[i] === 1;
+      const numTxt = showNums ? `<text x="${cx}" y="${cy + 3.2}" text-anchor="middle" font-size="8" font-weight="700" fill="${on ? '#fff' : '#94a3b8'}">${num}</text>` : '';
+      return `<circle cx="${cx}" cy="${cy}" r="6.2" fill="${on ? onColor : '#fff'}" stroke="${on ? onColor : '#a78bfa'}" stroke-width="1.8"/>${numTxt}`;
+    }).join('');
+    return `<svg viewBox="0 0 52 68" width="${size}" height="${Math.round(size * 1.3)}" role="img" aria-label="Celda Braille de ${entry.ch} (puntos ${entry.nums})">
+      <rect x="2" y="2" width="48" height="64" rx="10" fill="${bg}" stroke="${border}" stroke-width="2.2"/>
+      ${dots}
+    </svg>`;
+  }
+
+  const api = {
+    VOWELS,
+    BRAILLE_ENTRIES,
+    BRAILLE_BY_CHAR,
+    LSE_ENTRIES,
+    LSE_BY_CHAR,
+    LSE_COMMON_SIGNS,
+    LSE_SIGN_BY_ID,
+    renderLseHandSvg,
+    renderLseSignSvg,
+    renderBrailleCellSvg
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else window.VisualesLSEBraille = api;
+})();
+
+  </script>
+  <script>
+    'use strict';
+
+    /* === GENERATOR_START === */
+    const LEVELS = ['inicial', '3', '4'];
+    const LEVEL_LABELS = { inicial: 'Nivel inicial', '3': '3.º de Primaria', '4': '4.º de Primaria' };
+    const MODES = [
+      { id: 'elementos', name: 'Elementos de la comunicación', icon: '📡' },
+      { id: 'registros', name: 'Coloquial y formal', icon: '🗣️' },
+      { id: 'gestos', name: 'Gestos y no verbal', icon: '👋' },
+      { id: 'signos', name: 'Lengua de signos y accesibilidad', icon: '🤟' },
+      { id: 'lenguas', name: 'Lenguas y dialectos', icon: '🗺️' }
+    ];
+
+    // Celdas Braille (6 puntos: [1,4, 2,5, 3,6] en orden de cuadrícula 2x3)
+    const BRAILLE_MAP = {
+      A: [1,0,0,0,0,0], B: [1,0,1,0,0,0], C: [1,1,0,0,0,0], D: [1,1,0,1,0,0],
+      E: [1,0,0,1,0,0], F: [1,1,1,0,0,0], G: [1,1,1,1,0,0], H: [1,0,1,1,0,0],
+      I: [0,1,1,0,0,0], J: [0,1,1,1,0,0], K: [1,0,0,0,1,0], L: [1,0,1,0,1,0],
+      M: [1,1,0,0,1,0], N: [1,1,0,1,1,0], O: [1,0,0,1,1,0], P: [1,1,1,0,1,0],
+      Q: [1,1,1,1,1,0], R: [1,0,1,1,1,0], S: [0,1,1,0,1,0], T: [0,1,1,1,1,0],
+      U: [1,0,0,0,1,1], V: [1,0,1,0,1,1], W: [0,1,1,1,0,1], X: [1,1,0,0,1,1],
+      Y: [1,1,0,1,1,1], Z: [1,0,0,1,1,1]
+    };
+
+    // Referencia didáctica de dactilológico LSE (descripción fiel de la mano + icono)
+    const LSE_HANDS = {
+      A: { icon: '✊', desc: 'Puño cerrado, pulgar al lado' },
+      B: { icon: '🤚', desc: 'Palma abierta, 4 dedos juntos arriba' },
+      C: { icon: '🤏', desc: 'Dedos curvados formando una C' },
+      D: { icon: '☝️', desc: 'Índice arriba, resto formando círculo' },
+      E: { icon: '✊', desc: 'Dedos doblados sobre el pulgar' },
+      H: { icon: '✌️', desc: 'Índice y corazón juntos de lado' },
+      I: { icon: '🤙', desc: 'Meñique estirado hacia arriba' },
+      L: { icon: '👆', desc: 'Pulgar e índice formando una L' },
+      M: { icon: '👇', desc: 'Tres dedos hacia abajo' },
+      N: { icon: '👇', desc: 'Dos dedos hacia abajo' },
+      O: { icon: '👌', desc: 'Todos los dedos unidos en círculo' },
+      P: { icon: '👇', desc: 'Índice y corazón señalando abajo' },
+      R: { icon: '🤞', desc: 'Índice y corazón cruzados' },
+      S: { icon: '✊', desc: 'Puño cerrado, pulgar por delante' },
+      U: { icon: '✌️', desc: 'Índice y corazón unidos arriba' },
+      V: { icon: '✌️', desc: 'Índice y corazón abiertos en V' }
+    };
+
+    const BANK = {
+      elementos: [
+        // Nivel inicial
+        { lvl: 'inicial', sub: 'identifica', icon: '🗣️', tag: 'En clase', text: 'La maestra dice a los niños: «¡Sacad los cuadernos!».', q: '¿Quién es el emisor (quien habla)?', ans: 'La maestra', opts: ['La maestra', 'Los cuadernos', 'El aula'], hint: 'El emisor es la persona que envía el mensaje.' },
+        { lvl: 'inicial', sub: 'identifica', icon: '✉️', tag: 'Una nota', text: 'Vera escribe una nota a su abuelo: «Te quiero mucho».', q: '¿Quién es el receptor (quien recibe la nota)?', ans: 'Su abuelo', opts: ['Su abuelo', 'Vera', 'El papel'], hint: 'El receptor es la persona que recibe y lee el mensaje.' },
+        { lvl: 'inicial', sub: 'identifica', icon: '📞', tag: 'Llamada', text: 'Hugo llama por teléfono a Nora y le dice: «¿Jugamos en el patio?».', q: '¿Cuál es el mensaje?', ans: '«¿Jugamos en el patio?»', opts: ['«¿Jugamos en el patio?»', 'El teléfono', 'Hugo'], hint: 'El mensaje es lo que se dice o se cuenta.' },
+        { lvl: 'inicial', sub: 'verbal', icon: '🚦', tag: 'En la calle', text: 'El semáforo se pone en verde para que crucen los peatones.', q: '¿Usa palabras esta comunicación?', ans: 'No, es comunicación no verbal (colores)', opts: ['No, es comunicación no verbal (colores)', 'Sí, es una carta escrita', 'Sí, es una conversación oral'], hint: 'El semáforo comunica con luces de colores, sin palabras.' },
+        { lvl: 'inicial', sub: 'verbal', icon: '📖', tag: 'Biblioteca', text: 'Nora lee un cartel que pone: «Silencio, zona de lectura».', q: '¿Qué tipo de comunicación es?', ans: 'Comunicación verbal escrita', opts: ['Comunicación verbal escrita', 'Comunicación con gestos', 'Comunicación con música'], hint: 'El cartel usa palabras escritas.' },
+        { lvl: 'inicial', sub: 'identifica', icon: '🔔', tag: 'En el colegio', text: 'Suena el timbre del colegio a las once de la mañana.', q: '¿Qué mensaje transmite el timbre?', ans: 'Que empieza la hora del recreo', opts: ['Que empieza la hora del recreo', 'Que va a llover hoy', 'Que hay que abrir el libro'], hint: 'Es un sonido que todos entendemos en el colegio.' },
+        { lvl: 'inicial', sub: 'verbal', icon: '👋', tag: 'Saludo', text: 'Un amigo mueve la mano desde lejos sin decir nada.', q: '¿Qué tipo de comunicación usa?', ans: 'No verbal (gestos)', opts: ['No verbal (gestos)', 'Verbal escrita', 'Verbal oral'], hint: 'Saluda con un movimiento de la mano, sin palabras.' },
+        { lvl: 'inicial', sub: 'identifica', icon: '📻', tag: 'Radio escolar', text: 'Por la radio del colegio anuncian: «Hoy hay cuentacuentos».', q: '¿Quiénes son los receptores?', ans: 'Todo el alumnado que escucha la radio', opts: ['Todo el alumnado que escucha la radio', 'El micrófono', 'El cuento'], hint: 'Los receptores son quienes escuchan el anuncio.' },
+
+        // 3.º de Primaria
+        { lvl: '3', sub: 'identifica', icon: '✉️', tag: 'Correo postal', text: 'Vera envía una postal desde Zaragoza a su abuelo en Alhama.', quote: '«¡Hola, abuelo! La plaza del Pilar es preciosa».', q: '¿Cuál es el canal por el que viaja este mensaje?', ans: 'El papel de la postal', opts: ['El papel de la postal', 'El abuelo', 'La lengua castellana', 'Zaragoza'], hint: 'El canal es el medio físico por el que llega el mensaje (papel, aire, pantalla…).' },
+        { lvl: '3', sub: 'identifica', icon: '📻', tag: 'Anuncio de radio', text: 'Una locutora anuncia por la radio la Feria del Libro de Aragón.', q: '¿Quién es el emisor en esta escena?', ans: 'La locutora de radio', opts: ['La locutora de radio', 'Los oyentes', 'Las ondas de radio', 'La Feria del Libro'], hint: 'El emisor produce y envía el mensaje.' },
+        { lvl: '3', sub: 'identifica', icon: '💬', tag: 'Conversación', text: 'Hugo le pregunta a Nora en el recreo: «¿Me dejas tu cómic?».', q: '¿Cuál es el canal en una charla cara a cara?', ans: 'El aire por el que viaja la voz', opts: ['El aire por el que viaja la voz', 'El cómic', 'Nora', 'El recreo'], hint: 'Cuando hablamos cara a cara, el sonido viaja por el aire.' },
+        { lvl: '3', sub: 'identifica', icon: '🤟', tag: 'Comunicación accesible', text: 'Dos amigas conversan usando la Lengua de Signos Española (LSE).', q: '¿Cuál es el código que comparten?', ans: 'La Lengua de Signos Española (LSE)', opts: ['La Lengua de Signos Española (LSE)', 'Un cuaderno de papel', 'El silencio', 'Un micrófono'], hint: 'El código es el sistema de signos o idioma que emisor y receptor conocen.' },
+        { lvl: '3', sub: 'verbal', icon: '🚸', tag: 'Señal de tráfico', text: 'Delante del colegio hay una señal triangular con dos niños caminando.', q: '¿Qué código utiliza esta señal?', ans: 'Un código no verbal visual (imágenes y formas)', opts: ['Un código no verbal visual (imágenes y formas)', 'Un código verbal escrito', 'Un código verbal oral', 'Un código musical'], hint: 'No lleva palabras: informa mediante dibujos y formas.' },
+        { lvl: '3', sub: 'identifica', icon: '📱', tag: 'Mensaje de texto', text: 'La madre de Hugo manda un mensaje de móvil al grupo de familias.', quote: '«Recordad traer ropa cómoda para la excursión».', q: '¿Cuál es el mensaje?', ans: 'Recordar que hay que traer ropa cómoda para la excursión', opts: ['Recordar que hay que traer ropa cómoda para la excursión', 'El teléfono móvil', 'Las familias de la clase', 'La lengua escrita'], hint: 'El mensaje es la información concreta que se comunica.' },
+        { lvl: '3', sub: 'verbal', icon: '🗣️', tag: 'En la biblioteca', text: 'El bibliotecario recomienda un libro hablando con la clase.', q: '¿Qué tipo de comunicación es?', ans: 'Comunicación verbal oral', opts: ['Comunicación verbal oral', 'Comunicación verbal escrita', 'Comunicación no verbal acústica', 'Comunicación no verbal gestual'], hint: 'Usa palabras habladas en voz alta.' },
+        { lvl: '3', sub: 'identifica', icon: '📣', tag: 'Megafonía', text: 'Desde dirección avisan por megafonía que la excursión sale a las nueve.', q: '¿Qué elemento es «el castellano oral» en esta situación?', ans: 'El código', opts: ['El código', 'El emisor', 'El receptor', 'El canal'], hint: 'El idioma compartido para entender el mensaje es el código.' },
+
+        // 4.º de Primaria
+        { lvl: '4', sub: 'identifica', icon: '📡', tag: 'Feria del Libro', text: 'Un locutor anuncia por la radio en castellano: «¡Venid hoy a la Feria del Libro!».', q: '¿Qué combinación identifica correctamente CANAL y CÓDIGO?', ans: 'Canal: ondas de radio · Código: lengua castellana oral', opts: ['Canal: ondas de radio · Código: lengua castellana oral', 'Canal: el locutor · Código: la Feria del Libro', 'Canal: lengua castellana · Código: ondas de radio', 'Canal: los oyentes · Código: el micrófono'], hint: 'El canal es el medio técnico (ondas de radio) y el código es la lengua usada.' },
+        { lvl: '4', sub: 'identifica', icon: '🚨', tag: 'Emergencia', text: 'Una ambulancia circula por la avenida con la sirena encendida y luces azules.', q: '¿Qué tipo de comunicación y qué código emplea?', ans: 'No verbal · señales acústicas y luminosas', opts: ['No verbal · señales acústicas y luminosas', 'Verbal oral · palabras de aviso', 'Verbal escrita · letreros', 'No verbal · gestos de la mano'], hint: 'Avisa sin palabras mediante sonido (sirena) y luz.' },
+        { lvl: '4', sub: 'identifica', icon: '✉️', tag: 'Correo electrónico', text: 'La clase de 4.º envía un correo electrónico a una escritora invitándola al colegio.', q: '¿Qué falla en la comunicación si el correo se envía en un idioma que la escritora no conoce?', ans: 'El código no es compartido entre emisor y receptor', opts: ['El código no es compartido entre emisor y receptor', 'No existe ningún emisor', 'El mensaje no tiene canal', 'Falta una señal luminosa'], hint: 'Para que la comunicación funcione, emisor y receptor deben conocer el mismo código.' },
+        { lvl: '4', sub: 'identifica', icon: '🔇', tag: 'Ruido en el canal', text: 'Vera intenta explicar un juego en el patio, pero pasa un camión muy ruidoso y nadie la oye.', q: '¿Qué elemento de la comunicación se ha visto interrumpido?', ans: 'El canal (el aire llega con demasiado ruido)', opts: ['El canal (el aire llega con demasiado ruido)', 'El código (han cambiado de idioma)', 'El emisor (Vera no está presente)', 'El receptor (no hay nadie en el patio)'], hint: 'El ruido impide que el mensaje viaje con claridad por el canal.' },
+        { lvl: '4', sub: 'verbal', icon: '📚', tag: 'Cartel lector', text: 'Un cartel de la biblioteca muestra un dibujo de un libro abierto y el eslogan: «Leer te da alas».', q: '¿Qué combinación de códigos usa este cartel?', ans: 'Verbal escrito (eslogan) y no verbal visual (dibujo)', opts: ['Verbal escrito (eslogan) y no verbal visual (dibujo)', 'Solo verbal oral', 'Solo no verbal acústico', 'Solo lengua de signos'], hint: 'Combina texto escrito e imagen.' },
+        { lvl: '4', sub: 'identifica', icon: '🏛️', tag: 'Museo', text: 'En el museo de Zaragoza hay una placa en Braille junto a cada maqueta.', q: '¿Qué canal y código emplea esa placa?', ans: 'Canal: el relieve táctil · Código: alfabeto Braille', opts: ['Canal: el relieve táctil · Código: alfabeto Braille', 'Canal: el aire · Código: lengua oral', 'Canal: la radio · Código: gestos', 'Canal: el teléfono · Código: pictogramas'], hint: 'Se percibe a través del tacto usando el código Braille.' },
+        { lvl: '4', sub: 'identifica', icon: '⚽', tag: 'Partido escolar', text: 'La árbitra pita el final del partido y señala el centro del campo.', q: '¿Qué elementos actúan como emisor y mensaje?', ans: 'Emisor: la árbitra · Mensaje: el partido ha terminado', opts: ['Emisor: la árbitra · Mensaje: el partido ha terminado', 'Emisor: el silbato · Mensaje: la árbitra', 'Emisor: el campo · Mensaje: los jugadores', 'Emisor: los jugadores · Mensaje: el pitido'], hint: 'El emisor es la persona que comunica y el mensaje es lo que significa su señal.' },
+        { lvl: '4', sub: 'identifica', icon: '🎭', tag: 'Teatro', text: 'En una obra de teatro, el público aplaude con entusiasmo al bajar el telón.', q: 'En ese momento del aplauso, ¿quién pasa a ser el emisor?', ans: 'El público (envía su mensaje de felicitación)', opts: ['El público (envía su mensaje de felicitación)', 'El telón', 'Los actores', 'El guion escrito'], hint: 'En la comunicación los papeles cambian: ahora el público responde con un mensaje.' }
+      ],
+
+      registros: [
+        // Nivel inicial
+        { lvl: 'inicial', sub: 'identifica', icon: '🛝', tag: 'En el recreo', text: 'Hablas con tu mejor amigo mientras jugáis en el patio.', q: '¿Qué forma de hablar usas?', ans: 'Lenguaje coloquial (de confianza)', opts: ['Lenguaje coloquial (de confianza)', 'Lenguaje formal (muy serio)', 'Lenguaje de señales'], hint: 'Con amigos y familia usamos un trato cercano y coloquial.' },
+        { lvl: 'inicial', sub: 'identifica', icon: '🏫', tag: 'En dirección', text: 'Entras al despacho de la directora para entregar un aviso.', q: '¿Cómo es mejor saludar?', ans: '«Buenos días, directora. Le traigo esta nota».', opts: ['«Buenos días, directora. Le traigo esta nota».', '«¡Eh, toma este papel!»', '«¿Qué pasa, compi?»'], hint: 'Con personas adultas en situaciones serias usamos un trato respetuoso (formal).' },
+        { lvl: 'inicial', sub: 'identifica', icon: '📚', tag: 'En la biblioteca', text: 'Quieres pedir un libro prestado al bibliotecario.', q: '¿Cuál es la forma más adecuada y amable?', ans: '«Por favor, ¿me puede prestar este libro?»', opts: ['«Por favor, ¿me puede prestar este libro?»', '«¡Dame ese libro ya!»', '«¡Oye, pásame el chisme ese!»'], hint: 'El registro formal usa «por favor» y expresiones educadas.' },
+        { lvl: 'inicial', sub: 'identifica', icon: '🏡', tag: 'En casa', text: 'Le cuentas a tu hermano que te ha gustado mucho un cuento.', quote: '«¡Este cuento mola un montón!»', q: '¿Qué tipo de lenguaje es esta frase?', ans: 'Coloquial', opts: ['Coloquial', 'Formal', 'Escrito en un cartel oficial'], hint: '«Mola un montón» es una expresión coloquial de confianza.' },
+        { lvl: 'inicial', sub: 'traduce', icon: '📖', tag: 'De coloquial a formal', text: 'Queremos recomendar un libro en un cartel del colegio de forma cuidada.', quote: 'Coloquial: «Este libro es la bomba».', q: '¿Cómo lo diríamos en lenguaje formal?', ans: '«Este libro es muy recomendable».', opts: ['«Este libro es muy recomendable».', '«Este libro mola mil».', '«¡Qué pasada de libro!»'], hint: 'En lenguaje formal elegimos palabras precisas y cuidadas.' },
+        { lvl: 'inicial', sub: 'identifica', icon: '🩺', tag: 'En la consulta', text: 'El médico te pregunta cómo te encuentras hoy.', q: '¿Qué registro se suele usar en una consulta médica?', ans: 'Formal y educado', opts: ['Formal y educado', 'De broma con motes', 'Gritando desde la puerta'], hint: 'En la consulta hablamos con respeto y claridad.' },
+        { lvl: 'inicial', sub: 'traduce', icon: '✉️', tag: 'Despedida', text: 'Terminas una carta formal para invitar a una autora al colegio.', quote: 'Coloquial: «¡Venga, nos vemos pronto!»', q: '¿Cómo la cambiarías a lenguaje formal?', ans: '«Un cordial saludo. Esperamos su visita».', opts: ['«Un cordial saludo. Esperamos su visita».', '«¡Chao, hasta luego!»', '«¡Nos vemos, crack!»'], hint: '«Un cordial saludo» es una despedida formal muy usada.' },
+        { lvl: 'inicial', sub: 'identifica', icon: '🎂', tag: 'Cumpleaños', text: 'Invitas de palabra a tu prima a merendar en casa.', q: '¿Qué registro es natural en esta situación?', ans: 'Coloquial', opts: ['Coloquial', 'Formal de carta oficial', 'Solo con señales de tráfico'], hint: 'Con familiares cercanos hablamos de forma coloquial.' },
+
+        // 3.º de Primaria
+        { lvl: '3', sub: 'identifica', icon: '📚', tag: 'Club de lectura', text: 'Lee esta frase de un correo para la bibliotecaria municipal:', quote: '«Estimada bibliotecaria: le escribimos para solicitar una visita escolar».', q: '¿Qué registro se ha empleado?', ans: 'Lenguaje formal', opts: ['Lenguaje formal', 'Lenguaje coloquial', 'Lenguaje no verbal', 'Lenguaje secreto'], hint: 'Fíjate en «Estimada», «le escribimos» y «solicitar».' },
+        { lvl: '3', sub: 'identifica', icon: '🎒', tag: 'En el patio', text: 'Lee esta charla entre dos compañeros de 3.º:', quote: '«¡Tío, qué risa el chiste del loro! Cuéntamelo otra vez».', q: '¿Qué registro utilizan?', ans: 'Lenguaje coloquial', opts: ['Lenguaje coloquial', 'Lenguaje formal', 'Lenguaje científico', 'Lenguaje oficial'], hint: 'Usa expresiones espontáneas y de confianza («tío», «qué risa»).' },
+        { lvl: '3', sub: 'traduce', icon: '📖', tag: 'Vocabulario de lectura', text: 'En una reseña formal para la revista del colegio queremos cambiar la frase coloquial:', quote: '«Me he tragado la novela en dos tardes».', q: '¿Cuál es su equivalente en lenguaje formal?', ans: '«He leído la novela con gran rapidez en dos tardes».', opts: ['«He leído la novela con gran rapidez en dos tardes».', '«Me he zampado el libro volando».', '«Este libro no hay quien lo suelte, colega».', '«He flipado con las páginas».'], hint: 'Evitamos «tragarse» o «zamparse» y usamos vocabulario preciso.' },
+        { lvl: '3', sub: 'traduce', icon: '✉️', tag: 'Cambiar de registro', text: 'Pasa esta frase formal a lenguaje coloquial para decírsela a un amigo:', quote: '«¿Podrías prestarme tu lápiz de color azul, por favor?»', q: '¿Cuál encaja en un trato coloquial amable entre amigos?', ans: '«Oye, ¿me dejas un momento tu lápiz azul?»', opts: ['«Oye, ¿me dejas un momento tu lápiz azul?»', '«Le ruego encarecidamente que me ceda su útil de escritura».', '«Solicito el préstamo inmediato de su bolígrafo».', '«Estimado compañero, remítame un lápiz».'], hint: 'Entre amigos usamos un tono cercano, natural y amable.' },
+        { lvl: '3', sub: 'situacion', icon: '🎙️', tag: 'Radio escolar', text: 'Vas a entrevistar al alcalde de Alhama para el programa de radio del colegio.', q: '¿Qué pregunta tiene el registro adecuado?', ans: '«Buenos días. ¿Qué actividades habrá en la Feria del Libro?»', opts: ['«Buenos días. ¿Qué actividades habrá en la Feria del Libro?»', '«¡Ey! ¿Qué movidas vais a montar con los libros?»', '«Oye tú, cuéntanos algo guay de la feria».', '«¿Qué pasa? ¿Molan los libros este año?»'], hint: 'En una entrevista oficial usamos saludo cuidado y vocabulario formal.' },
+        { lvl: '3', sub: 'traduce', icon: '🏥', tag: 'Vocabulario cuidado', text: 'Queremos explicar por escrito en una nota formal que un alumno no puede asistir:', quote: 'Coloquial: «Hugo está pachucho y hoy se queda en casa».', q: '¿Cómo lo expresaríamos en lenguaje formal?', ans: '«Hugo se encuentra indispuesto y hoy no podrá asistir a clase».', opts: ['«Hugo se encuentra indispuesto y hoy no podrá asistir a clase».', '«Hugo está hecho polvo y no viene».', '«Hugo tiene un bajón y se queda tirado en la cama».', '«A Hugo hoy no le da el cuerpo».'], hint: 'En formal sustituimos «pachucho» por «indispuesto» o «enfermo».' },
+        { lvl: '3', sub: 'identifica', icon: '📰', tag: 'Noticia escolar', text: 'Lee el titular: «El alumnado de 2.º ciclo inaugura el nuevo rincón de lectura».', q: '¿Por qué sabemos que está en registro formal?', ans: 'Usa vocabulario preciso («alumnado», «inaugura») y tono cuidado', opts: ['Usa vocabulario preciso («alumnado», «inaugura») y tono cuidado', 'Porque habla de libros', 'Porque tiene menos de veinte palabras', 'Porque usa palabras inventadas'], hint: 'El registro formal cuida la precisión del léxico y evita muletillas.' },
+        { lvl: '3', sub: 'situacion', icon: '📩', tag: 'Aviso a familias', text: 'Necesitas escribir un aviso formal para las familias sobre una excursión.', q: '¿Qué comienzo es el más adecuado?', ans: '«Estimadas familias: les informamos de que el viernes…»', opts: ['«Estimadas familias: les informamos de que el viernes…»', '«¡Hola, peña! El viernes nos vamos de paseo…»', '«¡Eh, escuchad todos! El viernes hay planazo…»', '«¿Qué tal? Que sepáis que el viernes…»'], hint: 'Un aviso oficial empieza con una fórmula formal como «Estimadas familias:».' },
+
+        // 4.º de Primaria (U4 pág. 64: lenguaje coloquial y formal + lectura)
+        { lvl: '4', sub: 'traduce', icon: '📚', tag: 'Vocabulario de la lectura', text: 'Convierte este comentario coloquial sobre un libro en una reseña formal:', quote: '«Échale un ojo a este cómic, engancha desde la primera página».', q: '¿Qué opción mantiene la idea en registro formal?', ans: '«Le recomiendo este cómic: resulta apasionante desde el inicio».', opts: ['«Le recomiendo este cómic: resulta apasionante desde el inicio».', '«Mira este cómic, te va a molar muchísimo».', '«¡Menudo puntazo de cómic, léelo ya!»', '«Este cómic es un pasote desde que lo abres».'], hint: 'Sustituimos «echar un ojo» y «engancha» por «recomiendo» y «resulta apasionante».' },
+        { lvl: '4', sub: 'traduce', icon: '📖', tag: 'Vocabulario de la lectura', text: 'Traduce esta frase formal al lenguaje coloquial que usarías con un amigo:', quote: '«El desenlace de la novela me resultó completamente inesperado».', q: '¿Qué frase expresa lo mismo en registro coloquial?', ans: '«¡El final del libro me dejó con la boca abierta!»', opts: ['«¡El final del libro me dejó con la boca abierta!»', '«La conclusión narrativa superó mis expectativas».', '«El epílogo de la obra presentó un giro imprevisible».', '«Manifesté gran asombro ante la resolución literaria».'], hint: 'En coloquial usamos expresiones expresivas y cercanas como «con la boca abierta».' },
+        { lvl: '4', sub: 'identifica', icon: '🔍', tag: 'Rasgos del registro', text: 'Lee: «¡Uf, menudo lío de capítulos! Pero al final me ha molado un montón».', q: '¿Qué dos rasgos muestran que es lenguaje coloquial?', ans: 'Exclamaciones espontáneas («¡Uf!») y expresiones informales («lío», «molado»)', opts: ['Exclamaciones espontáneas («¡Uf!») y expresiones informales («lío», «molado»)', 'El uso de punto final y mayúsculas', 'Que habla de los capítulos de un libro', 'Que está escrita en primera persona'], hint: 'El lenguaje coloquial suele usar muletillas, exclamaciones y léxico familiar.' },
+        { lvl: '4', sub: 'situacion', icon: '🏛️', tag: 'Feria del Libro', text: 'Escribes una carta al Ayuntamiento pidiendo libros nuevos para la biblioteca escolar.', q: '¿Cuál de estas frases es INADECUADA por ser demasiado coloquial?', ans: '«A ver si os enrolláis y nos mandáis un montón de libros chulos».', opts: ['«A ver si os enrolláis y nos mandáis un montón de libros chulos».', '«Solicitamos la ampliación del fondo bibliográfico escolar».', '«Agradecemos de antemano su colaboración con nuestro centro».', '«Quedamos a su disposición para cualquier consulta».'], hint: 'Busca la frase con expresiones de confianza («os enrolláis», «chulos»).' },
+        { lvl: '4', sub: 'traduce', icon: '📝', tag: 'Precisión léxica', text: 'En un texto formal conviene evitar palabras «comodín» como «cosa» o «rollo».', quote: 'Coloquial: «Ese capítulo era un rollo, no pasaba ninguna cosa».', q: '¿Qué versión formal mejora el texto?', ans: '«Ese capítulo resultaba lento porque apenas avanzaba la acción».', opts: ['«Ese capítulo resultaba lento porque apenas avanzaba la acción».', '«Ese capítulo era un tostón total sin nada de nada».', '«Vaya aburrimiento de capítulo, qué cosa más sosa».', '«Ese cacho del libro daba mucho sueño».'], hint: 'El registro formal sustituye «rollo» y «cosa» por términos precisos.' },
+        { lvl: '4', sub: 'identifica', icon: '🎭', tag: 'Adecuación', text: 'Un niño le dice a su abuelo mientras meriendan: «Estimado abuelo, le solicito cordialmente una galleta».', q: '¿Qué ocurre con el registro en esta escena?', ans: 'Es demasiado formal para una situación familiar y cercana', opts: ['Es demasiado formal para una situación familiar y cercana', 'Es demasiado coloquial y maleducado', 'Tiene faltas de ortografía', 'No tiene ningún mensaje'], hint: 'Hablar bien no significa usar siempre el registro formal, sino adaptarlo a la situación.' },
+        { lvl: '4', sub: 'traduce', icon: '📣', tag: 'Anuncio cultural', text: 'Transforma esta invitación coloquial en un texto formal para el cartel del colegio:', quote: '«¡Pásate el viernes por el patio, que vamos a cambiar cromos y libros!»', q: '¿Cuál es la mejor versión formal?', ans: '«Les invitamos el viernes al patio para participar en el intercambio de libros y cromos».', opts: ['«Les invitamos el viernes al patio para participar en el intercambio de libros y cromos».', '«¡Venid el viernes al patio a cambiar cosas guays!»', '«El viernes hay cambiazo de libros en el patio, ¡no faltes!»', '«¡Oye, apúntate al planazo del viernes!»'], hint: 'Usa tratamiento cuidado («Les invitamos») y vocabulario claro («intercambio»).' },
+        { lvl: '4', sub: 'identifica', icon: '⚖️', tag: 'Comparar registros', text: 'Compara: (A) «Préstame el ejemplar, por favor» · (B) «Pásame el libro, anda».', q: '¿Cuál es la diferencia principal entre A y B?', ans: 'A usa registro formal («ejemplar», «por favor») y B usa registro coloquial («pásame», «anda»)', opts: ['A usa registro formal («ejemplar», «por favor») y B usa registro coloquial («pásame», «anda»)', 'A es incorrecta y B es correcta', 'A es comunicación no verbal y B es verbal', 'No existe ninguna diferencia de registro'], hint: 'Fíjate en la elección de palabras y la fórmula de cortesía.' }
+      ],
+
+      gestos: [
+        // Nivel inicial
+        { lvl: 'inicial', sub: 'significado', icon: '🤫', tag: 'En la biblioteca', text: 'La maestra se lleva el dedo índice a los labios sin hablar.', q: '¿Qué significa este gesto?', ans: 'Que guardemos silencio', opts: ['Que guardemos silencio', 'Que cantemos más fuerte', 'Que salgamos corriendo'], hint: 'Es un gesto muy conocido en bibliotecas y aulas.' },
+        { lvl: 'inicial', sub: 'significado', icon: '🙋', tag: 'En el aula', text: 'Nora levanta la mano en clase mientras escucha.', q: '¿Qué quiere comunicar con ese gesto?', ans: 'Que pide el turno para hablar', opts: ['Que pide el turno para hablar', 'Que tiene frío', 'Que quiere irse a casa'], hint: 'Levantar la mano sirve para pedir la palabra con respeto.' },
+        { lvl: 'inicial', sub: 'significado', icon: '🤷', tag: 'Pregunta difícil', text: 'Hugo levanta los hombros y abre las palmas de las manos.', q: '¿Qué expresa ese gesto?', ans: 'Duda o «no lo sé»', opts: ['Duda o «no lo sé»', 'Enfado muy grande', 'Mucha hambre'], hint: 'Encogerse de hombros suele significar que no sabemos algo.' },
+        { lvl: 'inicial', sub: 'significado', icon: '👍', tag: 'Ánimo', text: 'Tu compañera sonríe y levanta el pulgar hacia arriba.', q: '¿Qué te está comunicando?', ans: 'Que todo va bien o le parece genial', opts: ['Que todo va bien o le parece genial', 'Que algo está mal', 'Que tiene sueño'], hint: 'El pulgar hacia arriba acompañado de sonrisa es señal de aprobación.' },
+        { lvl: 'inicial', sub: 'significado', icon: '👏', tag: 'Al terminar', text: 'Toda la clase aplaude cuando Vera termina de leer su cuento.', q: '¿Qué expresa el aplauso?', ans: 'Felicitación y alegría por su trabajo', opts: ['Felicitación y alegría por su trabajo', 'Que quiere empezar de nuevo', 'Que no ha oído nada'], hint: 'Aplaudimos para felicitar y mostrar entusiasmo.' },
+        { lvl: 'inicial', sub: 'senales', icon: '♻️', tag: 'Reciclaje', text: 'Ves un símbolo de tres flechas formando un triángulo en un contenedor.', q: '¿Qué indica esta señal visual?', ans: 'Que ese material se puede reciclar', opts: ['Que ese material se puede reciclar', 'Que está prohibido pasar', 'Que hay una biblioteca cerca'], hint: 'Las tres flechas en círculo representan el reciclaje.' },
+        { lvl: 'inicial', sub: 'coherencia', icon: '😊', tag: 'Gesto y voz', text: 'Vera dice «¡Muchas gracias!» mientras sonríe y mira a los ojos.', q: '¿El gesto acompaña bien al mensaje?', ans: 'Sí, refuerza que está agradecida', opts: ['Sí, refuerza que está agradecida', 'No, parece enfadada', 'No tiene nada que ver'], hint: 'Sonreír y mirar a la persona acompaña muy bien un agradecimiento.' },
+        { lvl: 'inicial', sub: 'significado', icon: '😤', tag: 'Expresión facial', text: 'Un personaje de cómic tiene las cejas juntas hacia abajo y los brazos cruzados.', q: '¿Qué emoción muestra su cara y su cuerpo?', ans: 'Enfado o molestia', opts: ['Enfado o molestia', 'Sorpresa alegre', 'Risa'], hint: 'El ceño fruncido y los brazos cruzados suelen expresar enfado.' },
+
+        // 3.º de Primaria
+        { lvl: '3', sub: 'coherencia', icon: '😔', tag: '¿Refuerza o contradice?', text: 'Hugo dice «Estoy súper contento», pero mira al suelo, tiene los hombros caídos y habla en un susurro.', q: '¿Qué ocurre entre sus palabras y su lenguaje no verbal?', ans: 'Sus gestos y postura contradicen sus palabras', opts: ['Sus gestos y postura contradicen sus palabras', 'Sus gestos refuerzan su alegría', 'Está usando lenguaje formal', 'No hay ningún gesto en la escena'], hint: 'Si dice estar contento pero su postura es triste, gesto y palabra no coinciden.' },
+        { lvl: '3', sub: 'coherencia', icon: '🎤', tag: 'Exposición oral', text: 'Nora explica su mural mirando al público, sonriendo y señalando las fotos cuando las nombra.', q: '¿Cómo ayudan sus gestos al mensaje?', ans: 'Acompañan, aclaran y hacen más interesante la explicación', opts: ['Acompañan, aclaran y hacen más interesante la explicación', 'Distraen e impiden entender nada', 'Sustituyen por completo a las palabras', 'Demuestran que no se sabe el tema'], hint: 'Mirar al público y señalar el apoyo visual mejora la comunicación oral.' },
+        { lvl: '3', sub: 'significado', icon: '⌚', tag: 'Postura y gestos', text: 'Mientras alguien habla, otra persona mira el reloj tres veces y mueve el pie con nerviosismo.', q: '¿Qué suele comunicar ese comportamiento no verbal?', ans: 'Impaciencia o prisa', opts: ['Impaciencia o prisa', 'Tranquilidad absoluta', 'Sorpresa alegre', 'Agradecimiento'], hint: 'Mirar el reloj repetidamente suele indicar que alguien tiene prisa.' },
+        { lvl: '3', sub: 'significado', icon: '🤝', tag: 'Escucha activa', text: 'Cuando un compañero cuenta una anécdota, asentimos con la cabeza y mantenemos la mirada.', q: '¿Qué le transmitimos sin interrumpirle?', ans: 'Que le estamos escuchando con atención', opts: ['Que le estamos escuchando con atención', 'Que queremos cambiar de tema', 'Que no estamos de acuerdo en nada', 'Que nos hemos dormido'], hint: 'Asentir y mirar a quien habla muestra escucha activa.' },
+        { lvl: '3', sub: 'senales', icon: '🏃', tag: 'Señal verde', text: 'En el pasillo del colegio hay un cartel verde con una figura corriendo hacia una puerta y una flecha.', q: '¿Qué comunica esa señal sin necesidad de texto?', ans: 'La dirección de la salida de emergencia', opts: ['La dirección de la salida de emergencia', 'Que está permitido correr por el pasillo', 'Que ahí está el gimnasio', 'Que hay que hacer fila para el recreo'], hint: 'Las señales verdes con flecha indican rutas de evacuación y seguridad.' },
+        { lvl: '3', sub: 'coherencia', icon: '🎭', tag: 'Contar un chiste', text: 'Para contar un chiste en clase (U4), cambias la voz y pones cara de sorpresa en el remate.', q: '¿Para qué sirven la entonación y los gestos faciales aquí?', ans: 'Para dar gracia, ritmo y expresividad al mensaje', opts: ['Para dar gracia, ritmo y expresividad al mensaje', 'Para convertir el chiste en un texto escrito', 'Para hablar en registro formal', 'Para evitar mirar al público'], hint: 'Los gestos y la entonación multiplican la expresividad oral.' },
+        { lvl: '3', sub: 'significado', icon: '😮', tag: 'Expresión facial', text: 'Al abrir una caja, Vera abre mucho los ojos, levanta las cejas y abre la boca.', q: '¿Qué emoción comunica su rostro?', ans: 'Sorpresa o asombro', opts: ['Sorpresa o asombro', 'Aburrimiento', 'Sueño', 'Enfado'], hint: 'Ojos muy abiertos y cejas levantadas expresan sorpresa.' },
+        { lvl: '3', sub: 'coherencia', icon: '🙈', tag: 'Mejorar la exposición', text: 'Un alumno lee su exposición tapándose la cara con el folio y mirando solo al papel.', q: '¿Qué consejo de comunicación no verbal le darías?', ans: 'Baja el folio, mira al público y acompaña con gestos abiertos', opts: ['Baja el folio, mira al público y acompaña con gestos abiertos', 'Tápate también los oídos para concentrarte', 'Da la espalda a la clase mientras lees', 'Habla todavía más bajito'], hint: 'Ver el rostro y la mirada del emisor ayuda a entender mejor su mensaje.' },
+
+        // 4.º de Primaria
+        { lvl: '4', sub: 'coherencia', icon: '🎭', tag: 'Funciones del gesto', text: 'Al explicar un mapa de Aragón, señalas con la mano el curso del río Ebro mientras lo describes.', q: '¿Qué función cumple tu gesto respecto al mensaje oral?', ans: 'Acompaña e ilustra el mensaje verbal para hacerlo más claro', opts: ['Acompaña e ilustra el mensaje verbal para hacerlo más claro', 'Sustituye al lenguaje verbal porque no se habla', 'Contradice lo que estás diciendo', 'Indica un cambio de idioma'], hint: 'Los gestos ilustradores acompañan al habla y refuerzan lo que explicamos.' },
+        { lvl: '4', sub: 'coherencia', icon: '😏', tag: 'Ironía y entonación', text: 'Llueve a cántaros justo antes de la excursión y alguien dice con gesto serio y tono irónico: «¡Qué día tan estupendo!»', q: '¿Cómo descubrimos que quiere decir lo contrario?', ans: 'Por el contexto, la expresión facial y la entonación', opts: ['Por el contexto, la expresión facial y la entonación', 'Solo por los signos de exclamación', 'Porque usa un adjetivo formal', 'Porque lo ha escrito en un diccionario'], hint: 'La comunicación no verbal (tono y cara) puede cambiar por completo el sentido literal.' },
+        { lvl: '4', sub: 'significado', icon: '📏', tag: 'Distancia y postura', text: 'Al hablar con una compañera en clase, respetamos su espacio personal y giramos el cuerpo hacia ella.', q: '¿Por qué forma parte de la comunicación no verbal?', ans: 'Porque la postura y la distancia también transmiten respeto y atención', opts: ['Porque la postura y la distancia también transmiten respeto y atención', 'Porque solo cuentan las palabras escritas', 'Porque es una regla de ortografía', 'Porque sustituye al canal acústico'], hint: 'La postura y la distancia interpersonal (proxémica) comunican actitudes.' },
+        { lvl: '4', sub: 'coherencia', icon: '✋', tag: 'Regular turnos', text: 'En un debate de clase, la moderadora hace un gesto suave con la palma abierta hacia Nora.', q: '¿Qué función cumple ese gesto en la conversación?', ans: 'Regular la conversación cediendo el turno de palabra', opts: ['Regular la conversación cediendo el turno de palabra', 'Expresar miedo o sorpresa', 'Sustituir una señal de tráfico', 'Indicar que ha terminado la clase'], hint: 'Muchos gestos sirven para organizar quién habla y cuándo (gestos reguladores).' },
+        { lvl: '4', sub: 'senales', icon: '🔇', tag: 'Códigos visuales', text: 'En un hospital ves un círculo rojo tachado con un teléfono móvil en el centro.', q: '¿Qué combinación visual transmite «prohibido usar el móvil»?', ans: 'El círculo rojo con banda diagonal (prohibición) + el icono del móvil', opts: ['El círculo rojo con banda diagonal (prohibición) + el icono del móvil', 'El color verde y una flecha', 'Un párrafo explicativo en registro formal', 'Un sonido de timbre'], hint: 'En señalización, el círculo rojo tachado indica siempre prohibición.' },
+        { lvl: '4', sub: 'coherencia', icon: '👏', tag: 'Gestos culturales', text: 'En la comunidad sorda, en lugar de chocar las palmas, se levantan ambas manos y se agitan girando las muñecas.', q: '¿Por qué se utiliza este gesto visual?', ans: 'Porque es un aplauso visible que todas las personas sordas pueden percibir', opts: ['Porque es un aplauso visible que todas las personas sordas pueden percibir', 'Porque significa «silencio, por favor»', 'Porque indica que nadie ha entendido el mensaje', 'Porque solo se usa en deportes'], hint: 'Agitar las manos en alto es el aplauso visual en lengua de signos.' },
+        { lvl: '4', sub: 'significado', icon: '🤨', tag: 'Microexpresiones', text: 'Mientras lee una noticia dudosa, Hugo arquea una ceja y ladea un poco la cabeza.', q: '¿Qué actitud comunica ese gesto?', ans: 'Extrañeza, duda o desconfianza', opts: ['Extrañeza, duda o desconfianza', 'Entusiasmo desbordante', 'Sueño profundo', 'Prisa por marcharse'], hint: 'Arquear una ceja y ladear la cabeza suele expresar duda o incredulidad.' },
+        { lvl: '4', sub: 'coherencia', icon: '🎙️', tag: 'Anuncio de radio', text: 'En un anuncio de radio (como en U4) el público no puede ver tus gestos.', q: '¿Qué recurso no verbal cobra entonces todo el protagonismo?', ans: 'La voz: entonación, ritmo, pausas y volumen (y efectos sonoros)', opts: ['La voz: entonación, ritmo, pausas y volumen (y efectos sonoros)', 'El vestuario y el peinado', 'El tamaño de la letra', 'Los colores del cartel'], hint: 'En la radio todo viaja por el canal auditivo: voz, ritmo, pausas y sonidos.' }
+      ],
+
+      signos: [
+        // Nivel inicial
+        { lvl: 'inicial', sub: 'lse', icon: '🤟', tag: 'Lengua de signos', text: 'La Lengua de Signos Española (LSE) es una lengua completa que se expresa con las manos, el rostro y el cuerpo.', q: '¿Para qué sirve principalmente la LSE?', ans: 'Para comunicarse de forma visual, especialmente con personas sordas', opts: ['Para comunicarse de forma visual, especialmente con personas sordas', 'Para escribir con lápiz más rápido', 'Para tocar instrumentos de música'], hint: 'Es una lengua visual que usa manos y expresión facial.' },
+        { lvl: 'inicial', sub: 'lse', icon: '👀', tag: 'Buenas prácticas', text: 'Quieres hablar con un compañero sordo que lee los labios.', q: '¿Qué debes hacer para ayudarle a entenderte?', ans: 'Mirarle de frente y hablar claro sin taparte la boca', opts: ['Mirarle de frente y hablar claro sin taparte la boca', 'Gritarle desde otra habitación', 'Hablar muy rápido mirando al suelo'], hint: 'Ver bien tu cara y tus labios facilita muchísimo la comprensión.' },
+        { lvl: 'inicial', sub: 'lse', icon: '🙌', tag: 'Aplauso visual', text: 'Queremos aplaudir una obra de teatro donde hay espectadores sordos.', q: '¿Cómo es el aplauso en Lengua de Signos?', ans: 'Levantar las dos manos y agitarlas girando las muñecas', opts: ['Levantar las dos manos y agitarlas girando las muñecas', 'Poner las manos detrás de la espalda', 'Cerrar los ojos en silencio'], hint: 'Es un aplauso visual para que todo el público pueda verlo.' },
+        { lvl: 'inicial', sub: 'accesible', icon: '🖼️', tag: 'Pictogramas (ARASAAC)', text: 'En muchos colegios y edificios hay dibujos sencillos que representan acciones o lugares (como «biblioteca» o «baño»).', q: '¿Cómo se llaman estos dibujos que ayudan a comunicarse?', ans: 'Pictogramas', opts: ['Pictogramas', 'Chistes', 'Rimas'], hint: 'ARASAAC, creado en Aragón, ofrece miles de pictogramas gratuitos.' },
+        { lvl: 'inicial', sub: 'braille', icon: '⠿', tag: 'Alfabeto Braille', text: 'En la caja de un medicamento y en el ascensor hay pequeños puntitos en relieve.', q: '¿Para quién está pensado el código Braille?', ans: 'Para que las personas ciegas puedan leer con el tacto', opts: ['Para que las personas ciegas puedan leer con el tacto', 'Para decorar el ascensor', 'Para escuchar música'], hint: 'El Braille se lee pasando las yemas de los dedos sobre puntos en relieve.', brailleWord: 'SOL' },
+        { lvl: 'inicial', sub: 'lse', icon: '✋', tag: 'Dactilológico LSE', text: 'Observa las pistas de la mano para deletrear una palabra corta en dactilológico LSE.', q: '¿Qué palabra de 3 letras forman estas manos?', ans: 'SOL', opts: ['SOL', 'PAN', 'MAR'], hint: 'Empieza por S (puño con pulgar delante), sigue O (círculo) y acaba en L.', lseWord: 'SOL' },
+        { lvl: 'inicial', sub: 'lse', icon: '👋', tag: 'Llamar la atención', text: 'Necesitas avisar a una amiga sorda que está de espaldas.', q: '¿Cuál es la forma más respetuosa de llamarla?', ans: 'Tocarle suavemente el hombro', opts: ['Tocarle suavemente el hombro', 'Gritar su nombre muy fuerte', 'Lanzarle una goma'], hint: 'Un toque suave en el hombro es la forma educada y habitual.' },
+        { lvl: 'inicial', sub: 'braille', icon: '⠿', tag: 'Leer Braille', text: 'Mira esta letra en Braille: solo tiene levantado el primer punto (arriba a la izquierda).', q: '¿Qué vocal es la primera letra del alfabeto Braille?', ans: 'La letra A', opts: ['La letra A', 'La letra Z', 'La letra O'], hint: 'Es la primera letra del abecedario.', brailleWord: 'A' },
+        { lvl: 'inicial', sub: 'lse', icon: '🤟', tag: 'Signo habitual LSE', text: 'Observa el diagrama: las yemas de la mano tocan la barbilla y salen suavemente hacia delante.', q: '¿Qué signo de cortesía representa este diagrama?', ans: 'Gracias', opts: ['Gracias', 'Silencio', 'Baño'], hint: 'Consulta la pestaña «Signos habituales» si lo necesitas: se usa para agradecer.', lseSign: 'gracias' },
+        { lvl: 'inicial', sub: 'lse', icon: '🤟', tag: 'Signo habitual LSE', text: 'Observa el diagrama: las dos palmas unidas se abren hacia los lados frente al pecho.', q: '¿Qué objeto del colegio representa este signo?', ans: 'Libro', opts: ['Libro', 'Agua', 'Hola'], hint: 'Imita abrir las tapas de un libro.', lseSign: 'libro' },
+        { lvl: 'inicial', sub: 'lse', icon: '🤟', tag: 'Signo habitual LSE', text: 'Observa el diagrama: las dos manos se elevan abiertas al frente con gesto de alerta.', q: '¿Qué signo importante representa este diagrama?', ans: 'Socorro', opts: ['Socorro', 'Por favor', 'Me gusta'], hint: 'Sirve para pedir auxilio rápido ante una emergencia.', lseSign: 'socorro' },
+
+        // 3.º de Primaria
+        { lvl: '3', sub: 'lse', icon: '🤟', tag: 'Dactilológico LSE', text: 'En Lengua de Signos cada palabra suele tener su propio signo, pero también existe el alfabeto dactilológico.', q: '¿Cuándo se usa sobre todo el alfabeto dactilológico (deletrear letra a letra)?', ans: 'Para nombres propios, lugares o palabras sin signo conocido', opts: ['Para nombres propios, lugares o palabras sin signo conocido', 'Para sustituir todos los signos siempre', 'Solo para los números', 'Solo cuando está oscuro'], hint: 'Se usa para deletrear nombres como «Alhama» o «Vera».' },
+        { lvl: '3', sub: 'lse', icon: '✋', tag: 'Descifra en LSE', text: 'Observa los diagramas de la mano en dactilológico LSE para este saludo (puedes consultar el abecedario LSE de abajo):', q: '¿Qué palabra está deletreada?', ans: 'HOLA', opts: ['HOLA', 'CASA', 'LUNA', 'MESA'], hint: 'H (dos dedos de lado) · O (círculo) · L (forma de L) · A (puño con pulgar al lado).', lseWord: 'HOLA' },
+        { lvl: '3', sub: 'lse', icon: '😊', tag: 'Expresión facial en LSE', text: 'En Lengua de Signos Española, las manos no trabajan solas.', q: '¿Qué papel tiene la expresión de la cara en LSE?', ans: 'Es imprescindible: marca preguntas, emociones e intensidad', opts: ['Es imprescindible: marca preguntas, emociones e intensidad', 'No sirve para nada, hay que mantener la cara inmóvil', 'Solo se usa al contar chistes', 'Sustituye completamente a las manos'], hint: 'Levantar o fruncir las cejas en LSE puede indicar si una frase es pregunta o afirmación.' },
+        { lvl: '3', sub: 'braille', icon: '⠿', tag: 'Sistema Braille', text: 'Cada letra en Braille se forma combinando puntos en relieve dentro de un pequeño rectángulo.', q: '¿Cuántos puntos tiene como máximo una celda Braille clásica?', ans: '6 puntos (en dos columnas de 3)', opts: ['6 puntos (en dos columnas de 3)', '2 puntos', '12 puntos', '20 puntos'], hint: 'Fíjate en las celdas de arriba: 2 columnas × 3 filas = 6 puntos.', brailleWord: 'LUZ' },
+        { lvl: '3', sub: 'accesible', icon: '🖼️', tag: 'ARASAAC · Aragón', text: 'En Aragón nació ARASAAC, un portal conocido en todo el mundo.', q: '¿Qué ofrece ARASAAC para mejorar la comunicación?', ans: 'Pictogramas y recursos de Comunicación Aumentativa y Alternativa', opts: ['Pictogramas y recursos de Comunicación Aumentativa y Alternativa', 'Partituras de música clásica', 'Mapas meteorológicos', 'Recetas de cocina únicamente'], hint: 'Sus pictogramas ayudan a alumnado con TEA, TEL o dificultades comunicativas.' },
+        { lvl: '3', sub: 'lse', icon: '💡', tag: 'Entorno accesible', text: 'Dos personas van a conversar en Lengua de Signos o con lectura labial en clase.', q: '¿Qué condición del aula ayuda más a la comunicación?', ans: 'Buena iluminación y no colocarse a contraluz delante de la ventana', opts: ['Buena iluminación y no colocarse a contraluz delante de la ventana', 'Apagar todas las luces del aula', 'Hablar detrás de una columna', 'Hablar todos a la vez muy rápido'], hint: 'Para ver bien manos y labios hace falta buena luz de frente.' },
+        { lvl: '3', sub: 'lse', icon: '✋', tag: 'Descifra en LSE', text: 'Fíjate en estos tres diagramas del dactilológico LSE (consulta el abecedario de abajo si lo necesitas):', q: '¿Qué palabra cotidiana forman?', ans: 'PAN', opts: ['PAN', 'SOL', 'MAR', 'LUZ'], hint: 'Empieza por P, sigue A y termina en N.', lseWord: 'PAN' },
+        { lvl: '3', sub: 'accesible', icon: '🎧', tag: 'Accesibilidad', text: 'En una película del colegio activamos los subtítulos en español.', q: '¿A quién benefician especialmente los subtítulos?', ans: 'A personas sordas o con dificultad auditiva, y también ayudan a leer mejor', opts: ['A personas sordas o con dificultad auditiva, y también ayudan a leer mejor', 'Solo a quien no quiere ver la imagen', 'A nadie, solo ocupan espacio', 'Únicamente a los actores'], hint: 'Los subtítulos convierten el mensaje oral en texto visible.' },
+        { lvl: '3', sub: 'lse', icon: '🤟', tag: 'Signo habitual LSE', text: 'Observa la ilustración: en LSE se unen las dos palmas delante del pecho con un suave movimiento amable.', q: '¿Qué expresión habitual en LSE representa?', ans: 'Por favor', opts: ['Por favor', 'Socorro', 'No', 'Agua'], hint: 'Es una fórmula de cortesía muy frecuente al pedir algo.', lseSign: 'por_favor' },
+        { lvl: '3', sub: 'lse', icon: '🤟', tag: 'Signo habitual LSE', text: 'Observa la ilustración: en LSE una mano abierta empuja suavemente hacia delante el antebrazo del otro brazo.', q: '¿Qué signo esencial del aula representa?', ans: 'Ayuda', opts: ['Ayuda', 'Libro', 'Silencio', 'Hola'], hint: 'Representa acompañar e impulsar al compañero para ayudarle.', lseSign: 'ayuda' },
+        { lvl: '3', sub: 'lse', icon: '🤟', tag: 'Signo habitual LSE', text: 'Observa la ilustración: en LSE el puño sube a un lado de la cabeza y baja dos veces (como tirando de la cisterna).', q: '¿Qué necesidad cotidiana del colegio representa?', ans: 'Baño / Servicio', opts: ['Baño / Servicio', 'Comer', 'Dormir', 'Leer'], hint: 'Es el signo habitual en España para pedir ir al baño o servicio.', lseSign: 'bano' },
+        { lvl: '3', sub: 'braille', icon: '⠿', tag: 'Vocales en Braille', text: 'Consulta el abecedario Braille de abajo (las vocales están en amarillo) y descifra esta palabra de 3 letras:', q: '¿Qué palabra está escrita en Braille?', ans: 'OSO', opts: ['OSO', 'SOL', 'PAN', 'MAR'], hint: 'Empieza y termina con la misma vocal: O (1, 3, 5) · S (2, 3, 4) · O.', brailleWord: 'OSO' },
+
+        // 4.º de Primaria
+        { lvl: '4', sub: 'lse', icon: '🌍', tag: 'Diversidad en lenguas de signos', text: 'A veces se piensa que existe una única lengua de signos universal en todo el mundo.', q: '¿Es cierto que la lengua de signos es igual en todos los países?', ans: 'No: cada país o comunidad tiene su propia lengua de signos (LSE, LSC, ASL…)', opts: ['No: cada país o comunidad tiene su propia lengua de signos (LSE, LSC, ASL…)', 'Sí, todas las personas sordas del planeta usan exactamente los mismos signos', 'No existen lenguas de signos fuera de España', 'Solo existe el alfabeto dactilológico'], hint: 'Igual que hay muchas lenguas orales, existen distintas lenguas de signos con su propia gramática.' },
+        { lvl: '4', sub: 'lse', icon: '✋', tag: 'Dactilológico LSE', text: 'Descifra este nombre propio de nuestra clase usando los diagramas del dactilológico LSE:', q: '¿Qué nombre está deletreado?', ans: 'VERA', opts: ['VERA', 'HUGO', 'NORA', 'LUNA'], hint: 'V (dos dedos en V) · E · R (dedos cruzados) · A.', lseWord: 'VERA' },
+        { lvl: '4', sub: 'lse', icon: '🤝', tag: 'Trato respetuoso', text: 'Una persona sorda acude a una charla acompañada de un intérprete de Lengua de Signos.', q: 'Cuando te diriges a la persona sorda, ¿a quién debes mirar y hablar?', ans: 'Directamente a la persona sorda, no al intérprete', opts: ['Directamente a la persona sorda, no al intérprete', 'Solo al intérprete, diciendo «dile que…»', 'Al techo para no molestar', 'A la persona que esté más lejos'], hint: 'El intérprete es un puente comunicativo; tu interlocutor es la persona sorda.' },
+        { lvl: '4', sub: 'braille', icon: '⠿', tag: 'Código Braille', text: 'Observa estas tres celdas Braille: la primera tiene el punto 1 (A), la segunda 1-2 (B) y la tercera 1-4 (C).', q: '¿Qué secuencia de letras representan?', ans: 'A - B - C', opts: ['A - B - C', 'O - S - O', 'S - O - L', 'L - E - O'], hint: 'Las primeras letras del Braille siguen un orden lógico de puntos superiores.', brailleWord: 'ABC' },
+        { lvl: '4', sub: 'accesible', icon: '📖', tag: 'Lectura Fácil', text: 'Algunos libros y documentos incluyen el sello de «Lectura Fácil».', q: '¿Qué caracteriza a un texto en Lectura Fácil?', ans: 'Oraciones claras, vocabulario sencillo, buena tipografía y apoyos visuales', opts: ['Oraciones claras, vocabulario sencillo, buena tipografía y apoyos visuales', 'Letras muy pequeñas y párrafos larguísimos sin imágenes', 'Que no lleva signos de puntuación', 'Que está escrito en otro idioma'], hint: 'La Lectura Fácil hace accesible la información a más personas.' },
+        { lvl: '4', sub: 'lse', icon: '✋', tag: 'Dactilológico LSE', text: 'Observa los diagramas manuales para este otro nombre propio:', q: '¿Qué nombre se forma?', ans: 'NORA', opts: ['NORA', 'VERA', 'HUGO', 'LUIS'], hint: 'N (dos dedos abajo) · O (círculo) · R (dedos cruzados) · A.', lseWord: 'NORA' },
+        { lvl: '4', sub: 'accesible', icon: '🔊', tag: 'Audiodescripción', text: 'En el cine y el teatro existe un servicio llamado audiodescripción.', q: '¿En qué consiste la audiodescripción?', ans: 'Una voz describe lo que ocurre en pantalla para personas ciegas o con baja visión', opts: ['Una voz describe lo que ocurre en pantalla para personas ciegas o con baja visión', 'Subir al máximo el volumen de la música', 'Quitar los diálogos de la película', 'Proyectar la película sin color'], hint: 'Aprovecha los silencios entre diálogos para narrar escenas, gestos y lugares.' },
+        { lvl: '4', sub: 'lse', icon: '🏫', tag: 'Aula inclusiva', text: 'En el colegio descubrimos códigos como la LSE, el Braille y los pictogramas.', q: '¿Por qué es valioso aprender estas nociones en Primaria?', ans: 'Porque fomenta la inclusión y garantiza que todas las personas puedan comunicarse', opts: ['Porque fomenta la inclusión y garantiza que todas las personas puedan comunicarse', 'Porque sustituye al aprendizaje de la lectura', 'Porque solo sirve para aprobar un examen', 'Porque evita tener que hablar en clase'], hint: 'Comunicar mejor es construir un aula donde nadie queda fuera.' },
+        { lvl: '4', sub: 'lse', icon: '🤟', tag: 'Signo habitual LSE', text: 'Observa la ilustración: una palma abierta hace de página mientras dos dedos de la otra mano recorren las líneas.', q: '¿Qué verbo representa este signo habitual en LSE?', ans: 'Leer', opts: ['Leer', 'Socorro', 'Perdón', 'Baño / Servicio'], hint: 'Los dedos imitan el recorrido de los ojos sobre las líneas de un libro.', lseSign: 'leer' },
+        { lvl: '4', sub: 'lse', icon: '🤟', tag: 'Signo habitual LSE', text: 'Observa la ilustración: en LSE las dos manos se estrechan juntas delante del pecho.', q: '¿Qué palabra cotidiana representa este signo en LSE?', ans: 'Amigo / Amiga', opts: ['Amigo / Amiga', 'Gracias', 'Ayuda', 'Agua'], hint: 'Estrecharse las dos manos juntas simboliza unión y amistad en LSE.', lseSign: 'amigo' },
+        { lvl: '4', sub: 'braille', icon: '⠿', tag: 'Vocales con tilde en Braille', text: 'En el Braille español, las vocales con tilde (Á, É, Í, Ó, Ú) tienen su propia celda de puntos.', q: 'Consulta el abecedario Braille de abajo: ¿qué vocal con tilde se representa con los puntos 3 y 4?', ans: 'La vocal Í', opts: ['La vocal Í', 'La vocal Á', 'La vocal Ú', 'La vocal É'], hint: 'Fíjate en la fila final del abecedario Braille español: Í lleva solo los puntos 3 y 4.', brailleWord: 'Í' }
+      ],
+
+      lenguas: [
+        // Nivel inicial
+        { lvl: 'inicial', sub: 'aragon', icon: '🍬', tag: 'Palabras de Aragón', text: 'En Aragón, a una persona muy golosa a la que le encantan los dulces se le llama «laminera».', q: '¿Qué significa «laminero / laminera»?', ans: 'Goloso, que le gustan mucho los dulces', opts: ['Goloso, que le gustan mucho los dulces', 'Que corre muy rápido', 'Que tiene mucho frío'], hint: '¡Viene de «laminar» o «laminerías» (dulces)!' },
+        { lvl: 'inicial', sub: 'aragon', icon: '🛝', tag: 'Palabras de Aragón', text: 'En muchos parques de Aragón al tobogán se le llama cariñosamente «esbarizaculos».', q: '¿Qué es un «esbarizaculos»?', ans: 'Un tobogán', opts: ['Un tobogán', 'Un columpio', 'Una pelota'], hint: 'Viene de «esbarizarse» (resbalar o deslizarse).' },
+        { lvl: 'inicial', sub: 'aragon', icon: '🌧️', tag: 'Palabras de Aragón', text: '«¡Coge el paraguas que te vas a chipiar entero!»', q: '¿Qué significa «chipiar» en Aragón?', ans: 'Mojarse o empaparse mucho', opts: ['Mojarse o empaparse mucho', 'Quedarse dormido', 'Saltar muy alto'], hint: 'Pasa cuando llueve fuerte o te salpican con agua.' },
+        { lvl: 'inicial', sub: 'espana', icon: '🗺️', tag: 'Lenguas de España', text: 'En España no solo se habla castellano: también se hablan catalán, gallego, euskera y aragonés.', q: '¿Qué lengua se habla en toda España?', ans: 'El castellano (o español)', opts: ['El castellano (o español)', 'El inglés', 'El francés'], hint: 'El castellano es la lengua común en toda España.' },
+        { lvl: 'inicial', sub: 'espana', icon: '👋', tag: 'Saludos de España', text: 'En el País Vasco y parte de Navarra saludan diciendo «Kaixo».', q: '¿De qué lengua es el saludo «Kaixo»?', ans: 'Del euskera', opts: ['Del euskera', 'Del gallego', 'Del francés'], hint: '«Kaixo» significa «hola» en euskera.' },
+        { lvl: 'inicial', sub: 'espana', icon: '☀️', tag: 'Saludos de España', text: 'En Cataluña, Comunidad Valenciana, Baleares y la Franja de Aragón dicen «Bon dia».', q: '¿Qué significa «Bon dia»?', ans: 'Buenos días', opts: ['Buenos días', 'Buenas noches', 'Hasta mañana'], hint: 'Suena muy parecido a «buen día».' },
+        { lvl: 'inicial', sub: 'mundo', icon: '🚌', tag: 'Español en el mundo', text: 'En las Islas Canarias, para subir al autobús dicen «coger la guagua».', q: '¿Qué es una «guagua» en Canarias?', ans: 'Un autobús', opts: ['Un autobús', 'Una bicicleta', 'Un barco'], hint: 'También se usa en Cuba y otros países hispanohablantes.' },
+        { lvl: 'inicial', sub: 'mundo', icon: '🚗', tag: 'Español en el mundo', text: 'En muchos países de América al coche lo llaman «carro» o «auto».', q: '¿Qué significa «carro» en México o Colombia?', ans: 'Coche', opts: ['Coche', 'Libro', 'Mochila'], hint: 'Es otra forma igual de válida de nombrar el coche en español.' },
+
+        // 3.º de Primaria
+        { lvl: '3', sub: 'aragon', icon: '💥', tag: 'Vocabulario de Aragón', text: '«¡Menudo chandrío has montado con las pinturas en la mesa!»', q: '¿Qué significa «chandrío» en Aragón?', ans: 'Estropicio, desorden o trastada', opts: ['Estropicio, desorden o trastada', 'Dibujo premiado', 'Fiesta de cumpleaños', 'Regalo sorpresa'], hint: 'Se dice cuando alguien arma un buen desorden o estropicio.' },
+        { lvl: '3', sub: 'aragon', icon: '🌫️', tag: 'Vocabulario de Aragón', text: 'Por la mañana había mucha «boira» junto al río y apenas se veía el puente.', q: '¿Qué es la «boira»?', ans: 'Niebla espesa', opts: ['Niebla espesa', 'Sol muy fuerte', 'Granizo grande', 'Arcoíris'], hint: 'Palabra aragonesa (y también catalana) muy usada en el valle del Ebro.' },
+        { lvl: '3', sub: 'aragon', icon: '💬', tag: 'Vocabulario de Aragón', text: '«Mi abuelo se encontró con un vecino y echaron un buen capazo».', q: '¿Qué significa «echar un capazo»?', ans: 'Tener una charla larga y agradable', opts: ['Tener una charla larga y agradable', 'Comprar una cesta', 'Correr una carrera', 'Cenar muy tarde'], hint: 'En Aragón «dar o echar un capazo» es charlar un buen rato.' },
+        { lvl: '3', sub: 'espana', icon: '🗺️', tag: 'Lenguas de España', text: 'En Galicia se habla una lengua hermana del portugués con palabras como «bico» (beso) o «morriña».', q: '¿Qué lengua es?', ans: 'El gallego', opts: ['El gallego', 'El euskera', 'El aragonés', 'El catalán'], hint: 'Se habla en el noroeste de España, en Galicia.' },
+        { lvl: '3', sub: 'espana', icon: '🏔️', tag: 'Lenguas de Aragón', text: 'En valles del Pirineo de Huesca (como Ansó, Hecho o Chistau) se conserva una lengua romance propia de nuestra comunidad.', q: '¿Cómo se llama esta lengua?', ans: 'El aragonés', opts: ['El aragonés', 'El gallego', 'El euskera', 'El asturiano'], hint: 'Es una lengua propia de Aragón, junto con el catalán de la Franja.' },
+        { lvl: '3', sub: 'mundo', icon: '💻', tag: 'Español de América', text: 'Una niña de México escribe: «Hice la tarea en la computadora».', q: '¿Cómo decimos «computadora» habitualmente en España?', ans: 'Ordenador', opts: ['Ordenador', 'Televisor', 'Cuaderno', 'Teléfono'], hint: 'Es el mismo aparato nombrado según la variedad del español.' },
+        { lvl: '3', sub: 'mundo', icon: '🍊', tag: 'Español de América', text: 'En Argentina, Perú o México piden «un jugo de naranja» para desayunar.', q: '¿Cómo lo llamamos normalmente en España?', ans: 'Zumo de naranja', opts: ['Zumo de naranja', 'Batido de chocolate', 'Agua con gas', 'Tostada de naranja'], hint: '«Jugo» y «zumo» son palabras distintas de la misma lengua española.' },
+        { lvl: '3', sub: 'mundo', icon: '🕶️', tag: 'Español de América', text: 'En varios países de América dicen «lentes» o «anteojos» para leer mejor.', q: '¿A qué objeto se refieren?', ans: 'Gafas', opts: ['Gafas', 'Libros', 'Lápices', 'Zapatos'], hint: 'Se colocan delante de los ojos para ver bien.' },
+
+        // 4.º de Primaria
+        { lvl: '4', sub: 'espana', icon: '⚖️', tag: 'Lengua y dialecto', text: 'En España conviven lenguas oficiales (castellano, catalán/valenciano, gallego, euskera) y variedades del español (andaluz, canario, murciano, extremeño…).', q: '¿Qué diferencia principal hay entre el euskera y las demás lenguas de España?', ans: 'El euskera no procede del latín, mientras que castellano, catalán, gallego y aragonés sí', opts: ['El euskera no procede del latín, mientras que castellano, catalán, gallego y aragonés sí', 'El euskera no se puede escribir', 'El euskera solo tiene cien palabras', 'Las demás lenguas no se hablan hoy'], hint: 'Las lenguas romances nacieron del latín; el euskera es anterior al latín.' },
+        { lvl: '4', sub: 'aragon', icon: '🧭', tag: 'Expresiones de Aragón', text: '«Fuimos de propio hasta Zaragoza solo para visitar la Feria del Libro».', q: '¿Qué significa la expresión aragonesa «ir de propio»?', ans: 'Ir expresamente con ese único objetivo', opts: ['Ir expresamente con ese único objetivo', 'Ir sin avisar a nadie', 'Ir caminando muy despacio', 'Ir por equivocación'], hint: 'Es una expresión muy característica del español hablado en Aragón.' },
+        { lvl: '4', sub: 'aragon', icon: '🏔️', tag: 'Lenguas en Aragón', text: 'Además del castellano (hablado en todo Aragón), nuestra comunidad cuenta con dos lenguas propias históricas.', q: '¿Cuáles son las dos lenguas propias de Aragón?', ans: 'El aragonés (en el norte) y el catalán (en la Franja oriental)', opts: ['El aragonés (en el norte) y el catalán (en la Franja oriental)', 'El gallego y el euskera', 'El francés y el italiano', 'El portugués y el asturiano'], hint: 'Aragón es una comunidad rica en patrimonio lingüístico.' },
+        { lvl: '4', sub: 'mundo', icon: '🌎', tag: 'Variedades del español', text: 'En España decimos «bolígrafo», en México «pluma» y en Argentina «lapicera» o «birome».', q: '¿Cuál de estas formas es la más correcta en español?', ans: 'Todas son igual de correctas: son variedades de la misma lengua', opts: ['Todas son igual de correctas: son variedades de la misma lengua', 'Solo «bolígrafo» es correcta', 'Solo «pluma» está admitida', 'Ninguna aparece en el diccionario'], hint: 'Todas las variedades del español tienen el mismo valor cultural y lingüístico.' },
+        { lvl: '4', sub: 'mundo', icon: '🍑', tag: 'Vocabulario hispano', text: 'En muchos países de Hispanoamérica llaman «durazno» a una fruta muy famosa en Aragón (como el de Calanda).', q: '¿Qué fruta es el «durazno»?', ans: 'El melocotón', opts: ['El melocotón', 'La cereza', 'La manzana', 'La pera'], hint: 'En Calanda (Teruel) es famosísimo el melocotón embolsado.' },
+        { lvl: '4', sub: 'mundo', icon: '🧥', tag: 'Variedades del español', text: 'Un compañero de México dice «ponte la chamarra» y una compañera de Argentina dice «ponte la campera».', q: '¿Qué prenda de vestir nombran?', ans: 'La chaqueta o cazadora', opts: ['La chaqueta o cazadora', 'La mochila', 'La bufanda', 'Los calcetines'], hint: 'Prenda de abrigo para el cuerpo.' },
+        { lvl: '4', sub: 'espana', icon: '🗣️', tag: 'Dialectos del español', text: 'En Andalucía y Canarias es habitual el seseo (pronunciar la z y la c ante e/i como una s) y el uso de «ustedes».', q: '¿Qué demuestra este rasgo de pronunciación?', ans: 'Que el español tiene variedades dialectales vivas y legítimas', opts: ['Que el español tiene variedades dialectales vivas y legítimas', 'Que hablan otro idioma distinto al español', 'Que es un error que debe prohibirse', 'Que solo se da al escribir'], hint: 'El seseo es un rasgo dialectal plenamente aceptado en millones de hablantes.' },
+        { lvl: '4', sub: 'aragon', icon: '🪑', tag: 'Vocabulario de Aragón', text: '«Nos sentamos en el poyete de la plaza a leer un rato al sol».', q: '¿Qué es un «poyete» en muchos pueblos de Aragón?', ans: 'Un banco de piedra o repisa junto a la pared o fachada', opts: ['Un banco de piedra o repisa junto a la pared o fachada', 'Un tipo de árbol del río', 'Un sombrero de paja', 'Un cuaderno pequeño'], hint: 'Muy típico en las calles y plazas de los pueblos aragoneses.' }
+      ]
+    };
+
+    // Ampliación de variedad y volumen (58 retos adicionales + 2 mecánicas interactivas: braille-build y spot-informal)
+    const EXTRA_BANK = {
+      elementos: [
+        { lvl: 'inicial', sub: 'verbal', icon: '💌', tag: 'Carta ilustrada', text: 'El abuelo lee una carta escrita a mano por Vera.', q: '¿Qué tipo de comunicación es una carta?', ans: 'Verbal escrita', opts: ['Verbal escrita', 'No verbal con sonidos', 'No verbal con gestos'], hint: 'Usa palabras escritas sobre papel.' },
+        { lvl: 'inicial', sub: 'identifica', icon: '📢', tag: 'En el patio', text: 'El entrenador dice a los niños: «¡Formad dos equipos!».', q: '¿Cuál es el mensaje?', ans: '«¡Formad dos equipos!»', opts: ['«¡Formad dos equipos!»', 'El patio', 'El entrenador'], hint: 'El mensaje es lo que comunica el emisor.' },
+        { lvl: 'inicial', sub: 'verbal', icon: '🚨', tag: 'Ambulancia', text: 'Una ambulancia hace sonar su sirena por la calle.', q: '¿Es comunicación verbal o no verbal?', ans: 'No verbal (sonido)', opts: ['No verbal (sonido)', 'Verbal escrita', 'Verbal oral'], hint: 'Avisa sin usar palabras, solo con sonido.' },
+        { lvl: 'inicial', sub: 'identifica', icon: '📱', tag: 'Mensaje', text: 'Mamá envía un audio a papá: «Compro el pan».', q: '¿Quién es el receptor?', ans: 'Papá', opts: ['Papá', 'Mamá', 'El pan'], hint: 'El receptor es quien escucha el audio.' },
+        { lvl: '3', sub: 'verbal', icon: '🖼️', tag: 'Pictograma', text: 'En la puerta del comedor hay un dibujo de un tenedor y una cuchara.', q: '¿Qué tipo de comunicación es?', ans: 'No verbal visual', opts: ['No verbal visual', 'Verbal oral', 'Verbal escrita', 'No verbal acústica'], hint: 'Comunica con una imagen, sin palabras.' },
+        { lvl: '3', sub: 'identifica', icon: '📧', tag: 'Correo escolar', text: 'La tutora manda un correo electrónico a las familias sobre el viernes de biblioteca.', q: '¿Cuál es el canal de este mensaje?', ans: 'El correo electrónico (Internet y pantalla)', opts: ['El correo electrónico (Internet y pantalla)', 'La tutora', 'El viernes', 'La biblioteca'], hint: 'El canal es el medio técnico por el que viaja el mensaje.' },
+        { lvl: '3', sub: 'verbal', icon: '👏', tag: 'En el teatro', text: 'El público aplaude al acabar la función escolar.', q: '¿Qué tipo de comunicación emplea el público?', ans: 'No verbal (gestual y sonora)', opts: ['No verbal (gestual y sonora)', 'Verbal escrita', 'Verbal oral', 'Código secreto'], hint: 'No emplea palabras, pero transmite felicitación.' },
+        { lvl: '3', sub: 'identifica', icon: '🗺️', tag: 'Cartel de ruta', text: 'En el sendero del río Jalón un cartel señala: «Alhama · 2 km».', q: '¿Quién es el receptor cuando pasas caminando y lo lees?', ans: 'Tú (la persona caminante que lo lee)', opts: ['Tú (la persona caminante que lo lee)', 'El cartel de madera', 'El río Jalón', 'Los kilómetros'], hint: 'Quien lee e interpreta el cartel actúa como receptor.' },
+        { lvl: '4', sub: 'verbal', icon: '🎬', tag: 'Cómic', text: 'Una viñeta de cómic combina dibujos expresivos con bocadillos de texto.', q: '¿Qué códigos combina el cómic?', ans: 'Código verbal escrito y código no verbal visual', opts: ['Código verbal escrito y código no verbal visual', 'Solo código verbal oral', 'Solo código acústico', 'Solo código táctil'], hint: 'Une palabras en bocadillos e ilustraciones.' },
+        { lvl: '4', sub: 'identifica', icon: '📻', tag: 'Entrevista', text: 'En la radio escolar, Nora hace una pregunta a Hugo y Hugo le responde.', q: '¿Qué ocurre con los papeles de emisor y receptor en un diálogo?', ans: 'Se intercambian continuamente entre quien habla y quien escucha', opts: ['Se intercambian continuamente entre quien habla y quien escucha', 'Nora es siempre emisora aunque esté callada', 'No existe canal en un diálogo', 'El mensaje desaparece al responder'], hint: 'En toda conversación emisor y receptor van alternando su papel.' },
+        { lvl: '4', sub: 'verbal', icon: '🔔', tag: 'Señales del aula', text: 'Un semáforo de ruido en clase pasa a rojo cuando sube mucho el volumen.', q: '¿Qué canal y tipo de comunicación utiliza?', ans: 'Canal visual · comunicación no verbal (colores)', opts: ['Canal visual · comunicación no verbal (colores)', 'Canal papel · comunicación verbal escrita', 'Canal aire · comunicación verbal oral', 'Canal táctil · alfabeto Braille'], hint: 'Se percibe por la vista usando el código de colores.' },
+        { lvl: '4', sub: 'identifica', icon: '✉️', tag: 'Nota borrosa', text: 'Una nota en papel se ha mojado con la lluvia y varias letras no se leen.', q: '¿Qué elemento ha sufrido una interferencia o ruido?', ans: 'El canal (el papel dañado dificulta leer el mensaje)', opts: ['El canal (el papel dañado dificulta leer el mensaje)', 'No existe emisor', 'No existe receptor', 'Se ha cambiado de registro formal a coloquial'], hint: 'Cualquier obstáculo físico en el medio afecta al canal.' }
+      ],
+      registros: [
+        { lvl: 'inicial', sub: 'situacion', type: 'spot-informal', icon: '🔎', tag: 'Caza la palabra coloquial', text: 'Esta nota va dirigida a la directora del colegio, pero se ha colado UNA palabra demasiado coloquial.', q: 'Toca la palabra coloquial que deberías cambiar:', sentenceWords: ['Buenos', 'días,', 'directora:', 'este', 'libro', 'mola', 'mucho.'], ans: 'mola', opts: ['mola'], hint: 'En lenguaje formal cambiaríamos «mola» por «gusta» o «es muy interesante».' },
+        { lvl: 'inicial', sub: 'situacion', type: 'spot-informal', icon: '🔎', tag: 'Caza la palabra coloquial', text: 'En una carta educada para el bibliotecario se ha colado UNA palabra de confianza.', q: 'Toca la palabra coloquial que desentona:', sentenceWords: ['Hola,', 'colega:', '¿me', 'puede', 'prestar', 'este', 'cuento?'], ans: 'colega:', opts: ['colega:'], hint: 'Con un adulto desconocido usamos «señor» o «bibliotecario», no «colega».' },
+        { lvl: 'inicial', sub: 'traduce', icon: '📚', tag: 'En la biblioteca', text: 'Quieres pedir ayuda de forma educada en la biblioteca.', quote: 'Coloquial: «¡Oye, dime dónde están los cómics!»', q: '¿Cómo lo dirías en lenguaje formal?', ans: '«Perdone, ¿podría indicarme dónde están los cómics?»', opts: ['«Perdone, ¿podría indicarme dónde están los cómics?»', '«¡Eh, pásame los cómics ya!»', '«¿Dónde andan los cómics, tío?»'], hint: '«Perdone» y «¿podría indicarme…?» son fórmulas formales muy amables.' },
+        { lvl: 'inicial', sub: 'situacion', icon: '🎙️', tag: 'Presentación', text: 'Presentas tu libro favorito delante de todas las familias del colegio.', q: '¿Qué saludo es más adecuado?', ans: '«Buenas tardes a todos. Voy a presentar este libro».', opts: ['«Buenas tardes a todos. Voy a presentar este libro».', '«¡Qué pasa, peña! Mirad este chisme».', '«¡Eh, callaos que empiezo!»'], hint: 'Ante un público amplio usamos registro formal.' },
+        { lvl: '3', sub: 'situacion', type: 'spot-informal', icon: '🔎', tag: 'Caza la palabra coloquial', text: 'En este aviso formal para las familias se ha colado UNA expresión coloquial.', q: 'Toca la palabra coloquial que deberías sustituir:', sentenceWords: ['Estimadas', 'familias:', 'el', 'viernes', 'tenemos', 'un', 'planazo', 'en', 'la', 'biblioteca.'], ans: 'planazo', opts: ['planazo'], hint: 'En un aviso oficial cambiaríamos «planazo» por «una actividad especial».' },
+        { lvl: '3', sub: 'situacion', type: 'spot-informal', icon: '🔎', tag: 'Caza la palabra coloquial', text: 'En esta nota formal para excusar una falta a clase hay UNA palabra demasiado informal.', q: 'Toca la palabra coloquial que desentona:', sentenceWords: ['Buenos', 'días:', 'Hugo', 'está', 'pachucho', 'y', 'hoy', 'descansará', 'en', 'casa.'], ans: 'pachucho', opts: ['pachucho'], hint: 'En registro formal sustituimos «pachucho» por «indispuesto» o «enfermo».' },
+        { lvl: '3', sub: 'situacion', icon: '🏛️', tag: 'Visita al museo', text: 'Quieres hacer una pregunta a la guía del museo de Zaragoza.', q: '¿Cuál es la pregunta con registro más adecuado?', ans: '«Disculpe, ¿de qué época es esta maqueta?»', opts: ['«Disculpe, ¿de qué época es esta maqueta?»', '«¡Oye! ¿De cuándo es este trasto?»', '«¿Qué pasa con esta cosa tan vieja?»', '«Dime rápido qué es esto, anda».'], hint: 'Usamos «Disculpe» y vocabulario preciso («maqueta», «época»).' },
+        { lvl: '3', sub: 'traduce', icon: '📖', tag: 'Reseña lectora', text: 'Transforma esta frase formal en una coloquial para contarla a tu hermano:', quote: '«Esta obra narrativa contiene episodios sumamente cómicos».', q: '¿Cómo lo dirías en lenguaje coloquial natural?', ans: '«¡Este libro tiene partes súper graciosas!»', opts: ['«¡Este libro tiene partes súper graciosas!»', '«El volumen posee fragmentos de gran comicidad».', '«La publicación evidencia notable humorismo».', '«Se aprecian pasajes hilarantes en el ejemplar».'], hint: 'En casa usamos palabras cercanas y expresivas.' },
+        { lvl: '4', sub: 'situacion', type: 'spot-informal', icon: '🔎', tag: 'Caza la palabra coloquial', text: 'Revisa esta carta formal dirigida a una escritora invitada: sobra UNA palabra coloquial.', q: 'Toca la palabra coloquial que debes corregir:', sentenceWords: ['Estimada', 'autora:', 'su', 'novela', 'nos', 'pareció', 'un', 'pasote', 'de', 'principio', 'a', 'fin.'], ans: 'pasote', opts: ['pasote'], hint: 'En una carta formal cambiaríamos «un pasote» por «extraordinaria» o «apasionante».' },
+        { lvl: '4', sub: 'situacion', type: 'spot-informal', icon: '🔎', tag: 'Caza la palabra coloquial', text: 'En esta reseña para el mural oficial del colegio se ha colado UNA palabra coloquial.', q: 'Toca la palabra coloquial que desentona:', sentenceWords: ['El', 'capítulo', 'inicial', 'resulta', 'un', 'tostón', 'pero', 'después', 'la', 'trama', 'mejora.'], ans: 'tostón', opts: ['tostón'], hint: 'En registro formal sustituimos «un tostón» por «algo lento» o «menos dinámico».' },
+        { lvl: '4', sub: 'situacion', icon: '📩', tag: 'Correo a una editorial', text: 'Escribes un correo formal a una editorial pidiendo información sobre un libro en Lectura Fácil.', q: '¿Qué despedida encaja mejor?', ans: '«Agradeciendo de antemano su atención, reciban un cordial saludo».', opts: ['«Agradeciendo de antemano su atención, reciban un cordial saludo».', '«¡Venga, ya me contaréis algo pronto!»', '«Un besazo enorme y hasta otra».', '«¡Chao, nos vemos en los libros!»'], hint: 'Las cartas y correos formales cierran con fórmulas respetuosas como «un cordial saludo».' },
+        { lvl: '4', sub: 'traduce', icon: '📚', tag: 'Vocabulario de lectura', text: 'Pasa esta expresión coloquial a registro formal:', quote: '«No me enteré de ni papa en el primer capítulo».', q: '¿Qué versión formal expresa la misma idea?', ans: '«Me resultó difícil comprender el primer capítulo».', opts: ['«Me resultó difícil comprender el primer capítulo».', '«Me quedé a cuadros leyendo el principio».', '«El primer capítulo era un lío monumental».', '«No pillé absolutamente nada al empezar».'], hint: 'En registro formal evitamos modismos («ni papa», «a cuadros», «pillar»).' }
+      ],
+      gestos: [
+        { lvl: 'inicial', sub: 'senales', icon: '🚸', tag: 'Señal escolar', text: 'Cerca de la puerta del colegio ves una señal con dos niños llevando mochila.', q: '¿Qué avisa esta señal a los coches?', ans: 'Que hay un colegio cerca y deben ir despacio', opts: ['Que hay un colegio cerca y deben ir despacio', 'Que está prohibido llevar mochila', 'Que la calle está cortada por nieve'], hint: 'Las señales escolares protegen al alumnado al entrar y salir.' },
+        { lvl: 'inicial', sub: 'senales', icon: '🚻', tag: 'Cartel de puerta', text: 'En un edificio ves un cartel con siluetas de personas indicando los aseos.', q: '¿Por qué es útil este símbolo sin texto?', ans: 'Porque cualquier persona puede entenderlo rápido de un vistazo', opts: ['Porque cualquier persona puede entenderlo rápido de un vistazo', 'Porque no existen palabras para nombrarlo', 'Porque solo sirve por la noche'], hint: 'Los iconos universales ayudan a orientarse a todo el mundo.' },
+        { lvl: 'inicial', sub: 'significado', icon: '👋', tag: 'Despedida', text: 'Vera agita la mano abierta de un lado a otro desde el autobús.', q: '¿Qué comunica ese gesto?', ans: 'Un saludo o despedida («¡Adiós!»)', opts: ['Un saludo o despedida («¡Adiós!»)', 'Que tiene dolor de barriga', 'Que quiere guardar silencio'], hint: 'Mover la mano abierta es un gesto universal de saludo o despedida.' },
+        { lvl: 'inicial', sub: 'coherencia', icon: '🤗', tag: 'Gesto afectuoso', text: 'Hugo dice «¡Qué bien que hayas venido!» mientras sonríe y abre los brazos.', q: '¿Qué hace su gesto con el mensaje?', ans: 'Acompaña y refuerza su alegría', opts: ['Acompaña y refuerza su alegría', 'Contradice lo que dice', 'Oculta su mensaje'], hint: 'Sonreír y abrir los brazos refuerza una bienvenida calurosa.' },
+        { lvl: '3', sub: 'senales', icon: '🔇', tag: 'En la biblioteca', text: 'En la pared de la biblioteca hay un altavoz tachado con una línea roja.', q: '¿Qué indica esta señal visual?', ans: 'Que hay que mantener silencio y quitar el sonido', opts: ['Que hay que mantener silencio y quitar el sonido', 'Que se puede poner música muy alta', 'Que el altavoz está en venta', 'Que hay concierto hoy'], hint: 'Un icono tachado en rojo indica prohibición o silencio.' },
+        { lvl: '3', sub: 'senales', icon: '♿', tag: 'Accesibilidad', text: 'En la entrada de la biblioteca ves un símbolo azul con una persona en silla de ruedas.', q: '¿Qué comunica esa señal?', ans: 'Que el acceso está adaptado y es accesible', opts: ['Que el acceso está adaptado y es accesible', 'Que está prohibido entrar con libros', 'Que solo abren los domingos', 'Que hay una carrera deportiva'], hint: 'Es el símbolo internacional de accesibilidad.' },
+        { lvl: '3', sub: 'coherencia', icon: '😬', tag: 'Nervios al exponer', text: 'Un compañero expone mirando al techo y moviendo muy rápido un lápiz sin parar.', q: '¿Qué puede percibir el público con esos gestos?', ans: 'Que está nervioso y el movimiento distrae del mensaje', opts: ['Que está nervioso y el movimiento distrae del mensaje', 'Que está completamente relajado', 'Que ha terminado la exposición', 'Que quiere que cantemos'], hint: 'Dejar el lápiz en la mesa y mirar al público transmite calma.' },
+        { lvl: '3', sub: 'significado', icon: '👌', tag: 'Aprobación', text: 'Al terminar un experimento, la maestra sonríe y hace un gesto de aprobación con la mano.', q: '¿Qué mensaje refuerza su gesto?', ans: 'Que el trabajo está bien hecho', opts: ['Que el trabajo está bien hecho', 'Que debemos borrar todo', 'Que nadie ha participado', 'Que hace demasiado frío'], hint: 'La sonrisa junto al gesto positivo confirma un buen resultado.' },
+        { lvl: '4', sub: 'senales', icon: '⚠️', tag: 'Triángulo amarillo', text: 'En un pasillo recién fregado colocan un cartel amarillo triangular con una figura resbalando.', q: '¿Qué indica la forma triangular amarilla en señalización?', ans: 'Advertencia o precaución ante un peligro', opts: ['Advertencia o precaución ante un peligro', 'Prohibición absoluta de mirar', 'Información turística de monumentos', 'Obligación de correr rápido'], hint: 'En el código de señales, el triángulo amarillo avisa de precaución.' },
+        { lvl: '4', sub: 'senales', icon: '🔵', tag: 'Círculo azul', text: 'En un taller ves un círculo azul con unas gafas dibujadas en blanco.', q: '¿Qué indica el círculo azul en las señales de seguridad?', ans: 'Obligación (en este caso, obligatorio usar gafas de protección)', opts: ['Obligación (en este caso, obligatorio usar gafas de protección)', 'Prohibido llevar gafas', 'Tienda de óptica cercana', 'Salida de emergencia'], hint: 'Rojo = prohibición · Amarillo = advertencia · Azul = obligación · Verde = socorro/salida.' },
+        { lvl: '4', sub: 'coherencia', icon: '👀', tag: 'Contacto visual', text: 'Durante un debate, cuando alguien habla miramos hacia otro lado y bostezamos.', q: '¿Qué mensaje no verbal estamos enviando aunque no digamos nada?', ans: 'Desinterés o falta de respeto hacia quien habla', opts: ['Desinterés o falta de respeto hacia quien habla', 'Atención máxima y entusiasmo', 'Que estamos totalmente de acuerdo', 'Que queremos aplaudir'], hint: 'No hablar también comunica: la postura y la mirada muestran si escuchamos.' },
+        { lvl: '4', sub: 'significado', icon: '👐', tag: 'Gestos abiertos', text: 'Al explicar una idea en grupo, mantener las palmas abiertas y los hombros relajados suele transmitir…', q: '¿Qué sensación comunica esta postura?', ans: 'Cercanía, confianza y disposición a dialogar', opts: ['Cercanía, confianza y disposición a dialogar', 'Enfado y rechazo', 'Prisa por marcharse', 'Miedo a responder'], hint: 'Las posturas abiertas favorecen la comunicación positiva.' }
+      ],
+      signos: [
+        { lvl: 'inicial', sub: 'braille', type: 'braille-build', icon: '⠿', tag: 'Construye en Braille', text: 'Toca los puntos de la celda Braille para formar la vocal A (solo punto 1, arriba a la izquierda).', q: 'Construye la vocal «A» en Braille:', brailleTarget: 'A', ans: 'A', opts: ['A'], hint: 'La vocal A en Braille solo activa el punto 1 (arriba a la izquierda).' },
+        { lvl: 'inicial', sub: 'braille', type: 'braille-build', icon: '⠿', tag: 'Construye en Braille', text: 'Ahora forma la vocal E en Braille (puntos 1 y 5). Puedes consultar el abecedario Braille si lo necesitas.', q: 'Construye la vocal «E» en Braille:', brailleTarget: 'E', ans: 'E', opts: ['E'], hint: 'Activa el punto 1 (arriba izquierda) y el punto 5 (centro derecha).' },
+        { lvl: 'inicial', sub: 'lse', icon: '🤟', tag: 'Signo habitual LSE', text: 'Observa la ilustración: las yemas de los dedos reunidas se acercan dos veces a la boca.', q: '¿Qué acción cotidiana representa este signo en LSE?', ans: 'Comer', opts: ['Comer', 'Dormir', 'Leer'], hint: 'Imita el gesto de llevar alimento a la boca.', lseSign: 'comer' },
+        { lvl: 'inicial', sub: 'lse', icon: '🤟', tag: 'Signo habitual LSE', text: 'Observa la ilustración: las dos palmas juntas se apoyan en la mejilla mientras cierras los ojos.', q: '¿Qué acción representa este signo en LSE?', ans: 'Dormir', opts: ['Dormir', 'Beber', 'Gracias'], hint: 'Es un signo transparente e internacional para el descanso.', lseSign: 'dormir' },
+        { lvl: '3', sub: 'braille', type: 'braille-build', icon: '⠿', tag: 'Construye en Braille', text: 'Pulsa los puntos correctos de la celda Braille para formar la vocal I (puntos 2 y 4).', q: 'Construye la vocal «I» en Braille:', brailleTarget: 'I', ans: 'I', opts: ['I'], hint: 'La vocal I activa el punto 2 (centro izquierda) y el punto 4 (arriba derecha).' },
+        { lvl: '3', sub: 'braille', type: 'braille-build', icon: '⠿', tag: 'Construye en Braille', text: 'Pulsa los puntos correctos para formar la vocal O en Braille (puntos 1, 3 y 5).', q: 'Construye la vocal «O» en Braille:', brailleTarget: 'O', ans: 'O', opts: ['O'], hint: 'La vocal O activa los puntos 1, 3 (izquierda arriba y abajo) y 5 (centro derecha).' },
+        { lvl: '3', sub: 'lse', icon: '🤟', tag: 'Signo habitual LSE', text: 'Observa la ilustración: la mano curvada en forma de C se inclina hacia la boca como un vaso.', q: '¿Qué acción cotidiana representa este signo en LSE?', ans: 'Beber', opts: ['Beber', 'Comer', 'Silencio', 'Ayuda'], hint: 'Simula inclinar un vaso para beber.', lseSign: 'beber' },
+        { lvl: '4', sub: 'braille', type: 'braille-build', icon: '⠿', tag: 'Construye en Braille', text: 'Pulsa los puntos de la celda para formar la vocal U en Braille español (puntos 1, 3 y 6).', q: 'Construye la vocal «U» en Braille:', brailleTarget: 'U', ans: 'U', opts: ['U'], hint: 'La vocal U activa los puntos 1, 3 y 6 (las dos esquinas inferiores y arriba izquierda).' },
+        { lvl: '4', sub: 'braille', type: 'braille-build', icon: '⠿', tag: 'Vocal con tilde en Braille', text: 'En Braille español, la vocal con tilde Í lleva solo dos puntos (3 y 4). ¡Constrúyela!', q: 'Construye la vocal con tilde «Í» en Braille:', brailleTarget: 'Í', ans: 'Í', opts: ['Í'], hint: 'Activa únicamente el punto 3 (abajo izquierda) y el punto 4 (arriba derecha).' },
+        { lvl: '4', sub: 'accesible', icon: '🖼️', tag: 'Comunicador SAC', text: 'Un comunicador bidireccional con pictogramas (como el de Nogales PT o ARASAAC) permite formar frases tocando imágenes.', q: '¿Qué significa que un comunicador sea «bidireccional»?', ans: 'Que sirve tanto para que la persona se exprese como para que quienes la rodean le respondan visualmente', opts: ['Que sirve tanto para que la persona se exprese como para que quienes la rodean le respondan visualmente', 'Que solo funciona en dos idiomas extranjeros', 'Que únicamente reproduce música', 'Que sustituye al abecedario en papel'], hint: 'La comunicación funciona en dos direcciones: expresar y comprender.' }
+      ],
+      lenguas: [
+        { lvl: 'inicial', sub: 'aragon', icon: '🎒', tag: 'Palabras de Aragón', text: '«¡No te dejes la pantaloneta para Educación Física!»', q: '¿Qué es una «pantaloneta» en Aragón?', ans: 'Un pantalón corto de deporte', opts: ['Un pantalón corto de deporte', 'Una mochila azul', 'Un abrigo largo'], hint: 'Es una palabra muy común en los colegios de Aragón.' },
+        { lvl: 'inicial', sub: 'espana', icon: '👋', tag: 'Saludos de España', text: 'En Galicia saludan diciendo «Ola» y dan las gracias diciendo «Grazas».', q: '¿Qué lengua se habla en Galicia?', ans: 'El gallego', opts: ['El gallego', 'El euskera', 'El francés'], hint: 'El gallego es lengua oficial junto con el castellano en Galicia.' },
+        { lvl: 'inicial', sub: 'mundo', icon: '🥔', tag: 'Variedades del español', text: 'En las Islas Canarias y en gran parte de América llaman «papas» a un alimento muy conocido.', q: '¿Qué son las «papas»?', ans: 'Patatas', opts: ['Patatas', 'Manzanas', 'Galletas'], hint: 'Por ejemplo, las famosas «papas arrugadas» de Canarias.' },
+        { lvl: 'inicial', sub: 'aragon', icon: '🌧️', tag: 'Palabras de Aragón', text: '«¡Mira qué cazcarrias traes en los pantalones después de jugar en el barro!»', q: '¿Qué son las «cazcarrias» en Aragón?', ans: 'Salpicaduras de barro seco en la ropa o calzado', opts: ['Salpicaduras de barro seco en la ropa o calzado', 'Flores de primavera', 'Cromos repetidos'], hint: 'Aparecen al caminar por charcos y caminos con barro.' },
+        { lvl: '3', sub: 'espana', icon: '📖', tag: 'Lenguas de España', text: 'En Valencia y Alicante la lengua cooficial recibe el nombre de valenciano (variedad del catalán).', q: '¿Cómo se dice «gracias» en catalán/valenciano?', ans: 'Gràcies', opts: ['Gràcies', 'Eskerrik asko', 'Grazas', 'Merci'], hint: '«Eskerrik asko» es euskera y «Grazas» es gallego.' },
+        { lvl: '3', sub: 'espana', icon: '🙏', tag: 'Lenguas de España', text: 'En el País Vasco dan las gracias diciendo «Eskerrik asko».', q: '¿A qué lengua pertenece «Eskerrik asko»?', ans: 'Al euskera', opts: ['Al euskera', 'Al gallego', 'Al catalán', 'Al aragonés'], hint: 'Es la expresión de agradecimiento en euskera.' },
+        { lvl: '3', sub: 'mundo', icon: '🏊', tag: 'Español de América', text: 'En Argentina se bañan en la «pileta» y en México en la «alberca».', q: '¿Cómo llamamos a ese lugar en España?', ans: 'Piscina', opts: ['Piscina', 'Biblioteca', 'Montaña', 'Cocina'], hint: 'Tres palabras distintas del español para el mismo lugar de baño.' },
+        { lvl: '3', sub: 'aragon', icon: '🐝', tag: 'Palabras de Aragón', text: '«En el jardín hay un abejorro enorme; ¡qué abejón!» o «¡qué zagal tan majo!»', q: '¿Qué significa «zagal / zagala» en Aragón y Murcia?', ans: 'Chico o chica joven, niño o niña', opts: ['Chico o chica joven, niño o niña', 'Un tipo de árbol', 'Una herramienta de huerto', 'Un puente de piedra'], hint: 'Palabra muy usada en el habla tradicional de Aragón.' },
+        { lvl: '4', sub: 'espana', icon: '🗺️', tag: 'Bilingüismo', text: 'Una niña que vive en Cataluña, Galicia o el País Vasco habla cada día dos lenguas oficiales.', q: '¿Cómo se llama hablar con soltura dos lenguas?', ans: 'Bilingüismo (persona bilingüe)', opts: ['Bilingüismo (persona bilingüe)', 'Monólogo', 'Seseo', 'Acento'], hint: '«Bi-» significa dos y «-lingüe» se refiere a lengua.' },
+        { lvl: '4', sub: 'mundo', icon: '🫘', tag: 'Vocabulario hispano', text: 'En México y Centroamérica comen «frijoles» y en Argentina «porotos».', q: '¿Qué legumbre son en España?', ans: 'Alubias o judías', opts: ['Alubias o judías', 'Lentejas rojas', 'Guisantes dulces', 'Almendras'], hint: 'Es la misma legumbre con distinto nombre según el país hispanohablante.' },
+        { lvl: '4', sub: 'aragon', icon: '🏔️', tag: 'Aragonés vivo', text: 'En lengua aragonesa, «casa» se dice igual, «agua» es «augua» y «nieve» es «nieu».', q: '¿Por qué el aragonés y el castellano comparten tantas palabras parecidas?', ans: 'Porque ambas son lenguas romances nacidas del latín', opts: ['Porque ambas son lenguas romances nacidas del latín', 'Porque el aragonés se inventó hace diez años', 'Porque proceden del inglés antiguo', 'Porque no tienen relación histórica'], hint: 'Castellano, aragonés, catalán y gallego son lenguas hermanas procedentes del latín.' },
+        { lvl: '4', sub: 'mundo', icon: '🚌', tag: 'Variedades del español', text: 'Para ir al colegio: en España tomas el «autobús», en Canarias la «guagua», en Argentina el «colectivo» y en México el «camión».', q: '¿Qué demuestra esta variedad de nombres?', ans: 'La enorme riqueza cultural y léxica del español en el mundo', opts: ['La enorme riqueza cultural y léxica del español en el mundo', 'Que solo un país habla bien español', 'Que no podemos entendernos entre países', 'Que son errores de traducción'], hint: 'Más de 500 millones de personas comparten el español con matices propios.' }
+      ]
+    };
+    for (const [m, items] of Object.entries(EXTRA_BANK)) {
+      BANK[m].push(...items);
+    }
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function generateDeck(mode, level, sub = 'all') {
+      const all = BANK[mode] || [];
+      let pool = all.filter(item => item.lvl === level);
+      if (sub && sub !== 'all') {
+        const filtered = pool.filter(item => item.sub === sub);
+        if (filtered.length) pool = filtered;
+      }
+      // Complementar con retos de otros niveles cercanos solo si el subfiltro es muy corto (<4)
+      if (pool.length < 4 && sub && sub !== 'all') {
+        const extra = all.filter(item => item.sub === sub && item.lvl !== level);
+        pool = [...pool, ...extra];
+      }
+      return shuffle(pool).map(item => ({
+        ...item,
+        shuffledOpts: shuffle(item.opts)
+      }));
+    }
+    /* === GENERATOR_END === */
+
+    const SUBFILTERS = {
+      elementos: [
+        { id: 'all', label: '✨ Todo' },
+        { id: 'identifica', label: '📡 Emisor, receptor, canal y código' },
+        { id: 'verbal', label: '🗣️ Verbal y no verbal' }
+      ],
+      registros: [
+        { id: 'all', label: '✨ Todo' },
+        { id: 'identifica', label: '🔍 ¿Coloquial o formal?' },
+        { id: 'traduce', label: '🔄 Traduce el registro' },
+        { id: 'situacion', label: '🎯 Elige según la situación' }
+      ],
+      gestos: [
+        { id: 'all', label: '✨ Todo' },
+        { id: 'significado', label: '😊 Gestos y expresión' },
+        { id: 'coherencia', label: '🎭 ¿Acompaña o contradice?' },
+        { id: 'senales', label: '🚦 Señales visuales' }
+      ],
+      signos: [
+        { id: 'all', label: '✨ Todo' },
+        { id: 'lse', label: '🤟 Lengua de signos (LSE)' },
+        { id: 'braille', label: '⠿ Braille' },
+        { id: 'accesible', label: '🖼️ Pictogramas y accesibilidad' }
+      ],
+      lenguas: [
+        { id: 'all', label: '✨ Todo' },
+        { id: 'aragon', label: '🏔️ Aragón y aragonés' },
+        { id: 'espana', label: '🗺️ Lenguas de España' },
+        { id: 'mundo', label: '🌎 Variedades del español' }
+      ]
+    };
+
+    const GUIDES = {
+      elementos: {
+        title: 'Los 5 elementos de la comunicación',
+        rules: [
+          ['Emisor y receptor', 'El emisor envía el mensaje; el receptor lo recibe e interpreta.'],
+          ['Mensaje', 'La información, idea o emoción que se transmite.'],
+          ['Canal y código', 'El canal es el medio físico (aire, papel, ondas, pantalla). El código es el sistema de signos compartido (lengua oral, escrita, LSE, Braille, señales).']
+        ],
+        ref: [
+          ['📡 Emisor', 'Quien produce el mensaje.'],
+          ['👂 Receptor', 'Quien recibe el mensaje.'],
+          ['💬 Mensaje', 'Lo que se comunica.'],
+          ['📨 Canal', 'Por dónde viaja (aire, papel, radio, móvil).'],
+          ['🔑 Código', 'Idioma o sistema de signos (castellano, LSE, señales).']
+        ]
+      },
+      registros: {
+        title: 'Lenguaje coloquial y formal',
+        rules: [
+          ['Lenguaje coloquial', 'Espontáneo y cercano. Lo usamos con amigos y familia («¡Mola un montón!», «Pásame el libro»).'],
+          ['Lenguaje formal', 'Cuidado, preciso y respetuoso. Lo usamos con personas adultas desconocidas, cartas oficiales, biblioteca o exposiciones («Le recomiendo este ejemplar»).'],
+          ['La clave: la adecuación', 'Elegimos el registro según con quién hablamos, dónde estamos y para qué nos comunicamos.']
+        ],
+        ref: [
+          ['🛝 Coloquial', 'Amigos, patio, familia · trato cercano y espontáneo.'],
+          ['🏛️ Formal', 'Dirección, cartas oficiales, entrevistas, carteles · trato respetuoso y léxico preciso.'],
+          ['📚 Ejemplo lectura', '«Engancha un montón» (coloquial) ↔ «Resulta apasionante» (formal).']
+        ]
+      },
+      gestos: {
+        title: 'Gestos y comunicación no verbal',
+        rules: [
+          ['Acompañar el mensaje', 'La mirada, la sonrisa, la postura y los gestos de las manos ayudan a que nos entiendan mejor.'],
+          ['Coherencia', 'Si decimos algo alegre con cara triste y voz apagada, el gesto contradice las palabras.'],
+          ['Señales y sonidos', 'Semáforos, pictogramas, timbres o aplausos comunican mensajes sin usar palabras.']
+        ],
+        ref: [
+          ['😊 Expresión facial', 'Muestra emociones (alegría, sorpresa, duda, enfado).'],
+          ['🙌 Gestos y postura', 'Pueden reforzar, aclarar o contradecir lo que decimos.'],
+          ['🚦 Señales visuales', 'Rojo tachado = prohibido · Verde con flecha = salida/seguridad.']
+        ]
+      },
+      signos: {
+        title: 'Lengua de signos y accesibilidad',
+        rules: [
+          ['Lengua de Signos (LSE)', 'Lengua visual completa con signos propios, gramática y expresión facial. El dactilológico deletrea nombres propios.'],
+          ['Pautas inclusivas', 'Mirar de frente, buena luz, no taparse la boca, hablar claro sin gritar y tocar suavemente el hombro para avisar.'],
+          ['Braille y pictogramas', 'El Braille usa celdas de 6 puntos en relieve para leer con el tacto. Los pictogramas (como ARASAAC, nacido en Aragón) apoyan la comprensión visual.']
+        ],
+        ref: [
+          ['🤟 LSE', 'Manos + expresión facial · Aplauso visual: agitar las manos arriba.'],
+          ['⠿ Braille', '6 puntos en relieve (2×3) · se lee con el tacto.'],
+          ['🖼️ ARASAAC', 'Pictogramas gratuitos creados en Aragón para comunicación accesible.']
+        ]
+      },
+      lenguas: {
+        title: 'Lenguas y dialectos',
+        rules: [
+          ['Lenguas de España', 'Castellano (común), catalán/valenciano, gallego, euskera y las lenguas propias de Aragón (aragonés y catalán de la Franja).'],
+          ['Hablas de Aragón', 'Palabras vivas como laminero, chipiar, chandrío, boira, esbarizaculos, poyete o ir de propio enriquecen nuestro español.'],
+          ['Variedades del español', 'Andaluz, canario y el español de América (guagua, computadora, jugo, durazno…) son variedades igual de válidas y valiosas.']
+        ],
+        ref: [
+          ['🗺️ Lenguas romances', 'Nacen del latín: castellano, catalán, gallego, aragonés.'],
+          ['⛰️ Euskera', 'Lengua anterior al latín (Kaixo = hola).'],
+          ['🌎 Español en el mundo', 'Coche/carro · zumo/jugo · ordenador/computadora · melocotón/durazno.']
+        ]
+      }
+    };
+
+    const $ = id => document.getElementById(id);
+    const Aula = window.Aula || { activate() {}, begin() {}, attempt() {}, hint() {}, reveal() {} };
+    let currentLevel = '4';
+    let currentMode = 'elementos';
+    let currentSub = 'all';
+    let showRef = false;
+    let deck = [];
+    let idx = 0;
+    let score = 0;
+    let solved = false;
+    let missed = [];
+    let reviewingMissed = false;
+    let activeItem = null;
+    let recordedMiss = false;
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window) || !text) return;
+      try {
+        if (window.AulaVoice) {
+          if (Array.isArray(text)) {
+            window.AulaVoice.speak(text, { mode: 'steps', rate: 0.91, pause: 450 });
+          } else {
+            window.AulaVoice.speak(String(text), { mode: /\n/.test(String(text)) ? 'steps' : 'prose', rate: 0.91, pause: 420 });
+          }
+          return;
+        }
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(Array.isArray(text) ? text.join('. ') : String(text));
+        u.lang = 'es-ES';
+        u.rate = 0.92;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const es = voices.find(v => /^es[-_]?ES/i.test(v.lang)) || voices.find(v => /^es/i.test(v.lang));
+        if (es) u.voice = es;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    const VIS = window.VisualesLSEBraille;
+    let activeRefTab = null;
+    let selectedRefChar = 'A';
+    let braillePadState = [0, 0, 0, 0, 0, 0];
+
+    function renderBrailleWidget(word, showLetters = false) {
+      const wrap = document.createElement('div');
+      wrap.className = 'visual-widget';
+      const cells = document.createElement('div');
+      cells.className = 'braille-cells';
+      for (const ch of String(word || '').toUpperCase()) {
+        if (!VIS?.BRAILLE_BY_CHAR[ch]) continue;
+        const box = document.createElement('div');
+        box.style.cssText = 'display:flex;flex-direction:column;align-items:center;gap:4px;';
+        box.innerHTML = VIS.renderBrailleCellSvg(ch, 50, true) + (showLetters ? `<span class="lse-letter">${ch}</span>` : '<span class="lse-letter">?</span>');
+        cells.append(box);
+      }
+      const cap = document.createElement('div');
+      cap.className = 'braille-caption';
+      cap.innerHTML = '<strong>Braille español (6 puntos en relieve)</strong><br>Puntos numerados 1–6 (amarillo = vocal). Si necesitas ayuda, pulsa el botón «Abecedario Braille» de abajo.';
+      wrap.append(cells, cap);
+      return wrap;
+    }
+
+    function renderLseWidget(word, showLetters = false) {
+      const wrap = document.createElement('div');
+      wrap.className = 'visual-widget';
+      const strip = document.createElement('div');
+      strip.className = 'lse-strip';
+      for (const ch of String(word || '').toUpperCase()) {
+        const info = VIS?.LSE_BY_CHAR[ch];
+        if (!info) continue;
+        const card = document.createElement('div');
+        card.className = 'lse-card';
+        card.innerHTML = `${VIS.renderLseHandSvg(ch, 76)}<span class="lse-desc">${info.desc}</span>${showLetters ? `<span class="lse-letter">${ch}</span>` : '<span class="lse-letter">?</span>'}`;
+        strip.append(card);
+      }
+      wrap.append(strip);
+      return wrap;
+    }
+
+    function renderLseSignWidget(signId, showWord = false) {
+      const info = VIS?.LSE_SIGN_BY_ID[signId];
+      if (!info) return document.createElement('div');
+      const wrap = document.createElement('div');
+      wrap.className = 'visual-widget';
+      wrap.innerHTML = `${VIS.renderLseSignSvg(signId, 132)}<div style="flex:1;min-width:180px">
+        <strong style="color:var(--violet);display:block;margin-bottom:4px">${showWord ? info.word + ' (' + info.cat + ')' : 'Ilustración de signo habitual en LSE'}</strong>
+        <div style="font-size:13px;color:var(--ink)">${info.how}</div>
+      </div>`;
+      return wrap;
+    }
+
+    function renderRefPanel() {
+      const body = $('ref-panel-body');
+      if (!body || !VIS) return;
+      document.querySelectorAll('.ref-tab').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.reftab === activeRefTab)));
+      if (!activeRefTab) {
+        body.hidden = true;
+        body.replaceChildren();
+        return;
+      }
+      body.hidden = false;
+      body.replaceChildren();
+
+      if (activeRefTab === 'lse-alpha') {
+        const leg = document.createElement('p');
+        leg.className = 'alpha-legend';
+        leg.innerHTML = '<span class="vowel-chip">Vocales destacadas (A, E, I, O, U)</span><span>Abecedario dactilológico LSE (España). Toca cualquier letra para ampliarla y escuchar su postura.</span>';
+        const grid = document.createElement('div');
+        grid.className = 'alpha-grid';
+        VIS.LSE_ENTRIES.forEach(e => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'alpha-tile' + (e.vowel ? ' vowel' : '');
+          btn.innerHTML = `${VIS.renderLseHandSvg(e.ch, 60)}<strong>${e.ch}</strong>`;
+          btn.onclick = () => {
+            selectedRefChar = e.ch;
+            renderLseDetail(detail, e);
+            speakText(`Letra ${e.ch}. ${e.desc}`);
+          };
+          grid.append(btn);
+        });
+        const detail = document.createElement('div');
+        detail.className = 'alpha-detail';
+        renderLseDetail(detail, VIS.LSE_BY_CHAR[selectedRefChar] || VIS.LSE_ENTRIES[0]);
+        body.append(leg, grid, detail);
+      } else if (activeRefTab === 'lse-signs') {
+        const grid = document.createElement('div');
+        grid.className = 'sign-grid';
+        VIS.LSE_COMMON_SIGNS.forEach(s => {
+          const tile = document.createElement('div');
+          tile.className = 'sign-tile';
+          tile.innerHTML = `${VIS.renderLseSignSvg(s.id, 114)}<strong>${s.word}</strong><span class="sign-cat">${s.cat}</span><p>${s.how}</p>`;
+          tile.style.cursor = 'pointer';
+          tile.onclick = () => speakText(`${s.word}. ${s.how}`);
+          grid.append(tile);
+        });
+        body.append(grid);
+      } else if (activeRefTab === 'braille-alpha') {
+        const leg = document.createElement('p');
+        leg.className = 'alpha-legend';
+        leg.innerHTML = '<span class="vowel-chip">Vocales y vocales con tilde (A, E, I, O, U · Á, É, Í, Ó, Ú)</span><span>Braille español (ONCE) con puntos 1 a 6. Toca una letra para escuchar sus puntos.</span>';
+        const grid = document.createElement('div');
+        grid.className = 'alpha-grid';
+        VIS.BRAILLE_ENTRIES.forEach(e => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'alpha-tile' + (e.vowel ? ' vowel' : '');
+          btn.innerHTML = `${VIS.renderBrailleCellSvg(e.ch, 42, true)}<strong>${e.ch}</strong><small>pts ${e.nums}</small>`;
+          btn.onclick = () => {
+            speakText(`Letra ${e.ch} en Braille. Puntos ${e.nums}.`);
+          };
+          grid.append(btn);
+        });
+        body.append(leg, grid);
+      } else {
+        const row = document.createElement('div');
+        row.className = 'explorer-input-row';
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.maxLength = 10;
+        inp.className = 'explorer-input';
+        inp.placeholder = 'Escribe una palabra (ej. HOLA, SOL, VERA, ÁRBOL)…';
+        inp.setAttribute('aria-label', 'Palabra para deletrear en LSE y Braille');
+        const go = document.createElement('button');
+        go.type = 'button';
+        go.className = 'btn primary';
+        go.textContent = 'Mostrar en LSE y Braille';
+        const out = document.createElement('div');
+        const run = () => {
+          const clean = (inp.value || 'HOLA').toUpperCase().replace(/[^A-ZÑÁÉÍÓÚ]/g, '').slice(0, 10) || 'HOLA';
+          const lseSafe = clean.replace(/[ÁÉÍÓÚ]/g, c => ({ Á:'A', É:'E', Í:'I', Ó:'O', Ú:'U' })[c]);
+          out.replaceChildren(renderLseWidget(lseSafe, true), renderBrailleWidget(clean, true));
+        };
+        go.onclick = run;
+        inp.addEventListener('keydown', e => { if (e.key === 'Enter') run(); });
+        row.append(inp, go);
+        body.append(row, out);
+        run();
+      }
+    }
+
+    function renderLseDetail(container, entry) {
+      container.innerHTML = `${VIS.renderLseHandSvg(entry.ch, 92)}<div style="flex:1;min-width:180px">
+        <strong style="font-size:18px;color:var(--violet)">Letra ${entry.ch} ${entry.vowel ? '(Vocal)' : '(Consonante)'}</strong>
+        <p style="margin:4px 0 0;font-size:14px">${entry.desc}</p>
+      </div>`;
+    }
+
+    function startDeck() {
+      deck = generateDeck(currentMode, currentLevel, currentSub);
+      idx = 0;
+      reviewingMissed = false;
+      loadItem();
+    }
+
+    function loadItem() {
+      activeItem = reviewingMissed ? missed[0] : deck[idx % deck.length];
+      solved = false;
+      recordedMiss = false;
+      braillePadState = [0, 0, 0, 0, 0, 0];
+      activeRefTab = null; // Apoyos visuales plegados al empezar cada reto
+      const modeObj = MODES.find(m => m.id === currentMode);
+      Aula.activate(currentMode);
+      Aula.begin(currentMode, activeItem.q, `${LEVEL_LABELS[currentLevel]} · ${modeObj.name}`);
+      render();
+    }
+
+    function renderSubbar() {
+      const bar = $('subbar');
+      bar.replaceChildren();
+      const subs = SUBFILTERS[currentMode] || [];
+      subs.forEach(s => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'subpill';
+        b.textContent = s.label;
+        b.setAttribute('aria-pressed', String(currentSub === s.id));
+        b.onclick = () => { currentSub = s.id; startDeck(); };
+        bar.append(b);
+      });
+      const refBtn = document.createElement('button');
+      refBtn.type = 'button';
+      refBtn.className = 'ref-toggle';
+      refBtn.textContent = showRef ? '📖 Ocultar chuleta' : '📖 Chuleta';
+      refBtn.setAttribute('aria-expanded', String(showRef));
+      refBtn.onclick = () => { showRef = !showRef; renderRef(); refBtn.textContent = showRef ? '📖 Ocultar chuleta' : '📖 Chuleta'; refBtn.setAttribute('aria-expanded', String(showRef)); };
+      bar.append(refBtn);
+    }
+
+    function renderRef() {
+      const card = $('ref-card');
+      card.hidden = !showRef;
+      if (!showRef) return;
+      const g = GUIDES[currentMode];
+      card.innerHTML = `<h4>${g.title}</h4><div class="ref-grid">${g.ref.map(([t, d]) => `<div class="ref-box"><strong>${t}</strong>${d}</div>`).join('')}</div>`;
+    }
+
+    function renderSide() {
+      const g = GUIDES[currentMode];
+      $('side-title').textContent = g.title;
+      $('side-body').innerHTML = g.rules.map(([t, d]) => `<div class="side-rule"><strong>${t}</strong>${d}</div>`).join('');
+    }
+
+    function renderBrailleBuilder(container) {
+      const target = VIS?.BRAILLE_BY_CHAR[activeItem.brailleTarget];
+      if (!target) return;
+      const box = document.createElement('div');
+      box.className = 'braille-builder';
+      const pad = document.createElement('div');
+      pad.className = 'b-pad';
+      const dotNums = [1, 4, 2, 5, 3, 6];
+      dotNums.forEach((num, pos) => {
+        const dotBtn = document.createElement('button');
+        dotBtn.type = 'button';
+        dotBtn.className = 'b-pad-dot';
+        dotBtn.textContent = String(num);
+        dotBtn.setAttribute('aria-label', `Punto ${num}`);
+        dotBtn.setAttribute('aria-pressed', String(braillePadState[pos] === 1));
+        dotBtn.disabled = solved;
+        dotBtn.onclick = () => {
+          if (solved) return;
+          braillePadState[pos] = braillePadState[pos] ? 0 : 1;
+          dotBtn.setAttribute('aria-pressed', String(braillePadState[pos] === 1));
+        };
+        pad.append(dotBtn);
+      });
+      const side = document.createElement('div');
+      side.style.cssText = 'flex:1;min-width:190px';
+      side.innerHTML = `<strong style="display:block;font-size:17px;color:var(--violet);margin-bottom:6px">Letra objetivo: ${activeItem.brailleTarget}</strong><p style="margin:0 0 10px;font-size:13px;color:var(--muted)">Pulsa los puntos en relieve de la celda (1–6) y comprueba tu resultado.</p>`;
+      const checkBtn = document.createElement('button');
+      checkBtn.type = 'button';
+      checkBtn.className = 'btn primary';
+      checkBtn.textContent = 'Comprobar Braille ✓';
+      checkBtn.disabled = solved;
+      checkBtn.onclick = () => {
+        if (solved) return;
+        const ok = target.dots.every((v, i) => v === braillePadState[i]);
+        Aula.attempt(currentMode, ok, braillePadState.join(''));
+        if (ok) {
+          solved = true;
+          if (!recordedMiss) score++;
+          $('score').textContent = score;
+          if (reviewingMissed) missed.shift();
+          pad.querySelectorAll('button').forEach(b => { b.disabled = true; });
+          checkBtn.disabled = true;
+          $('hint-btn').disabled = true;
+          $('reveal-btn').disabled = true;
+          setFeedback(`¡Correcto! La letra ${target.ch} en Braille lleva los puntos ${target.nums}.`, true);
+        } else {
+          if (!recordedMiss) {
+            recordedMiss = true;
+            if (!missed.includes(activeItem)) missed.push(activeItem);
+          }
+          $('review-btn').hidden = missed.length === 0 || reviewingMissed;
+          $('review-btn').textContent = `Repasar fallos (${missed.length})`;
+          setFeedback(`Revisa los puntos activados. Pista: ${activeItem.hint}`, false);
+        }
+      };
+      side.append(checkBtn);
+      box.append(pad, side);
+      container.append(box);
+    }
+
+    function renderSpotInformal(container) {
+      const box = document.createElement('div');
+      box.className = 'spot-sentence';
+      (activeItem.sentenceWords || []).forEach(word => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'spot-word';
+        b.textContent = word;
+        b.disabled = solved;
+        b.onclick = () => {
+          if (solved) return;
+          const ok = word === activeItem.ans;
+          Aula.attempt(currentMode, ok, word);
+          if (ok) {
+            solved = true;
+            b.classList.add('correct');
+            if (!recordedMiss) score++;
+            $('score').textContent = score;
+            if (reviewingMissed) missed.shift();
+            box.querySelectorAll('button').forEach(x => { x.disabled = true; });
+            $('hint-btn').disabled = true;
+            $('reveal-btn').disabled = true;
+            setFeedback(`¡Bien cazada! ${activeItem.hint}`, true);
+          } else {
+            b.classList.add('wrong');
+            b.disabled = true;
+            if (!recordedMiss) {
+              recordedMiss = true;
+              if (!missed.includes(activeItem)) missed.push(activeItem);
+            }
+            $('review-btn').hidden = missed.length === 0 || reviewingMissed;
+            $('review-btn').textContent = `Repasar fallos (${missed.length})`;
+            setFeedback(`«${word}» encaja bien en registro formal. Pista: ${activeItem.hint}`, false);
+          }
+        };
+        box.append(b);
+      });
+      container.append(box);
+    }
+
+    function render() {
+      const modeObj = MODES.find(m => m.id === currentMode);
+      const badge = $('mode-badge');
+      badge.textContent = `${modeObj.icon} ${modeObj.name}`;
+      badge.className = `badge ${currentMode}`;
+      $('counter').textContent = reviewingMissed ? `Repaso (${missed.length} pendientes)` : `Reto ${idx + 1} de ${deck.length}`;
+      $('score').textContent = score;
+
+      document.querySelectorAll('.level-btn').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.level === currentLevel)));
+      document.querySelectorAll('.mode-tab').forEach(b => b.setAttribute('aria-selected', String(b.dataset.mode === currentMode)));
+
+      renderSubbar();
+      renderRef();
+      renderSide();
+
+      $('scene-visual').textContent = activeItem.icon;
+      $('scene-tag').textContent = `${activeItem.tag} · ${LEVEL_LABELS[currentLevel]}`;
+      $('scene-text').textContent = activeItem.text;
+      const qBox = $('scene-quote');
+      if (activeItem.quote) {
+        qBox.hidden = false;
+        qBox.textContent = activeItem.quote;
+      } else {
+        qBox.hidden = true;
+        qBox.textContent = '';
+      }
+      $('question-title').textContent = activeItem.q;
+      $('speak-btn').hidden = !('speechSynthesis' in window);
+
+      const vw = $('visual-widget');
+      vw.replaceChildren();
+      if (activeItem.brailleWord) vw.append(renderBrailleWidget(activeItem.brailleWord, solved));
+      if (activeItem.lseWord) vw.append(renderLseWidget(activeItem.lseWord, solved));
+      if (activeItem.lseSign) vw.append(renderLseSignWidget(activeItem.lseSign, solved));
+
+      const grid = $('options-grid');
+      grid.replaceChildren();
+      if (activeItem.type === 'braille-build') {
+        grid.style.display = 'block';
+        renderBrailleBuilder(grid);
+      } else if (activeItem.type === 'spot-informal') {
+        grid.style.display = 'block';
+        renderSpotInformal(grid);
+      } else {
+        grid.style.display = '';
+        activeItem.shuffledOpts.forEach(opt => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'option-btn';
+          b.textContent = opt;
+          b.disabled = solved;
+          b.onclick = () => chooseOption(opt, b);
+          grid.append(b);
+        });
+      }
+
+      $('feedback').className = 'feedback';
+      $('feedback').textContent = '';
+      $('hint-btn').disabled = solved;
+      $('reveal-btn').disabled = solved;
+      $('review-btn').hidden = missed.length === 0 || reviewingMissed;
+      $('review-btn').textContent = `Repasar fallos (${missed.length})`;
+      $('next-btn').textContent = reviewingMissed ? 'Volver a la ronda →' : (idx === deck.length - 1 ? 'Nueva ronda ↻' : 'Siguiente reto →');
+
+      $('explorer-box').hidden = currentMode !== 'signos';
+      if (currentMode === 'signos') renderRefPanel();
+    }
+
+    function setFeedback(text, good = false) {
+      const f = $('feedback');
+      f.textContent = text;
+      f.className = 'feedback filled' + (good ? ' good' : '');
+    }
+
+    function refreshSolvedVisuals() {
+      const vw = $('visual-widget');
+      if (activeItem.brailleWord || activeItem.lseWord || activeItem.lseSign) {
+        vw.replaceChildren();
+        if (activeItem.brailleWord) vw.append(renderBrailleWidget(activeItem.brailleWord, true));
+        if (activeItem.lseWord) vw.append(renderLseWidget(activeItem.lseWord, true));
+        if (activeItem.lseSign) vw.append(renderLseSignWidget(activeItem.lseSign, true));
+      }
+    }
+
+    function chooseOption(opt, btn) {
+      if (solved) return;
+      const ok = opt === activeItem.ans;
+      Aula.attempt(currentMode, ok, opt);
+      if (ok) {
+        solved = true;
+        btn.classList.add('correct');
+        if (!recordedMiss) score++;
+        $('score').textContent = score;
+        if (reviewingMissed) {
+          missed.shift();
+        }
+        document.querySelectorAll('.option-btn').forEach(b => { b.disabled = true; });
+        $('hint-btn').disabled = true;
+        $('reveal-btn').disabled = true;
+        refreshSolvedVisuals();
+        setFeedback(`¡Correcto! ${activeItem.hint}`, true);
+      } else {
+        btn.classList.add('wrong');
+        btn.disabled = true;
+        if (!recordedMiss) {
+          recordedMiss = true;
+          if (!missed.includes(activeItem)) missed.push(activeItem);
+        }
+        $('review-btn').hidden = missed.length === 0 || reviewingMissed;
+        $('review-btn').textContent = `Repasar fallos (${missed.length})`;
+        setFeedback(`Prueba otra opción. Pista: ${activeItem.hint}`, false);
+      }
+    }
+
+    $('hint-btn').onclick = () => {
+      if (solved) return;
+      Aula.hint(currentMode);
+      setFeedback(`Pista: ${activeItem.hint}`, false);
+    };
+
+    $('reveal-btn').onclick = () => {
+      if (solved) return;
+      Aula.reveal(currentMode);
+      solved = true;
+      if (!recordedMiss) {
+        recordedMiss = true;
+        if (!missed.includes(activeItem)) missed.push(activeItem);
+      }
+      if (activeItem.type === 'braille-build') {
+        const target = VIS?.BRAILLE_BY_CHAR[activeItem.brailleTarget];
+        if (target) {
+          braillePadState = [...target.dots];
+          $('options-grid').replaceChildren();
+          renderBrailleBuilder($('options-grid'));
+        }
+      } else if (activeItem.type === 'spot-informal') {
+        document.querySelectorAll('.spot-word').forEach(b => {
+          b.disabled = true;
+          if (b.textContent === activeItem.ans) b.classList.add('correct');
+        });
+      } else {
+        document.querySelectorAll('.option-btn').forEach(b => {
+          b.disabled = true;
+          if (b.textContent === activeItem.ans) b.classList.add('correct');
+        });
+      }
+      $('hint-btn').disabled = true;
+      $('reveal-btn').disabled = true;
+      refreshSolvedVisuals();
+      setFeedback(`Solución: «${activeItem.ans}». ${activeItem.hint}`, false);
+    };
+
+    $('review-btn').onclick = () => {
+      if (!missed.length) return;
+      reviewingMissed = true;
+      loadItem();
+    };
+
+    $('next-btn').onclick = () => {
+      if (reviewingMissed) {
+        reviewingMissed = false;
+        loadItem();
+      } else if (idx === deck.length - 1) {
+        startDeck();
+      } else {
+        idx++;
+        loadItem();
+      }
+    };
+
+    $('restart-btn').onclick = () => startDeck();
+
+    $('speak-btn').onclick = () => {
+      const parts = [activeItem.text, activeItem.quote || '', activeItem.q].filter(Boolean);
+      speakText(parts);
+    };
+
+    $('dua-case').onclick = () => {
+      const on = document.body.classList.toggle('upper-mode');
+      $('dua-case').setAttribute('aria-pressed', String(on));
+      $('dua-case').textContent = on ? 'A / a · MAYÚSCULAS' : 'a / A · minúsculas';
+    };
+
+    document.querySelectorAll('.level-btn').forEach(b => {
+      b.onclick = () => {
+        if (currentLevel === b.dataset.level) return;
+        currentLevel = b.dataset.level;
+        missed = [];
+        startDeck();
+      };
+    });
+
+    document.querySelectorAll('.mode-tab').forEach(b => {
+      b.onclick = () => {
+        if (currentMode === b.dataset.mode) return;
+        currentMode = b.dataset.mode;
+        currentSub = 'all';
+        missed = [];
+        startDeck();
+      };
+    });
+
+    document.querySelectorAll('.ref-tab').forEach(b => {
+      b.onclick = () => {
+        activeRefTab = activeRefTab === b.dataset.reftab ? null : b.dataset.reftab;
+        renderRefPanel();
+      };
+    });
+
+    startDeck();
+  </script>
+</body>
+</html>

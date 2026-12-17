@@ -252,5 +252,18 @@ punctuation.forEach(([topic,why,lines],k)=>lines.forEach(line=>{
  w[idx]=['['+token+'∅|'+token+'.]','['+token+'|¿'+token+']','['+token+'|'+token+'!]','['+token+'|'+token+',]','['+token+'|'+token+',]','['+token+',|'+token+']','['+token+'|'+token+':]','['+token+'.|'+token+']'][k].replace('∅','');
  push(3,[1,2,2,3,3,4,4,4][k],topic,w.join(' '),why);
 }));
+// Refuerzo U4: signos de apertura/cierre (3.º) y punto y coma (4.º).
+[
+ [3,'Interrogación','[Cuándo|¿Cuándo] empieza el taller de cuentos?','Las preguntas directas llevan signo de apertura (¿) al principio y de cierre (?) al final.'],
+ [3,'Interrogación','¿Te ha gustado ese [chiste|chiste?]','Las preguntas se cierran siempre con el signo final (?).'],
+ [3,'Exclamación','[Qué|¡Qué] divertida fue la anécdota de Hugo!','Las exclamaciones llevan signo de apertura (¡) al principio y de cierre (!) al final.'],
+ [3,'Exclamación','¡Enhorabuena por ese [mural|mural!]','Las exclamaciones se cierran con el signo final (!).'],
+ [4,'Punto y coma','Vera eligió un [cómic,|cómic;] Hugo, una novela; y Nora, un poemario.','Se usa punto y coma (;) para separar elementos de una lista que ya contienen comas.'],
+ [4,'Punto y coma','El lunes toca Lengua y [Música,|Música;] el martes, Ciencias y Plástica.','Cuando los grupos de una enumeración ya tienen comas o subgrupos, se separan con punto y coma (;).'],
+ [4,'Punto y coma','Por la mañana leímos en el [aula,|aula;] por la tarde preparamos el cartel lector.','El punto y coma (;) separa dos oraciones muy relacionadas entre sí.'],
+ [4,'Punto y coma','Llovía mucho al salir de [clase,|clase;] sin embargo, jugamos en el gimnasio.','Delante de conectores como «sin embargo» en oraciones largas se escribe punto y coma (;).'],
+ [4,'Punto y coma','El libro era muy [largo,|largo;] por tanto, leímos un capítulo cada día.','Delante de «por tanto» en una oración larga se escribe punto y coma (;).'],
+ [4,'Punto y coma','Unos alumnos trajeron [cuentos,|cuentos;] otros ordenaron la estantería.','El punto y coma (;) marca una pausa mayor que la coma entre dos oraciones relacionadas.']
+].forEach(([grade,topic,line,why])=>push(3,grade,topic,line,why));
 window.CasosLengua=cases;
 })();

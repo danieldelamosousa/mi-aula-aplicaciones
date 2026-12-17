@@ -14,7 +14,9 @@
       {name:'Ortografía y dictados',ids:['ortografia','ruta-acentuacion','dictados']},
       {name:'Lectura',ids:['lectura','detectives-lectura','laboratorio-lectura']},
       {name:'Escritura',ids:['taller-escritura','de-palabras-a-texto']},
-      {name:'Expresión oral',ids:['expresion-oral']}
+      {name:'Expresión oral',ids:['expresion-oral']},
+      {name:'Comunicación y lenguas',ids:['comunicacion-lenguas']},
+      {name:'Poesía y literatura',ids:['taller-poesia']}
     ]
   };
   const keywords = {
@@ -26,7 +28,7 @@
     'detectives-lectura':'inferencias preguntas pistas emociones entre líneas',
     'laboratorio-lectura':'fluidez lectora sílabas directas inversas mixtas trabadas grupos consonánticos pseudopalabras pronunciación entonación',
     'laboratorio-palabras':'raíz morfología afijos',
-    'detectives-lengua':'detectives gramaticales concordancia significado puntuación revisión',
+    'detectives-lengua':'detectives gramaticales concordancia significado puntuación revisión punto y coma interrogación exclamación',
     'de-palabras-a-texto':'historias ilustradas fábrica de historias construir textos párrafos',
     'constructor-oraciones':'amplía la oración sujeto predicado',
     'ruta-acentuacion':'sílaba tónica diptongo hiato',
@@ -45,14 +47,16 @@
     arquitectos:'volumen construcción cuerpos geométricos',
     'logica-balanzas':'razonamiento series patrones',
     'graficos-datos':'azar estadística',
-    palabras:'letras sílabas familias léxicas antónimos contrarios vocabulario polisemia diminutivos',
-    'clases-palabras':'gramática concordancia colores sujeto predicado tren oraciones',
-    ortografia:'tildes mayúsculas signos puntuación',
+    palabras:'letras sílabas familias léxicas sinónimos salud antónimos contrarios vocabulario polisemia diminutivos',
+    'clases-palabras':'gramática concordancia colores sujeto predicado tren oraciones sustantivo nombre común propio género número determinantes artículos determinados indeterminados demostrativos cercanía distancia media lejanía',
+    ortografia:'tildes mayúsculas signos puntuación punto y coma interrogación exclamación coma dos puntos raya',
     dictados:'escuchar escucha audio revisión',
     lectura:'biblioteca comprensión lectora cuentos leer textos predicción resumen evidencia subrayar intrusa reconstruir comparar párrafos vocabulario',
     'taller-escritura':'párrafos cohesión orden secuencias conectores redacción',
     'pizarra-aula':'temporizador equipos rotaciones rutinas ruleta pizarra estaciones multinivel',
-    'expresion-oral':'hablar conversación teatro exposición oral escucha activa'
+    'expresion-oral':'hablar conversación teatro exposición oral escucha activa',
+    'comunicacion-lenguas':'elementos comunicación emisor receptor mensaje canal código lenguaje coloquial formal registro gestos no verbal postura señales lengua de signos lse abecedario dactilológico socorro gracias braille vocales pictogramas arasaac nogales dialectos lenguas españa aragonés catalán gallego euskera español américa',
+    'taller-poesia':'poesía poema poemas verso versos estrofa estrofas prosa rima rimas consonante asonante ritmo sílabas medida sinalefa recursos literarios comparación símil metáfora personificación onomatopeya repetición anáfora hipérbole antología labordeta josé antonio labordeta aragón canto a la libertad bécquer golondrinas gloria fuertes lorca machado alberti gabriela mistral juan ramón jiménez rosalía de castro rubén darío miguel hernández samaniego iriarte fábulas romances canciones infantiles señor don gato laboratorio creador estrofas'
   };
   // Only these local controls can be opened from a search result.
   const shortcuts = {};
@@ -71,8 +75,10 @@
   modes('diccionario',[['orden','Orden alfabético'],['guia','Palabras guía'],['busca','Busca la entrada'],['lema','Forma de diccionario'],['contexto','Significado en contexto'],['abrevia','Abreviaturas']]);
   modes('graficos-datos',[['crear','Construye gráficos'],['encuesta','Encuesta de aula'],['bolsa','Experimenta con la bolsa'],['barras','Gráfico de barras'],['pictograma','Pictograma'],['tabla','Tabla de datos','doble entrada'],['lineas','Líneas y moda'],['probabilidad','Probabilidad','azar sucesos']]);
   modes('logica-balanzas',[['scales','Balanzas','equilibrio'],['patterns','Patrones y máquinas','reglas series'],['vitrinas','Vitrinas y pistas']],'tab');
-  modes('clases-palabras',[['agree','Concordancia'],['sentence','Oraciones','sujeto predicado'],['tense','Tiempos verbales'],['conjugate','Conjugación','conjugar verbos'],['modality','Modalidad oracional'],['classify','Clasifica palabras','sustantivos adjetivos pronombres']],'tab');
+  modes('clases-palabras',[['agree','Concordancia'],['sentence','Oraciones','sujeto predicado'],['tense','Tiempos verbales'],['conjugate','Conjugación','conjugar verbos'],['modality','Modalidad oracional'],['classify','Clasifica palabras','sustantivos adjetivos pronombres'],['morph','Morfología','sustantivo común propio género número determinantes artículos determinados indeterminados demostrativos cercanía distancia media lejanía']],'tab');
   modes('expresion-oral',[['recita','Recita','poesía poemas recitación'],['roleplay','Role-play','teatro dramatización'],['tabu','Palabras prohibidas'],['dados','Dados de historias'],['describe','Describe y adivina','descripción'],['cabeza','¿Qué tengo en la cabeza?'],['listen','Escucha activa','dictado gráfico instrucciones'],['talk','Exposición oral','guion exposición']],'view');
+  modes('comunicacion-lenguas',[['elementos','Elementos de la comunicación','emisor receptor mensaje canal código verbal no verbal'],['registros','Lenguaje coloquial y formal','registro cortesía situación comunicativa'],['gestos','Gestos y no verbal','expresión facial postura señales'],['signos','Lengua de signos y accesibilidad','lse dactilológico braille pictogramas arasaac'],['lenguas','Lenguas y dialectos','españa aragonés catalán gallego euskera variedades español américa']]);
+  modes('taller-poesia',[['prosa-verso','Prosa, verso y estrofa','prosa verso estrofa ordena poema'],['rimas','Rimas y musicalidad','rima consonante asonante verso libre empareja'],['ritmo','Ritmo y sílabas','palmadas medida sinalefa estribillo'],['recursos','Recursos literarios','comparación símil metáfora personificación onomatopeya repetición anáfora hipérbole'],['antologia','Retos de antología','labordeta bécquer gloria fuertes lorca machado alberti mistral fábulas romances poesía infantil'],['lab','Laboratorio de rimas y creador','buscador rimas crear estrofas poema propio'],['lecturas','Antología en acuarela · Poemas completos','libro abierto poemas completos leer poesía labordeta canto a la libertad bécquer señor don gato lagarto mariposa cigarra burro flautista']]);
   modes('geometria-robot',[['robot','Robot de las flechas','rutas'],['simetria','Simetría en cuadrícula'],['perimetros','Perímetros'],['figuras','Rectas, ángulos y figuras']]);
   modes('calculo-mental',[['cadenas','Cadenas de operaciones'],['amigos','Amigos del 10, 100 y 1000'],['trucos','Sumas y restas con truco'],['dobles','Dobles, triples y partes','mitades triple tercio cuarto'],['potencias10','×10, ×100 y :10','ceros unidad seguida de ceros dividir entre 10 100 1000 decenas centenas'],['descomposicion','Descomposición × y :','descomponer multiplicar dividir'],['series','Series y saltos'],['estimacion','Estimación y redondeo']]);
   modes('fracciones-decimales',[['colorear','Colorea y lee fracciones'],['comparar','Comparar fracciones'],['operar','Sumar y restar fracciones'],['cantidad','Fracción de una cantidad'],['decimales','Decimales y porcentajes']]);
@@ -92,6 +98,11 @@
   add('mercadito','comprar','Voy de compras','comprar con euros pagar monedas billetes precio pago exacto','#buyMode');
   add('mercadito','cambio','Soy cajero','devolver el cambio dar vueltas ticket calcular cambio','#cashMode');
   add('ruta-acentuacion','diptongos','Diptongos e hiatos','diptongo hiato separar vocales','#ruta-stages [data-stage="diptongos"]');
+  add('ortografia','signos','Signos (¿? ¡! , ; : —)','interrogación exclamación coma punto y coma dos puntos raya','#tab-signs');
+  add('ortografia','puntos','Los puntos','punto y seguido punto y aparte punto final párrafos','#tab-points');
+  add('ortografia','mayusculas','Mayúsculas','nombres propios inicio de oración','#tab-capitals');
+  add('ortografia','letras','Letras dudosas','b v g j h r rr ll y d z','#tab-letters');
+  add('palabras','lexico','Léxico 3.º–4.º','sinónimos salud antónimos polisémicas familias aumentativos diminutivos compuestas gentilicios','#tab-lex');
   for(let n=1;n<=10;n++){
     add('penaltis-tablas','tabla-'+n,'Tabla del '+n,'tablas multiplicar multiplicación '+n,'#mode-practice');
     shortcuts['penaltis-tablas'].at(-1).initialTable=n;
