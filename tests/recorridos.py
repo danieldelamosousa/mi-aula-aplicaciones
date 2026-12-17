@@ -12,7 +12,7 @@ def run(browser, url):
     p.goto(url)
     p.wait_for_selector('.card-link')
     apps=p.evaluate("async()=> (await (await fetch('/api/apps')).json()).apps.filter(a=>a.builtIn).map(a=>a.id)")
-    assert len(apps)==35
+    assert len(apps)==37
     p.goto(url+'/demostracion')
     api=p.request
     assert api.post(url+'/api/teacher/login',data={'pin':'1234'}).ok
@@ -63,14 +63,14 @@ def run(browser, url):
         p.wait_for_selector('#aula-summary-overlay')
         print(app,topic,'OK',flush=True)
     data=api.get(url+'/api/teacher/history?student=Luc%C3%ADa%20G.&map=1').json()
-    assert len(data)==len(cases)==35
+    assert len(data)==len(cases)==37
     for s in data:
         assert cases[s['code']]==s['app']
         a,b,*written=s['tasks']
         assert a['tries']==2 and a['help'] and a['correct'] and not a['first'],s
         assert b['first'] and b['correct'] and b['tries']==1,s
         assert len(written)==(3 if s['app']=='lectura' else 0)
-    print('35 tareas verificadas con el historial')
+    print('37 tareas verificadas con el historial')
     p.goto(url+'/docente')
     p.click('[data-tab=mapa]')
     p.select_option('#who27','Lucía G.')
@@ -107,6 +107,7 @@ def run(browser, url):
         assert not any(p.evaluate("[...document.querySelectorAll('#tab-mapa .ap-scroll,#tab-mapa,html')].map(e=>e.scrollWidth-e.clientWidth)"))
 
     actions={
+      'laboratorio-medidas':'Trasvases','diccionario':'Abreviaturas',
       'mercadito':'#cashMode','palabras':'#tab-build','ortografia':'#tab-capitals','calculadora':'#hintBtn',
       'numero-protagonista':'Personalizar','entrenamiento-tablas':'#hint23','penaltis-tablas':'#duel-open',
       'taller-problemas':'4.º DE PRIMARIA','clases-palabras':'3.º DE PRIMARIA','expresion-oral':'3. Dados',
@@ -133,7 +134,7 @@ def run(browser, url):
             assert before!=p.inner_html('body'),'No se detectó cambio'
             assert p.evaluate('document.documentElement.scrollWidth-innerWidth')<=2,'Desbordamiento'
         except Exception as e: errors.append((app,str(e)[:90]))
-    print('35 modos en acceso libre',errors,flush=True)
+    print('37 modos en acceso libre',errors,flush=True)
     assert not errors,errors
 
 with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:

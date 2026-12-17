@@ -300,9 +300,9 @@ async function runTests() {
     const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
     const standaloneText = fs.readFileSync(path.join(ROOT, 'build-standalone.js'), 'utf8');
 
-    assert.equal(core.BUILT_IN_APPS.length,36);
-    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Matemáticas').length,21);
-    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Lengua').length,14);
+    assert.equal(core.BUILT_IN_APPS.length,38);
+    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Matemáticas').length,22);
+    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Lengua').length,15);
     assert.equal(core.BUILT_IN_APP_MAP.has('taller-multiplicacion'),false);
     assert.ok(fs.readFileSync(path.join(ROOT,'public/apps/penaltis-tablas/index.html'),'utf8').includes('id="tab-sums"'));
     assert.ok(!fs.readFileSync(path.join(ROOT,'public/index.html'),'utf8').includes('id="workshopView"'));

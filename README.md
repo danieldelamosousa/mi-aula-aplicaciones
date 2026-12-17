@@ -21,7 +21,7 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   - Control de visibilidad de aplicaciones y alta de recursos externos.
   - Exportación a CSV (compatible con Excel/LibreOffice) e impresión limpia.
 - `public/registro.js` — Puente `window.Aula` compatible con todas las aplicaciones integradas, con barra superior de estado, cronómetro activo, contador de aciertos, pantalla completa y cola offline.
-- `public/apps/` — Las 35 aplicaciones interactivas integradas, organizadas por bloques de contenido y limpias de scripts externos:
+- `public/apps/` — Las 37 aplicaciones interactivas integradas, organizadas por bloques de contenido y limpias de scripts externos:
   1. `mercadito` — El mercadito
   2. `palabras` — Taller de palabras (prefijos, sufijos, polisémicas, sinónimos, aumentativos, diminutivos, compuestas y gentilicios)
   3. `ortografia` — Taller de ortografía (tildes, mayúsculas, puntos, letras dudosas y signos en listas)
@@ -57,6 +57,8 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   33. `ruta-acentuacion` — Ruta de acentuación
   34. `laboratorio-lectura` — Laboratorio de lectura
   35. `entrenamiento-tablas` — Entrenamiento de tablas (producto, factor oculto, división inversa y mezcla)
+  36. `laboratorio-medidas` — Laboratorio de medidas (báscula, trasvases, regla, estimación y capacidad)
+  37. `diccionario` — Detectives del diccionario (orden, palabras guía, entradas, lemas, contexto y abreviaturas)
 
 ## Fase 20.2 · Matemáticas competenciales
 
@@ -136,7 +138,7 @@ Las creaciones abiertas se mantienen en memoria por curso mientras la página si
 
 ## Tarjetas independientes de la fase 21.1
 
-El directorio reúne 35 aplicaciones. Cada tarjeta dispone de su propio identificador para enlaces, favoritos, sesiones y QR. Las plantillas antiguas de banco, agenda y talleres de detectives se actualizan al usarlas. Las sesiones ya emitidas mantienen su identificador. Los sellos del pasaporte corresponden a las 34 apps curriculares. Pizarra es de uso colectivo.
+El directorio reúne 37 aplicaciones. Cada tarjeta dispone de su propio identificador para enlaces, favoritos, sesiones y QR. Las plantillas antiguas de banco, agenda y talleres de detectives se actualizan al usarlas. Las sesiones ya emitidas mantienen su identificador. Los sellos del pasaporte corresponden a las 34 apps curriculares. Pizarra es de uso colectivo.
 
 | Bloque | Tarjetas añadidas |
 | --- | --- |
@@ -201,3 +203,10 @@ Antes de restaurar, comprueba los recuentos y la fecha de la copia. Las copias p
 - Ejecuta `npm test` con Node 22 o superior. Incluye las rutas internas, la búsqueda y la recuperación de marcas de ayuda docente.
 - Para las pruebas de navegador instala Playwright para Python y Chromium con `python3 -m pip install playwright` y `python3 -m playwright install chromium`. Ejecuta `npm run test:browser`. La variable opcional `CHROMIUM` permite usar un navegador instalado.
 - Las pruebas usan datos temporales, cuatro anchos de pantalla y sesiones simuladas a través de la interfaz común. También abren accesos directos y prueban la recuperación de envíos pendientes.
+
+
+## Actividades de razonamiento y comprensión
+
+El Taller de problemas reúne los retos en **Tipo de problema**. Se puede practicar con ayuda paso a paso o en modo directo. En el Club de lectura, las opciones se activan al entrar en un libro o al preparar la tarea. Las explicaciones abiertas se guardan para revisión docente en las sesiones registradas. En el diccionario, la lista de palabras se conserva solo mientras la página está abierta.
+
+La práctica libre de las apps nuevas utiliza los instrumentos y el diccionario interactivo. Las tareas guiadas usan preguntas breves del mismo banco. Para verificar los recorridos con Chromium, ejecuta `python tests/talleres.py` con Playwright instalado y la variable `CHROMIUM` apuntando al navegador.

@@ -293,7 +293,194 @@
     }
     return out;
   }
-  const topics={...labTopics,
+  const reasoning=['Falta un dato','Inventa la pregunta','Problema inverso','Dos estrategias','Interpreta el resto'];
+  const measures=['La báscula','Trasvases','Cinta métrica','Estima y comprueba','Construye la medida','¿Es razonable?'];
+  const wordModes=['Orden alfabético','Palabras guía','Busca la entrada','Forma de diccionario','Significado en contexto','Abreviaturas'];
+  // Lema, categoría, definición, forma en el texto, contexto y segunda acepción opcional.
+  const lexicon=`
+abrir|v.|separar una puerta de su marco para entrar|abrieron|Ana y Teo abrieron la puerta.
+abeja|s. f.|insecto que produce miel|abejas|Las abejas visitan las flores.
+alto|adj.|de gran altura|altas|Las torres altas se ven desde lejos.
+arco|s. m.|estructura curva que sostiene una construcción|arcos|Los arcos del puente son de piedra.|instrumento para lanzar flechas
+arena|s. f.|conjunto de granos pequeños de roca|arenas|Las arenas de la playa son finas.
+banco|s. m.|asiento para varias personas|bancos|Descansamos en los bancos del parque.|entidad que guarda dinero
+banda|s. f.|grupo de músicos|bandas|Dos bandas tocaron en la plaza.|tira de tela
+barco|s. m.|vehículo que navega por el agua|barcos|Los barcos vuelven al puerto.
+beber|v.|tomar un líquido|bebimos|Bebimos agua después de correr.
+bonito|adj.|que resulta agradable a la vista|bonitas|Compré dos postales bonitas.
+botar|v.|dar saltos al chocar contra el suelo|botaba|La pelota botaba muy alto.|echar un barco al agua
+brillante|adj.|que emite o refleja mucha luz|brillantes|Las estrellas brillantes iluminan el cielo.
+cabo|s. m.|parte de tierra que entra en el mar|cabos|Localicé dos cabos en el mapa de la costa.|extremo de una cuerda
+cantar|v.|producir sonidos musicales con la voz|cantaron|Cantaron una canción en el recreo.
+carta|s. f.|mensaje escrito para otra persona|cartas|Eché las cartas al buzón.|lista de platos de un restaurante
+cerca|adv.|a poca distancia|cerca|Mi casa está cerca.
+claro|adj.|que tiene mucha luz|claras|Estas habitaciones son claras y soleadas.|fácil de comprender
+cola|s. f.|fila de personas que esperan|colas|Había largas colas para entrar al museo.|parte trasera del cuerpo de un animal
+copa|s. f.|parte superior de un árbol con ramas y hojas|copas|Los pájaros anidan en las copas de los árboles.|recipiente con pie para beber
+correr|v.|avanzar muy deprisa con los pies|corriendo|Llegaron corriendo al patio.
+cuarto|s. m.|habitación de una casa|cuartos|Los cuartos tienen ventanas.|cada parte de algo dividido en cuatro partes iguales
+dormir|v.|descansar en estado de sueño|durmieron|Durmieron ocho horas.
+dulce|adj.|con sabor parecido al azúcar|dulces|Las peras están dulces.
+escribir|v.|representar palabras con letras|escribió|Mara escribió su nombre.
+estrella|s. f.|astro que brilla con luz propia|estrellas|Vimos las estrellas desde el monte.|persona famosa que destaca en un espectáculo
+falda|s. f.|prenda que cubre desde la cintura hacia abajo|faldas|Las faldas del uniforme son verdes.|parte baja de una montaña
+fila|s. f.|serie de elementos colocados en línea|filas|Las sillas forman tres filas.
+frío|adj.|que tiene una temperatura baja|frías|Las bebidas están frías.
+gato|s. m.|felino doméstico|gatos|Los gatos maúllan en el tejado.|aparato para levantar un coche
+grande|adj.|de tamaño considerable|grandes|Vimos dos grandes elefantes.
+hoja|s. f.|parte plana y normalmente verde de una planta|hojas|Las hojas del roble cayeron en otoño.|lámina de papel
+jugar|v.|realizar una actividad para divertirse|jugué|Ayer jugué al escondite.
+largo|adj.|de gran longitud|largas|Las cuerdas largas llegan al suelo.
+leer|v.|comprender un texto escrito|leyeron|Leyeron tres poemas.
+lima|s. f.|fruta ácida de color verde|limas|Exprimí las limas para el zumo.|herramienta para alisar superficies
+llave|s. f.|objeto que permite abrir una cerradura|llaves|Usé las llaves para entrar en casa.|herramienta para apretar tuercas
+mañana|adv.|el día siguiente a hoy|mañana|Mañana iremos al cine.|parte del día anterior al mediodía
+mono|s. m.|animal primate que suele trepar a los árboles|monos|Los monos saltaban de rama en rama.|traje de una sola pieza
+nadar|v.|desplazarse en el agua moviendo el cuerpo|nadamos|Nadamos en la piscina.
+nube|s. f.|conjunto de gotas o cristales de hielo en el aire|nubes|Las nubes tapan el sol.
+ñandú|s. m.|ave sudamericana que corre y no vuela|ñandúes|Los ñandúes tienen patas largas.
+ojo|s. m.|órgano de la vista|ojos|Cerré los ojos al dormir.|agujero por donde se enhebra la aguja
+pico|s. m.|parte dura de la boca de un ave|picos|Los tucanes tienen picos de colores.|cima puntiaguda de una montaña
+planta|s. f.|ser vivo vegetal|plantas|Regué las plantas del jardín.|piso de un edificio
+pluma|s. f.|pieza que cubre el cuerpo de las aves|plumas|El loro tiene plumas verdes.|instrumento para escribir con tinta
+rápido|adj.|que se mueve a gran velocidad|rápidas|Las liebres son rápidas.
+saltar|v.|elevarse del suelo con impulso|saltaron|Saltaron la cuerda.
+sierra|s. f.|conjunto de montañas|sierras|En el mapa aparecen dos sierras nevadas.|herramienta para cortar madera
+tarde|adv.|después de la hora prevista|tarde|Llegué tarde al colegio.|parte del día entre el mediodía y la noche
+vela|s. f.|pieza de cera con una mecha|velas|Soplé las velas de la tarta.|tela que aprovecha el viento para mover un barco
+volar|v.|desplazarse por el aire|volando|El gorrión se fue volando.
+zapato|s. m.|calzado que cubre el pie|zapatos|Me até los zapatos.
+`.trim().split('\n').map(line=>line.split('|')).sort((a,b)=>a[0].localeCompare(b[0],'es'));
+  const alternate={
+    banco:'Ingresé dinero en el banco.',banda:'Llevaba una banda de tela sobre el hombro.',cabo:'Sujetó el cabo de la cuerda.',
+    carta:'El camarero me trajo la carta.',claro:'El mensaje era claro y todos lo entendimos.',cola:'El perro mueve la cola.',
+    copa:'Bebió en una copa de cristal.',cuarto:'Me comí un cuarto de la pizza.',estrella:'Es una estrella del cine.',
+    falda:'El pueblo está en la falda de la montaña.',gato:'Levantamos el coche con un gato.',hoja:'Escribí en una hoja del cuaderno.',
+    llave:'Apretamos la tuerca con la llave.',mono:'El mecánico se puso el mono de trabajo.',ojo:'Pasé el hilo por el ojo de la aguja.',
+    pico:'Llegamos al pico más alto de la cordillera.',planta:'Vivo en la segunda planta del edificio.',pluma:'Escribió con una pluma de tinta azul.',
+    sierra:'El carpintero cortó la tabla con la sierra.',vela:'El viento hinchó la vela del barco.'
+  };
+  const abbreviations={'s. m.':'sustantivo masculino','s. f.':'sustantivo femenino','adj.':'adjetivo','v.':'verbo','adv.':'adverbio'};
+  const objects=[
+    ['🍎','una manzana',180,'g','Se puede sostener con una mano.'],
+    ['🚲','una bicicleta',12,'kg','Tiene un cuadro metálico y dos ruedas.'],
+    ['✏️','un lápiz nuevo',18,'cm','Cabe en un estuche.'],
+    ['🚪','una puerta',2,'m','Una persona pasa de pie.'],
+    ['🥛','un vaso de agua',250,'ml','Con un litro llenas unos cuatro vasos.'],
+    ['🛁','una bañera llena',150,'l','Se necesitan muchos cubos de agua.'],
+    ['📎','un clip',3,'cm','Es más corto que un dedo.'],
+    ['📚','una mochila llena',4,'kg','Contiene libros y cuadernos.'],
+    ['🥄','una cucharadita',5,'ml','Es mucho menos que un vaso.'],
+    ['⚽','un balón de fútbol',430,'g','Pesa algo menos de medio kilo.']
+  ];
+  function workshop(t,l,index,rnd,shuffle){
+    const small=l<=2, high=l===4;
+    const pick=list=>list[rnd(list.length)];
+    const build=(q,answer,pool,hint,extra={})=>({q,answer:String(answer),pool:pool.map(String),hint,...extra});
+    if(wordModes.includes(t)){
+      const range=high?lexicon:lexicon.filter(e=>!small||e[0].length<=6);
+      const entries=t===wordModes[4]?range.filter(e=>e[5]):t===wordModes[3]?range.filter(e=>e[0]!==e[3]):range;
+      const e=entries[index%entries.length], [lemma,abbr,meaning,form,line,other]=e;
+      const siblings=shuffle(range.filter(x=>x!==e)),size=small?3:high?5:4;
+      const options=[lemma,...siblings.slice(0,size-1).map(x=>x[0])];
+      const list=high?lexicon.slice(Math.min(lexicon.length-size,lexicon.indexOf(e)),Math.min(lexicon.length-size,lexicon.indexOf(e))+size).map(x=>x[0]):options.sort((a,b)=>a.localeCompare(b,'es'));
+      const pages=Array.from({length:Math.ceil(lexicon.length/6)},(_,i)=>lexicon.slice(i*6,i*6+6));
+      const label=page=>page[0][0]+' – '+page.at(-1)[0];
+      const page=pages.find(pg=>pg.includes(e));
+      const data={e,pages,page};
+      if(t===wordModes[0]){
+        const tiles=shuffle([...list]);if(tiles[0]===list[0])tiles.reverse();
+        return build('¿Qué palabra va primero en el diccionario? '+tiles.join(' · '),list[0],list.slice(1),'Compara letra a letra. La ñ va después de la n.',{...data,list,tiles});
+      }
+      if(t===wordModes[1])return build('¿Entre qué palabras guía encontrarás «'+lemma+'»?',label(page),pages.filter(pg=>pg!==page).map(label),'Las guías indican la primera y la última entrada de la página.',data);
+      if(t===wordModes[2])return build('Busca «'+lemma+'». ¿Qué significa en esta frase? '+line,meaning,siblings.slice(0,4).map(x=>x[2]),'Busca la inicial en el índice y lee la definición completa.',data);
+      if(t===wordModes[3])return build(line+' ¿Qué entrada buscas para «'+form+'»?',lemma,[form,...siblings.slice(0,3).map(x=>x[0])],'Busca el infinitivo del verbo, el singular del nombre o el masculino singular del adjetivo.',data);
+      if(t===wordModes[4]){
+        const second=alternate[lemma]&&rnd(2);
+        const contrast=second?meaning:other;
+        return build((second?alternate[lemma]:line)+' ¿Qué significa «'+lemma+'» aquí?',second?other:meaning,[contrast,...siblings.slice(0,3).map(x=>x[2])],'Sustituye la palabra por cada significado y vuelve a leer.',{...data,contrast});
+      }
+      return build('En la entrada «'+lemma+'», ¿qué indica «'+abbr+'»?',abbreviations[abbr],Object.values(abbreviations),'Fíjate en la clase de palabra y en su género.',data);
+    }
+    const nums=v=>[v+1,v+2,Math.max(0,v-1),v+5,v+10];
+    if(measures.includes(t)){
+      const step=small?100:high?25:50;
+      const target=(1+rnd(1000/step))*step;
+      const pieces=[500,250,200,100,50,25].filter(x=>x%step===0);
+      if(t===measures[2]){
+        const start=small?0:1+rnd(5),len=2+rnd(14);
+        return build(`La cinta empieza en ${start} cm y termina en ${start+len} cm. ¿Cuánto mide en cm?`,len,nums(len),'Resta la marca inicial de la marca final.',{start,len});
+      }
+      if(t===measures[5]){
+        const size=small?100:high?125:250,capacity=1000;
+        const used=size*(1+rnd(capacity/size-1)),pours=1+rnd(capacity/size);
+        const possible=used+size*pours<=capacity;
+        return build(`La jarra admite 1 litro y contiene ${used} ml. ¿Caben ${pours} vasos de ${size} ml sin derramar agua?`,possible?'Sí':'No',[possible?'No':'Sí'],'Compara el espacio libre con el agua de todos los vasos.',{used,size,pours,model:`${used} + ${pours} × ${size} = ${used+pours*size} ml. La capacidad es de 1000 ml.`});
+      }
+      if(t===measures[3]){
+        const [icon,name,v,u,hint]=objects[index%objects.length];
+        const show=x=>x.toLocaleString('es-ES',{maximumFractionDigits:3})+' '+u;
+        const scale=small?10:high?3:5;
+        return build('¿Qué medida se aproxima más a la de '+name+'?',show(v),[show(v*scale),show(Math.round(v/scale*10)/10)],hint,{icon,model:show(v),v,u});
+      }
+      const mass=t===measures[0],unit=mass?'g':'ml';
+      const piece=pick(pieces.filter(x=>x<=target)),left=target-piece;
+      if(t===measures[4]){
+        const count=small?2:high?4:3;
+        const containers=Array.from({length:count},()=>pick(pieces.filter(x=>x<=1000/count)));
+        const goal=containers.reduce((a,b)=>a+b,0);
+        const required=containers.at(-1),start=goal-required;
+        return build(`Debes reunir ${goal} ml en ${count} recipientes. Los primeros ${count-1} suman ${start} ml. ¿Cuántos ml necesitas en el último?`,required,nums(required),'Resta del objetivo la suma de los recipientes que ya tienes.',{target:goal,containers,pieces,unit});
+      }
+      return build(`Quieres reunir ${target} ${unit}. Ya tienes ${left} ${unit}. ¿Cuántos ${unit} faltan?`,piece,nums(piece),'Calcula la diferencia entre el objetivo y lo que ya hay.',{target,pieces,unit});
+    }
+    const a=small?5+rnd(5):high?30+rnd(70):10+rnd(20),b=2+rnd(small?3:high?8:5);
+    const [thing,where]=pick([['libros','la biblioteca'],['balones','el gimnasio'],['cuentos','el aula'],['pinceles','el taller'],['juegos','el colegio'],['mapas','la clase']]);
+    const story=`En ${where} hay ${a} ${thing} y llegan ${b} más.`;
+    if(t===reasoning[0]){
+      const group=index%2===0;
+      const lines=group?`En ${where} hay ${b} cajas con la misma cantidad de ${thing} en cada una.`:`En ${where} había ${a} ${thing}. Han prestado algunos.`;
+      const ask=group?'¿Cuántos hay en total?':'¿Cuántos quedan?';
+      return build(lines+' '+ask+' ¿Qué dato falta?',group?'Cuántos hay en cada caja':'Cuántos han prestado',['El color de cada objeto','La hora de apertura',group?'El número de cajas':'Cuántos había al principio'],'Piensa qué número necesitas para completar la operación.',{lines,ask:ask+' ¿Qué dato falta?',follow:group?`Hay ${a} en cada caja. ¿Cuántos hay?`:`Prestaron ${b}. ¿Cuántos quedan?`,value:group?a*b:a-b,calc:group?`${b} × ${a}`:`${a} − ${b}`});
+    }
+    if(t===reasoning[1]){
+      const cases=[
+        [story,'sumando',`¿Cuántos ${thing} hay ahora?`,'¿Cuántos había al principio?',a+b,`${a} + ${b}`,'Los dos grupos se juntan.'],
+        [`En ${where} había ${a} ${thing}. Han prestado ${b}.`,'restando',`¿Cuántos ${thing} quedan?`,'¿Cuántos han prestado?',a-b,`${a} − ${b}`,'Una parte del grupo sale.'],
+        [`En ${where} hay ${b} cajas de ${a} ${thing} cada una.`,'multiplicando',`¿Cuántos ${thing} hay en total?`,'¿Cuántas cajas hay?',a*b,`${b} × ${a}`,'Se repite la misma cantidad.'],
+        [`En ${where} se reparten ${a*b} ${thing} por igual entre ${b} clases.`,'dividiendo',`¿Cuántos ${thing} recibe cada clase?`,'¿Cuántas clases participan?',a,`${a*b} ÷ ${b}`,'El total se reparte en partes iguales.']
+      ];
+      const [lines,operation,question,wrong,value,calc,hint]=cases[index%(small?2:4)];
+      return build(lines+' Elige la pregunta que se resuelve '+operation+'.',question,[wrong,'¿Cuánto cuesta cada uno?','¿De qué color son?'],hint,{lines,ask:'Escribe una pregunta que se resuelva '+operation+' y después elige un modelo.',follow:question,value,calc});
+    }
+    if(t===reasoning[2]){
+      if(index%2){
+        const lines=`En ${where} han prestado ${b} ${thing}. Ahora quedan ${a}.`;
+        const ask='¿Cuántos tenían antes del préstamo?';
+        return build(lines+' '+ask,a+b,nums(a+b),'Recupera lo prestado para volver al inicio.',{lines,ask,calc:`□ − ${b} = ${a}`,follow:'Comprueba el resultado. ¿Cuántos quedan al retirar los prestados?',value:a});
+      }
+      const lines=`En ${where} han recibido ${b} ${thing}. Ahora tienen ${a+b}.`;
+      const ask='¿Cuántos tenían antes?';
+      return build(lines+' '+ask,a,nums(a),'Deshaz la llegada para volver al inicio.',{lines,ask,calc:`□ + ${b} = ${a+b}`,follow:'Comprueba el resultado. ¿Qué total obtienes al sumar los que llegaron?',value:a+b});
+    }
+    if(t===reasoning[3]){
+      const lines=`En ${where} hay ${b} cajas con ${a} ${thing} en cada una.`;
+      if(high&&index%2){
+        const tens=Math.floor(a/10)*10,units=a-tens;
+        const ask='¿Qué expresión reparte la multiplicación entre decenas y unidades?';
+        const calc=`${b} × ${a}`;
+        return build(lines+' '+ask,`${b} × ${tens} + ${b} × ${units}`,[`${b} × ${tens} + ${units+1}`,`${b} × ${tens-10} + ${b} × ${units}`].filter(x=>x!==`${b} × ${tens} + ${b*units}`),'Multiplica las decenas y también las unidades.',{lines,ask,calc,follow:'Calcula el total sumando ambos productos.',value:a*b});
+      }
+      const ask='¿Qué suma equivale al producto de cajas por objetos?';
+      const sum=Array(b).fill(a).join(' + ');
+      return build(lines+' '+ask,sum,[Array(b+1).fill(a).join(' + '),Array(b-1).fill(a).join(' + ')],'Repite el número de objetos una vez por cada caja.',{lines,ask,calc:`${b} × ${a}`,follow:'Calcula el total multiplicando. Comprueba con la suma.',value:a*b});
+    }
+    const rest=1+rnd(b-1),n=a*b+rest,kind=index%3;
+    const lines=[`Viajan ${n} personas. Cada vehículo tiene ${b} plazas para pasajeros.`,`Hay ${n} ${thing}. Cada lote completo contiene ${b}.`,`Se reparten ${n} ${thing} por igual entre ${b} equipos, sin partirlos.`][kind];
+    const ask=['¿Cuántos vehículos hacen falta como mínimo?','¿Cuántos lotes completos se pueden hacer?','¿Cuántos objetos sobran?'][kind];
+    return build(lines+' '+ask,[a+1,a,rest][kind],[a,a+1,rest,a+2,n],['Nadie puede quedarse sin plaza.','El último lote incompleto no cuenta.','Busca lo que queda fuera de los equipos.'][kind],{lines,ask,calc:`${n} ÷ ${b} = ${a} y sobran ${rest}`,follow:kind===2?'¿Cuántos recibe cada equipo?':'¿Cuánto vale el resto de esta división?',value:kind===2?a:rest});
+  }
+  const topics={...labTopics,'laboratorio-medidas':measures,diccionario:wordModes,
     'banco-aula':lifeTopics['banco-aula'],'mi-agenda':lifeTopics['mi-agenda'],
     'numeros-romanos':['Números romanos'],
     'laboratorio-palabras':['Prefijos','Familias de palabras','Diminutivos'],
@@ -309,7 +496,7 @@
     calculadora:['Sumando oculto','Factor oculto'],'numero-protagonista':['Decenas','Unidades'],
     'entrenamiento-tablas':['Producto','Busca el factor','División inversa'],
     'penaltis-tablas':['Tablas','Sumas repetidas','Grupos iguales'],
-    'taller-problemas':['Añadir','Quitar'],'clases-palabras':['Sustantivos','Adjetivos','Verbos y conjugación'],
+    'taller-problemas':['Añadir','Quitar',...reasoning],'clases-palabras':['Sustantivos','Adjetivos','Verbos y conjugación'],
     'expresion-oral':['Describir en voz alta','Narrar en voz alta'],
     'calculo-mental':['Suma','Resta','Cadenas de operaciones'],'operaciones-caja':['Multiplicar','Dividir'],
     'operaciones-combinadas':['Paréntesis (+ y −)','Paréntesis','Jerarquía'],
@@ -472,7 +659,12 @@
     let material;
     // A plan already issued under an older identifier must still be playable.
     const lifeApp=p.app==='mercadito'?'banco-aula':p.app==='reloj-medidas'?'mi-agenda':p.app;
-    if(lifeTopics[lifeApp]?.includes(t)){
+    let workshopData;
+    if([...reasoning,...wordModes,...measures].includes(t)){
+      workshopData=workshop(t,l,index+seed,rnd,shuffle);
+      ({q,answer,hint,pool}=workshopData);
+      visual=workshopData.icon||'';
+    }else if(lifeTopics[lifeApp]?.includes(t)){
       const scene=life(lifeApp,t,l,index,seed,index%2===1);
       const step=scene.steps[index%scene.steps.length];
       q=[scene.title,...scene.rows.map(pair=>pair.join(' · ')),scene.note,step.q+(step.unit?' ('+step.unit+')':'')].filter(Boolean).join(' / ');
@@ -722,8 +914,9 @@
     }
     const correct=String(answer);
     const wrong=shuffle([...new Set(pool.map(String))].filter(v=>v!==correct)).slice(0,p.choices-1);
+    if(workshopData?.contrast&&!wrong.includes(workshopData.contrast))wrong[0]=workshopData.contrast;
     if(material?.valid===false&&!wrong.includes(String(material.bad)))wrong[0]=String(material.bad);
-    return {q,correct,hint,audio,...(material?{material}:{}),visual:visual||q.match(/\d+/g)?.join('   ·   ')||'',options:shuffle([correct,...wrong])};
+    return {q,correct,hint,audio,...(workshopData?{workshopData}:{}),...(material?{material}:{}),visual:visual||q.match(/\d+/g)?.join('   ·   ')||'',options:shuffle([correct,...wrong])};
   }
-  window.Retos={monthPlan,schoolDays,clockText:time,topics,make,labTopics,materials,life,lifeTopics,months,weekdays,dateText};
+  window.Retos={lexicon,reasoning,measures,wordModes,abbreviations,monthPlan,schoolDays,clockText:time,topics,make,labTopics,materials,life,lifeTopics,months,weekdays,dateText};
 })();

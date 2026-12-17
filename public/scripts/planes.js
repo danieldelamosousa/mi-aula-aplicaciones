@@ -58,7 +58,7 @@
       <label>Aplicación<select name="app"></select></label>
       <label id="typeReading">Modalidad de lectura<select name="workshop"></select></label>
       <label id="roundReading">Ronda<select name="round"></select></label>
-      <div id="stopsReading">${check('pause','Pausa tras el segundo párrafo')}${check('deepen','Reto final de interpretación')}</div>
+      <div id="stopsReading">${check('prediction','Anticipa y comprueba')}${check('proof','Subrayar pruebas')}${check('intruder','Frase intrusa')}${check('rebuild','Reconstruir el texto')}${check('compare','Comparar dos lecturas')}${check('pause','Pausa tras el segundo párrafo')}${check('deepen','Reto final de interpretación')}</div>
       <label id="topicP">Contenido<select name="topic"></select></label>
       <label>Nivel<select name="level"></select></label>
       <label id="tablesRow">Tablas del 1 al 10<input placeholder="2, 3, 5 o vacío según nivel" name="tables" pattern="(10|[1-9])( *, *(10|[1-9]))*"></label>
@@ -134,7 +134,7 @@
       if(!f.workshop.value)f.workshop.value='0';
       $('typeReading').hidden=f.workshop.disabled=!detectives;
       $('roundReading').hidden=f.round.disabled=!workshop;
-      $('stopsReading').hidden=f.pause.disabled=f.deepen.disabled=!reading||workshop;
+      $('stopsReading').hidden=f.proof.disabled=f.prediction.disabled=f.intruder.disabled=f.rebuild.disabled=f.compare.disabled=f.pause.disabled=f.deepen.disabled=!reading||workshop;
       $('topicP').hidden=f.topic.disabled=detectives;
       const guided=reading||workshop;
       f.adaptive.disabled=guided||f.purpose.value==='Prueba';

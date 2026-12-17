@@ -106,6 +106,10 @@
         art=path('M33 127H247')+rect(36,58,66,47,8,gold)+rect(110,58,84,47,8,teal)+
           label(69,89,'El',22)+label(152,89,'tren',22)+rect(201,42,38,63,6,pink)+
           rect(195,35,50,12,5,'white')+repeat(5,i=>dot(50+43*i,115,10,'white'))+spark(110,31);break;
+      case 'laboratorio-medidas':
+        bg='#ddf7f2';art=rect(46,102,180,30,10,teal)+rect(72,34,48,68,8,'white')+rect(76,62,40,36,5,teal)+repeat(4,i=>rect(77,44+i*13,15,3,7,teal))+rect(145,66,54,34,6,gold)+label(172,90,'1 kg',17);break;
+      case 'diccionario':
+        bg='#f1e7ff';art=rect(34,33,210,96,10,purple)+rect(38,24,100,96,9,'white')+rect(139,24,100,96,9,'white')+label(87,82,'A',41)+label(187,82,'Z',41)+spark(223,35);break;
       case 'laboratorio-lectura':
         bg='#def6ec';
         art=rect(41,32,185,103,13,'white')+label(132,75,'La luna',29)+
@@ -468,6 +472,8 @@
   }
 
   const objectives = {
+    diccionario:'Busca palabras y elige su significado por el contexto.',
+    'laboratorio-medidas':'Mide, combina recipientes y equilibra la báscula.',
     lectura:'Lee, encuentra pistas y explica tus ideas.',
     mercadito: 'Compra, paga con monedas y billetes y devuelve el cambio.',
     calculadora: 'Llega al número con las teclas disponibles.',

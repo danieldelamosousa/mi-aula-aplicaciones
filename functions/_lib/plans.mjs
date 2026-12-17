@@ -39,7 +39,7 @@ export function template(p, apps) {
   const start = date(p.start), end = date(p.end);
   if (end && start && end <= start) throw Error('Elige un final posterior al inicio.');
   return {
-    ...(readingTask(app,p)?{workshop:num(p.workshop,0,7),round:num(p.round,1,6),pause:!!p.pause,deepen:!!p.deepen}:{}),
+    ...(readingTask(app,p)?{workshop:num(p.workshop,0,7),round:num(p.round,1,6),pause:!!p.pause,deepen:!!p.deepen,proof:!!p.proof,prediction:!!p.prediction,intruder:!!p.intruder,rebuild:!!p.rebuild,compare:!!p.compare}:{}),
     app: app.id, title: p.title.trim().slice(0,80), topic: String(p.topic || '').slice(0,80),
     level: num(p.level,1,4,3), count: readingTask(app,p)?Math.min(5,num(p.count,1,50,5)):num(p.count,1,50,10), minutes: num(p.minutes,0,120),
     purpose:['Inicial','Formativa','Prueba','Refuerzo'].includes(p.purpose)?p.purpose:'Entrenamiento',unit:num(p.unit,0,12),
