@@ -176,6 +176,16 @@ function bundleApp(appId) {
       html=html.replace('<script src="'+src+'"></script>',()=>'<script>'+inlineImages(fs.readFileSync(path.join(dir,src),'utf8'))+'</script>');
     }
   }
+  if(appId==='comunicacion-lenguas'){
+    const imgDir=path.join(dir,'img');
+    if(fs.existsSync(imgDir)){
+      const map={};
+      for(const f of fs.readdirSync(imgDir).filter(x=>x.endsWith('.webp')).sort()){
+        map[f.replace(/\.webp$/,'')]='data:image/webp;base64,'+fs.readFileSync(path.join(imgDir,f)).toString('base64');
+      }
+      html=html.replace('</head>',()=>'<script>window.LSE_INLINE_IMAGES='+JSON.stringify(map)+';</script></head>');
+    }
+  }
   // Las tarjetas independientes utilizan los mismos recursos que las actividades integradas.
   html=html.replace(/<link rel="stylesheet" href="(\/(?:apps|styles)\/[-a-z0-9/]+\.css)">/g,
     (_,file)=>'<style>'+fs.readFileSync(path.join(PUBLIC,file),'utf8').replace(/^@import.*$/m,'')+'</style>');
