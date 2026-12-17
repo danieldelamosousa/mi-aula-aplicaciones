@@ -202,7 +202,7 @@ const skills=[
   ['Cálculo',['calculadora','calculo-mental','operaciones-caja','operaciones-combinadas','penaltis-tablas','entrenamiento-tablas','taller-multiplicacion','numero-protagonista','numeros-romanos','matematicas-manipulativas','detectives-error']],
   ['Resolución de problemas',['taller-problemas','mercadito','fracciones-decimales','banco-aula','misiones','logica-balanzas']],
   ['Espacio, medidas y datos',['laboratorio-medidas','reloj-medidas','geometria-robot','graficos-datos','arquitectos','mi-agenda']],
-  ['Comunicación',['expresion-oral','comunicacion-lenguas','taller-escritura','dictados','de-palabras-a-texto']],
+  ['Comunicación',['expresion-oral','comunicacion-lenguas','taller-poesia','taller-escritura','dictados','de-palabras-a-texto']],
   ['Comprensión lectora',['lectura','detectives-lectura']],
   ['Fluidez lectora',['laboratorio-lectura']],
   ['Lengua y vocabulario',['diccionario','palabras','ortografia','taller-lengua-u3','clases-palabras','laboratorio-palabras','detectives-lengua','constructor-oraciones','ruta-acentuacion']]

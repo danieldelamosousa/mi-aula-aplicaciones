@@ -499,6 +499,7 @@ zapato|s. m.|calzado que cubre el pie|zapatos|Me até los zapatos.
     'taller-problemas':['Añadir','Quitar',...reasoning],'clases-palabras':['Sustantivos','Adjetivos','Verbos y conjugación'],
     'expresion-oral':['Describir en voz alta','Narrar en voz alta'],
     'comunicacion-lenguas':['Elementos de la comunicación','Coloquial y formal','Lenguas y dialectos'],
+    'taller-poesia':['Prosa y verso','Rimas','Recursos literarios'],
     'calculo-mental':['Suma','Resta','Cadenas de operaciones'],'operaciones-caja':['Multiplicar','Dividir'],
     'operaciones-combinadas':['Paréntesis (+ y −)','Paréntesis','Jerarquía'],
     dictados:['Palabras con b y v','Palabras con h'],'reloj-medidas':['Horas a minutos','Metros a centímetros'],
@@ -827,6 +828,42 @@ zapato|s. m.|calzado que cubre el pie|zapatos|Me até los zapatos.
         ];
         const [prompt,ans,opts]=row(items);
         q=prompt;answer=ans;pool=opts;hint='Todas las lenguas y variedades del español enriquecen nuestra comunicación.';break;
+      }
+      case 'Prosa y verso':{
+        const items=[
+          ['Cada línea corta de un poema se llama…','Verso',['Verso','Párrafo','Capítulo','Renglón']],
+          ['Un grupo de versos separados por un espacio en blanco es una…','Estrofa',['Estrofa','Noticia','Oración','Receta']],
+          ['Un texto que ocupa todo el renglón de principio a fin está escrito en…','Prosa',['Prosa','Verso','Estribillo','Pareado']],
+          ['Una estrofa formada por solo dos versos que riman es un…','Pareado',['Pareado','Romance','Párrafo','Cuento']],
+          ['Un verso o grupo de versos que se repite al final de varias estrofas es un…','Estribillo',['Estribillo','Título','Diálogo','Moraleja']],
+          ['Un poema tradicional que cuenta una historia en versos cortos suele llamarse…','Romance',['Romance','Carta','Lista','Anuncio']]
+        ];
+        const [prompt,ans,opts]=row(items);
+        q=prompt;answer=ans;pool=opts;hint='Recuerda: verso (cada línea), estrofa (bloque de versos) y prosa (renglón completo).';break;
+      }
+      case 'Rimas':{
+        const items=[
+          ['«Sombrero» y «plumero» repiten vocales y consonantes (-ero). Tienen rima…','Consonante',['Consonante','Asonante','Libre','Sin rima']],
+          ['«Gato» y «tejado» solo repiten las vocales (a-o). Tienen rima…','Asonante',['Asonante','Consonante','Libre','Interna']],
+          ['«Botón» y «ratón» terminan igual desde la vocal tónica (-ón). Tienen rima…','Consonante',['Consonante','Asonante','Libre','Suelta']],
+          ['«Viento» y «cielo» coinciden solo en las vocales (e-o). Tienen rima…','Asonante',['Asonante','Consonante','Libre','Sin rima']],
+          ['Cuando los versos de un poema no riman entre sí, son versos…','Libres',['Libres','Consonantes','Asonantes','Pareados']],
+          ['¿Qué palabra rima en consonante con «flequillo»?','Barquillo',['Barquillo','Camino','Sombrero','Ventana']]
+        ];
+        const [prompt,ans,opts]=row(items);
+        q=prompt;answer=ans;pool=opts;hint='Consonante = vocales y consonantes iguales; asonante = solo vocales iguales.';break;
+      }
+      case 'Recursos literarios':{
+        const items=[
+          ['«Como una sola flor seremos» (Gabriela Mistral) es una…','Comparación',['Comparación','Onomatopeya','Hipérbole','Anáfora']],
+          ['«El lagarto está llorando» (Lorca) atribuye acciones humanas a un animal. Es una…','Personificación',['Personificación','Onomatopeya','Comparación','Hipérbole']],
+          ['«El gri gri del grillo» (Machado) imita un sonido real. Es una…','Onomatopeya',['Onomatopeya','Metáfora','Comparación','Personificación']],
+          ['«Tu risa me pone alas» (Miguel Hernández) identifica dos ideas sin «como». Es una…','Metáfora',['Metáfora','Comparación','Onomatopeya','Hipérbole']],
+          ['«Me comería una montaña entera» es una exageración o…','Hipérbole',['Hipérbole','Onomatopeya','Personificación','Anáfora']],
+          ['Repetir «Adiós» al inicio de varios versos seguidos es una…','Repetición (anáfora)',['Repetición (anáfora)','Onomatopeya','Comparación','Hipérbole']]
+        ];
+        const [prompt,ans,opts]=row(items);
+        q=prompt;answer=ans;pool=opts;hint='Comparación lleva «como», personificación da rasgos humanos, metáfora identifica sin «como».';break;
       }
       case 'Reto PDI · Mates':
         q='Reto PDI en gran grupo: '+a+' + '+b;

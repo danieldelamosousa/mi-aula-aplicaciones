@@ -218,7 +218,7 @@ async function runTests() {
 
   suites.push(test('Catálogo · cada app de Matemáticas y Lengua aparece exactamente una vez en su área', () => {
     const {blocks} = require('../public/scripts/catalogo.js');
-    for (const [key, area, count] of [['mates','Matemáticas',6],['lengua','Lengua',6]]) {
+    for (const [key, area, count] of [['mates','Matemáticas',6],['lengua','Lengua',7]]) {
       const expected = core.BUILT_IN_APPS.filter(app => app.area === area).map(app => app.id);
       assert.equal(blocks[key].length, count);
       assert.ok(blocks[key].every(block => block.name && block.ids.length));
@@ -317,9 +317,9 @@ async function runTests() {
     const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
     const standaloneText = fs.readFileSync(path.join(ROOT, 'build-standalone.js'), 'utf8');
 
-    assert.equal(core.BUILT_IN_APPS.length,39);
+    assert.equal(core.BUILT_IN_APPS.length,40);
     assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Matemáticas').length,22);
-    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Lengua').length,16);
+    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Lengua').length,17);
     assert.equal(core.BUILT_IN_APP_MAP.has('taller-multiplicacion'),false);
     assert.ok(fs.readFileSync(path.join(ROOT,'public/apps/penaltis-tablas/index.html'),'utf8').includes('id="tab-sums"'));
     assert.ok(!fs.readFileSync(path.join(ROOT,'public/index.html'),'utf8').includes('id="workshopView"'));
@@ -336,7 +336,8 @@ async function runTests() {
       'geometria-robot',
       'taller-escritura',
       'graficos-datos',
-      'comunicacion-lenguas'
+      'comunicacion-lenguas',
+      'taller-poesia'
     ]);
 
     for (const app of core.BUILT_IN_APPS) {
@@ -837,6 +838,46 @@ async function runTests() {
     assert.ok(fs.existsSync(path.join(ROOT, 'public/apps/comunicacion-lenguas/img/sign_socorro.webp')));
     assert.ok(fs.existsSync(path.join(ROOT, 'public/apps/comunicacion-lenguas/img/sign_bano.webp')));
     assert.ok(swText.includes('/apps/comunicacion-lenguas/visuales-lse-braille.js'), 'visuales-lse-braille.js must be precached in public/sw.js');
+
+    const poesiaGen = loadGenerator('taller-poesia', '({ LEVELS, MODES, BANK, generateDeck });');
+    assert.strictEqual(poesiaGen.MODES.length, 5, 'Expected 5 practice modes in taller-poesia');
+    let totalPoesiaItems = 0;
+    let spotVerseCount = 0;
+    let orderStanzaCount = 0;
+    let pairRhymeCount = 0;
+    let clapCountTotal = 0;
+    for (const m of poesiaGen.MODES) {
+      for (const lvl of poesiaGen.LEVELS) {
+        const d = poesiaGen.generateDeck(m.id, lvl);
+        assert.ok(d.length >= 12, `Expected >=12 items for taller-poesia/${m.id}/${lvl}, got ${d.length}`);
+        totalPoesiaItems += d.length;
+        for (const it of d) {
+          assert.ok(it.opts.includes(it.ans), `Missing answer in opts for taller-poesia/${m.id}/${lvl}`);
+          assert.strictEqual(new Set(it.opts).size, it.opts.length, `Duplicate opts in taller-poesia/${m.id}/${lvl}`);
+          assert.ok(it.hint && it.q && it.text);
+          if (it.type === 'spot-verse') spotVerseCount++;
+          if (it.type === 'order-stanza') orderStanzaCount++;
+          if (it.type === 'pair-rhyme') pairRhymeCount++;
+          if (it.type === 'clap-count') clapCountTotal++;
+        }
+      }
+    }
+    assert.ok(totalPoesiaItems >= 195, `Expected at least 195 challenges in taller-poesia, got ${totalPoesiaItems}`);
+    assert.ok(spotVerseCount >= 6 && orderStanzaCount >= 6 && pairRhymeCount >= 6 && clapCountTotal >= 6);
+    const ant = require('../public/apps/taller-poesia/antologia.js');
+    assert.strictEqual(ant.POETS.length, 14, 'Expected 14 poets/tradition entries in antologia.js');
+    assert.ok(ant.POEMS.length >= 25, `Expected >=25 poems in antologia.js, got ${ant.POEMS.length}`);
+    assert.ok(ant.POET_BY_ID.labordeta && ant.POET_BY_ID.becquer, 'Expected Aragonese/linked poets Labordeta & Bécquer');
+    assert.ok(ant.POEM_BY_ID['canto-a-la-libertad'].stanzas.length >= 7, 'Expected full Canto a la libertad');
+    assert.ok(ant.POEM_BY_ID['senor-don-gato'].stanzas.length >= 8, 'Expected full Señor Don Gato poem');
+    assert.ok(ant.POEM_BY_ID['el-burro-flautista'].stanzas.length >= 7, 'Expected full El burro flautista poem');
+    assert.ok(ant.POEM_BY_ID['la-cigarra-y-la-hormiga'].stanzas.length >= 8, 'Expected full La cigarra y la hormiga poem');
+    assert.ok(ant.POEM_BY_ID['el-lagarto-esta-llorando'].stanzas.length >= 4, 'Expected full El lagarto está llorando poem');
+    assert.ok(ant.RHYME_FAMILIES.length >= 10 && ant.STANZA_TEMPLATES.length >= 4);
+    for (const p of ant.POETS) {
+      assert.ok(fs.existsSync(path.join(ROOT, `public/apps/taller-poesia/img/${p.id}.webp`)), `Missing portrait ${p.id}.webp`);
+    }
+    assert.ok(swText.includes('/apps/taller-poesia/antologia.js'), 'antologia.js must be precached in public/sw.js');
 
     const logicGen = loadGenerator('logica-balanzas', '({ generateLogicChallenge, countSolutions });');
     for (const tab of ['scales', 'vitrinas', 'patterns']) {
