@@ -1816,8 +1816,8 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
           }
         }
       } else {
-        // Level 4: 6 agreement families
-        const fam = familyIdx % 6;
+        // Level 4: 7 agreement families (incluye demostrativos según distancia)
+        const fam = familyIdx % 7;
         if (fam === 0) {
           // Los puentes ___ cruzan el río Ebro. (4-form adj)
           const item = gPick([
@@ -1976,7 +1976,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
             cue: 'sustantivo colectivo en singular',
             hint: `«${col.subj}» es un sustantivo colectivo en singular → concuerda con «${col.v[0]}».`
           };
-        } else {
+        } else if (fam === 5) {
           // Possessive + plural subject + future/past 3pl verb
           const subj = gPick([
             'Nuestras amigas de Calatayud',
@@ -2002,6 +2002,47 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
             options: [...act.opts],
             cue: '3.ª persona · plural (ellos/as)',
             hint: `«${subj}» equivale a ellos/as (plural) → ${act.opts[0]}.`
+          };
+        } else {
+          // Demostrativos según distancia (cercanía / distancia media / lejanía) y concordancia
+          const distIdx = gRand(3);
+          const distNames = ['cercanía (aquí)', 'distancia media (ahí)', 'lejanía (allí)'];
+          const distTail = [
+            ['que tengo aquí en la mano es de la biblioteca.', 'que tengo aquí en la mesa son de la biblioteca.'],
+            ['que está ahí en tu pupitre tiene dibujos.', 'que están ahí en tu pupitre tienen dibujos.'],
+            ['que se ve allí al fondo pertenece al colegio.', 'que se ven allí al fondo pertenecen al colegio.']
+          ][distIdx];
+          const item = gPick([
+            { s: 'libro', p: 'libros', g: 'm' },
+            { s: 'carpeta', p: 'carpetas', g: 'f' },
+            { s: 'cuaderno', p: 'cuadernos', g: 'm' },
+            { s: 'revista', p: 'revistas', g: 'f' },
+            { s: 'mapa', p: 'mapas', g: 'm' },
+            { s: 'novela', p: 'novelas', g: 'f' },
+            { s: 'lápiz', p: 'lápices', g: 'm' },
+            { s: 'mochila', p: 'mochilas', g: 'f' },
+            { s: 'diccionario', p: 'diccionarios', g: 'm' },
+            { s: 'libreta', p: 'libretas', g: 'f' },
+            { s: 'estuche', p: 'estuches', g: 'm' },
+            { s: 'pintura', p: 'pinturas', g: 'f' },
+            { s: 'atlas', p: 'atlas', g: 'm' },
+            { s: 'postal', p: 'postales', g: 'f' }
+          ]);
+          const n = gPick(['s', 'p']);
+          const nounW = gNounForm(item, n);
+          const correct = gCap(gDetForm(LEX.detsDem[distIdx], item.g, n));
+          const otherDist1 = gCap(gDetForm(LEX.detsDem[(distIdx + 1) % 3], item.g, n));
+          const otherDist2 = gCap(gDetForm(LEX.detsDem[(distIdx + 2) % 3], item.g, n));
+          const wrongGen = gCap(gDetForm(LEX.detsDem[distIdx], item.g === 'm' ? 'f' : 'm', n));
+          const gTxt = item.g === 'm' ? 'masculino' : 'femenino';
+          const nTxt = n === 's' ? 'singular' : 'plural';
+          return {
+            before: '',
+            after: `${nounW} ${distTail[n === 'p' ? 1 : 0]}`,
+            correct,
+            options: [correct, otherDist1, otherDist2, wrongGen],
+            cue: `demostrativo · ${distNames[distIdx]} · ${gTxt} ${nTxt}`,
+            hint: `«${nounW}» es ${gTxt} ${nTxt} y expresa ${distNames[distIdx]} → ${correct}.`
           };
         }
       }
@@ -3030,6 +3071,124 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
       'La tortuga verde come hojas comer comió comerá',
       'El conejo blanco busca zanahorias buscar buscó buscará'
     ];
+    const PROPER_NOUN_MODELS=[
+      {w:'Vera',icon:'👧',sentence:'Vera lee un cuento divertido en la biblioteca.',g:'Femenino',n:'Singular'},
+      {w:'Hugo',icon:'👦',sentence:'Hugo dibuja un mapa grande en su cuaderno.',g:'Masculino',n:'Singular'},
+      {w:'Nora',icon:'👧',sentence:'Nora prepara una exposición sobre libros.',g:'Femenino',n:'Singular'},
+      {w:'Toby',icon:'🐶',sentence:'Nuestro perro Toby corre alegre por el parque.',g:'Masculino',n:'Singular'},
+      {w:'Nube',icon:'🐱',sentence:'La gata Nube duerme tranquila junto a la ventana.',g:'Femenino',n:'Singular'},
+      {w:'Alhama',icon:'🏘️',sentence:'Alhama tiene un río muy bonito y tranquilo.',g:'Femenino',n:'Singular'},
+      {w:'Zaragoza',icon:'🏙️',sentence:'Zaragoza celebra una gran feria del libro.',g:'Femenino',n:'Singular'},
+      {w:'Huesca',icon:'🏔️',sentence:'Huesca está cerca de las montañas nevadas.',g:'Femenino',n:'Singular'},
+      {w:'Teruel',icon:'🏰',sentence:'Teruel conserva torres mudéjares muy famosas.',g:'Masculino',n:'Singular'},
+      {w:'Calatayud',icon:'🏘️',sentence:'El tren de la mañana llega pronto a Calatayud.',g:'Masculino',n:'Singular'},
+      {w:'Ebro',icon:'🌊',sentence:'El río Ebro atraviesa tierras de Aragón.',g:'Masculino',n:'Singular'},
+      {w:'Jalón',icon:'🌊',sentence:'El río Jalón pasa junto a nuestro pueblo.',g:'Masculino',n:'Singular'},
+      {w:'Moncayo',icon:'⛰️',sentence:'El Moncayo se cubre de nieve en invierno.',g:'Masculino',n:'Singular'},
+      {w:'Pirineos',icon:'🏔️',sentence:'Los Pirineos muestran cumbres blancas al amanecer.',g:'Masculino',n:'Plural'},
+      {w:'España',icon:'🗺️',sentence:'En España se hablan varias lenguas y dialectos.',g:'Femenino',n:'Singular'}
+    ];
+    const COMMON_NOUN_MODELS=[
+      {w:'árboles',art:'Los',icon:'🌳',sentence:'Los árboles del patio dan buena sombra.',g:'Masculino',n:'Plural'},
+      {w:'flores',art:'Las',icon:'🌸',sentence:'Las flores del huerto huelen a primavera.',g:'Femenino',n:'Plural'},
+      {w:'lápices',art:'Los',icon:'✏️',sentence:'Los lápices de colores están en el estuche.',g:'Masculino',n:'Plural'},
+      {w:'luces',art:'Las',icon:'💡',sentence:'Las luces de la biblioteca brillan con suavidad.',g:'Femenino',n:'Plural'},
+      {w:'peces',art:'Los',icon:'🐟',sentence:'Los peces nadan rápidos bajo el puente.',g:'Masculino',n:'Plural'},
+      {w:'mapa',art:'El',icon:'🗺️',sentence:'El mapa de Aragón cuelga en la pared del aula.',g:'Masculino',n:'Singular'},
+      {w:'mano',art:'La',icon:'✋',sentence:'La mano derecha sujeta el pincel con cuidado.',g:'Femenino',n:'Singular'},
+      {w:'relojes',art:'Los',icon:'⌚',sentence:'Los relojes de la torre marcan las doce.',g:'Masculino',n:'Plural'},
+      {w:'nube',art:'La',icon:'☁️',sentence:'La nube gris cruza despacio por el cielo.',g:'Femenino',n:'Singular'},
+      {w:'puente',art:'El',icon:'🌉',sentence:'El puente antiguo une las dos orillas del río.',g:'Masculino',n:'Singular'},
+      {w:'biblioteca',art:'La',icon:'📚',sentence:'La biblioteca abre sus puertas cada tarde.',g:'Femenino',n:'Singular'},
+      {w:'cuadernos',art:'Los',icon:'📓',sentence:'Los cuadernos de lengua están bien ordenados.',g:'Masculino',n:'Plural'}
+    ];
+    const DET_SENTENCE_MODELS=[
+      {w:'El',noun:'cuento',kind:'Artículo determinado',dist:'',g:'Masculino',n:'Singular',sentence:'El cuento de la biblioteca nos hizo reír mucho.'},
+      {w:'La',noun:'maestra',kind:'Artículo determinado',dist:'',g:'Femenino',n:'Singular',sentence:'La maestra leyó el primer capítulo en voz alta.'},
+      {w:'Los',noun:'árboles',kind:'Artículo determinado',dist:'',g:'Masculino',n:'Plural',sentence:'Los árboles del parque ya tienen hojas verdes.'},
+      {w:'Las',noun:'estrellas',kind:'Artículo determinado',dist:'',g:'Femenino',n:'Plural',sentence:'Las estrellas brillaban con fuerza aquella noche.'},
+      {w:'Un',noun:'pájaro',kind:'Artículo indeterminado',dist:'',g:'Masculino',n:'Singular',sentence:'Un pájaro pequeño cantaba sobre la rama.'},
+      {w:'Una',noun:'carta',kind:'Artículo indeterminado',dist:'',g:'Femenino',n:'Singular',sentence:'Una carta misteriosa llegó hoy al colegio.'},
+      {w:'Unos',noun:'amigos',kind:'Artículo indeterminado',dist:'',g:'Masculino',n:'Plural',sentence:'Unos amigos prepararon un mural sobre la lectura.'},
+      {w:'Unas',noun:'nubes',kind:'Artículo indeterminado',dist:'',g:'Femenino',n:'Plural',sentence:'Unas nubes blancas cruzaron el cielo de Alhama.'},
+      {w:'Este',noun:'cuaderno',kind:'Demostrativo',dist:'Cercanía',g:'Masculino',n:'Singular',sentence:'Este cuaderno que tengo en la mano es nuevo.'},
+      {w:'Esta',noun:'mochila',kind:'Demostrativo',dist:'Cercanía',g:'Femenino',n:'Singular',sentence:'Esta mochila que llevo aquí pesa muy poco.'},
+      {w:'Estos',noun:'lápices',kind:'Demostrativo',dist:'Cercanía',g:'Masculino',n:'Plural',sentence:'Estos lápices sobre mi pupitre pintan muy bien.'},
+      {w:'Estas',noun:'fichas',kind:'Demostrativo',dist:'Cercanía',g:'Femenino',n:'Plural',sentence:'Estas fichas que estoy revisando son de lengua.'},
+      {w:'Ese',noun:'libro',kind:'Demostrativo',dist:'Distancia media',g:'Masculino',n:'Singular',sentence:'Ese libro que tienes ahí en tu mesa parece genial.'},
+      {w:'Esa',noun:'carpeta',kind:'Demostrativo',dist:'Distancia media',g:'Femenino',n:'Singular',sentence:'Esa carpeta junto a tu silla es de Nora.'},
+      {w:'Esos',noun:'rotuladores',kind:'Demostrativo',dist:'Distancia media',g:'Masculino',n:'Plural',sentence:'Esos rotuladores que sujetas ahí son los míos.'},
+      {w:'Esas',noun:'revistas',kind:'Demostrativo',dist:'Distancia media',g:'Femenino',n:'Plural',sentence:'Esas revistas en la mesa de al lado hablan de animales.'},
+      {w:'Aquel',noun:'castillo',kind:'Demostrativo',dist:'Lejanía',g:'Masculino',n:'Singular',sentence:'Aquel castillo que se ve en lo alto de la colina es antiguo.'},
+      {w:'Aquella',noun:'montaña',kind:'Demostrativo',dist:'Lejanía',g:'Femenino',n:'Singular',sentence:'Aquella montaña al fondo del valle tiene nieve.'},
+      {w:'Aquellos',noun:'puentes',kind:'Demostrativo',dist:'Lejanía',g:'Masculino',n:'Plural',sentence:'Aquellos puentes que se ven a lo lejos cruzan el Ebro.'},
+      {w:'Aquellas',noun:'aves',kind:'Demostrativo',dist:'Lejanía',g:'Femenino',n:'Plural',sentence:'Aquellas aves en el horizonte vuelan hacia el sur.'}
+    ];
+    function buildDetMorphItem(_model,variantIdx,_plural,level){
+      const simple=level==='inicial',advanced=level==='4';
+      const detInfo=DET_SENTENCE_MODELS[variantIdx%DET_SENTENCE_MODELS.length];
+      const fields=[];
+      const field=(label,answer,options)=>fields.push({label,answer,options});
+      field('Clase',CATS.det.name,LEVEL_CATS[level].map(c=>CATS[c].name));
+      if(!simple){
+        field('Tipo',detInfo.kind,['Artículo determinado','Artículo indeterminado','Demostrativo']);
+        if(advanced&&detInfo.kind==='Demostrativo'){
+          field('Distancia',detInfo.dist,['Cercanía','Distancia media','Lejanía']);
+        }
+      }
+      field('Género',detInfo.g,['Masculino','Femenino']);
+      field('Número',detInfo.n,['Singular','Plural']);
+      const hint=detInfo.kind==='Demostrativo'
+        ?`«${detInfo.w}» señala distancia (${detInfo.dist.toLowerCase()}) y concuerda con «${detInfo.noun}».`
+        :`«${detInfo.w}» es un ${detInfo.kind.toLowerCase()} que concuerda en género y número con «${detInfo.noun}».`;
+      return {sentence:detInfo.sentence,prompt:'Analiza «'+detInfo.w+'».',hint,fields};
+    }
+    function buildNounMorphItem(model,properItem,plural,level,commonIdx=-1){
+      const simple=level==='inicial';
+      const fields=[];
+      const field=(label,answer,options)=>fields.push({label,answer,options});
+      if(properItem&&!simple){
+        field('Clase',CATS.sus.name,LEVEL_CATS[level].map(c=>CATS[c].name));
+        field('Tipo','Propio',['Común','Propio']);
+        field('Género',properItem.g,['Masculino','Femenino']);
+        field('Número',properItem.n,['Singular','Plural']);
+        return {
+          sentence:properItem.sentence,
+          prompt:`${properItem.icon} Analiza «${properItem.w}».`,
+          hint:`«${properItem.w}» nombra a una persona, mascota o lugar concreto y empieza por mayúscula: es un sustantivo propio.`,
+          fields
+        };
+      }
+      if(commonIdx>=0){
+        const c=COMMON_NOUN_MODELS[commonIdx%COMMON_NOUN_MODELS.length];
+        field('Clase',CATS.sus.name,LEVEL_CATS[level].map(c=>CATS[c].name));
+        if(!simple)field('Tipo','Común',['Común','Propio']);
+        field('Género',c.g,['Masculino','Femenino']);
+        field('Número',c.n,['Singular','Plural']);
+        return {
+          sentence:c.sentence,
+          prompt:`${c.icon} Analiza «${c.w}».`,
+          hint:`«${c.w}» es un sustantivo común. Fíjate en «${c.art}» para confirmar su género y número.`,
+          fields
+        };
+      }
+      const [d,n,a,v,o]=model.split(' ');
+      const female=d==='La';
+      const article=plural?(female?'Las':'Los'):d;
+      const tail=plural?'s':'';
+      const nounWord=n+tail;
+      const sentence=[article,nounWord,a+tail,v+(plural?'n':''),o].join(' ')+'.';
+      field('Clase',CATS.sus.name,LEVEL_CATS[level].map(c=>CATS[c].name));
+      if(!simple)field('Tipo','Común',['Común','Propio']);
+      field('Género',female?'Femenino':'Masculino',['Masculino','Femenino']);
+      field('Número',plural?'Plural':'Singular',['Singular','Plural']);
+      return {
+        sentence,
+        prompt:'Analiza «'+nounWord+'».',
+        hint:`«${nounWord}» nombra un ser u objeto general (sustantivo común). Fíjate en «${article}» para saber su género y número.`,
+        fields
+      };
+    }
     function grammarDeck(tab,level){
       const simple=level==='inicial',advanced=level==='4';
       return shuffle(models).map((model,i)=>{
@@ -3062,14 +3221,20 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
           }
         }else if(tab==='morph'){
           const j=i%(simple?3:4),idx=[1,3,2,0][j];
+          if(j===0&&!simple){
+            const nSlot=Math.floor(i/4);
+            const useProper=nSlot%2===1;
+            return buildNounMorphItem(model,useProper?PROPER_NOUN_MODELS[nSlot%PROPER_NOUN_MODELS.length]:null,plural,level,useProper?-1:nSlot);
+          }
+          if(j===3&&!simple){
+            return buildDetMorphItem(model,Math.floor(i/4)*2,plural,level);
+          }
           prompt='Analiza «'+words[idx]+'».';
           hint='Fíjate en qué expresa la palabra y con qué otras concuerda.';
           field('Clase',CATS[['sus','ver','adj','det'][j]].name,LEVEL_CATS[level].map(c=>CATS[c].name));
           field('Número',plural?'Plural':'Singular',['Singular','Plural']);
           if(j!==1){
             field('Género',female?'Femenino':'Masculino',['Masculino','Femenino']);
-            if(advanced&&j===0)field('Tipo','Común',['Común','Propio']);
-            if(advanced&&j===3)field('Tipo','Artículo',['Artículo','Posesivo','Demostrativo']);
           }else if(!simple){
             field('Infinitivo',inf,shuffle([inf,'bailar','salir']));
             field('Tiempo',['Presente','Pasado','Futuro'][time],['Pasado','Presente','Futuro']);
@@ -3100,18 +3265,61 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
         return {sentence,prompt,hint,fields};
       });
     }
+    const MORPH_SUBDECKS={
+      nouns:Object.fromEntries(Object.keys(LEVEL_LABELS).map(l=>[l,shuffle(models).map((m,i)=>buildNounMorphItem(m,l!=='inicial'&&i%2===1?PROPER_NOUN_MODELS[Math.floor(i/2)%PROPER_NOUN_MODELS.length]:null,i%3===1,l,i%2===0||l==='inicial'?i:-1))])),
+      dets:Object.fromEntries(Object.keys(LEVEL_LABELS).map(l=>[l,shuffle(models).map((m,i)=>buildDetMorphItem(m,i,i%3===1,l==='inicial'?'3':l))]))
+    };
     for(const tab of Object.keys(grammarTabs)){
       DATA[tab]=Object.fromEntries(Object.keys(LEVEL_LABELS).map(l=>[l,grammarDeck(tab,l)]));
     }
+    let morphFilter='all';
+    let showMorphRef=false;
     function renderGrammar(){
       const item=currentItem(),modeName=grammarTabs[currentTab];
       Aula.activate(modeName);
       Aula.begin(modeName,item.prompt+' '+item.sentence,LEVEL_LABELS[currentLevel]);
       const area=$('activityArea');
-      area.innerHTML='<div class="prompt-card"><strong></strong><h2></h2><button class="btn" id="readGrammar">Escuchar</button></div>'+
+      const isMorph=currentTab==='morph';
+      const filterBar=isMorph?`
+        <div class="conj-subbar" role="group" aria-label="Filtrar práctica de morfología">
+          <button type="button" class="conj-subpill" data-mfilter="all" aria-pressed="${morphFilter==='all'}">✨ Mezclado</button>
+          <button type="button" class="conj-subpill" data-mfilter="nouns" aria-pressed="${morphFilter==='nouns'}">🟦 Sustantivos (común/propio)</button>
+          ${currentLevel!=='inicial'?`<button type="button" class="conj-subpill" data-mfilter="dets" aria-pressed="${morphFilter==='dets'}">🟨 Determinantes (artículos y demostrativos)</button>`:''}
+          <button type="button" class="conj-ref-toggle" id="morphRefBtn" aria-expanded="${showMorphRef}">${showMorphRef?'📖 Ocultar chuleta':'📖 Chuleta'}</button>
+        </div>
+        ${showMorphRef?`
+        <div class="conj-ref-card" role="region" aria-label="Chuleta de sustantivos y determinantes">
+          <div class="conj-ref-grid">
+            <div class="conj-ref-box">
+              <strong>🟦 El nombre (sustantivo)</strong>
+              <span><strong>Común:</strong> nombra en general (<em>río, niña, libro</em>).</span>
+              <span><strong>Propio:</strong> nombra en concreto y va con mayúscula (<em>Ebro, Vera, Alhama</em>).</span>
+              <span><strong>Género:</strong> masculino / femenino · <strong>Número:</strong> singular / plural.</span>
+            </div>
+            <div class="conj-ref-box">
+              <strong>🟨 Artículos</strong>
+              <span><strong>Determinados</strong> (conocidos): <em>el, la, los, las</em>.</span>
+              <span><strong>Indeterminados</strong> (no conocidos): <em>un, una, unos, unas</em>.</span>
+            </div>
+            <div class="conj-ref-box">
+              <strong>🟨 Demostrativos (distancia)</strong>
+              <span><strong>Cercanía (aquí):</strong> <em>este, esta, estos, estas</em>.</span>
+              <span><strong>Distancia media (ahí):</strong> <em>ese, esa, esos, esas</em>.</span>
+              <span><strong>Lejanía (allí):</strong> <em>aquel, aquella, aquellos, aquellas</em>.</span>
+            </div>
+          </div>
+        </div>`:''}
+      `:'';
+      area.innerHTML=filterBar+'<div class="prompt-card"><strong></strong><h2></h2><button class="btn" id="readGrammar">Escuchar</button></div>'+
         '<div class="grammarFields"></div><div class="actions"><button id="checkBtn" class="btn btn-primary">Comprobar</button><button id="hintBtn" class="btn">Pista</button><button id="revealBtn" class="btn">Ver solución</button><button id="nextBtn" class="btn btn-primary" hidden>Siguiente →</button></div>';
-      area.querySelector('strong').textContent=item.prompt;
-      area.querySelector('h2').textContent=item.sentence;
+      area.querySelectorAll('[data-mfilter]').forEach(b=>b.onclick=()=>{
+        morphFilter=b.dataset.mfilter;
+        activeItemIdx=0;solved=false;reviewingMissed=false;activeReviewItem=null;
+        renderGrammar();
+      });
+      if($('morphRefBtn'))$('morphRefBtn').onclick=()=>{showMorphRef=!showMorphRef;renderGrammar();};
+      area.querySelector('.prompt-card strong').textContent=item.prompt;
+      area.querySelector('.prompt-card h2').textContent=item.sentence;
       $('readGrammar').onclick=()=>speakText(item.prompt+' '+item.sentence);
       const inputs=item.fields.map(f=>{
         const label=document.createElement('label'),select=document.createElement('select');
@@ -3152,11 +3360,11 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
     }
     $('activityArea').addEventListener('click',event=>{
       if(!solved)return;
-      if(event.target.closest('#nextBtn,[id^="read"],[data-cfilter],#conjRefBtn'))return;
+      if(event.target.closest('#nextBtn,[id^="read"],[data-cfilter],#conjRefBtn,[data-mfilter],#morphRefBtn'))return;
       event.stopImmediatePropagation();
     },true);
     $('activityArea').addEventListener('click',()=>{
-      if(solved)$('activityArea').querySelectorAll('select,button:not(#nextBtn,[id^="read"],[data-cfilter],#conjRefBtn)').forEach(el=>el.disabled=true);
+      if(solved)$('activityArea').querySelectorAll('select,button:not(#nextBtn,[id^="read"],[data-cfilter],#conjRefBtn,[data-mfilter],#morphRefBtn)').forEach(el=>el.disabled=true);
     });
     let currentLevel = null;
     let currentTab = 'detect';
@@ -3272,6 +3480,7 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 
     function selectLevel(lvl) {
       currentLevel = lvl;
+      if (lvl === 'inicial' && morphFilter === 'dets') morphFilter = 'all';
       reviewingMissed = false;
       activeReviewKey = null;
       activeReviewItem = null;
@@ -3298,7 +3507,9 @@ button:focus-visible { outline: 3px solid #5233a6; outline-offset: 2px; }
 
     function currentItem() {
       if (reviewingMissed && activeReviewItem) return activeReviewItem;
-      const list = DATA[currentTab][currentLevel];
+      const list = (currentTab === 'morph' && morphFilter !== 'all' && MORPH_SUBDECKS[morphFilter])
+        ? MORPH_SUBDECKS[morphFilter][currentLevel]
+        : DATA[currentTab][currentLevel];
       return list[activeItemIdx % list.length];
     }
 

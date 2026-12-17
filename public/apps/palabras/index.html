@@ -24,10 +24,10 @@ main .mini-lesson,main .intro,main .eyebrow{display:none}
 <div class="card"><div class="cardhead"><span aria-live="polite">✓ <b id="score">0</b></span><span class="tag" id="tasktag">Explora la palabra</span><span class="counter" id="counter"></span></div>
 <div id="mark-panel" role="tabpanel" aria-labelledby="tab-mark"><div class="task"><h2 id="mark-title" data-aula-read="1">¿Qué parte se ha añadido?</h2><p class="instruction" id="mark-instruction" data-aula-read="2"></p><div class="tools" aria-label="Elige una herramienta"><button class="tool blue active" id="blue" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="m3 17 12-12 4 4L7 21H3zm13-13 2-2q1-1 2 0l2 2q1 1 0 2l-2 2z"/></svg>Prefijo · azul</button><button class="tool red" id="red" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m3 17 12-12 4 4L7 21H3zm13-13 2-2q1-1 2 0l2 2q1 1 0 2l-2 2z"/></svg>Sufijo · rojo</button><button class="tool erase" id="erase" aria-pressed="false">▱ Goma</button></div></div><div class="board" id="board"><div class="word" id="word" aria-label="Palabra para subrayar"></div><button type="button" class="speak-btn" id="speak-mark">🔊 Escuchar palabra</button><div class="boardhint">Desliza el lápiz, toca cada letra o usa flechas ← → y Espacio.</div></div></div>
 <div id="build-panel" role="tabpanel" aria-labelledby="tab-build" class="hidden"><div class="task"><h2 data-aula-read="1">Una raíz, una palabra nueva</h2><p class="instruction" data-aula-read="2">Lee la pista y elige la pieza que necesitas.</p></div><div class="builder"><div class="clue" id="clue" data-aula-read="3"></div><div style="text-align:center;margin:-10px 0 12px"><button type="button" class="speak-btn" id="speak-build" style="margin-top:0">🔊 Escuchar pista</button></div><div class="assembly" id="assembly"></div><div class="baseinfo" id="baseinfo" data-aula-read="4"></div><div class="choices" id="choices" aria-label="Piezas disponibles"></div><div class="formed" id="formed" aria-live="polite"></div></div></div>
-<div id="lex-panel" role="tabpanel" aria-labelledby="tab-lex" class="hidden"><div class="task"><h2 id="lex-title" data-aula-read="1">Léxico y vocabulario (3.º y 4.º)</h2><p class="instruction" id="lex-instruction" data-aula-read="2">Polisémicas, sinónimos, antónimos, familias, aumentativos, diminutivos, compuestas, gentilicios, palabra intrusa, superlativos y rimas.</p><label for="lex-topic">Practicar <select id="lex-topic"><option value="">Mezcla de vocabulario</option></select></label></div><div class="builder"><div class="clue" id="lex-clue" data-aula-read="3"></div><div id="lex-target" hidden></div><div class="choices" id="lex-choices" aria-label="Opciones de léxico"></div></div></div>
+<div id="lex-panel" role="tabpanel" aria-labelledby="tab-lex" class="hidden"><div class="task"><h2 id="lex-title" data-aula-read="1">Léxico y vocabulario (3.º y 4.º)</h2><p class="instruction" id="lex-instruction" data-aula-read="2">Polisémicas, sinónimos (incluidos de la salud), antónimos, familias, aumentativos, diminutivos, compuestas, gentilicios, palabra intrusa, superlativos y rimas.</p><label for="lex-topic">Practicar <select id="lex-topic"><option value="">Mezcla de vocabulario</option></select></label></div><div class="builder"><div class="clue" id="lex-clue" data-aula-read="3"></div><div style="text-align:center;margin:-10px 0 12px"><button type="button" class="speak-btn" id="speak-lex" style="margin-top:0">🔊 Escuchar pregunta</button></div><div id="lex-target" hidden></div><div class="choices" id="lex-choices" aria-label="Opciones de léxico"></div></div></div>
 <div id="feedback" class="feedback" role="status" aria-live="polite"></div><div id="morph-card" class="morph-card" hidden></div><div class="actions"><button id="check" class="btn primary">Comprobar</button><button id="clear" class="btn">Borrar</button><button id="hint" class="btn">Una pista</button><button id="reveal" class="btn" hidden>Ver solución</button><button id="review" class="btn review" hidden>Repasar fallos (0)</button><button id="next" class="btn next">Otra palabra →</button></div></div>
-</section><aside class="side"><div class="note"><h3>Tu caja de herramientas</h3><div class="rule"><strong>PREFIJO → al principio</strong><p>Se coloca delante de la base.</p><div class="example"><span class="blue-text">des</span>orden</div></div><div class="rule suffix"><strong>SUFIJO → al final</strong><p>Se coloca detrás de la raíz.</p><div class="example">flor<span class="red-text">ero</span></div></div><div class="tip">La raíz aporta el significado principal. En <strong>Léxico 3.º–4.º</strong> practicarás además polisémicas, sinónimos, aumentativos, diminutivos, compuestas, gentilicios y superlativos.</div></div><div class="smallcard"><strong>Aprendemos probando</strong>Puedes borrar, pedir una pista y volver a intentarlo. La corrección te explica cómo se forma cada palabra.<br><button class="btn" id="restart" style="margin-top:12px;font-size:12px;padding:8px 12px">Empezar de nuevo</button></div></aside></div>
-<details><summary>Ver contenidos de léxico y vocabulario</summary><div class="unitcontent"><b>3.º de Primaria:</b> prefijos (des-, in-, re-), sufijos (-ero/-era, -ería, -ista, -oso/-osa, -dor/-dora, -able), palabras polisémicas, aumentativos, diminutivos y palabras compuestas.<br><b>4.º de Primaria:</b> prefijos (in-, im-, i-, des-, pre-, re-, semi-), sufijos, sinónimos, gentilicios, campos semánticos (palabra intrusa), superlativos (-ísimo/-ísima) y rimas.</div></details><footer><span>Taller de palabras · Practicar, descubrir y volver a probar.</span><span>Ratón, dedo o lápiz digital</span></footer></main>
+</section><aside class="side"><div class="note"><h3>Tu caja de herramientas</h3><div class="rule"><strong>PREFIJO → al principio</strong><p>Se coloca delante de la base.</p><div class="example"><span class="blue-text">des</span>orden</div></div><div class="rule suffix"><strong>SUFIJO → al final</strong><p>Se coloca detrás de la raíz.</p><div class="example">flor<span class="red-text">ero</span></div></div><div class="tip">La raíz aporta el significado principal. En <strong>Léxico 3.º–4.º</strong> practicarás además polisémicas, sinónimos (también de la salud), aumentativos, diminutivos, compuestas, gentilicios y superlativos.</div></div><div class="smallcard"><strong>Aprendemos probando</strong>Puedes borrar, pedir una pista y volver a intentarlo. La corrección te explica cómo se forma cada palabra.<br><button class="btn" id="restart" style="margin-top:12px;font-size:12px;padding:8px 12px">Empezar de nuevo</button></div></aside></div>
+<details><summary>Ver contenidos de léxico y vocabulario</summary><div class="unitcontent"><b>3.º de Primaria:</b> prefijos (des-, in-, re-), sufijos (-ero/-era, -ería, -ista, -oso/-osa, -dor/-dora, -able), palabras sinónimas (vocabulario de la salud), palabras polisémicas, aumentativos, diminutivos y palabras compuestas.<br><b>4.º de Primaria:</b> prefijos (in-, im-, i-, des-, pre-, re-, semi-), sufijos, sinónimos, gentilicios, campos semánticos (palabra intrusa), superlativos (-ísimo/-ísima) y rimas.</div></details><footer><span>Taller de palabras · Practicar, descubrir y volver a probar.</span><span>Ratón, dedo o lápiz digital</span></footer></main>
 <script>
 'use strict';
 const DATA=[];
@@ -81,6 +81,7 @@ function revealSolution(){if(resolved)return;window.Aula?.reveal(mode);resolved=
 $('check').onclick=check;$('reveal').onclick=revealSolution;$('review').onclick=()=>{const list=missedByMode[mode];if(!list.length)return;const item=list.shift();deck.splice(index,0,item);newTask();};$('clear').onclick=()=>{marks.fill(null);selected='';updateMarks();updateBuild();$('feedback').textContent='';$('feedback').className='feedback';};$('hint').onclick=()=>{window.Aula?.hint(mode);assisted=true;const d=current;message(`${d.type==='pre'?'Busca al principio':'Busca al final'}: la pieza tiene ${d.affix.length} letras.${mode==='build'?' Empieza por «'+d.affix[0]+'».':' La palabra de origen es «'+d.base+'».'}`);};$('next').onclick=()=>{if(index===deck.length-1)newDeck();else{index++;newTask();}};
 if($('speak-mark'))$('speak-mark').onclick=()=>speakText(current?.word);
 if($('speak-build'))$('speak-build').onclick=()=>speakText($('clue').textContent);
+if($('speak-lex'))$('speak-lex').onclick=()=>speakText($('lex-clue').textContent);
 for(const id of ['blue','red','erase'])$(id).onclick=()=>setTool(id);
 for(const id of ['course','kind','focus'])$(id).onchange=()=>{if(id==='course'){reviewLex.clear();resetLex()}delete state.mark;delete state.build;missedByMode.mark=[];missedByMode.build=[];if(mode!=='lex')newDeck();};
 function changeTab(next){if(mode===next)return;if(mode!=='lex')saveMode();mode=next;for(const id of ['kind','focus'])$(id).disabled=mode==='lex';for(const [id,m] of [['tab-mark','mark'],['tab-build','build'],['tab-lex','lex']]){$(id).classList.toggle('active',m===mode);$(id).setAttribute('aria-selected',String(m===mode));$(id).tabIndex=m===mode?0:-1;}if(mode==='lex'){renderLex();}else{$('lex-panel').classList.add('hidden');$('check').hidden=false;$('clear').hidden=false;loadMode();}}
@@ -188,6 +189,35 @@ Voy a narrar una historia.|narrar|contar|inventar|escuchar
 Debemos proteger el bosque.|proteger|cuidar|talar|cruzar
 El atleta logró su meta.|logró|alcanzó|perdió|buscó
 El barco se aproxima.|aproxima|acerca|aleja|hunde`,false);
+// Sinónimos sobre la salud (U4 3.º y refuerzo 4.º) con apoyo visual DUA.
+lexRows(`
+🩺|La médica revisó el oído de Hugo.|médica|doctora|enfermera|farmacéutica|3
+💊|El pediatra recetó una medicina para la tos.|medicina|medicamento|termómetro|venda|3
+🩹|La enfermera curó la herida de la rodilla.|herida|lesión|salud|sonrisa|3
+🤧|Vera tiene un catarro y estornuda mucho.|catarro|resfriado|calor|sueño|3
+🛌|Después de la fiebre hay que descansar en cama.|descansar|reposar|correr|saltar|3
+🍎|Comer fruta y verdura es muy sano.|sano|saludable|enfermo|débil|3
+🧴|La pomada ayuda a aliviar el picor.|aliviar|calmar|aumentar|olvidar|3
+🌡️|El niño tiene fiebre y la frente caliente.|fiebre|calentura|frío|hambre|3
+🤕|Notaba un dolor leve en el tobillo.|dolor|molestia|alegría|fuerza|3
+🏥|El tratamiento consiguió curar al paciente.|curar|sanar|enfermar|herir|3
+🪥|Lavarse las manos evita contagiar gérmenes.|contagiar|transmitir|limpiar|guardar|3
+💪|Hacer deporte mejora nuestro bienestar.|bienestar|salud|cansancio|frío|3
+😮‍💨|Tras la carrera estaba muy cansado.|cansado|fatigado|animado|despierto|4
+💉|Le pusieron la vacuna en el brazo.|vacuna|inyección|receta|muleta|4
+🧪|Tomó un jarabe como remedio para la garganta.|remedio|tratamiento|síntoma|peligro|4
+🤒|Hoy se siente indispuesto y no viene a clase.|indispuesto|enfermo|sano|contento|4
+🩹|Cubrieron el rasguño con un apósito limpio.|apósito|venda|jarabe|consulta|4
+🏥|Acudimos a la clínica para la revisión anual.|clínica|consulta|farmacia|ambulancia|4
+📋|La doctora escribió una receta para la farmacia.|receta|prescripción|herida|vacuna|4
+🩺|La tos constante era un síntoma de resfriado.|síntoma|señal|remedio|descanso|4
+🌿|Tras unos días de reposo logró recuperar fuerzas.|recuperar|restablecer|perder|agotar|4
+😵‍💫|Al levantarse rápido sintió un ligero mareo.|mareo|vértigo|alivio|sueño|4
+🤕|Se tropezó en el patio y se pudo herir la mano.|herir|lastimar|curar|proteger|4
+💊|Debemos consultar al pediatra si sube la fiebre.|consultar|preguntar|olvidar|ocultar|4`).forEach(([image,sentence,word,ans,a,b,course])=>{
+  addLex('Sinónimos de la salud',`${image} ${sentence} ¿Qué sinónimo puede sustituir a «${word}»?`,ans,[a,b],
+    'Busca una palabra de la salud que mantenga el mismo significado al leer la frase.',course,{image,result:`«${word}» = «${ans}»`});
+});
 lexRows(`
 casa|casita|casco|castillo
 leche|lechero|lechuza|lechuga
@@ -356,6 +386,7 @@ function renderLex(){
   $('tasktag').textContent=item.cat;
   $('counter').textContent=returnLex?'Repaso':'Reto '+(lexIdx+1)+' de '+lexDeck.length;
   $('lex-clue').textContent=item.q;
+  if($('speak-lex'))$('speak-lex').hidden=!('speechSynthesis' in window);
   $('morph-card').hidden=true;$('check').hidden=true;$('clear').hidden=true;
   $('hint').disabled=task.done;$('reveal').hidden=task.done;
   $('next').textContent=returnLex?'Volver a la ronda':'Siguiente reto →';

@@ -148,7 +148,13 @@ const SIGNS=[
 {id:'s15',group:'raya',prompt:'¿Qué signo introduce la respuesta en el diálogo?',before:'',middle:'___',after:'Claro que sí, llevo la pelota —respondió Hugo.',ans:'—',opts:['—',',','.'],full:'—Claro que sí, llevo la pelota —respondió Hugo.',rule:'La raya (—) marca el inicio de lo que dice cada personaje en un diálogo.'},
 {id:'s16',group:'raya',prompt:'¿Qué signo separa la aclaración del narrador?',before:'—Mira qué nube tan grande ',middle:'___',after:'señaló Vera.',ans:'—',opts:['—',':','?'],full:'—Mira qué nube tan grande —señaló Vera.',rule:'Se escribe una raya (—) delante de la aclaración del narrador («—señaló Vera»).'},
 {id:'s17',group:'coma',prompt:'Elige el signo que abre la lista de materiales.',before:'Para el taller necesitamos',middle:'___',after:' tijeras, pegamento, cartulina y rotuladores.',ans:':',opts:[':',',','.'],full:'Para el taller necesitamos: tijeras, pegamento, cartulina y rotuladores.',rule:'Usamos dos puntos (:) para anunciar una lista o enumeración.'},
-{id:'s18',group:'coma',prompt:'Elige el signo que separa los elementos de la lista.',before:'En la excursión visitamos Zaragoza, Huesca',middle:'___',after:' Calatayud y Alhama.',ans:',',opts:[',',':','¿'],full:'En la excursión visitamos Zaragoza, Huesca, Calatayud y Alhama.',rule:'La coma (,) separa cada elemento de la lista antes de llegar a «y».'}
+{id:'s18',group:'coma',prompt:'Elige el signo que separa los elementos de la lista.',before:'En la excursión visitamos Zaragoza, Huesca',middle:'___',after:' Calatayud y Alhama.',ans:',',opts:[',',':','¿'],full:'En la excursión visitamos Zaragoza, Huesca, Calatayud y Alhama.',rule:'La coma (,) separa cada elemento de la lista antes de llegar a «y».'},
+{id:'s19',group:'interrog',prompt:'¿Qué signos necesita esta oración?',before:'',middle:'Te ha gustado el chiste del perro y el gato',after:'',ans:'¿ ... ?',opts:['¿ ... ?','¡ ... !','.'],full:'¿Te ha gustado el chiste del perro y el gato?',rule:'Las preguntas directas llevan signo de apertura (¿) al principio y de cierre (?) al final.'},
+{id:'s20',group:'interrog',prompt:'¿Qué signos necesita esta oración?',before:'',middle:'Qué risa nos ha dado ese cuento tan disparatado',after:'',ans:'¡ ... !',opts:['¿ ... ?','¡ ... !','.'],full:'¡Qué risa nos ha dado ese cuento tan disparatado!',rule:'Las exclamaciones llevan ¡ al principio y ! al final para mostrar emoción o alegría.'},
+{id:'s21',group:'puntoycoma',prompt:'Elige el signo para separar elementos largos que ya llevan coma.',before:'Vera eligió un cómic; Hugo, un libro de aventuras',middle:'___',after:' y Nora, un cuaderno de poemas.',ans:';',opts:[';',',',':'],full:'Vera eligió un cómic; Hugo, un libro de aventuras; y Nora, un cuaderno de poemas.',rule:'Usamos punto y coma (;) para separar elementos de una enumeración que ya contienen comas.'},
+{id:'s22',group:'puntoycoma',prompt:'Elige el signo para separar estas dos oraciones muy relacionadas.',before:'Por la mañana leímos en la biblioteca',middle:'___',after:' por la tarde preparamos el cartel lector.',ans:';',opts:[';',':','¿'],full:'Por la mañana leímos en la biblioteca; por la tarde preparamos el cartel lector.',rule:'El punto y coma (;) separa dos oraciones que expresan ideas muy relacionadas entre sí.'},
+{id:'s23',group:'puntoycoma',prompt:'Elige el signo que va delante de «sin embargo» en esta oración larga.',before:'Llovía mucho al salir del colegio',middle:'___',after:' sin embargo, pudimos hacer el taller en el aula.',ans:';',opts:[';',':','!'],full:'Llovía mucho al salir del colegio; sin embargo, pudimos hacer el taller en el aula.',rule:'Se escribe punto y coma (;) delante de conectores como «sin embargo» o «por tanto» en oraciones largas.'},
+{id:'s24',group:'puntoycoma',prompt:'Elige el signo que falta en esta enumeración con comas internas.',before:'El lunes toca Lengua, Matemáticas y Música',middle:'___',after:' el martes, Ciencias, Plástica y Educación Física.',ans:';',opts:[';',',',':'],full:'El lunes toca Lengua, Matemáticas y Música; el martes, Ciencias, Plástica y Educación Física.',rule:'Cuando cada grupo de la lista ya lleva comas dentro, separamos los grupos con punto y coma (;).'}
 ];
 
 // Generadores procedurales para multiplicar las variantes realistas en Mayúsculas y Signos
@@ -193,14 +199,20 @@ function generateSignsDynamic(group='all', count=18){
     ()=>`Dónde ha dejado ${_pick(_NAMES)} su cuaderno de dibujo`,
     ()=>`Cuántos libros hemos leído en ${_pick(_MONTHS)}`,
     ()=>`Quieres venir con ${_pick(_NAMES)} a la biblioteca`,
-    ()=>`Qué cuentos nuevos han llegado al colegio`
+    ()=>`Qué cuentos nuevos han llegado al colegio`,
+    ()=>`Cómo se titula el relato divertido que leyó ${_pick(_NAMES)}`,
+    ()=>`Cuándo iremos de excursión al parque con la clase`,
+    ()=>`Quién sabe contar un chiste sobre animales`
   ];
   const exLines=[
     ()=>`Qué dibujo tan bonito ha pintado ${_pick(_NAMES)}`,
     ()=>`Menuda sorpresa nos esperaba en ${_pick(_PLACES)}`,
     ()=>`Qué rápido habéis resuelto el reto de hoy`,
     ()=>`Cuánto ha crecido el huerto en ${_pick(_MONTHS)}`,
-    ()=>`Enhorabuena, qué gran trabajo en equipo`
+    ()=>`Enhorabuena, qué gran trabajo en equipo`,
+    ()=>`Qué alegría volver a leer en la biblioteca`,
+    ()=>`Cuánto nos hemos reído con la historia de ${_pick(_NAMES)}`,
+    ()=>`Cuidado con el escalón al bajar al patio`
   ];
   const stLines=[
     ()=>`El próximo ${_pick(_DAYS)} iremos de paseo por el parque`,
@@ -215,20 +227,75 @@ function generateSignsDynamic(group='all', count=18){
     {say:'Hoy toca taller de cuentos en la biblioteca',verb:'anunció'},
     {say:'Guarda bien el mapa en la mochila',verb:'recordó'}
   ];
+  const semiRelated=[
+    ['Por la mañana leímos poemas en el aula','por la tarde escribimos nuestra reseña.'],
+    ['Unos alumnos prepararon el cartel lector','otros ordenaron los libros de la estantería.'],
+    ['El río bajaba tranquilo por el valle','las nubes anunciaban lluvia para la noche.'],
+    ['Primero escuchamos el anuncio de radio','después inventamos nuestro propio eslogan.'],
+    ['En el taller de teatro ensayamos los gestos','en el de biblioteca practicamos la entonación.'],
+    ['El equipo verde buscó los sinónimos','el equipo azul revisó las mayúsculas.'],
+    ['En invierno los días son muy cortos','en verano la luz dura hasta tarde.'],
+    ['Al principio el cuento parecía misterioso','al final nos hizo reír a todos.'],
+    ['Nora dibujó el mapa de Aragón','Hugo escribió los nombres de los ríos.'],
+    ['En 3.º practicaron los signos de pregunta','en 4.º trabajaron el punto y coma.']
+  ];
+  const semiConnectors=[
+    ['Había muchas nubes al salir de clase','sin embargo, pudimos jugar en el patio.'],
+    ['El libro era bastante largo','por tanto, decidimos leer un capítulo cada día.'],
+    ['Revisamos todas las tildes del borrador','además, comprobamos los puntos y las comas.'],
+    ['Faltaban diez minutos para el recreo','no obstante, terminamos el mural a tiempo.'],
+    ['El sendero subía por una cuesta empinada','sin embargo, llegamos sin cansarnos.'],
+    ['Faltaban algunos libros en la estantería','por tanto, fuimos a pedirlos a la biblioteca.'],
+    ['La historia tenía personajes muy graciosos','además, el final sorprendió a toda la clase.'],
+    ['El ensayo general duró más de lo previsto','no obstante, salió perfecto el día de la fiesta.'],
+    ['Hoy hacía mucho viento en Alhama','por consiguiente, celebramos el taller dentro del aula.'],
+    ['Habíamos practicado mucho la entonación','así pues, contamos los chistes con gran soltura.']
+  ];
+  const semiItems=['un cómic','una novela','un cuaderno de poemas','un atlas ilustrado','un libro de chistes','un diccionario','una enciclopedia','un álbum de animales'];
+  const vocativeCmds=[
+    'pásame el diccionario de la estantería.',
+    'abre el libro por la página sesenta.',
+    'escucha con atención esta adivinanza.',
+    'cierra la ventana porque entra viento.',
+    'guarda los rotuladores en la caja.',
+    'enséñanos tu dibujo del río Ebro.'
+  ];
+  const appositions=[
+    ['Zaragoza','capital de Aragón','celebra una gran feria del libro.'],
+    ['El Ebro','el río más caudaloso','atraviesa nuestra comunidad.'],
+    ['Alhama','nuestro pueblo','tiene un balneario muy conocido.'],
+    ['Vera','la amiga de Hugo','inventó un relato muy divertido.'],
+    ['El Moncayo','una montaña muy alta','se cubre de nieve en invierno.']
+  ];
+  const vocQ=[
+    '¿has leído ya el cuento de la biblioteca?',
+    '¿dónde has guardado el lápiz rojo?',
+    '¿vienes al taller de poesía este viernes?',
+    '¿sabes algún chiste sobre animales?'
+  ];
 
   const builders={
     interrog:[
       ()=>{const mid=_pick(qLines)();return {id:'sg-q',group:'interrog',prompt:'¿Qué signos necesita esta oración?',before:'',middle:mid,after:'',ans:'¿ ... ?',opts:['¿ ... ?','¡ ... !','.'],full:`¿${mid}?`,rule:'Usamos signos de interrogación (¿ ?) al principio y al final de una pregunta.'};},
       ()=>{const mid=_pick(exLines)();return {id:'sg-e',group:'interrog',prompt:'¿Qué signos necesita esta oración?',before:'',middle:mid,after:'',ans:'¡ ... !',opts:['¿ ... ?','¡ ... !','.'],full:`¡${mid}!`,rule:'Usamos signos de exclamación (¡ !) al principio y al final para expresar sorpresa o alegría.'};},
-      ()=>{const mid=_pick(stLines)();return {id:'sg-p',group:'interrog',prompt:'¿Qué signo cierra esta oración?',before:'',middle:mid,after:'',ans:'.',opts:['¿ ... ?','¡ ... !','.'],full:`${mid}.`,rule:'Esta oración solo informa de un hecho: termina con un punto.'};}
+      ()=>{const mid=_pick(stLines)();return {id:'sg-p',group:'interrog',prompt:'¿Qué signo cierra esta oración?',before:'',middle:mid,after:'',ans:'.',opts:['¿ ... ?','¡ ... !','.'],full:`${mid}.`,rule:'Esta oración solo informa de un hecho: termina con un punto.'};},
+      ()=>{const n=_pick(_NAMES),q=_pick(vocQ);return {id:'sg-vq',group:'coma',prompt:'Elige el signo que separa el nombre de la persona a la que preguntas.',before:n,middle:'___',after:` ${q}`,ans:',',opts:[',',':','.'],full:`${n}, ${q}`,rule:'Antes de una pregunta dirigida a alguien se escribe coma (,) tras su nombre (vocativo).'};}
     ],
     coma:[
       ()=>{const p=_pick(listPools);const [a,b,c,d]=_pickMany(p.items,4);const pos=Math.random()<0.5?1:2;
         if(pos===1) return {id:'sg-c1',group:'coma',prompt:'Elige el signo que falta en la enumeración.',before:`${p.intro} ${a}`,middle:'___',after:` ${b}, ${c} y ${d}.`,ans:',',opts:[',',':','.'],full:`${p.intro} ${a}, ${b}, ${c} y ${d}.`,rule:'La coma (,) separa los elementos de una enumeración, salvo antes de la conjunción «y».'};
         return {id:'sg-c2',group:'coma',prompt:'Elige el signo que falta en la lista.',before:`${p.intro} ${a}, ${b}`,middle:'___',after:` ${c} y ${d}.`,ans:',',opts:[',',':','!'],full:`${p.intro} ${a}, ${b}, ${c} y ${d}.`,rule:'La coma (,) separa los elementos de una enumeración.'};
       },
+      ()=>{const n=_pick(_NAMES),cmd=_pick(vocativeCmds);return {id:'sg-voc',group:'coma',prompt:'Elige el signo que separa el nombre de la persona a la que te diriges.',before:n,middle:'___',after:` ${cmd}`,ans:',',opts:[',',':',';'],full:`${n}, ${cmd}`,rule:'Usamos coma (,) para separar el nombre de la persona a la que nos dirigimos (vocativo).'};},
+      ()=>{const [subj,clar,rest]=_pick(appositions);return {id:'sg-app',group:'coma',prompt:'Elige el signo que encierra esta aclaración.',before:`${subj}, ${clar}`,middle:'___',after:` ${rest}`,ans:',',opts:[',',':','.'],full:`${subj}, ${clar}, ${rest}`,rule:'Las aclaraciones o explicaciones intercaladas en una oración van entre comas (,).'};},
       ()=>{const p=_pick(listPools);const [a,b,c]=_pickMany(p.items,3);return {id:'sg-dp1',group:'coma',prompt:'Elige el signo que falta antes de anunciar la lista.',before:p.intro,middle:'___',after:` ${a}, ${b} y ${c}.`,ans:':',opts:[',',':','¿'],full:`${p.intro}: ${a}, ${b} y ${c}.`,rule:'Se escriben dos puntos (:) antes de anunciar una enumeración.'};},
       ()=>{const g=_pick(greetings),pl=_pick(_PLACES);return {id:'sg-dp2',group:'coma',prompt:'Elige el signo que falta tras el saludo de la carta.',before:g,middle:'___',after:` te escribo desde ${pl}.`,ans:':',opts:[',',':','?'],full:`${g}: te escribo desde ${pl}.`,rule:'Después del saludo de una carta o correo se escriben dos puntos (:).'};}
+    ],
+    puntoycoma:[
+      ()=>{const [n1,n2,n3]=_pickMany(_NAMES,3);const [b1,b2,b3]=_pickMany(semiItems,3);return {id:'sg-sc1',group:'puntoycoma',prompt:'Elige el signo que separa grupos de una lista que ya llevan comas.',before:`En la biblioteca, ${n1} eligió ${b1}`,middle:'___',after:` ${n2}, ${b2}; y ${n3}, ${b3}.`,ans:';',opts:[';',',',':'],full:`En la biblioteca, ${n1} eligió ${b1}; ${n2}, ${b2}; y ${n3}, ${b3}.`,rule:'Usamos punto y coma (;) para separar elementos de una enumeración que ya incluyen comas.'};},
+      ()=>{const [a,b]=_pick(semiRelated);return {id:'sg-sc2',group:'puntoycoma',prompt:'Elige el signo que separa estas dos oraciones muy relacionadas.',before:a,middle:'___',after:` ${b}`,ans:';',opts:[';',':','¿'],full:`${a}; ${b}`,rule:'El punto y coma (;) marca una pausa mayor que la coma y separa oraciones muy relacionadas entre sí.'};},
+      ()=>{const [a,b]=_pick(semiConnectors);return {id:'sg-sc3',group:'puntoycoma',prompt:'Elige el signo que va antes del conector en esta oración larga.',before:a,middle:'___',after:` ${b}`,ans:';',opts:[';',':','!'],full:`${a}; ${b}`,rule:'Delante de conectores como «sin embargo», «por tanto» o «además» en oraciones largas usamos punto y coma (;).'};},
+      ()=>{const p=_pick(listPools);const [a,b,c,d]=_pickMany(p.items,4);return {id:'sg-sc4',group:'puntoycoma',prompt:'¿Coma (,) o punto y coma (;)? Fíjate si es una lista sencilla.',before:`${p.intro} ${a}`,middle:'___',after:` ${b}, ${c} y ${d}.`,ans:',',opts:[',',';',':'],full:`${p.intro} ${a}, ${b}, ${c} y ${d}.`,rule:'Como es una enumeración sencilla sin comas internas, basta con una coma (,).'};}
     ],
     raya:[
       ()=>{const d=_pick(dlgLines),n=_pick(_NAMES);return {id:'sg-r1',group:'raya',prompt:'¿Qué signo inicia la intervención de un personaje?',before:'',middle:'___',after:`${d.say} —${d.verb} ${n}.`,ans:'—',opts:['—',':',','],full:`—${d.say} —${d.verb} ${n}.`,rule:'En los diálogos, cada intervención de un personaje empieza con una raya (—).'};},
@@ -237,7 +304,7 @@ function generateSignsDynamic(group='all', count=18){
     ]
   };
 
-  const groups=group==='all'?['interrog','coma','raya']:[group];
+  const groups=group==='all'?['interrog','coma','puntoycoma','puntoycoma','raya']:[group];
   const out=[], seen=new Set();
   let guard=0;
   while(out.length<count && guard<120){
