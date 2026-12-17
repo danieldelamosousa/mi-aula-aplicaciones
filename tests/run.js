@@ -118,13 +118,14 @@ async function runTests() {
     }
   }));
 
-  suites.push(test('Detectives de Lengua · 320 casos con una corrección y una explicación', () => {
+  suites.push(test('Detectives de Lengua · 330 casos con una corrección y una explicación', () => {
     const sandbox={window:{}};
     vm.runInNewContext(fs.readFileSync(path.join(ROOT,'public/scripts/casos.js'),'utf8'),sandbox);
     const cases=sandbox.window.CasosLengua;
-    assert.equal(cases.length,320);
-    assert.equal(new Set(cases.map(c=>c.id)).size,320);
-    assert.equal(new Set(cases.map(c=>c.line)).size,320);
+    assert.equal(cases.length,330);
+    assert.equal(new Set(cases.map(c=>c.id)).size,330);
+    assert.equal(new Set(cases.map(c=>c.line)).size,330);
+    assert.ok(cases.filter(c=>c.topic==='Punto y coma').length>=6);
     for(const c of cases){
       const parts=c.line.match(/^[^\[\]]*\[([^|\]]+)\|([^\]]+)\][^\[\]]*$/);
       assert.ok(parts,c.line);
@@ -134,7 +135,7 @@ async function runTests() {
     }
     for(const grade of [1,2,3,4]){
       const group=cases.filter(c=>c.grade===grade);
-      assert.equal(group.length,[50,65,95,110][grade-1]);
+      assert.equal(group.length,[50,65,99,116][grade-1]);
       assert.equal(new Set(group.map(c=>c.area)).size,4);
     }
   }));
@@ -144,7 +145,8 @@ async function runTests() {
     const source=html.slice(html.indexOf('const CATS ='),html.indexOf('/* === GENERATOR_START'))+
       html.slice(html.indexOf('const grammarTabs='),html.indexOf('function renderGrammar()'));
     const DATA={};
-    vm.runInNewContext(source,{DATA,shuffle:arr=>arr});
+    const ctx={DATA,shuffle:arr=>arr};
+    vm.runInNewContext(source+';globalThis.__MORPH_SUBDECKS=MORPH_SUBDECKS;',ctx);
     for(const tab of ['analysis','morph','transform']){
       for(const level of ['inicial','3','4']){
         const deck=DATA[tab][level];
@@ -157,6 +159,21 @@ async function runTests() {
         }
       }
     }
+    for(const sub of ['nouns','dets']){
+      for(const level of ['inicial','3','4']){
+        const deck=ctx.__MORPH_SUBDECKS[sub][level];
+        assert.equal(deck.length,18);
+        for(const item of deck){
+          assert.ok(item.fields.length && !item.sentence.includes('undefined'));
+          for(const field of item.fields){
+            assert.equal(field.options.filter(x=>x===field.answer).length,1);
+          }
+        }
+      }
+    }
+    assert.ok(ctx.__MORPH_SUBDECKS.nouns['3'].some(x=>x.fields.some(f=>f.label==='Tipo'&&f.answer==='Propio')));
+    assert.ok(ctx.__MORPH_SUBDECKS.dets['4'].some(x=>x.fields.some(f=>f.label==='Tipo'&&f.answer==='Artículo indeterminado')));
+    assert.ok(ctx.__MORPH_SUBDECKS.dets['4'].some(x=>x.fields.some(f=>f.label==='Distancia'&&f.answer==='Lejanía')));
   }));
 
 
@@ -765,12 +782,14 @@ async function runTests() {
     assert.ok(orthoCtx.LETTERS.length >= 70, 'Expected at least 70 LETTERS items in ortografia');
     assert.ok(orthoCtx.LETTERS.some(x => x.group === 'lly'), 'Missing ll/y items in ortografia');
     assert.ok(orthoCtx.LETTERS.some(x => x.group === 'dz'), 'Missing -d/-z items in ortografia');
-    assert.ok(orthoCtx.SIGNS.length >= 16, 'Expected at least 16 SIGNS items in ortografia');
+    assert.ok(orthoCtx.SIGNS.length >= 24, 'Expected at least 24 SIGNS items in ortografia');
+    assert.ok(orthoCtx.SIGNS.some(x => x.group === 'puntoycoma'), 'Missing puntoycoma items in ortografia');
     assert.strictEqual(orthoCtx.RUTA_STAGES.length, 6, 'Expected 6 progressive stages in Ruta DUA');
     assert.ok(orthoCtx.DIPTONGOS_HIATOS.length >= 24, 'Expected at least 24 diptongo/hiato items');
     assert.ok(orthoCtx.DIACRITICAS.length >= 20, 'Expected at least 20 tilde diacrítica items');
     assert.strictEqual(orthoCtx.generateCapsDynamic(12).length, 12);
     assert.strictEqual(orthoCtx.generateSignsDynamic('all', 18).length, 18);
+    assert.ok(orthoCtx.generateSignsDynamic('puntoycoma', 12).length >= 10);
 
     const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
     assert.ok(swText.includes('/apps/ortografia/ruta-dua.js'), 'ruta-dua.js must be precached in public/sw.js');
@@ -826,14 +845,15 @@ async function runTests() {
     assert.strictEqual(maxima.size,5);
     const words=source('palabras');
     const entries=vm.runInNewContext(words.slice(words.indexOf('const LEX_DATA='),words.indexOf('const lexTopic='))+';LEX_DATA');
-    assert.strictEqual(new Set(entries.map(x=>x.q)).size,200);
+    assert.strictEqual(new Set(entries.map(x=>x.q)).size,224);
+    assert.ok(entries.some(x=>x.cat==='Sinónimos de la salud'));
     for(const entry of entries){
       assert.ok(entry.opts.includes(entry.ans));
       assert.strictEqual(new Set(entry.opts).size,entry.opts.length);
       if(entry.left)assert.strictEqual(entry.left+entry.ans,entry.result);
     }
     for(const course of ['3','4']){
-      assert.strictEqual(new Set(entries.filter(x=>!x.course||x.course===course).map(x=>x.cat)).size,10);
+      assert.strictEqual(new Set(entries.filter(x=>!x.course||x.course===course).map(x=>x.cat)).size,11);
     }
   }));
 
