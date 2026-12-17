@@ -47,18 +47,18 @@ function decorate(){
 
 const seed=Math.floor(Math.random()*100000);
 const solvedByTopic=new Map();
-let mode=0,index=0,solved=0,done,topic,item,d,answer,help,extra,attempted;
+let mode=dict?2:0,index=0,solved=0,done,topic,item,d,answer,help,extra,attempted;
 const desk=$('mesa'),msg=(s,kind='')=>{$('msg').textContent=s;$('msg').dataset.kind=kind;};
-const entry=e=>e[0]+' · '+e[1]+' · '+e[2]+(e[5]?' / '+e[5]:'');
+
 const saved=new Set();
 let shelf;
 function notebook(){
   shelf.replaceChildren();
   shelf.parentElement.querySelector('summary').textContent='Mi diccionario · '+saved.size+(saved.size===1?' palabra':' palabras');
   el(shelf,'p',saved.size?'Estas palabras se conservan hasta que cierres o recargues la página.':'Guarda palabras al terminar cada reto para repasarlas durante esta sesión.');
-  for(const name of saved){
+  for(const name of [...saved].sort((a,b)=>a.localeCompare(b,'es'))){
     const e=Retos.lexicon.find(x=>x[0]===name);
-    const row=el(shelf,'div','','entry46');el(row,'b',name);el(row,'p',entry(e));el(row,'i',e[4]);
+    const row=el(shelf,'div','','entry46');definition(row,e,true);
     btn(row,'Quitar',()=>{saved.delete(name);notebook();});
   }
 }
@@ -78,7 +78,7 @@ function finish(ok){
   msg((ok?'✓ ¡Resuelto! ':'Solución · '+answer+'. ')+extra,ok?'ok':'');
   if(dict){
     const e=mode===0?Retos.lexicon.find(x=>x[0]===d.list[0]):d.e;
-    const card=el(desk,'div','','pad46');el(card,'strong',entry(e));el(card,'p',e[4]);
+    const card=el(desk,'div','','pad46');definition(card,e,true);
     const b=btn(card,'Guardar «'+e[0]+'» en mi diccionario',()=>{saved.add(e[0]);notebook();b.disabled=true;b.textContent='Guardada ✓';});
     b.disabled=saved.has(e[0]);
   }
@@ -132,6 +132,78 @@ function draggable(b,zone,add){
     if(e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top&&e.clientY<=r.bottom)add();
   };
 }
+function definition(row,e,example=false){
+  row.classList.add('definition46');
+  el(row,'strong',e[0]+' ');
+  const part=el(row,'i',e[1]+' ');
+  part.title=Retos.abbreviations[e[1]]||'';
+  [e[2],e[5]].filter(Boolean).forEach((sense,i)=>{
+    el(row,'b',(i+1)+'. ');
+    row.append(sense[0].toLocaleUpperCase('es')+sense.slice(1)+'. ');
+  });
+  if(example)el(row,'em',e[4]);
+}
+let closeSpread=()=>{};
+function findEntry(){
+  answer=d.e[0];
+  $('reto').textContent='Busca «'+answer+'» y pulsa su entrada.';
+  const pages=d.pages;
+  const line=el(desk,'div','','line46 turn46');
+  const alphabet=el(desk,'div','','alphabet46');
+  const spread=el(desk,'div','','spread46');
+  const wide=window.matchMedia('(min-width: 760px)');
+  const prev=btn(line,'← Anterior',()=>go(pos-size()));
+  const mark=el(line,'strong');mark.setAttribute('aria-live','polite');
+  const next=btn(line,'Siguiente →',()=>go(pos+size()));
+  const size=()=>wide.matches?2:1;
+  let pos=(pages.indexOf(d.page)+2)%pages.length;
+  const errors=new Set();
+  const letters=[...new Set(Retos.lexicon.map(e=>e[0][0]))];
+  for(const letter of letters){
+    const idx=pages.findIndex(list=>list.some(e=>e[0].startsWith(letter)));
+    const b=btn(alphabet,letter.toLocaleUpperCase('es'),()=>go(idx));
+    b.setAttribute('aria-label','Ir a la letra '+letter.toLocaleUpperCase('es'));
+    b.dataset.page=idx;
+  }
+  function go(page){
+    const start=Math.floor(Math.min(pages.length-1,Math.max(0,page))/size())*size();
+    spread.dataset.direction=!spread.firstChild?'initial':start<pos?'back':'forward';
+    pos=start;
+    spread.replaceChildren();
+    const last=Math.min(pages.length,pos+size());
+    prev.disabled=!pos;next.disabled=last===pages.length;
+    mark.textContent=(last===pos+1?'Página '+last:'Páginas '+(pos+1)+'–'+last)+' de '+pages.length;
+    for(const b of alphabet.children)b.setAttribute('aria-pressed',String(+b.dataset.page>=pos&&+b.dataset.page<last));
+    for(let i=pos;i<pos+size();i++){
+      const leaf=el(spread,'div','','leaf46');
+      if(!pages[i]){
+        el(leaf,'h3','Abreviaturas');
+        for(const [key,value] of Object.entries(Retos.abbreviations)){
+          const row=el(leaf,'p');el(row,'b',key+'  ');row.append(value);
+        }
+        continue;
+      }
+      const list=pages[i],heading=el(leaf,'div','','running46');
+      el(heading,'strong',list[0][0]);el(heading,'strong',list.at(-1)[0]);
+      const rows=el(leaf,'div','','pages46');
+      for(const e of list){
+        const b=btn(rows,'',()=>{
+          if(e[0]!==answer)errors.add(e[0]);
+          else b.classList.add('found46');
+          check(e[0],b,'Compara «'+e[0]+'» con «'+answer+'».');
+        });
+        definition(b,e);
+        b.disabled=errors.has(e[0]);
+      }
+      el(leaf,'div',String(i+1),'folio46');
+    }
+  }
+  const resize=()=>{if(!done)go(pos);};
+  wide.addEventListener('change',resize);
+  closeSpread=()=>wide.removeEventListener('change',resize);
+  go(pos);
+  help='Busca en la página '+(pages.indexOf(d.page)+1)+'.';extra='Palabras guía · '+d.page[0][0]+' — '+d.page.at(-1)[0]+'.';
+}
 function dictionary(){
   const [sort,guide,search,lemma,,abbr]=Retos.wordModes;
   if(topic===sort){
@@ -164,23 +236,7 @@ function dictionary(){
     },'primary46');
     help+=' «'+d.list[0]+'» va al principio.';
   }else if(topic===search){
-    answer=d.e[0];$('reto').textContent='Localiza la entrada «'+answer+'» y pulsa su definición.';
-    const line=el(desk,'div','','line46'),page=el(desk,'div','','pad46');
-    let pos=(d.pages.indexOf(d.page)+2)%d.pages.length;
-    const paint=()=>{
-      line.replaceChildren();page.replaceChildren();
-      const list=d.pages[pos];
-      btn(line,'← Anterior',()=>{pos--;paint();}).disabled=pos===0;
-      el(line,'strong','Página '+(pos+1)+' de '+d.pages.length);
-      btn(line,'Siguiente →',()=>{pos++;paint();}).disabled=pos===d.pages.length-1;
-      el(page,'strong',list[0][0]+' — '+list.at(-1)[0]);
-      const rows=el(page,'div','','pages46');
-      for(const e of list){
-        const b=btn(rows,'',()=>check(e[0],b,'Compara «'+e[0]+'» con «'+answer+'».'));
-        el(b,'strong',e[0]);el(b,'i',e[1]);el(b,'span',e[2]+(e[5]?' / '+e[5]:''));
-      }
-    };
-    paint();help='Busca en la página '+(d.pages.indexOf(d.page)+1)+'.';extra=help;
+    findEntry();
   }else{
     if(topic===guide)el(desk,'p','Cada pareja indica la primera y la última palabra de una página. Ambas están incluidas.','pad46');
     if(topic===lemma){
@@ -215,12 +271,90 @@ function ruler(){
   const f=el(ctrl,'input');f.type='number';f.min=0;f.max=21;f.placeholder='cm';f.setAttribute('aria-label','Longitud en cm');
   btn(ctrl,'Comprobar',()=>{if(f.value)check(f.value);},'primary46');
 }
+// Equal arms with a damped restoring torque. Keep the angular velocity across
+// successive changes of load and constrain both trays to stay horizontal.
+function balance(zone,target){
+  const arm=111,cx=180,cy=96,limit=.315;
+  zone.innerHTML=svg(`
+    <defs>
+      <linearGradient id="brass46"><stop stop-color="#ba742e"/><stop offset=".45" stop-color="#ffe1a0"/><stop offset="1" stop-color="#e49839"/></linearGradient>
+      <linearGradient id="metal46"><stop stop-color="#165457"/><stop offset=".4" stop-color="#4caaa4"/><stop offset="1" stop-color="#146662"/></linearGradient>
+    </defs>
+    <ellipse cx="180" cy="158" rx="120" ry="6" fill="#cfe2df" stroke="none"/>
+    <path d="M143 147L173 81Q180 70 187 81L217 147Z" fill="url(#brass46)"/>
+    <rect x="131" y="146" width="98" height="11" rx="5" fill="#29475b"/>
+    <path d="M147 40Q180 21 213 40L205 54Q180 41 155 54Z" fill="#fffdf3"/>
+    ${repeat(9,i=>`<path transform="rotate(${(i-4)*7} 180 96)" d="M180 32v${i===4?13:6}" stroke="${i===4?'#b3311c':'#345064'}"/>`)}
+    <g class="beam46">
+      <path d="M69 96H291" stroke-linecap="round" stroke-width="9"/>
+      <path d="M69 94H291" stroke="#7192a2" stroke-width="2"/>
+      <path d="M176 96L180 37L184 96Z" fill="#da523b" stroke="#953b29" stroke-width="1"/>
+    </g>
+    <circle cx="180" cy="96" r="10" fill="#f3c574"/><circle cx="180" cy="96" r="5" fill="#fff"/>
+    ${[0,1].map(side=>`<g class="pan46">
+      <circle r="4" fill="#f5bb60"/>
+      <path d="M-54-10H54L48-3H-48Z" fill="#9bbac6"/>
+      ${side?'<g class="weights46"></g>':`<rect x="-32" y="-55" width="64" height="45" rx="3" fill="#eab065"/><path d="M-32-47h64M-7-55H7v20L0-39l-7 4Z" fill="#ffdf97"/><rect x="-24" y="-33" width="48" height="20" rx="4" fill="#fff9e6" stroke="none"/>${txt(0,-19,target+' g')}`}
+    </g>`).join('')}
+    ${txt(69,153,'Paquete')}${txt(291,153,'Tus pesas')}
+    <text class="total46" x="291" y="170" text-anchor="middle" fill="#075950" font-size="13" font-weight="800" stroke="none"></text>
+    <text class="stable46" x="180" y="18" text-anchor="middle" fill="#075950" font-size="12" font-weight="800" stroke="none"></text>`,'Balanza');
+  const beam=zone.querySelector('.beam46'),pans=zone.querySelectorAll('.pan46');
+  const weights=zone.querySelector('.weights46'),stable=zone.querySelector('.stable46');
+  let angle=0,velocity=0,goal=0,frame=0,last=0;
+  function paint(){
+    beam.dataset.rest=String(angle===goal&&velocity===0);
+    beam.setAttribute('transform',`rotate(${angle*180/Math.PI} ${cx} ${cy})`);
+    pans.forEach((pan,i)=>{
+      const r=i?arm:-arm;
+      pan.setAttribute('transform',`translate(${cx+r*Math.cos(angle)} ${cy+r*Math.sin(angle)})`);
+    });
+  }
+  function step(now){
+    frame=0;
+    if(!zone.isConnected)return;
+    let elapsed=Math.min(.06,(now-last)/1000);
+    last=now;
+    while(elapsed>0){
+      const dt=Math.min(elapsed,1/120);
+      velocity+=(150*(goal-angle)-13*velocity)*dt;
+      angle+=velocity*dt;
+      if(Math.abs(angle)>limit){angle=Math.sign(angle)*limit;velocity*=-.12;}
+      elapsed-=dt;
+    }
+    if(Math.abs(goal-angle)<.00045&&Math.abs(velocity)<.005){
+      angle=goal;velocity=0;
+      if(!goal)stable.textContent='¡En equilibrio!';
+    }else frame=requestAnimationFrame(step);
+    paint();
+  }
+  return (v,pieces)=>{
+    const groups=[...new Set(pieces)].sort((a,b)=>b-a);
+    const cols=Math.min(3,groups.length);
+    weights.innerHTML=groups.map((g,i)=>{
+      const n=pieces.filter(x=>x===g).length;
+      const x=(i%cols-(Math.min(cols,groups.length-Math.floor(i/3)*3)-1)/2)*33;
+      const y=-10-24*Math.floor(i/3);
+      return `<g transform="translate(${x} ${y})"><rect x="-6" y="-21" width="12" height="6" rx="2" fill="#246d6a"/><path d="M-11-16H11L15 0H-15Z" fill="url(#metal46)"/><text y="-4" text-anchor="middle" font-weight="800" font-size="${n>1?7:9}" stroke="none" fill="white">${n>1?n+'×':''}${g}</text></g>`;
+    }).join('');
+    zone.querySelector('.total46').textContent=v+' g';
+    zone.querySelector('svg').setAttribute('aria-label',`Paquete de ${target} g. Pesas de ${v} g. ${v===target?'En equilibrio':v>target?'Baja el plato derecho':'Baja el plato izquierdo'}`);
+    stable.textContent='';
+    goal=.302*Math.atan((v-target)/230)/(Math.PI/2);
+    paint();
+    if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+      cancelAnimationFrame(frame);frame=0;angle=goal;velocity=0;paint();
+      if(!goal)stable.textContent='¡En equilibrio!';
+    }else if(!frame){last=performance.now();frame=requestAnimationFrame(step);}
+  };
+}
 function instruments(){
   const mass=mode===0,pour=mode===1;
   const zone=el(desk,'div'),tray=el(desk,'div','','choices46'),sum=el(desk,'div','','pad46');
   tray.classList.add('tools46');
   sum.classList.add('sum46');
   sum.setAttribute('aria-live','polite');
+  const moveScale=mass?balance(zone,d.target):null;
   const pieces=[],unit=d.unit,target=d.target;
   const total=()=>pieces.reduce((a,b)=>a+b,0);
   answer=String(target);
@@ -231,19 +365,10 @@ function instruments(){
   help='Compara la cantidad actual con el objetivo. Puedes deshacer el último movimiento.';
   if(d.containers)extra='Una posibilidad · '+d.containers.join(' + ')+' = '+target+' ml.';
   const draw=()=>{
-    const v=total(),delta=Math.sign(v-target)*18;
-    const pan=(x,y,label,parcel)=>`<g transform="translate(${x} ${y})">
-      ${parcel?'<rect x="-32" y="-46" width="64" height="46" rx="4" fill="#f3b35b"/><path d="M-32-37h64M-7-46H7v19L0-31l-7 4Z" fill="#ffdf97"/><rect x="-24" y="-24" width="48" height="20" rx="4" fill="#fff9e6" stroke="none"/>':
-      '<circle cy="-40" r="9" stroke-width="5" fill="none" stroke="#156966"/><path d="M-23-33H23L34-2Q34 0 30 0H-30Q-34 0-34-2Z" fill="#62d5c6"/><path d="M-20-29h40" stroke="#bcfff4" stroke-width="3"/>'}
-      ${txt(0,-10,label,12)}
-      <path d="M-51 0h102l-6 8h-90Z" fill="#a5bdc9"/></g>`;
+    const v=total();
     const jar=(x,ml,label)=>`<g transform="translate(${x} 23)"><rect y="${120-ml*.12}" width="88" height="${ml*.12}" rx="4" fill="#75d9f3" stroke="none"/><path d="M-5 -3L0 0V120H88V0L93 -3" fill="none"/>${repeat(11,i=>`<path d="M0 ${i*12}h${i%5?10:21}"/>`+(i%5?'':txt(43,i*12+4,1000-i*100,10)))}${txt(44,139,label)}</g>`;
-    zone.innerHTML=mass?svg(`<ellipse cx="180" cy="147" rx="146" ry="7" stroke="none" fill="#d9eae9"/>
-      <path d="M148 145L180 68L212 145Z" fill="#ffca68"/><rect x="134" y="139" width="92" height="9" rx="4" fill="#36536a"/>
-      <path d="M74 ${90-delta} L286 ${90+delta}" stroke-width="7" stroke-linecap="round"/><circle cx="180" cy="90" r="9" fill="#fff"/><circle cx="180" cy="90" r="3" fill="#27455b"/>
-      ${pan(74,82-delta,target+' g',true)}${pan(286,82+delta,v+' g',false)}${txt(74,132,'Paquete') }${txt(286,132,'Tus pesas')}
-      ${v===target?txt(180,36,'¡En equilibrio!',14):''}`,'Paquete '+target+' g, pesas '+v+' g'):
-      svg(jar(45,pour?1000-v:target,pour?'Reserva':'Objetivo')+jar(225,v,'Tu mezcla')+`<path d="M153 82h52l-12 -12m12 12 -12 12" fill="none"/>`,'Cantidad reunida '+v+' ml');
+    if(mass)moveScale(v,pieces);
+    else zone.innerHTML=svg(jar(45,pour?1000-v:target,pour?'Reserva':'Objetivo')+jar(225,v,'Tu mezcla')+`<path d="M153 82h52l-12 -12m12 12 -12 12" fill="none"/>`,'Cantidad reunida '+v+' ml');
     desk.dataset.count=pieces.length;
     if(d.containers){
       zone.innerHTML=svg(repeat(d.containers.length,i=>{
@@ -281,6 +406,7 @@ function instruments(){
   btn(ctrl,'Comprobar',()=>check(total(),null,total()>target?'Te has pasado. Prueba con una cantidad menor.':'Aún falta. Prueba a añadir una cantidad pequeña.'),'primary46');
 }
 function start(){
+  closeSpread();
   root.dataset.finished='false';
   topic=topics[mode];solved=solvedByTopic.get(topic)||0;done=attempted=false;
   [...nav.children].forEach((b,i)=>b.setAttribute('aria-pressed',i===mode));

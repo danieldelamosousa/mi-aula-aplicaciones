@@ -33,6 +33,7 @@ def run(browser, url):
     print('Configuración sin arrastre de opciones OK',flush=True)
     for app in ['diccionario','laboratorio-medidas']:
         p.goto(url+'/apps/'+app+'/?libre=1')
+        if app=='diccionario':p.click('[data-mode=orden]')
         p.wait_for_selector('.piece46')
         p.locator('.piece46').first.drag_to(p.locator('.pad46' if app=='diccionario' else '.scene46').first)
         if app=='diccionario':assert p.locator('.piece46').count()==3
@@ -45,6 +46,46 @@ def run(browser, url):
                     p.set_viewport_size(dict(width=w,height=880))
                     assert p.evaluate('document.documentElement.scrollWidth <= innerWidth+2'),(app,level,i,w)
     print('Arrastre y tamaños OK',errors)
+    # Check the beam after each change and the response to rapid input.
+    p.goto(url+'/apps/laboratorio-medidas/?libre=1')
+    def tilt():
+        return p.evaluate("document.querySelector('.beam46').transform.baseVal.getItem(0).angle")
+    def settled():
+        p.locator('.beam46[data-rest=true]').wait_for(state='attached')
+    settled()
+    initial=tilt()
+    assert initial<0
+    target=int(p.inner_text('#reto46').split()[-2])
+    add50=p.get_by_text('+ 50 g',exact=True)
+    add50.click()
+    settled()
+    assert tilt()>initial
+    for _ in range(target//50-1):add50.click()
+    settled()
+    assert tilt()==0 and p.text_content('.stable46')=='¡En equilibrio!'
+    add50.click()
+    settled()
+    assert tilt()>0
+    p.get_by_text('Deshacer',exact=True).click()
+    settled()
+    assert tilt()==0
+    p.emulate_media(reduced_motion='reduce')
+    p.get_by_text('Vaciar',exact=True).click()
+    assert tilt()==initial
+    p.emulate_media(reduced_motion='no-preference')
+    p.goto(url+'/apps/diccionario/?libre=1')
+    p.get_by_role('button',name='Ir a la letra A',exact=True).click()
+    assert p.locator('.leaf46').count()==2
+    entries=[]
+    while True:
+        entries+=p.locator('.pages46 strong').all_text_contents()
+        if p.locator('.turn46 button').last.is_disabled():break
+        p.locator('.turn46 button').last.click()
+    assert [s.strip() for s in entries]==p.evaluate('Retos.lexicon.map(e=>e[0])')
+    p.get_by_role('button',name='Ir a la letra Ñ',exact=True).click()
+    assert p.get_by_text('ñandú',exact=True).count()>0
+    print('Balanza, movimiento reducido y 52 entradas OK',flush=True)
+
     # Reproducible selection of exercises in the real UI.
     p.add_init_script("if(['/apps/diccionario/','/apps/laboratorio-medidas/'].includes(location.pathname))Math.random=()=>0.00009")
     def fit():
@@ -55,7 +96,7 @@ def run(browser, url):
         p.wait_for_selector('#reto46')
         for i in range(6):
             p.locator('#lab46 nav button').nth(i).click()
-            data=p.evaluate("""([app,i])=>Retos.make({app,topic:Retos.topics[app][i],level:3,choices:4},i,9)""",[app,i])
+            data=p.evaluate("""([app,i])=>Retos.make({app,topic:Retos.topics[app][i],level:3,choices:4},i+(app==='diccionario'?1:0),9)""",[app,i])
             d=data['workshopData']
             fit()
             if app=='diccionario':
