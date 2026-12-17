@@ -12,7 +12,7 @@ def run(browser, url):
     p.goto(url)
     p.wait_for_selector('.card-link')
     apps=p.evaluate("async()=> (await (await fetch('/api/apps')).json()).apps.filter(a=>a.builtIn).map(a=>a.id)")
-    assert len(apps)==35
+    assert len(apps)==37
     shortcuts=p.evaluate('AulaCatalog.shortcuts')
     for app in apps:
         p.goto(url+'/apps/'+app+'/?libre=1')

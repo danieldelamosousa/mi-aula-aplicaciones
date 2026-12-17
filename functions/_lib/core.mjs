@@ -236,6 +236,8 @@ export const BUILT_IN_APPS = [
   { id: 'de-palabras-a-texto', title: 'De palabras a texto', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Expresión escrita', description: 'Crea oraciones, enlaza párrafos y escucha o imprime tu texto.', coverType: 'de-palabras-a-texto', position: 31 },
   { id: 'detectives-lectura', title: 'Detectives de lectura', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Comprensión lectora', description: 'Investiga pistas, interpreta emociones y lee entre líneas en siete talleres.', coverType: 'detectives-lectura', position: 32 },
   { id: 'ruta-acentuacion', title: 'Ruta de acentuación', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Ortografía', description: 'Recorre seis etapas desde las sílabas hasta las tildes diacríticas.', coverType: 'ruta-acentuacion', position: 33 },
+  { id: 'laboratorio-medidas', title: 'Laboratorio de medidas', area: 'Matemáticas', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Magnitudes', description: 'Pesa objetos, trasvasa agua, mide y comprueba tus estimaciones.', coverType: 'laboratorio-medidas', position: 35 },
+  { id: 'diccionario', title: 'Detectives del diccionario', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Vocabulario', description: 'Ordena palabras, utiliza las guías y descubre significados en contexto.', coverType: 'diccionario', position: 36 },
   { id: 'laboratorio-lectura', title: 'Laboratorio de lectura', area: 'Lengua', cycle: '2.º ciclo', courses: ['3.º','4.º'], unit: 'Fluidez lectora', description: 'Lee por partes, escucha un modelo y practica el ritmo y la entonación.', coverType: 'laboratorio-lectura', position: 34 }
 ];
 
