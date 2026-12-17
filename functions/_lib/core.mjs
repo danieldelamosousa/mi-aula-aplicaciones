@@ -69,6 +69,17 @@ export const BUILT_IN_APPS = [
     position: 35
   },
   {
+    id: 'operaciones-combinadas',
+    title: 'Operaciones combinadas',
+    area: 'Matemáticas',
+    cycle: '2.º ciclo',
+    courses: ['3.º', '4.º'],
+    unit: 'Operaciones',
+    description: 'Elige qué operación va primero (desde paréntesis con sumas y restas en 3.º hasta jerarquía completa en 4.º) y reduce línea a línea.',
+    coverType: 'ops',
+    position: 36
+  },
+  {
     id: 'penaltis-tablas',
     title: 'Penaltis de las tablas',
     area: 'Matemáticas',

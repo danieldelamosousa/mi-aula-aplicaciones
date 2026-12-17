@@ -92,6 +92,12 @@
     "builtIn": true
   },
   {
+    "id": "operaciones-combinadas",
+    "title": "Operaciones combinadas",
+    "area": "Matemáticas",
+    "builtIn": true
+  },
+  {
     "id": "dictados",
     "title": "Taller de dictados con audio",
     "area": "Lengua",

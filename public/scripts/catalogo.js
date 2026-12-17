@@ -4,7 +4,7 @@
     mates: [
       {name:'Numeración y fracciones',ids:['numero-protagonista','numeros-romanos','matematicas-manipulativas','fracciones-decimales']},
       {name:'Cálculo mental y tablas',ids:['calculo-mental','penaltis-tablas','entrenamiento-tablas','calculadora']},
-      {name:'Operaciones y problemas',ids:['operaciones-caja','detectives-error','taller-problemas']},
+      {name:'Operaciones y problemas',ids:['operaciones-caja','operaciones-combinadas','detectives-error','taller-problemas']},
       {name:'Medidas, dinero y vida cotidiana',ids:['laboratorio-medidas','reloj-medidas','mi-agenda','mercadito','banco-aula','misiones']},
       {name:'Geometría y espacio',ids:['geometria-robot','arquitectos']},
       {name:'Lógica, datos y probabilidad',ids:['logica-balanzas','graficos-datos']}
@@ -35,6 +35,7 @@
     'entrenamiento-tablas':'producto factor oculto división inversa multiplicar tablas sin opciones',
     'penaltis-tablas':'multiplicar multiplicaciones',
     'operaciones-caja':'llevadas divisiones multiplicaciones algoritmo vertical',
+    'operaciones-combinadas':'paréntesis jerarquía prioridad operaciones combinadas orden calcular primero',
     'detectives-error':'errores corregir suma resta multiplicación división',
     'reloj-medidas':'longitud masa capacidad litros metros gramos tiempo',
     mercadito:'euros céntimos dinero cajero tienda',
@@ -72,9 +73,10 @@
   modes('clases-palabras',[['agree','Concordancia'],['sentence','Oraciones','sujeto predicado'],['tense','Tiempos verbales'],['conjugate','Conjugación','conjugar verbos'],['modality','Modalidad oracional'],['classify','Clasifica palabras','sustantivos adjetivos pronombres']],'tab');
   modes('expresion-oral',[['recita','Recita','poesía poemas recitación'],['roleplay','Role-play','teatro dramatización'],['tabu','Palabras prohibidas'],['dados','Dados de historias'],['describe','Describe y adivina','descripción'],['cabeza','¿Qué tengo en la cabeza?'],['listen','Escucha activa','dictado gráfico instrucciones'],['talk','Exposición oral','guion exposición']],'view');
   modes('geometria-robot',[['robot','Robot de las flechas','rutas'],['simetria','Simetría en cuadrícula'],['perimetros','Perímetros'],['figuras','Rectas, ángulos y figuras']]);
-  modes('calculo-mental',[['cadenas','Cadenas de operaciones'],['amigos','Amigos del 10, 100 y 1000'],['trucos','Sumas y restas con truco'],['dobles','Dobles y mitades'],['series','Series y saltos'],['estimacion','Estimación y redondeo']]);
+  modes('calculo-mental',[['cadenas','Cadenas de operaciones'],['amigos','Amigos del 10, 100 y 1000'],['trucos','Sumas y restas con truco'],['dobles','Dobles, triples y partes','mitades triple tercio cuarto'],['potencias10','×10, ×100 y :10','ceros unidad seguida de ceros dividir entre 10 100 1000 decenas centenas'],['descomposicion','Descomposición × y :','descomponer multiplicar dividir'],['series','Series y saltos'],['estimacion','Estimación y redondeo']]);
   modes('fracciones-decimales',[['colorear','Colorea y lee fracciones'],['comparar','Comparar fracciones'],['operar','Sumar y restar fracciones'],['cantidad','Fracción de una cantidad'],['decimales','Decimales y porcentajes']]);
-  modes('operaciones-caja',[['suma','Sumas en columna','sumar llevadas'],['resta','Restas en columna','préstamo llevadas'],['multiplicar','Multiplicar en columna','multiplicación multiplicar por dos cifras 2 cifras'],['division','División en caja','dividir'],['prueba','Prueba de la resta y división']]);
+  modes('operaciones-caja',[['suma','Sumas en columna','sumar llevadas'],['resta','Restas en columna','préstamo llevadas'],['multiplicar','Multiplicar en columna','multiplicación multiplicar por dos cifras 2 cifras'],['division','División en caja','dividir dos cifras 2 cifras cero al cociente'],['prueba','Prueba de la resta y división']]);
+  modes('operaciones-combinadas',[['jerarquia','Sin paréntesis (× y :)','jerarquía prioridad'],['parentesis','Con paréntesis','paréntesis'],['completo','Paréntesis y jerarquía','combinadas'],['detecta','¿Qué se hace primero?','prioridad orden']]);
   modes('reloj-medidas',[['leer-reloj','Leer el reloj','qué hora es horas reloj analógico digital'],['poner-hora','Poner la hora'],['duracion','Duración y horarios'],['escalera','Escalera de medidas','unidades metros litros gramos'],['compleja','Comparar y estimar medidas']]);
   function topics(app, list) {
     list.forEach((label,i)=>add(app,'tema-'+i,label,'','#vNav button:nth-child('+(i+1)+')'));

@@ -199,7 +199,7 @@ export async function history(db,save,name,extended=false){
 const madrid=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Madrid'});
 const day=86400000;
 const skills=[
-  ['Cálculo',['calculadora','calculo-mental','operaciones-caja','penaltis-tablas','entrenamiento-tablas','taller-multiplicacion','numero-protagonista','numeros-romanos','matematicas-manipulativas','detectives-error']],
+  ['Cálculo',['calculadora','calculo-mental','operaciones-caja','operaciones-combinadas','penaltis-tablas','entrenamiento-tablas','taller-multiplicacion','numero-protagonista','numeros-romanos','matematicas-manipulativas','detectives-error']],
   ['Resolución de problemas',['taller-problemas','mercadito','fracciones-decimales','banco-aula','misiones','logica-balanzas']],
   ['Espacio, medidas y datos',['laboratorio-medidas','reloj-medidas','geometria-robot','graficos-datos','arquitectos','mi-agenda']],
   ['Comunicación',['expresion-oral','taller-escritura','dictados','de-palabras-a-texto']],

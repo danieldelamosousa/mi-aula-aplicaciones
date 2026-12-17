@@ -499,6 +499,7 @@ zapato|s. m.|calzado que cubre el pie|zapatos|Me até los zapatos.
     'taller-problemas':['Añadir','Quitar',...reasoning],'clases-palabras':['Sustantivos','Adjetivos','Verbos y conjugación'],
     'expresion-oral':['Describir en voz alta','Narrar en voz alta'],
     'calculo-mental':['Suma','Resta','Cadenas de operaciones'],'operaciones-caja':['Multiplicar','Dividir'],
+    'operaciones-combinadas':['Paréntesis (+ y −)','Paréntesis','Jerarquía'],
     dictados:['Palabras con b y v','Palabras con h'],'reloj-medidas':['Horas a minutos','Metros a centímetros'],
     'fracciones-decimales':['Mitad','Cuarta parte'],'geometria-robot':['Perímetro','Pasos del robot'],
     'taller-escritura':['Conectores de orden','Conectores de causa'],
@@ -757,6 +758,9 @@ zapato|s. m.|calzado que cubre el pie|zapatos|Me até los zapatos.
       case 'Factor oculto':q=c+' × □ = '+c*b;answer=b;hint='Divide el producto entre '+c+'.';break;
       case 'Multiplicar':q=a+' × '+c;answer=a*c;hint='Descompón '+a+' y multiplica cada parte.';break;
       case 'Dividir':q=a*c+' ÷ '+c;answer=a;hint='Busca un número que multiplicado por '+c+' dé '+a*c+'.';break;
+      case 'Paréntesis (+ y −)':q=(a+b+c)+' − ('+b+' + '+c+')';answer=a;hint='Suma primero '+b+' + '+c+' dentro del paréntesis y luego réstalo a '+(a+b+c)+'.';break;
+      case 'Paréntesis':q='('+a+' + '+b+') × '+c;answer=(a+b)*c;hint='Resuelve primero el paréntesis ('+a+' + '+b+') y después multiplica por '+c+'.';break;
+      case 'Jerarquía':q=a+' + '+b+' × '+c;answer=a+b*c;hint='Primero calcula la multiplicación '+b+' × '+c+' y después suma '+a+'.';break;
       case 'Suma':q=a+' + '+b;answer=a+b;hint='Añade primero las decenas y luego las unidades.';break;
       case 'Resta':q=a+' − '+b;answer=a-b;hint='Cuenta desde '+b+' hasta '+a+'.';break;
       case 'Horas a minutos':q=c+' horas en minutos';answer=c*60;hint='Una hora son 60 minutos.';break;

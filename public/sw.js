@@ -75,6 +75,7 @@ const PRECACHE_URLS = [
   '/apps/numero-protagonista/',
   '/apps/penaltis-tablas/',
   '/apps/entrenamiento-tablas/',
+  '/apps/operaciones-combinadas/',
   '/apps/taller-problemas/',
   '/apps/clases-palabras/',
   '/apps/expresion-oral/',
