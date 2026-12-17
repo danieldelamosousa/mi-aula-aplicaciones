@@ -821,12 +821,21 @@ body.pv-colors .op-digit[data-pv="cm"] { color: var(--pv-c); }
   user-select: none;
 }
 .div-sub-sign {
-  font-size: .95rem;
+  font-size: 1.05rem;
   font-weight: 900;
   color: #b42318;
   justify-self: end;
+  align-self: center;
   padding-right: 4px;
   user-select: none;
+}
+.div-sub-cell {
+  background: #fff7f7 !important;
+  border-color: #f3b4ae !important;
+  border-bottom: 3px solid var(--ink) !important;
+  border-bottom-left-radius: 4px !important;
+  border-bottom-right-radius: 4px !important;
+  color: #b42318 !important;
 }
 dialog.custom-op-dialog {
   max-width: min(460px, 94vw);
@@ -1313,7 +1322,7 @@ html.aula-dua-text body {
         <button class="pick-card" type="button" data-level="dificil" aria-pressed="false">
           <span class="pick-badge">4.º de Primaria</span>
           <strong>Difícil</strong>
-          <span>Sumas y restas de 4 cifras, multiplicaciones por 1 y 2 cifras con filas parciales, divisiones en caja con resto y prueba de resta y división.</span>
+          <span>Sumas y restas de 4 cifras, multiplicaciones por 1 y 2 cifras con filas parciales, divisiones en caja (1 y 2 cifras, cero al cociente y resto) y prueba de resta y división.</span>
         </button>
       </div>
 
@@ -1476,7 +1485,7 @@ html.aula-dua-text body {
           </select>
           <input id="customNumB" type="number" min="1" max="9999" value="26" aria-label="Segundo número" required>
         </div>
-        <p id="customOpHint" style="margin:0 0 10px;font-size:.82rem;color:var(--muted);">Multiplicación: hasta 3 cifras arriba y 1 o 2 cifras abajo. División: divisor de 1 cifra (2–9).</p>
+        <p id="customOpHint" style="margin:0 0 10px;font-size:.82rem;color:var(--muted);">Multiplicación: hasta 3 cifras arriba y 1 o 2 cifras abajo. División: divisor de 1 o 2 cifras (2–99).</p>
         <p id="customOpErr" class="custom-op-err" hidden></p>
         <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
           <button id="cancelCustomBtn" class="btn" type="button">Cancelar</button>
@@ -1608,9 +1617,9 @@ html.aula-dua-text body {
       const n = dividendDigits.length;
       let startIdx = 0;
       let cur = dividendDigits[0];
-      if (cur < divisor && n > 1) {
-        startIdx = 1;
-        cur = dividendDigits[0] * 10 + dividendDigits[1];
+      while (cur < divisor && startIdx < n - 1) {
+        startIdx++;
+        cur = cur * 10 + dividendDigits[startIdx];
       }
       const initialSpan = startIdx + 1;
       const steps = [];
@@ -2038,7 +2047,42 @@ html.aula-dua-text body {
       let dividend = 0;
       let divisor = 0;
 
-      if (subFilter === 'exacta') {
+      if (subFilter === 'cero') {
+        divisor = randInt(2, levelKey === 'facil' ? 6 : 9);
+        const endZero = levelKey === 'facil' ? true : Math.random() < 0.45;
+        let q;
+        if (endZero) {
+          q = levelKey === 'facil' ? randInt(2, 9) * 10 : randInt(11, 49) * 10;
+        } else {
+          const hundreds = randInt(1, Math.min(4, Math.floor(999 / (divisor * 100)) || 1));
+          const units = randInt(1, 9);
+          q = hundreds * 100 + units;
+        }
+        const addRem = levelKey === 'dificil' && Math.random() < 0.5;
+        const r = addRem ? randInt(1, divisor - 1) : 0;
+        dividend = divisor * q + r;
+        if (levelKey !== 'dificil' && dividend > 999) {
+          const safeTens = Math.max(2, Math.floor(999 / (divisor * 10)));
+          dividend = divisor * randInt(2, safeTens) * 10;
+        }
+      } else if (subFilter === 'div2') {
+        if (levelKey === 'facil') {
+          divisor = pick([11, 12, 15, 20, 25, 30, 40, 50]);
+          const q = randInt(3, 18);
+          dividend = divisor * q;
+        } else if (levelKey === 'medio') {
+          divisor = Math.random() < 0.3 ? pick([20, 30, 40, 50]) : randInt(11, 29);
+          const q = randInt(11, 35);
+          const r = Math.random() < 0.5 ? 0 : randInt(1, divisor - 1);
+          dividend = divisor * q + r;
+        } else {
+          divisor = randInt(12, 65);
+          const maxQ = Math.min(98, Math.floor(4900 / divisor));
+          const q = Math.random() < 0.25 ? randInt(2, Math.max(3, Math.floor(maxQ / 10))) * 10 : randInt(12, Math.max(15, maxQ));
+          const r = Math.random() < 0.35 ? 0 : randInt(1, divisor - 1);
+          dividend = divisor * q + r;
+        }
+      } else if (subFilter === 'exacta') {
         divisor = randInt(2, levelKey === 'facil' ? 6 : 9);
         const q = levelKey === 'facil' ? randInt(2, 9) : (levelKey === 'medio' ? randInt(12, 98) : randInt(112, 489));
         dividend = divisor * q;
@@ -2069,38 +2113,62 @@ html.aula-dua-text body {
           dividend = divisor * safeQ;
         }
       } else {
-        divisor = randInt(3, 9);
-        const use4Digits = Math.random() < 0.45;
-        const minDiv = use4Digits ? 1050 : 215;
-        const maxDiv = use4Digits ? 4950 : 985;
-        for (let guard = 0; guard < 100; guard++) {
-          const cand = randInt(minDiv, maxDiv);
-          const r = cand % divisor;
-          if (r > 0) {
-            dividend = cand;
-            break;
+        if (Math.random() < 0.25) {
+          divisor = randInt(12, 45);
+          const maxQ = Math.min(85, Math.floor(3900 / divisor));
+          const q = randInt(12, Math.max(15, maxQ));
+          const r = Math.random() < 0.4 ? 0 : randInt(1, divisor - 1);
+          dividend = divisor * q + r;
+        } else {
+          divisor = randInt(3, 9);
+          const use4Digits = Math.random() < 0.45;
+          const minDiv = use4Digits ? 1050 : 215;
+          const maxDiv = use4Digits ? 4950 : 985;
+          for (let guard = 0; guard < 100; guard++) {
+            const cand = randInt(minDiv, maxDiv);
+            const r = cand % divisor;
+            if (r > 0) {
+              dividend = cand;
+              break;
+            }
           }
+          if (!dividend) dividend = 857;
         }
-        if (!dividend) dividend = 857;
       }
 
       const data = computeDivisionSteps(dividend, divisor);
       const isExact = data.remainder === 0;
+      const isTwoDigitDiv = divisor >= 10;
+      const hasZeroQuotient = data.quotientDigits.includes(0);
       const expr = `${formatNum(dividend)} : ${divisor}`;
 
       const hints = [];
       data.steps.forEach((st, idx) => {
         if (idx === 0) {
-          hints.push(`Coge el ${st.working} del dividendo. Busca en la tabla del ${divisor} el número que más se acerque a ${st.working} sin pasarse para escribir la 1.ª cifra del cociente.`);
+          hints.push(isTwoDigitDiv
+            ? `Coge el ${st.working} del dividendo (mayor o igual que ${divisor}). Puedes abrir «Tabla del ${divisor}» para buscar qué múltiplo se acerca a ${st.working} sin pasarse.`
+            : `Coge el ${st.working} del dividendo. Busca en la tabla del ${divisor} el número que más se acerque a ${st.working} sin pasarse para escribir la 1.ª cifra del cociente.`);
+        } else if (st.qDigit === 0) {
+          hints.push(st.isFinal
+            ? `Al bajar el ${data.dividendDigits[st.col]} queda ${st.working}, que es menor que ${divisor}: escribe 0 en el cociente y ${st.rem} en el resto final.`
+            : `Al bajar el ${data.dividendDigits[st.col]} queda ${st.working}, que es menor que ${divisor}: escribe 0 en el cociente y baja la siguiente cifra (${st.bringDownDigit}).`);
         } else {
-          hints.push(`Con el resto anterior y bajando el ${data.dividendDigits[st.col]}, reparte el número formado entre ${divisor} para escribir la siguiente cifra del cociente.`);
+          hints.push(`Con el resto anterior y bajando el ${data.dividendDigits[st.col]}, reparte ${st.working} entre ${divisor} para escribir la siguiente cifra del cociente.`);
         }
-        if (!st.isFinal) {
-          hints.push(`Multiplica esa cifra del cociente por ${divisor}, calcula cuánto sobra hasta el número que repartías y anótalo en la casilla discontinua antes de bajar el ${st.bringDownDigit}.`);
-        } else {
-          hints.push(`Para el resto final, calcula cuánto sobra en el último reparto. Recuerda: el resto siempre tiene que ser menor que ${divisor}.`);
+        if (st.qDigit !== 0) {
+          if (!st.isFinal) {
+            hints.push(`Multiplica esa cifra del cociente por ${divisor}, calcula cuánto sobra hasta ${st.working} y anótalo en las casillas discontinuas antes de bajar el ${st.bringDownDigit}.`);
+          } else {
+            hints.push(`Para el resto final, calcula cuánto sobra en el último reparto. Recuerda: el resto siempre tiene que ser menor que ${divisor}.`);
+          }
         }
       });
+
+      const title = isTwoDigitDiv
+        ? (isExact ? 'Divide entre 2 cifras (exacta)' : 'Divide entre 2 cifras con resto')
+        : hasZeroQuotient
+          ? 'División en caja con cero al cociente'
+          : (isExact ? 'Resuelve la división exacta en caja' : 'Resuelve la división en caja con resto');
 
       return {
         id: `op-${++challengeSeq}`,
@@ -2109,10 +2177,12 @@ html.aula-dua-text body {
         opType: 'division',
         categoryKey: 'division',
         categoryLabel: getModeLabel('division', levelKey),
-        title: isExact ? 'Resuelve la división exacta en caja' : 'Resuelve la división en caja con resto',
-        promptSub: data.steps.length === 1
-          ? 'Escribe el cociente debajo del divisor y el resto final debajo del dividendo.'
-          : 'Rellena el cociente y el resto final. Las casillas discontinuas te ayudan a anotar lo que sobra en cada paso.',
+        title,
+        promptSub: isTwoDigitDiv
+          ? 'Usa la tabla del divisor si lo necesitas y comprueba al final que el resto sea menor que el divisor.'
+          : data.steps.length === 1
+            ? 'Escribe el cociente debajo del divisor y el resto final debajo del dividendo.'
+            : 'Rellena el cociente y el resto final. Las casillas discontinuas te ayudan a anotar lo que sobra en cada paso.',
         prompt: expr,
         speechText: `Resuelve la división en caja: ${dividend} dividido entre ${divisor}.`,
         dividend,
@@ -2127,13 +2197,17 @@ html.aula-dua-text body {
         steps: data.steps,
         hints,
         solutionText: isExact
-          ? `${expr} = ${formatNum(data.quotient)} (división exacta, resto 0)`
-          : `${expr} = ${formatNum(data.quotient)} y resto ${data.remainder}`
+          ? `${expr} = ${formatNum(data.quotient)} (exacta · prueba: ${divisor} × ${formatNum(data.quotient)} = ${formatNum(dividend)})`
+          : `${expr} = ${formatNum(data.quotient)} y resto ${data.remainder} (prueba: ${divisor} × ${formatNum(data.quotient)} + ${data.remainder} = ${formatNum(dividend)})`
       };
     }
 
-    function makeProofChallenge(levelKey) {
-      const doDivProof = levelKey === 'dificil' && Math.random() < 0.55;
+    function makeProofChallenge(levelKey, subFilter = 'all') {
+      const doDivProof = subFilter === 'p_div'
+        ? true
+        : subFilter === 'p_resta'
+          ? false
+          : (levelKey === 'dificil' && Math.random() < 0.55);
 
       if (!doDivProof) {
         const baseSub = makeSubChallenge(levelKey);
@@ -2173,9 +2247,9 @@ html.aula-dua-text body {
         };
       }
 
-      // Division proof (Difícil): divisor × cociente + resto = dividendo
-      const divisor = randInt(3, 9);
-      const quotient = randInt(42, 389);
+      // Division proof: divisor × cociente + resto = dividendo
+      const divisor = levelKey === 'facil' ? randInt(2, 5) : (levelKey === 'medio' ? randInt(3, 7) : randInt(3, 9));
+      const quotient = levelKey === 'facil' ? randInt(12, 48) : (levelKey === 'medio' ? randInt(22, 145) : randInt(42, 389));
       const remainder = randInt(1, divisor - 1);
       const mulProduct = quotient * divisor;
       const dividend = mulProduct + remainder;
@@ -2353,7 +2427,7 @@ html.aula-dua-text body {
       }
       if (op === ':') {
         if (a > 9999) throw new Error('En división usa un dividendo de hasta 4 cifras (máx. 9999).');
-        if (b < 2 || b > 9) throw new Error('Usa un divisor de 1 cifra entre 2 y 9.');
+        if (b < 2 || b > 99) throw new Error('Usa un divisor de 1 o 2 cifras entre 2 y 99.');
         if (a < b) throw new Error('El dividendo debe ser mayor o igual que el divisor.');
         const data = computeDivisionSteps(a, b);
         const expr = `${formatNum(a)} : ${b}`;
@@ -2393,7 +2467,7 @@ html.aula-dua-text body {
       else if (chosenMode === 'resta') ch = makeSubChallenge(lvl);
       else if (chosenMode === 'multiplicar') ch = makeMulChallenge(lvl, chosenMode === modeKey ? subFilter : 'all');
       else if (chosenMode === 'division') ch = makeDivChallenge(lvl, chosenMode === modeKey ? subFilter : 'all');
-      else ch = makeProofChallenge(lvl);
+      else ch = makeProofChallenge(lvl, chosenMode === modeKey ? subFilter : 'all');
 
       ch.modeKey = modeKey;
       return ch;
@@ -2429,6 +2503,7 @@ html.aula-dua-text body {
     // Interactive cell registry for the current grid
     let cells = [];
     let activeCellIdx = -1;
+    let initialCellIdx = 0;
     let lastMainCellIdx = -1;
 
     // ---------------- HELPERS ----------------
@@ -2480,8 +2555,10 @@ html.aula-dua-text body {
       const opts = modeKey === 'multiplicar'
         ? [['all', 'Según nivel'], ['mul1', 'Solo × 1 cifra'], ['mul2', 'Solo × 2 cifras']]
         : modeKey === 'division'
-          ? [['all', 'Según nivel'], ['exacta', 'Solo exacta'], ['resto', 'Solo con resto']]
-          : null;
+          ? [['all', 'Según nivel'], ['exacta', 'Solo exacta'], ['resto', 'Solo con resto'], ['cero', 'Cero al cociente'], ['div2', 'Entre 2 cifras']]
+          : modeKey === 'prueba'
+            ? [['all', 'Según nivel'], ['p_resta', 'Prueba de la resta'], ['p_div', 'Prueba de la división']]
+            : null;
       if (!opts || !opts.some(([k]) => k === subFilter)) subFilter = 'all';
 
       ['welcomeSubFilter', 'practiceSubFilter'].forEach(id => {
@@ -2496,12 +2573,17 @@ html.aula-dua-text body {
         bar.replaceChildren();
         const lbl = document.createElement('span');
         lbl.className = 'subfilter-label';
-        lbl.textContent = modeKey === 'multiplicar' ? 'Tipo de multiplicación:' : 'Tipo de división:';
+        lbl.textContent = modeKey === 'multiplicar'
+          ? 'Tipo de multiplicación:'
+          : modeKey === 'division'
+            ? 'Tipo de división:'
+            : 'Tipo de prueba:';
         bar.append(lbl);
         opts.forEach(([k, text]) => {
           const b = document.createElement('button');
           b.type = 'button';
           b.className = 'subfilter-btn';
+          b.dataset.subfilter = k;
           b.textContent = text;
           b.setAttribute('aria-pressed', String(subFilter === k));
           b.addEventListener('click', () => {
@@ -2689,7 +2771,7 @@ html.aula-dua-text body {
 
     function moveActive(dir) {
       if (challengeDone || !cells.length) return;
-      const navCells = cells.filter(c => !c.optional || c.idx === activeCellIdx || c.kind === 'partRem');
+      const navCells = cells.filter(c => !c.optional || c.idx === activeCellIdx || c.kind === 'partRem' || c.kind === 'divSub');
       const curPos = navCells.findIndex(c => c.idx === activeCellIdx);
       if (curPos === -1) {
         setActiveCell(cells[0].idx);
@@ -2707,8 +2789,12 @@ html.aula-dua-text body {
       });
       document.querySelectorAll('#gridMount .op-digit.crossed').forEach(el => el.classList.remove('crossed'));
       $('feedbackBox').hidden = true;
-      const firstMain = cells.find(c => !c.optional);
-      if (firstMain) setActiveCell(firstMain.idx);
+      if (initialCellIdx >= 0 && initialCellIdx < cells.length) {
+        setActiveCell(initialCellIdx);
+      } else {
+        const firstMain = cells.find(c => !c.optional);
+        if (firstMain) setActiveCell(firstMain.idx);
+      }
     }
 
     // ---------------- RENDERING GRIDS ----------------
@@ -3231,12 +3317,16 @@ html.aula-dua-text body {
       // LEFT SIDE: Dividend + partial remainder steps + final remainder
       const left = document.createElement('div');
       left.className = 'div-left';
-      left.style.gridTemplateColumns = `repeat(${n}, var(--cell))`;
+      const signOffset = showDivSub ? 1 : 0;
+      left.style.gridTemplateColumns = showDivSub
+        ? `22px repeat(${n}, var(--cell))`
+        : `repeat(${n}, var(--cell))`;
 
       // Arc row above initial group (only if multi-step or 2-digit initial group)
+      if (signOffset) left.append(document.createElement('div'));
       const arcCell = document.createElement('div');
       arcCell.className = 'div-arc-cell';
-      arcCell.style.gridColumn = `1 / span ${initialSpan}`;
+      arcCell.style.gridColumn = `${1 + signOffset} / span ${initialSpan}`;
       const arc = document.createElement('div');
       arc.className = 'div-arc';
       arcCell.append(arc);
@@ -3246,6 +3336,7 @@ html.aula-dua-text body {
       }
 
       // Dividend digits row
+      if (signOffset) left.append(document.createElement('div'));
       for (let i = 0; i < n; i++) {
         const pos = n - 1 - i;
         const dEl = document.createElement('div');
@@ -3256,14 +3347,17 @@ html.aula-dua-text body {
       }
 
       // Step rows (optional written subtraction + partial remainders + brought-down digits, and final remainder)
-      const partialRemEntries = [];
-      let finalRemEntry = null;
+      const divSubGroups = new Map();
+      const partialRemGroups = new Map();
+      let finalRemEntries = [];
 
       steps.forEach((st, sIdx) => {
         if (showDivSub) {
           const prodStr = String(st.qDigit * divisor);
           const startCol = st.col - prodStr.length + 1;
-          for (let col = 0; col < n; col++) {
+          const stepSubEntries = [];
+          // Column -1 (sign column) + dividend columns 0..n-1
+          for (let col = -1; col < n; col++) {
             if (col === startCol - 1) {
               const sEl = document.createElement('div');
               sEl.className = 'div-sub-sign';
@@ -3271,48 +3365,67 @@ html.aula-dua-text body {
               left.append(sEl);
             } else if (col >= startCol && col <= st.col) {
               const subCell = makeInputCell({
-                kind: 'helper',
+                kind: 'divSub',
                 expected: prodStr[col - startCol],
                 maxLen: 1,
                 optional: true,
-                extraClass: 'helper-cell',
-                label: `Resta paso ${sIdx + 1} (opcional)`
+                extraClass: 'div-sub-cell',
+                label: prodStr.length > 1
+                  ? `Resta paso ${sIdx + 1} (${col - startCol + 1}.ª cifra)`
+                  : `Resta paso ${sIdx + 1}`
               });
+              stepSubEntries.push(subCell);
               left.append(subCell.el);
             } else {
               left.append(document.createElement('div'));
             }
           }
+          if (stepSubEntries.length > 0) {
+            divSubGroups.set(sIdx, stepSubEntries);
+          }
         }
+        const remStr = String(st.rem);
+        const remStartCol = st.col - remStr.length + 1;
+        const stepPartEntries = [];
+        if (signOffset) left.append(document.createElement('div'));
         for (let col = 0; col < n; col++) {
-          if (col === st.col) {
+          if (col >= remStartCol && col <= st.col) {
+            const chDigit = remStr[col - remStartCol];
             if (st.isFinal) {
-              const stack = document.createElement('div');
-              stack.className = 'div-cell-stack';
               const rEntry = makeInputCell({
                 kind: 'finalRem',
-                expected: String(st.rem),
+                expected: chDigit,
                 maxLen: 1,
                 optional: false,
                 extraClass: 'final-rem-cell',
-                label: 'Resto final'
+                label: remStr.length > 1
+                  ? `Resto final (${col - remStartCol + 1}.ª cifra)`
+                  : 'Resto final'
               });
-              finalRemEntry = rEntry;
-              const rTag = document.createElement('span');
-              rTag.className = 'div-rem-badge';
-              rTag.textContent = 'Resto';
-              stack.append(rEntry.el, rTag);
-              left.append(stack);
+              finalRemEntries.push(rEntry);
+              if (col === st.col) {
+                const stack = document.createElement('div');
+                stack.className = 'div-cell-stack';
+                const rTag = document.createElement('span');
+                rTag.className = 'div-rem-badge';
+                rTag.textContent = 'Resto';
+                stack.append(rEntry.el, rTag);
+                left.append(stack);
+              } else {
+                left.append(rEntry.el);
+              }
             } else {
               const prEntry = makeInputCell({
                 kind: 'partRem',
-                expected: String(st.rem),
+                expected: chDigit,
                 maxLen: 1,
                 optional: true,
                 extraClass: 'partial-cell',
-                label: `Resto parcial paso ${sIdx + 1}`
+                label: remStr.length > 1
+                  ? `Resto parcial paso ${sIdx + 1} (${col - remStartCol + 1}.ª cifra)`
+                  : `Resto parcial paso ${sIdx + 1}`
               });
-              partialRemEntries.push({ stepIndex: sIdx, entry: prEntry });
+              stepPartEntries.push(prEntry);
               left.append(prEntry.el);
             }
           } else if (!st.isFinal && col === st.bringDownCol) {
@@ -3324,6 +3437,9 @@ html.aula-dua-text body {
           } else {
             left.append(document.createElement('div'));
           }
+        }
+        if (stepPartEntries.length > 0) {
+          partialRemGroups.set(sIdx, stepPartEntries);
         }
       });
 
@@ -3373,24 +3489,52 @@ html.aula-dua-text body {
       layout.append(left, right);
       mount.append(layout);
 
-      // Wire left-to-right flow: q[0] -> q[1] -> ... -> finalRem
-      for (let i = 0; i < qEntries.length; i++) {
-        qEntries[i].nextIdx = i < qEntries.length - 1 ? qEntries[i + 1].idx : (finalRemEntry ? finalRemEntry.idx : null);
-        qEntries[i].prevIdx = i > 0 ? qEntries[i - 1].idx : null;
-      }
-      if (finalRemEntry) {
-        finalRemEntry.prevIdx = qEntries[qEntries.length - 1].idx;
-        finalRemEntry.nextIdx = null;
-      }
-      // If student taps a dashed partial remainder box and types it, jump smoothly to next quotient digit!
-      partialRemEntries.forEach(({ stepIndex, entry }) => {
-        if (qEntries[stepIndex + 1]) {
-          entry.nextIdx = qEntries[stepIndex + 1].idx;
+      if (showDivSub) {
+        // Written-subtraction step-by-step flow:
+        // q[0] -> sub[0] -> rem[0] -> q[1] -> sub[1] -> rem[1] -> ... -> finalRem
+        const flow = [];
+        for (let i = 0; i < qEntries.length; i++) {
+          flow.push(qEntries[i]);
+          const subCells = divSubGroups.get(i) || [];
+          flow.push(...subCells);
+          if (i < qEntries.length - 1) {
+            const remCells = partialRemGroups.get(i) || [];
+            flow.push(...remCells);
+          } else {
+            flow.push(...finalRemEntries);
+          }
         }
-        entry.prevIdx = qEntries[stepIndex].idx;
-      });
+        for (let k = 0; k < flow.length; k++) {
+          flow[k].prevIdx = k > 0 ? flow[k - 1].idx : null;
+          flow[k].nextIdx = k < flow.length - 1 ? flow[k + 1].idx : null;
+        }
+      } else {
+        // Direct division flow: q[0] -> q[1] -> ... -> finalRem[0] -> finalRem[1]
+        for (let i = 0; i < qEntries.length; i++) {
+          qEntries[i].nextIdx = i < qEntries.length - 1 ? qEntries[i + 1].idx : (finalRemEntries[0] ? finalRemEntries[0].idx : null);
+          qEntries[i].prevIdx = i > 0 ? qEntries[i - 1].idx : null;
+        }
+        for (let i = 0; i < finalRemEntries.length; i++) {
+          finalRemEntries[i].prevIdx = i === 0 ? qEntries[qEntries.length - 1].idx : finalRemEntries[i - 1].idx;
+          finalRemEntries[i].nextIdx = i < finalRemEntries.length - 1 ? finalRemEntries[i + 1].idx : null;
+        }
+        // If student taps a dashed partial remainder box and types it, jump smoothly through its digits to next quotient digit!
+        partialRemGroups.forEach((entries, stepIndex) => {
+          entries.forEach((entry, i) => {
+            entry.prevIdx = i === 0 ? qEntries[stepIndex].idx : entries[i - 1].idx;
+            entry.nextIdx = i < entries.length - 1
+              ? entries[i + 1].idx
+              : (qEntries[stepIndex + 1] ? qEntries[stepIndex + 1].idx : null);
+          });
+        });
+      }
 
-      if (partialRemEntries.length > 0) {
+      if (showDivSub) {
+        const note = document.createElement('p');
+        note.className = 'algo-note';
+        note.textContent = 'Modo resta escrita activo: escribe la cifra del cociente, anota debajo lo que restas (cociente × divisor) y escribe el resto en cada paso.';
+        mount.append(note);
+      } else if (partialRemGroups.size > 0) {
         const note = document.createElement('p');
         note.className = 'algo-note';
         note.textContent = 'Las casillas discontinuas son para anotar lo que sobra en cada paso (si las rellenas, también se comprueban).';
@@ -3484,9 +3628,10 @@ html.aula-dua-text body {
       card2.append(sumMount);
       const sumFirstIdx = renderAdditionGrid(sumMount, [ch.mulProduct, ch.remainder], ch.dividend, ch.sumCols, ch.sumCarries, true);
 
-      // Connect end of Step 1 to start of Step 2!
+      // Connect end of Step 1 to start of Step 2 (both forward and backward)!
       if (mulRes.lastEntry) {
         mulRes.lastEntry.nextIdx = sumFirstIdx;
+        if (cells[sumFirstIdx]) cells[sumFirstIdx].prevIdx = mulRes.lastEntry.idx;
       }
 
       row.append(card1, card2);
@@ -3537,6 +3682,7 @@ html.aula-dua-text body {
         startIdx = renderProofDivGrid(mount, ch);
       }
 
+      initialCellIdx = startIdx;
       if (cells.length > 0) {
         setActiveCell(startIdx);
       }
@@ -3598,15 +3744,15 @@ html.aula-dua-text body {
           // Optional carries/borrows never penalize
           return;
         }
-        if (c.kind === 'partRem') {
-          // Optional partial remainder in division: validate only when filled!
+        if (c.kind === 'partRem' || c.kind === 'divSub') {
+          // Optional partial remainder or written subtraction in division: validate when filled!
           if (val === '') return;
           if (val === c.expected) {
             c.el.classList.add('state-ok');
           } else {
             c.el.classList.add('state-err');
             allOk = false;
-            errKinds.add('partRem');
+            errKinds.add(c.kind);
             if (firstErrIdx === -1) firstErrIdx = c.idx;
           }
           return;
@@ -3668,7 +3814,11 @@ html.aula-dua-text body {
         $('hintBtn').classList.toggle('pulse-tip', streakErr >= 2);
 
         let tip = 'Revisa las casillas marcadas en rojo. Puedes corregirlas o pedir «Una pista».';
-        if (errKinds.has('partRem') && !errKinds.has('quotient') && !errKinds.has('finalRem')) {
+        if (errKinds.has('divSub') && !errKinds.has('quotient') && !errKinds.has('finalRem')) {
+          tip = 'El cociente y el resto final coinciden, pero revisa la resta escrita marcada en rojo (multiplica la cifra del cociente por el divisor).';
+        } else if (errKinds.has('divSub')) {
+          tip = 'Revisa las casillas de la resta escrita marcadas en rojo (cifra del cociente × divisor) y vuelve a calcular el resto.';
+        } else if (errKinds.has('partRem') && !errKinds.has('quotient') && !errKinds.has('finalRem')) {
           tip = 'El cociente y el resto final coinciden, pero revisa la casilla discontinua de resto parcial marcada en rojo.';
         } else if (errKinds.has('finalRem') && !errKinds.has('quotient')) {
           tip = '¡El cociente está bien! Revisa la casilla del resto final.';

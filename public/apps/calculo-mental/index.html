@@ -1081,14 +1081,15 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       { key: 'mixto', label: 'Reto mixto' },
       { key: 'amigos', label: 'Amigos del 10/100/1.000' },
       { key: 'trucos', label: 'Sumas y restas con truco' },
-      { key: 'dobles', label: 'Dobles y mitades' },
+      { key: 'dobles', label: 'Dobles, triples y partes' },
       { key: 'potencias10', label: '×10, ×100 y :10', facilLabel: 'Sumar y restar 10' },
+      { key: 'descomposicion', label: 'Descomposición × y :' },
       { key: 'cadenas', label: 'Cadenas de operaciones' },
       { key: 'series', label: 'Series y saltos' },
       { key: 'estimacion', label: 'Estimación y redondeo' }
     ];
 
-    const STRATEGY_KEYS = ['amigos', 'trucos', 'dobles', 'potencias10', 'series', 'estimacion'];
+    const STRATEGY_KEYS = ['amigos', 'trucos', 'dobles', 'potencias10', 'descomposicion', 'series', 'estimacion'];
 
     function getModeLabel(modeKey, levelKey) {
       const m = PRACTICE_MODES.find(x => x.key === modeKey);
@@ -1153,7 +1154,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
 
     // ---- FÁCIL (hasta 20-100) ----
-    function genFacil(strategyKey, tier) {
+    function genFacil(strategyKey, tier, subFilter = 'all') {
       if (strategyKey === 'amigos') {
         const useTwenty = tier > 0 && Math.random() < 0.35;
         if (!useTwenty) {
@@ -1292,6 +1293,27 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       }
 
       if (strategyKey === 'dobles') {
+        const isTriple = subFilter === 'triple' ? true : (subFilter === 'doble' ? false : Math.random() < 0.35);
+        if (isTriple) {
+          const useTens = tier >= 0 && Math.random() < 0.35;
+          const n = useTens ? pick([10, 20, 30]) : randInt(2, 10);
+          const ans = n * 3;
+          return {
+            instruction: 'Calcula el triple',
+            expr: `Triple de ${n} = ?`,
+            speechText: `¿Cuál es el triple de ${n}?`,
+            answer: ans,
+            distractors: [n * 2, n + 3, ans + (useTens ? 10 : 3), Math.max(0, ans - (useTens ? 10 : 2))],
+            hintSteps: [
+              `El triple es sumar el número tres veces (o multiplicar por 3)`,
+              `${n} + ${n} + ${n} = ?`
+            ],
+            solutionText: `El triple de ${n} es ${n} × 3 = ${ans}.`,
+            visual: useTens
+              ? { type: 'bars', aTens: n / 10, aOnes: 0, bTens: (n * 2) / 10, bOnes: 0, op: '+' }
+              : { type: 'bars', aTens: 0, aOnes: n, bTens: Math.floor((n * 2) / 10), bOnes: (n * 2) % 10, op: '+' }
+          };
+        }
         const useTens = tier >= 0 && Math.random() < 0.45;
         const n = useTens ? pick([10, 20, 30, 40, 50]) : randInt(2, 10);
         const ans = n * 2;
@@ -1380,7 +1402,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
 
     // ---- MEDIO (hasta 1.000) ----
-    function genMedio(strategyKey, tier) {
+    function genMedio(strategyKey, tier, potenciasFilter = 'all') {
       if (strategyKey === 'amigos') {
         let a;
         if (tier < 0) a = pick([10, 20, 25, 30, 35, 40, 45, 55, 60, 65, 70, 75, 80, 85, 90]);
@@ -1533,8 +1555,57 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       }
 
       if (strategyKey === 'dobles') {
-        const isHalf = Math.random() < 0.5;
-        if (!isHalf) {
+        const kindPool = potenciasFilter === 'mul'
+          ? ['doble', 'triple']
+          : potenciasFilter === 'div'
+            ? ['mitad', 'tercio']
+            : ['doble', 'mitad', 'triple', 'tercio'];
+        const kind = pick(kindPool);
+        if (kind === 'triple') {
+          const maxN = tier < 0 ? 18 : (tier > 0 ? 35 : 25);
+          const n = randInt(4, maxN);
+          const tens = Math.floor(n / 10) * 10;
+          const ones = n % 10;
+          const ans = n * 3;
+          return {
+            instruction: 'Calcula el triple',
+            expr: `Triple de ${n} = ?`,
+            speechText: `¿Cuál es el triple de ${n}?`,
+            answer: ans,
+            distractors: [n * 2, ans + 3, Math.max(0, ans - 3), ans + 10, Math.max(0, ans - 10)],
+            hintSteps: tens > 0 && ones > 0
+              ? [
+                  `El triple es multiplicar por 3. Descompón ${n} en ${tens} + ${ones}`,
+                  `${tens} × 3 = ${tens * 3} y ${ones} × 3 = ${ones * 3}`,
+                  `${tens * 3} + ${ones * 3} = ?`
+                ]
+              : [
+                  `El triple es multiplicar por 3 (sumar 3 veces)`,
+                  `${n} × 3 = ?`
+                ],
+            solutionText: `El triple de ${n} es ${n} × 3 = ${ans}.`,
+            visual: null
+          };
+        }
+        if (kind === 'tercio') {
+          const maxT = tier < 0 ? 15 : 30;
+          const third = randInt(3, maxT);
+          const n = third * 3;
+          return {
+            instruction: 'Calcula el tercio (divide entre 3)',
+            expr: `Tercio de ${n} = ?`,
+            speechText: `¿Cuál es el tercio de ${n}?`,
+            answer: third,
+            distractors: [third + 1, Math.max(0, third - 1), third + 3, Math.max(0, third - 3), third + 10],
+            hintSteps: [
+              `El tercio es repartir en 3 partes iguales (${n} : 3)`,
+              `Piensa qué número multiplicado por 3 da ${n}`
+            ],
+            solutionText: `El tercio de ${n} es ${third}, porque ${third} × 3 = ${n}.`,
+            visual: null
+          };
+        }
+        if (kind === 'doble') {
           const maxN = tier < 0 ? 45 : (tier > 0 ? 98 : 75);
           const n = randInt(12, maxN);
           const ans = n * 2;
@@ -1608,7 +1679,79 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       }
 
       if (strategyKey === 'potencias10') {
-        const pickMode = pick(['mul10', 'mul100', 'asoc10', 'decenas']);
+        if (potenciasFilter === 'div') {
+          const divKind = pick(['div10', 'div100', 'divDecenas']);
+          if (divKind === 'div10') {
+            const ans = randInt(2, 95);
+            const dividend = ans * 10;
+            return {
+              instruction: 'Divide exacto entre 10',
+              expr: `${dividend} : 10 = ?`,
+              speechText: `Calcula ${dividend} entre 10`,
+              answer: ans,
+              distractors: [ans + 10, Math.max(0, ans - 10), ans + 1, Math.max(1, ans - 1)],
+              hintSteps: [
+                `Al dividir un número terminado en 0 entre 10, quita un cero final`,
+                `${dividend} sin el último 0 = ?`
+              ],
+              solutionText: `${dividend} : 10 = ${ans}.`,
+              visual: null
+            };
+          }
+          if (divKind === 'div100') {
+            const ans = randInt(2, 9);
+            const dividend = ans * 100;
+            return {
+              instruction: 'Divide exacto entre 100',
+              expr: `${dividend} : 100 = ?`,
+              speechText: `Calcula ${dividend} entre 100`,
+              answer: ans,
+              distractors: [ans * 10, ans + 1, Math.max(1, ans - 1), ans + 2],
+              hintSteps: [
+                `Al dividir entre 100, quita los dos ceros finales`,
+                `${dividend} sin los dos ceros = ?`
+              ],
+              solutionText: `${dividend} : 100 = ${ans}.`,
+              visual: null
+            };
+          }
+          const d = pick([2, 3, 4, 5]);
+          const divisor = d * 10;
+          const ans = randInt(2, 9);
+          const dividend = ans * divisor;
+          return {
+            instruction: 'Divide entre decenas exactas',
+            expr: `${dividend} : ${divisor} = ?`,
+            speechText: `Calcula ${dividend} entre ${divisor}`,
+            answer: ans,
+            distractors: [ans * 10, ans + 1, Math.max(1, ans - 1), ans + 2],
+            hintSteps: [
+              `Tacha un cero en el dividendo y otro en el divisor`,
+              `Te queda ${dividend / 10} : ${d} = ?`
+            ],
+            solutionText: `${dividend} : ${divisor} = ${dividend / 10} : ${d} = ${ans}.`,
+            visual: null
+          };
+        }
+        const pickMode = pick(['mul10', 'mul100', 'asoc10', 'decenas', 'centenas']);
+        if (pickMode === 'centenas') {
+          const a = pick([2, 3, 4]);
+          const c = a === 2 ? pick([2, 3, 4]) : (a === 3 ? pick([2, 3]) : 2);
+          const ans = a * c * 100;
+          return {
+            instruction: 'Multiplica por centenas exactas',
+            expr: `${a} × ${c * 100} = ?`,
+            speechText: `Calcula ${a} por ${c * 100}`,
+            answer: ans,
+            distractors: [a * c * 10, ans + 100, Math.max(0, ans - 100), a * c],
+            hintSteps: [
+              `Multiplica primero ${a} × ${c} = ${a * c}`,
+              `Después añade dos ceros al final (× 100)`
+            ],
+            solutionText: `${a} × ${c} = ${a * c}, y por 100 da ${ans}.`,
+            visual: null
+          };
+        }
         if (pickMode === 'asoc10') {
           const n = randInt(3, 9);
           const ans = n * 10;
@@ -1750,7 +1893,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
 
     // ---- DIFÍCIL (hasta 10.000) ----
-    function genDificil(strategyKey, tier) {
+    function genDificil(strategyKey, tier, potenciasFilter = 'all') {
       if (strategyKey === 'amigos') {
         let a;
         if (tier > 0 && Math.random() < 0.4) a = randInt(5, 35) * 25;
@@ -1900,8 +2043,73 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       }
 
       if (strategyKey === 'dobles') {
-        const isHalf = Math.random() < 0.5;
-        if (!isHalf) {
+        const kindPool = potenciasFilter === 'mul'
+          ? ['doble', 'triple']
+          : potenciasFilter === 'div'
+            ? ['mitad', 'tercio', 'cuarto']
+            : ['doble', 'mitad', 'triple', 'tercio', 'cuarto'];
+        const kind = pick(kindPool);
+        if (kind === 'triple') {
+          const n = randInt(12, tier > 0 ? 95 : 65);
+          const tens = Math.floor(n / 10) * 10;
+          const ones = n % 10;
+          const ans = n * 3;
+          return {
+            instruction: 'Calcula el triple',
+            expr: `Triple de ${n} = ?`,
+            speechText: `¿Cuál es el triple de ${n}?`,
+            answer: ans,
+            distractors: [n * 2, ans + 10, Math.max(0, ans - 10), ans + 3, Math.max(0, ans - 3)],
+            hintSteps: ones > 0
+              ? [
+                  `El triple es multiplicar por 3. Descompón ${n} en ${tens} + ${ones}`,
+                  `${tens} × 3 = ${tens * 3} y ${ones} × 3 = ${ones * 3}`,
+                  `Suma ${tens * 3} + ${ones * 3} = ?`
+                ]
+              : [
+                  `El triple es multiplicar por 3`,
+                  `${n} × 3 = ?`
+                ],
+            solutionText: `El triple de ${n} es ${n} × 3 = ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
+        if (kind === 'tercio') {
+          const third = randInt(12, tier > 0 ? 95 : 65);
+          const n = third * 3;
+          return {
+            instruction: 'Calcula el tercio (divide entre 3)',
+            expr: `Tercio de ${formatNum(n)} = ?`,
+            speechText: `¿Cuál es el tercio de ${n}?`,
+            answer: third,
+            distractors: [third + 10, Math.max(0, third - 10), third + 1, Math.max(0, third - 1), third + 3],
+            hintSteps: [
+              `El tercio de un número es dividirlo en 3 partes iguales (${n} : 3)`,
+              `Piensa qué número multiplicado por 3 da ${n}`
+            ],
+            solutionText: `El tercio de ${n} es ${third}, porque ${third} × 3 = ${n}.`,
+            visual: null
+          };
+        }
+        if (kind === 'cuarto') {
+          const quarter = randInt(8, tier > 0 ? 85 : 55);
+          const n = quarter * 4;
+          const half = n / 2;
+          return {
+            instruction: 'Calcula el cuarto (la mitad de la mitad)',
+            expr: `Cuarto de ${formatNum(n)} = ?`,
+            speechText: `¿Cuál es el cuarto de ${n}?`,
+            answer: quarter,
+            distractors: [half, quarter + 10, Math.max(0, quarter - 10), quarter + 1, Math.max(0, quarter - 1)],
+            hintSteps: [
+              `Un cuarto es dividir entre 4, es decir, hacer la mitad dos veces`,
+              `Primero la mitad de ${n} es ${half}; ahora calcula la mitad de ${half}`
+            ],
+            solutionText: `El cuarto de ${n} es ${quarter} (mitad: ${half}, mitad de ${half}: ${quarter}).`,
+            visual: null
+          };
+        }
+        if (kind === 'doble') {
           const n = randInt(11, tier > 0 ? 48 : 36) * 10 + pick([0, 5]);
           const ans = n * 2;
           const h = Math.floor(n / 100) * 100;
@@ -1964,7 +2172,30 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       }
 
       if (strategyKey === 'potencias10') {
-        const variant = pick(['mul10', 'mul100', 'mul1000', 'div10', 'div100', 'asoc100']);
+        const pool = potenciasFilter === 'mul'
+          ? ['mul10', 'mul100', 'mul1000', 'mulDecenas', 'asoc100']
+          : potenciasFilter === 'div'
+            ? ['div10', 'div100', 'div1000', 'divDecenas', 'divCentenas']
+            : ['mul10', 'mul100', 'mul1000', 'mulDecenas', 'div10', 'div100', 'div1000', 'divDecenas', 'divCentenas', 'asoc100'];
+        const variant = pick(pool);
+        if (variant === 'mulDecenas') {
+          const a = randInt(2, 9);
+          const b = randInt(2, 9);
+          const ans = a * b * 100;
+          return {
+            instruction: 'Multiplica decenas exactas entre sí',
+            expr: `${a * 10} × ${b * 10} = ?`,
+            speechText: `Calcula ${a * 10} por ${b * 10}`,
+            answer: ans,
+            distractors: [a * b * 10, ans + 100, Math.max(0, ans - 100), ans + 1000],
+            hintSteps: [
+              `Multiplica primero ${a} × ${b} = ${a * b}`,
+              `Como hay dos ceros en total, añade 00 al resultado`
+            ],
+            solutionText: `${a} × ${b} = ${a * b}, y añadiendo los dos ceros da ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
         if (variant === 'asoc100') {
           const n = randInt(2, 9);
           const ans = n * 100;
@@ -2048,6 +2279,61 @@ button:focus-visible, input:focus-visible, select:focus-visible {
               `${formatNum(dividend)} sin el último 0 = ?`
             ],
             solutionText: `${formatNum(dividend)} : 10 = ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
+        if (variant === 'div1000') {
+          const ans = randInt(2, 9);
+          const dividend = ans * 1000;
+          return {
+            instruction: 'Divide exacto entre 1.000',
+            expr: `${formatNum(dividend)} : 1.000 = ?`,
+            speechText: `Calcula ${dividend} entre mil`,
+            answer: ans,
+            distractors: [ans * 10, ans * 100, ans + 1, Math.max(1, ans - 1)],
+            hintSteps: [
+              `Al dividir entre 1.000, quita los tres ceros finales`,
+              `${formatNum(dividend)} sin los tres ceros = ?`
+            ],
+            solutionText: `${formatNum(dividend)} : 1.000 = ${ans}.`,
+            visual: null
+          };
+        }
+        if (variant === 'divDecenas') {
+          const d = pick([2, 3, 4, 5, 6, 8, 9]);
+          const divisor = d * 10;
+          const ans = pick([2, 3, 4, 5, 6, 7, 8, 9, 10, 20, 30]);
+          const dividend = ans * divisor;
+          return {
+            instruction: 'Divide entre decenas exactas',
+            expr: `${formatNum(dividend)} : ${divisor} = ?`,
+            speechText: `Calcula ${dividend} entre ${divisor}`,
+            answer: ans,
+            distractors: [ans * 10, ans + 1, Math.max(1, ans - 1), ans + 10],
+            hintSteps: [
+              `Tacha un cero en el dividendo y otro en el divisor`,
+              `Te queda ${formatNum(dividend / 10)} : ${d} = ?`
+            ],
+            solutionText: `${formatNum(dividend)} : ${divisor} = ${formatNum(dividend / 10)} : ${d} = ${ans}.`,
+            visual: null
+          };
+        }
+        if (variant === 'divCentenas') {
+          const c = pick([2, 3, 4, 5]);
+          const divisor = c * 100;
+          const ans = randInt(2, 9);
+          const dividend = ans * divisor;
+          return {
+            instruction: 'Divide entre centenas exactas',
+            expr: `${formatNum(dividend)} : ${divisor} = ?`,
+            speechText: `Calcula ${dividend} entre ${divisor}`,
+            answer: ans,
+            distractors: [ans * 10, ans * 100, ans + 1, Math.max(1, ans - 1)],
+            hintSteps: [
+              `Tacha dos ceros en el dividendo y dos ceros en el divisor`,
+              `Te queda ${dividend / 100} : ${c} = ?`
+            ],
+            solutionText: `${formatNum(dividend)} : ${divisor} = ${dividend / 100} : ${c} = ${ans}.`,
             visual: null
           };
         }
@@ -2153,14 +2439,255 @@ button:focus-visible, input:focus-visible, select:focus-visible {
       };
     }
 
-    function generateChallenge(levelKey, modeKey, adaptiveTier = 0, chainLength = 3) {
+    function genDescomposicion(cfg, tier, subFilter = 'all') {
+      if (cfg.key === 'facil') {
+        const factor = pick([2, 3, 4]);
+        const maxN = Math.min(24, Math.floor(96 / factor));
+        const pool = [];
+        for (let cand = 12; cand <= maxN; cand++) {
+          if (cand % 10 !== 0) pool.push(cand);
+        }
+        const n = pick(pool.length ? pool : [12, 13, 14, 15, 21, 22, 23]);
+        const tens = Math.floor(n / 10) * 10;
+        const ones = n % 10;
+        const part1 = tens * factor;
+        const part2 = ones * factor;
+        const ans = n * factor;
+        return {
+          instruction: 'Multiplica descomponiendo en decenas y unidades',
+          expr: `${n} × ${factor} = ?`,
+          speechText: `Multiplica ${n} por ${factor} descomponiendo ${n} en ${tens} más ${ones}`,
+          answer: ans,
+          distractors: [ans + factor, Math.max(0, ans - factor), ans + 10, Math.max(0, ans - 10), part1 + ones],
+          hintSteps: [
+            `Descompón ${n} en ${tens} + ${ones}`,
+            `Calcula por separado: ${tens} × ${factor} = ${part1} y ${ones} × ${factor} = ${part2}`,
+            `Suma ${part1} + ${part2} = ?`
+          ],
+          solutionText: `${n} × ${factor} = (${tens} × ${factor}) + (${ones} × ${factor}) = ${part1} + ${part2} = ${ans}.`,
+          visual: {
+            type: 'bars',
+            aTens: Math.floor(part1 / 10),
+            aOnes: part1 % 10,
+            bTens: Math.floor(part2 / 10),
+            bOnes: part2 % 10,
+            op: '+'
+          }
+        };
+      }
+
+      if (cfg.key === 'medio') {
+        const isDiv = subFilter === 'div' ? true : (subFilter === 'mul' ? false : Math.random() < 0.45);
+        if (!isDiv) {
+          const factor = pick(tier < 0 ? [2, 3, 4] : [2, 3, 4, 5, 6]);
+          const maxN = Math.min(89, Math.floor(900 / factor));
+          let n = randInt(12, maxN);
+          if (n % 10 === 0) n += randInt(1, 8);
+          const tens = Math.floor(n / 10) * 10;
+          const ones = n % 10;
+          const p1 = tens * factor;
+          const p2 = ones * factor;
+          const ans = n * factor;
+          return {
+            instruction: 'Multiplica por descomposición',
+            expr: `${n} × ${factor} = ?`,
+            speechText: `Multiplica ${n} por ${factor} descomponiendo`,
+            answer: ans,
+            distractors: [ans + 10, Math.max(0, ans - 10), ans + factor, Math.max(0, ans - factor), p1 + ones],
+            hintSteps: [
+              `Descompón ${n} en ${tens} + ${ones}`,
+              `Calcula ${tens} × ${factor} = ${p1} y ${ones} × ${factor} = ${p2}`,
+              `Ahora suma ${p1} + ${p2} = ?`
+            ],
+            solutionText: `${n} × ${factor} = (${tens} × ${factor}) + (${ones} × ${factor}) = ${p1} + ${p2} = ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
+        const d = pick([2, 3, 4]);
+        const maxDigit = Math.floor(9 / d);
+        const use3Digits = tier >= 0 && Math.random() < 0.55;
+        const c = use3Digits ? randInt(1, maxDigit) : 0;
+        const dec = randInt(1, maxDigit);
+        const u = randInt(1, maxDigit);
+        const dividend = (c * 100 + dec * 10 + u) * d;
+        const ans = c * 100 + dec * 10 + u;
+        const parts = [];
+        const divParts = [];
+        if (c > 0) { parts.push(c * d * 100); divParts.push(`${c * d * 100} : ${d} = ${c * 100}`); }
+        parts.push(dec * d * 10); divParts.push(`${dec * d * 10} : ${d} = ${dec * 10}`);
+        parts.push(u * d); divParts.push(`${u * d} : ${d} = ${u}`);
+        return {
+          instruction: 'Descompón el dividendo para dividir',
+          expr: `${formatNum(dividend)} : ${d} = ?`,
+          speechText: `Divide ${dividend} entre ${d} descomponiendo el dividendo`,
+          answer: ans,
+          distractors: [ans + 10, Math.max(0, ans - 10), ans + 1, Math.max(0, ans - 1), ans + 100],
+          hintSteps: [
+            `Descompón ${dividend} en ${parts.join(' + ')}`,
+            `Divide cada parte: ${divParts.join(' · ')}`,
+            `Suma los resultados parciales`
+          ],
+          solutionText: `${dividend} : ${d} = (${parts.map(p => `${p} : ${d}`).join(') + (')}) = ${formatNum(ans)}.`,
+          visual: null
+        };
+      }
+
+      // Difícil: descomposición de 3-4 cifras (× o :), compensación (19×4) y divisiones amigables
+      const isDiv = subFilter === 'div' ? true : (subFilter === 'mul' ? false : Math.random() < 0.55);
+      if (!isDiv) {
+        const mulKind = pick(['3digits', '2digits', 'compensate']);
+        if (mulKind === 'compensate') {
+          const tens = pick([20, 30, 40, 50]);
+          const n = tens - 1;
+          const factor = pick([3, 4, 5, 6, 7]);
+          const high = tens * factor;
+          const ans = n * factor;
+          return {
+            instruction: 'Multiplica redondeando y restando',
+            expr: `${n} × ${factor} = ?`,
+            speechText: `Multiplica ${n} por ${factor} usando el truco de redondear a ${tens}`,
+            answer: ans,
+            distractors: [high, high + factor, ans + 10, Math.max(0, ans - 10)],
+            hintSteps: [
+              `Piensa en ${n} como ${tens} − 1`,
+              `Calcula primero ${tens} × ${factor} = ${high}`,
+              `Ahora réstale ${factor} una vez: ${high} − ${factor} = ?`
+            ],
+            solutionText: `${n} × ${factor} = (${tens} × ${factor}) − ${factor} = ${high} − ${factor} = ${ans}.`,
+            visual: null
+          };
+        }
+        if (mulKind === '3digits') {
+          const factor = pick([2, 3, 4, 5]);
+          const h = randInt(1, 3) * 100;
+          const t = randInt(1, 6) * 10;
+          const u = randInt(1, 8);
+          const n = h + t + u;
+          const ans = n * factor;
+          return {
+            instruction: 'Multiplica descomponiendo en C, D y U',
+            expr: `${n} × ${factor} = ?`,
+            speechText: `Multiplica ${n} por ${factor} descomponiendo`,
+            answer: ans,
+            distractors: [ans + 10, Math.max(0, ans - 10), ans + 100, Math.max(0, ans - 100), ans + factor],
+            hintSteps: [
+              `Descompón ${n} en ${h} + ${t} + ${u}`,
+              `Calcula ${h} × ${factor} = ${h * factor}, ${t} × ${factor} = ${t * factor} y ${u} × ${factor} = ${u * factor}`,
+              `Suma ${h * factor} + ${t * factor} + ${u * factor} = ?`
+            ],
+            solutionText: `${n} × ${factor} = ${h * factor} + ${t * factor} + ${u * factor} = ${formatNum(ans)}.`,
+            visual: null
+          };
+        }
+        const factor = pick([6, 7, 8, 9]);
+        let n = randInt(23, 89);
+        if (n % 10 === 0) n += randInt(2, 7);
+        const tens = Math.floor(n / 10) * 10;
+        const ones = n % 10;
+        const p1 = tens * factor;
+        const p2 = ones * factor;
+        const ans = n * factor;
+        return {
+          instruction: 'Multiplica por descomposición',
+          expr: `${n} × ${factor} = ?`,
+          speechText: `Multiplica ${n} por ${factor} descomponiendo`,
+          answer: ans,
+          distractors: [ans + 10, Math.max(0, ans - 10), ans + factor, Math.max(0, ans - factor), p1 + ones],
+          hintSteps: [
+            `Descompón ${n} en ${tens} + ${ones}`,
+            `Calcula ${tens} × ${factor} = ${p1} y ${ones} × ${factor} = ${p2}`,
+            `Suma ${p1} + ${p2} = ?`
+          ],
+          solutionText: `${n} × ${factor} = (${tens} × ${factor}) + (${ones} × ${factor}) = ${p1} + ${p2} = ${formatNum(ans)}.`,
+          visual: null
+        };
+      }
+      const divKind = pick(['friendly2', 'cdu', '4digits']);
+      if (divKind === '4digits') {
+        const d = pick([2, 3, 4]);
+        const maxDigit = Math.floor(9 / d);
+        const um = randInt(1, maxDigit);
+        const c = randInt(1, maxDigit);
+        const dec = randInt(1, maxDigit);
+        const ans = um * 1000 + c * 100 + dec * 10;
+        const dividend = ans * d;
+        const pUM = um * d * 1000;
+        const pC = c * d * 100;
+        const pD = dec * d * 10;
+        return {
+          instruction: 'Descompón el dividendo en UM, C y D para dividir',
+          expr: `${formatNum(dividend)} : ${d} = ?`,
+          speechText: `Divide ${dividend} entre ${d} descomponiendo`,
+          answer: ans,
+          distractors: [ans + 100, Math.max(0, ans - 100), ans + 10, Math.max(0, ans - 10)],
+          hintSteps: [
+            `Descompón ${formatNum(dividend)} en ${formatNum(pUM)} + ${pC} + ${pD}`,
+            `Divide cada parte: ${formatNum(um * 1000)}, ${c * 100} y ${dec * 10}`,
+            `Suma ${formatNum(um * 1000)} + ${c * 100} + ${dec * 10} = ?`
+          ],
+          solutionText: `${formatNum(dividend)} : ${d} = ${formatNum(um * 1000)} + ${c * 100} + ${dec * 10} = ${formatNum(ans)}.`,
+          visual: null
+        };
+      }
+      if (divKind === 'friendly2') {
+        const d = pick([3, 4, 5, 6]);
+        const qTens = randInt(2, 9) * 10;
+        const qOnes = randInt(1, 9);
+        const p1 = qTens * d;
+        const p2 = qOnes * d;
+        const dividend = p1 + p2;
+        const ans = qTens + qOnes;
+        return {
+          instruction: 'Descompón el dividendo en dos partes fáciles',
+          expr: `${formatNum(dividend)} : ${d} = ?`,
+          speechText: `Divide ${dividend} entre ${d} descomponiendo el dividendo`,
+          answer: ans,
+          distractors: [ans + 10, Math.max(0, ans - 10), ans + 1, Math.max(0, ans - 1), ans + 2],
+          hintSteps: [
+            `Descompón ${dividend} en ${p1} + ${p2}`,
+            `Divide cada parte: ${p1} : ${d} = ${qTens} y ${p2} : ${d} = ${qOnes}`,
+            `Suma ${qTens} + ${qOnes} = ?`
+          ],
+          solutionText: `${dividend} : ${d} = (${p1} : ${d}) + (${p2} : ${d}) = ${qTens} + ${qOnes} = ${ans}.`,
+          visual: null
+        };
+      }
+      const d = pick([2, 3, 4]);
+      const maxDigit = Math.floor(9 / d);
+      const c = randInt(1, maxDigit);
+      const dec = randInt(1, maxDigit);
+      const u = randInt(1, maxDigit);
+      const dividend = (c * 100 + dec * 10 + u) * d;
+      const ans = c * 100 + dec * 10 + u;
+      const pC = c * d * 100;
+      const pD = dec * d * 10;
+      const pU = u * d;
+      return {
+        instruction: 'Descompón el dividendo en C, D y U para dividir',
+        expr: `${formatNum(dividend)} : ${d} = ?`,
+        speechText: `Divide ${dividend} entre ${d} descomponiendo en centenas, decenas y unidades`,
+        answer: ans,
+        distractors: [ans + 10, Math.max(0, ans - 10), ans + 100, Math.max(0, ans - 100), ans + 1],
+        hintSteps: [
+          `Descompón ${dividend} en ${pC} + ${pD} + ${pU}`,
+          `Divide cada parte: ${pC} : ${d} = ${c * 100}, ${pD} : ${d} = ${dec * 10} y ${pU} : ${d} = ${u}`,
+          `Suma ${c * 100} + ${dec * 10} + ${u} = ?`
+        ],
+        solutionText: `${dividend} : ${d} = ${c * 100} + ${dec * 10} + ${u} = ${ans}.`,
+        visual: null
+      };
+    }
+
+    function generateChallenge(levelKey, modeKey, adaptiveTier = 0, chainLength = 3, potenciasFilter = 'all') {
       const cfg = LEVELS[levelKey] || LEVELS.facil;
       const strategyKey = modeKey === 'mixto' ? pick(STRATEGY_KEYS) : modeKey;
+      const activeSub = modeKey === 'mixto' ? 'all' : potenciasFilter;
       let raw;
-      if (strategyKey === 'cadenas') raw = chainChallenge(cfg,chainLength);
-      else if (cfg.key === 'facil') raw = genFacil(strategyKey, adaptiveTier);
-      else if (cfg.key === 'medio') raw = genMedio(strategyKey, adaptiveTier);
-      else raw = genDificil(strategyKey, adaptiveTier);
+      if (strategyKey === 'cadenas') raw = chainChallenge(cfg, chainLength);
+      else if (strategyKey === 'descomposicion') raw = genDescomposicion(cfg, adaptiveTier, activeSub);
+      else if (cfg.key === 'facil') raw = genFacil(strategyKey, adaptiveTier, activeSub);
+      else if (cfg.key === 'medio') raw = genMedio(strategyKey, adaptiveTier, activeSub);
+      else raw = genDificil(strategyKey, adaptiveTier, activeSub);
 
       const options = buildOptions(raw.answer, cfg.optionsCount, raw.distractors || [], 0, cfg.maxVal);
       return {
@@ -2188,6 +2715,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     let levelKey = 'facil';
     let modeKey = 'mixto';
     let chainLength = 3;
+    let potenciasFilter = 'all'; // 'all' | 'mul' | 'div'
     let paceMode = 'calm'; // 'calm' | 'timed'
     let inputFormat = 'options'; // 'options' | 'keypad'
     let adaptiveTier = 0; // -1, 0, 1
@@ -2285,6 +2813,37 @@ button:focus-visible, input:focus-visible, select:focus-visible {
           }
           box.append(row);
         }
+        const subOpts = modeKey === 'potencias10' && levelKey !== 'facil'
+          ? { label: 'Tipo de operación con ceros', items: [['all', 'Todo'], ['mul', '× ceros'], ['div', ': ceros']] }
+          : modeKey === 'dobles'
+            ? (levelKey === 'facil'
+              ? { label: 'Elegir doble o triple', items: [['all', 'Todo'], ['doble', 'Solo doble'], ['triple', 'Solo triple']] }
+              : { label: 'Elegir tipo', items: [['all', 'Todo'], ['mul', 'Doble y triple'], ['div', 'Mitad, tercio y cuarto']] })
+            : modeKey === 'descomposicion' && levelKey !== 'facil'
+              ? { label: 'Tipo de descomposición', items: [['all', 'Todo'], ['mul', 'Multiplicar ×'], ['div', 'Dividir :']] }
+              : null;
+        if (subOpts) {
+          if (!subOpts.items.some(([k]) => k === potenciasFilter)) potenciasFilter = 'all';
+          const row = document.createElement('div');
+          row.className = 'chain-length';
+          row.setAttribute('role', 'group');
+          row.setAttribute('aria-label', subOpts.label);
+          for (const [k, label] of subOpts.items) {
+            const button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'mode-chip';
+            button.dataset.subfilter = k;
+            button.textContent = label;
+            button.setAttribute('aria-pressed', String(k === potenciasFilter));
+            button.onclick = () => {
+              if (potenciasFilter === k) return;
+              potenciasFilter = k;
+              selectMode(modeKey, box === $('practiceModeGrid'));
+            };
+            row.append(button);
+          }
+          box.append(row);
+        }
       }
     }
 
@@ -2336,6 +2895,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     }
 
     function selectMode(nextMode, duringPractice) {
+      if (nextMode !== modeKey) potenciasFilter = 'all';
       modeKey = nextMode;
       renderModeSelectors();
       Aula.activate(getModeLabel(modeKey, levelKey));
@@ -2532,7 +3092,7 @@ button:focus-visible, input:focus-visible, select:focus-visible {
     function nextProceduralChallenge() {
       let candidate = null;
       for (let i = 0; i < 8; i++) {
-        candidate = generateChallenge(levelKey, modeKey, adaptiveTier, chainLength);
+        candidate = generateChallenge(levelKey, modeKey, adaptiveTier, chainLength, potenciasFilter);
         if (!recentExprs.includes(candidate.expr)) break;
       }
       recentExprs.push(candidate.expr);

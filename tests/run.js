@@ -300,8 +300,8 @@ async function runTests() {
     const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
     const standaloneText = fs.readFileSync(path.join(ROOT, 'build-standalone.js'), 'utf8');
 
-    assert.equal(core.BUILT_IN_APPS.length,35);
-    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Matemáticas').length,20);
+    assert.equal(core.BUILT_IN_APPS.length,36);
+    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Matemáticas').length,21);
     assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Lengua').length,14);
     assert.equal(core.BUILT_IN_APP_MAP.has('taller-multiplicacion'),false);
     assert.ok(fs.readFileSync(path.join(ROOT,'public/apps/penaltis-tablas/index.html'),'utf8').includes('id="tab-sums"'));
@@ -312,6 +312,7 @@ async function runTests() {
     const fullAulaApps = new Set([
       'calculo-mental',
       'operaciones-caja',
+      'operaciones-combinadas',
       'dictados',
       'reloj-medidas',
       'fracciones-decimales',
@@ -478,8 +479,8 @@ async function runTests() {
     assert.strictEqual(totalGenerated, 2400, 'Expected 2,400 verified generated problems');
   }));
 
-  // 4b. Stress-test procedural generator in calculo-mental (3 levels × 8 modes × 3 tiers × 30 runs = 2,160 challenges)
-  suites.push(test('Cálculo mental exprés procedural generator (3 levels × 8 modes × 3 tiers × 30 runs = 2,160 challenges)', () => {
+  // 4b. Stress-test procedural generator in calculo-mental (3 levels × 9 modes × 3 tiers × 30 runs = 2,430 challenges)
+  suites.push(test('Cálculo mental exprés procedural generator (3 levels × 9 modes × 3 tiers × 30 runs = 2,430 challenges)', () => {
     const html = fs.readFileSync(path.join(ROOT, 'public/apps/calculo-mental/index.html'), 'utf8');
     const startMarker = '/* === GENERATOR_START === */';
     const endMarker = '/* === GENERATOR_END === */';
@@ -504,8 +505,8 @@ async function runTests() {
     assert.strictEqual(gen.LEVELS.dificil.defaultFormat, 'keypad');
     assert.strictEqual(gen.LEVELS.dificil.optionsCount, 4);
 
-    // 8 modes + Fácil label override for potencias10
-    assert.strictEqual(gen.PRACTICE_MODES.length, 8, 'Expected 8 practice modes');
+    // 9 modes + Fácil label override for potencias10
+    assert.strictEqual(gen.PRACTICE_MODES.length, 9, 'Expected 9 practice modes');
     assert.strictEqual(gen.getModeLabel('potencias10', 'facil'), 'Sumar y restar 10');
     assert.strictEqual(gen.getModeLabel('potencias10', 'medio'), '×10, ×100 y :10');
 
@@ -517,7 +518,8 @@ async function runTests() {
         for (const tier of [-1, 0, 1]) {
           for (let run = 0; run < 30; run++) {
             const length = 2 + run%3;
-            const c = gen.generateChallenge(lvl, mode.key, tier, length);
+            const pf = mode.key === 'potencias10' ? ['all', 'mul', 'div'][run % 3] : 'all';
+            const c = gen.generateChallenge(lvl, mode.key, tier, length, pf);
             if(mode.key==='cadenas'){
               const parts=c.expr.split(' → ');
               assert.strictEqual(parts.length,length+2);
@@ -564,7 +566,7 @@ async function runTests() {
         assert.ok(distinctAnswers.size >= 4, `Mode ${mode.key} in ${lvl} should produce varied answers`);
       }
     }
-    assert.strictEqual(totalGenerated, 2160, 'Expected 2,160 verified mental-math challenges');
+    assert.strictEqual(totalGenerated, 2430, 'Expected 2,430 verified mental-math challenges');
   }));
 
   // 4c. Stress-test procedural generators of the 5 new apps
@@ -601,7 +603,21 @@ async function runTests() {
           count++;
         }
       }
+      // Verify cero al cociente and 2-digit division subfilters
+      for (let i = 0; i < 15; i++) {
+        const z = gen.generateChallenge(lvl, 'division', 'cero');
+        assert.ok(z.quotientDigits.includes(0), `Expected 0 in quotient for cero subfilter: ${z.prompt} = ${z.quotient}`);
+        assert.strictEqual(z.divisor * z.quotient + z.remainder, z.dividend);
+        assert.ok(z.remainder < z.divisor);
+        const d2 = gen.generateChallenge(lvl, 'division', 'div2');
+        assert.ok(d2.divisor >= 10 && d2.divisor <= 99, `Expected 2-digit divisor: ${d2.prompt}`);
+        assert.strictEqual(d2.divisor * d2.quotient + d2.remainder, d2.dividend);
+        assert.ok(d2.remainder < d2.divisor);
+      }
     }
+    const customDiv2 = gen.makeCustomChallenge(':', 240, 15);
+    assert.strictEqual(customDiv2.quotient, 16);
+    assert.strictEqual(customDiv2.remainder, 0);
     assert.strictEqual(count, 540);
     assert.ok(twoDigitCount > 0, 'Expected 2-digit multiplication challenges in dificil');
 
@@ -622,6 +638,35 @@ async function runTests() {
     const custDiv = gen.makeCustomChallenge(':', 857, 6);
     assert.strictEqual(custDiv.quotient, 142);
     assert.strictEqual(custDiv.remainder, 5);
+  }));
+
+  suites.push(test('Operaciones combinadas generator (4 levels × 5 modes × 30 runs = 600 challenges)', () => {
+    const gen = loadGenerator('operaciones-combinadas', '({ LEVELS, PRACTICE_MODES, generateChallenge, solveAllSteps, getValidNextSteps });');
+    assert.deepStrictEqual(Object.keys(gen.LEVELS), ['inicial', 'facil', 'medio', 'dificil']);
+    assert.strictEqual(gen.PRACTICE_MODES.length, 5);
+    let count = 0;
+    for (const lvl of Object.keys(gen.LEVELS)) {
+      for (const m of gen.PRACTICE_MODES) {
+        const answers = new Set();
+        for (let i = 0; i < 30; i++) {
+          const c = gen.generateChallenge(lvl, m.key);
+          assert.ok(Number.isInteger(c.answer) && c.answer >= 0, `Invalid answer ${c.answer} for ${c.expr}`);
+          assert.ok(Array.isArray(c.history) && c.history.length >= 2, `Expected >=2 steps in ${c.expr}`);
+          assert.ok(!c.expr.includes('NaN') && !c.solutionText.includes('NaN'));
+          if (lvl === 'inicial') {
+            assert.ok(!/[×:]/.test(c.expr), `3rd-grade level must only use +, − and parentheses: ${c.expr}`);
+          }
+          const valid = gen.getValidNextSteps(c.tree);
+          assert.ok(valid.length >= 1, `No valid first step for ${c.expr}`);
+          const reSolved = gen.solveAllSteps(c.tree);
+          assert.strictEqual(reSolved.answer, c.answer);
+          answers.add(c.answer);
+          count++;
+        }
+        assert.ok(answers.size >= 4, `Expected varied answers for ${lvl}/${m.key}`);
+      }
+    }
+    assert.strictEqual(count, 600);
   }));
 
   suites.push(test('Taller de dictados con audio procedural generator & grading engine (25 rules, 150 static + 750 procedural)', () => {

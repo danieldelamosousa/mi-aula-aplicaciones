@@ -1,0 +1,2439 @@
+<!doctype html>
+<html lang="es" data-activity="operaciones-combinadas" data-subject="mates">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Resuelve operaciones combinadas paso a paso desde 3.º (paréntesis, sumas y restas) hasta 4.º (jerarquía completa) con cascada visual interactiva.">
+  <title>Operaciones combinadas · Mi aula</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <style>
+    :root {
+      --bg: #f4f7f2;
+      --bg-accent: #e5f2ec;
+      --paper: #ffffff;
+      --ink: #133240;
+      --muted: #526d7a;
+      --teal: #056965;
+      --teal-dark: #034d4a;
+      --teal-soft: #e3f5f1;
+      --teal-border: #b5ded5;
+      --violet: #6d28d9;
+      --violet-soft: #f2edff;
+      --violet-border: #c4b5fd;
+      --amber: #b45309;
+      --amber-soft: #fff6db;
+      --amber-border: #fcd34d;
+      --sky: #0369a1;
+      --sky-soft: #e0f2fe;
+      --sky-border: #7dd3fc;
+      --ok: #15803d;
+      --ok-soft: #dcfce7;
+      --ok-border: #86efac;
+      --err: #b91c1c;
+      --err-soft: #fee2e2;
+      --err-border: #fca5a5;
+      --radius: 22px;
+      --shadow: 0 14px 36px rgba(19, 50, 64, .09);
+      --shadow-sm: 0 4px 12px rgba(19, 50, 64, .06);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(109, 40, 217, .07), transparent 36%),
+        radial-gradient(circle at 88% 12%, rgba(5, 105, 101, .09), transparent 40%),
+        linear-gradient(180deg, #f3f7f1 0%, #eef4f2 100%);
+      color: var(--ink);
+      line-height: 1.45;
+      font-variant-numeric: tabular-nums;
+    }
+    .shell {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 18px 16px 46px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #6d28d9 0%, #056965 100%);
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.3rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 8px 20px rgba(5, 105, 101, .24);
+      letter-spacing: -1px;
+    }
+    .brand small {
+      display: block;
+      font-size: .72rem;
+      font-weight: 800;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      color: var(--teal);
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: clamp(1.3rem, 3vw, 1.75rem);
+      line-height: 1.15;
+    }
+
+    .card {
+      background: var(--paper);
+      border: 1.5px solid rgba(181, 222, 213, .85);
+      border-radius: var(--radius);
+      padding: clamp(18px, 3vw, 28px);
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Welcome Hero */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 18px;
+      align-items: center;
+      background: linear-gradient(135deg, #f6fbf9 0%, #f4f1ff 100%);
+      border: 1.5px solid var(--teal-border);
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 20px;
+    }
+    .hero-copy h2 {
+      margin: 0 0 6px;
+      font-size: clamp(1.1rem, 2.4vw, 1.35rem);
+      color: var(--ink);
+    }
+    .hero-copy p {
+      margin: 0;
+      color: var(--muted);
+      font-size: .94rem;
+    }
+    .hero-demo {
+      background: #fff;
+      border: 1.5px solid var(--violet-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      box-shadow: var(--shadow-sm);
+      font-weight: 900;
+      font-size: 1rem;
+    }
+    .demo-line { display: flex; align-items: center; gap: 5px; }
+    .demo-paren {
+      background: var(--violet-soft);
+      color: var(--violet);
+      border: 1.5px solid var(--violet-border);
+      padding: 1px 7px;
+      border-radius: 8px;
+    }
+    .demo-arrow { color: var(--teal); font-size: .82rem; line-height: 1; }
+    .demo-final {
+      background: var(--ok-soft);
+      color: var(--ok);
+      padding: 2px 12px;
+      border-radius: 999px;
+      font-size: .95rem;
+    }
+
+    /* Priority traffic-light */
+    .priority-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .prio-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 2px solid transparent;
+      font-size: .86rem;
+      font-weight: 800;
+      transition: transform .18s, box-shadow .18s, opacity .18s;
+    }
+    .prio-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-weight: 900;
+      font-size: .85rem;
+      flex: 0 0 auto;
+    }
+    .prio-1 { background: var(--violet-soft); color: var(--violet); border-color: var(--violet-border); }
+    .prio-1 .prio-num { background: var(--violet); color: #fff; }
+    .prio-2 { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .prio-2 .prio-num { background: var(--amber); color: #fff; }
+    .prio-3 { background: var(--teal-soft); color: var(--teal-dark); border-color: var(--teal-border); }
+    .prio-3 .prio-num { background: var(--teal); color: #fff; }
+    .prio-card.is-muted { opacity: .38; filter: grayscale(.5); }
+    .prio-card.is-active {
+      transform: translateY(-2px) scale(1.02);
+      box-shadow: 0 6px 16px rgba(109, 40, 217, .18);
+    }
+
+    /* Section labels */
+    .section-title {
+      font-size: .82rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      margin: 0 0 10px;
+    }
+
+    /* 4 Level Cards */
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(195px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .pick-card {
+      text-align: left;
+      background: #fbfdfb;
+      border: 2px solid var(--teal-border);
+      border-radius: 18px;
+      padding: 14px 15px;
+      cursor: pointer;
+      color: var(--ink);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: transform .14s, border-color .14s, box-shadow .14s, background .14s;
+      position: relative;
+    }
+    .pick-card:hover {
+      border-color: var(--teal);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-sm);
+    }
+    .pick-card[aria-pressed="true"] {
+      background: linear-gradient(180deg, #effaf6 0%, #ffffff 100%);
+      border-color: var(--teal);
+      box-shadow: 0 0 0 3px rgba(5, 105, 101, .16), var(--shadow-sm);
+    }
+    .pick-card[data-level="inicial"][aria-pressed="true"] {
+      background: linear-gradient(180deg, #eff8ff 0%, #ffffff 100%);
+      border-color: var(--sky);
+      box-shadow: 0 0 0 3px rgba(3, 105, 161, .16), var(--shadow-sm);
+    }
+    .pick-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+    .pick-badge {
+      font-size: .7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+    }
+    .pick-card[data-level="inicial"] .pick-badge { background: var(--sky-soft); color: var(--sky); }
+    .pick-card[data-level="dificil"] .pick-badge { background: var(--violet-soft); color: var(--violet); }
+    .pick-card strong { font-size: 1.05rem; }
+    .pick-card span { font-size: .83rem; color: var(--muted); }
+    .pick-example {
+      margin-top: auto;
+      padding: 6px 10px;
+      border-radius: 10px;
+      background: #f2f6f5;
+      font-weight: 800;
+      font-size: .88rem;
+      color: var(--ink);
+      text-align: center;
+    }
+
+    /* Mode chips */
+    .mode-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .mode-chip {
+      min-height: 42px;
+      padding: 8px 15px;
+      border-radius: 999px;
+      border: 1.5px solid var(--teal-border);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 700;
+      font-size: .88rem;
+      cursor: pointer;
+      transition: background .12s, border-color .12s, transform .1s;
+    }
+    .mode-chip:hover { border-color: var(--teal); transform: translateY(-1px); }
+    .mode-chip[aria-pressed="true"] {
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+      box-shadow: 0 4px 10px rgba(5, 105, 101, .2);
+    }
+
+    .btn {
+      min-height: 46px;
+      padding: 10px 18px;
+      border-radius: 14px;
+      border: 1.5px solid var(--teal-border);
+      background: #fff;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: .95rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background .12s, transform .1s, border-color .12s, box-shadow .12s;
+    }
+    .btn:hover:enabled { border-color: var(--teal); background: #f2faf7; transform: translateY(-1px); }
+    .btn:disabled { opacity: .45; cursor: default; }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--teal) 0%, #0d9488 100%);
+      border-color: transparent;
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(5, 105, 101, .24);
+    }
+    .btn-primary:hover:enabled {
+      background: linear-gradient(135deg, var(--teal-dark) 0%, var(--teal) 100%);
+      box-shadow: 0 10px 22px rgba(5, 105, 101, .3);
+    }
+
+    /* Practice HUD */
+    .practice-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .hud-pills {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .pill {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: .82rem;
+      font-weight: 800;
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      border: 1px solid var(--teal-border);
+    }
+    .pill-streak {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border-color: var(--amber-border);
+    }
+    .level-inline {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .level-inline .mode-chip {
+      min-height: 36px;
+      padding: 5px 11px;
+      font-size: .8rem;
+    }
+
+    /* Step dots progress */
+    .round-dots {
+      display: flex;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+    .round-dot {
+      flex: 1;
+      height: 10px;
+      border-radius: 999px;
+      background: #e3ece9;
+      transition: background .25s, transform .2s;
+    }
+    .round-dot.current { background: var(--violet); transform: scaleY(1.2); }
+    .round-dot.ok { background: var(--ok); }
+    .round-dot.retry { background: #f59e0b; }
+
+    /* Step banner */
+    .step-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(90deg, #f3f0ff 0%, #edf9f5 100%);
+      border: 1.5px solid var(--violet-border);
+      border-radius: 14px;
+      padding: 11px 16px;
+      margin-bottom: 14px;
+    }
+    .step-badge {
+      background: var(--violet);
+      color: #fff;
+      font-size: .78rem;
+      font-weight: 900;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .step-prompt {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--ink);
+      margin: 0;
+    }
+
+    /* View mode toggle (En árbol / En línea) */
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .view-toggle {
+      display: inline-flex;
+      gap: 6px;
+      padding: 4px;
+      border-radius: 14px;
+      background: #edf5f2;
+      border: 1.5px solid var(--teal-border);
+      margin-bottom: 18px;
+    }
+    .view-toggle.compact {
+      margin-bottom: 0;
+      padding: 3px;
+      border-radius: 12px;
+    }
+    .view-btn {
+      min-height: 40px;
+      padding: 6px 14px;
+      border-radius: 10px;
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 800;
+      font-size: .88rem;
+      cursor: pointer;
+      transition: background .14s, color .14s, box-shadow .14s;
+    }
+    .view-toggle.compact .view-btn {
+      min-height: 32px;
+      padding: 4px 10px;
+      font-size: .8rem;
+    }
+    .view-btn[aria-pressed="true"] {
+      background: #fff;
+      color: var(--teal-dark);
+      box-shadow: 0 2px 8px rgba(19, 50, 64, .12);
+    }
+
+    /* Interactive Tree Stage */
+    .tree-stage {
+      position: relative;
+      width: 100%;
+      padding: 6px 4px;
+      display: flex;
+      justify-content: center;
+    }
+    .tree-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+    .tree-rows {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 44px;
+      width: 100%;
+    }
+    .tree-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: clamp(1.3rem, 3.4vw, 1.95rem);
+      font-weight: 900;
+      padding: 6px 12px;
+      border-radius: 16px;
+      max-width: 100%;
+    }
+    .tree-row.is-past {
+      opacity: .92;
+    }
+    .tree-row.is-active {
+      background: rgba(255, 255, 255, .9);
+      border: 2px solid var(--teal-border);
+      box-shadow: 0 6px 18px rgba(19, 50, 64, .07);
+      padding: 10px 16px;
+    }
+    .tree-row.is-slot-row {
+      padding: 4px 12px;
+    }
+    .tree-op-static {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      min-height: 34px;
+      border-radius: 10px;
+      color: var(--muted);
+      font-weight: 900;
+    }
+    .tree-op-static.is-used {
+      background: var(--amber-soft);
+      color: var(--amber);
+      border: 1.5px solid var(--amber-border);
+    }
+    .paren-group.is-past {
+      background: rgba(242, 237, 255, .65);
+      border-style: dashed;
+    }
+    .tree-result-tile.color-violet {
+      background: var(--violet-soft);
+      border-color: var(--violet-border);
+      color: var(--violet);
+    }
+    .tree-result-tile.color-amber {
+      background: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber);
+    }
+    .tree-result-tile.color-teal {
+      background: var(--teal-soft);
+      border-color: var(--teal-border);
+      color: var(--teal-dark);
+    }
+    .tree-final-tile {
+      background: linear-gradient(135deg, #dcfce7 0%, #ecfdf5 100%) !important;
+      border: 2.5px solid var(--ok-border) !important;
+      color: var(--ok) !important;
+      padding: 8px 22px !important;
+      font-size: 1.15em;
+      box-shadow: 0 8px 22px rgba(21, 128, 61, .16);
+      animation: popIn .32s cubic-bezier(.22, 1.28, .36, 1);
+    }
+    .tree-slot-input {
+      width: 92px;
+      height: 52px;
+      border-radius: 14px;
+      border: 3px solid var(--teal);
+      background: #fff;
+      color: var(--ink);
+      font-size: 1.45rem;
+      font-weight: 900;
+      text-align: center;
+      box-shadow: 0 6px 16px rgba(5, 105, 101, .18);
+      animation: popIn .2s ease;
+    }
+    .tree-slot-input.color-violet { border-color: var(--violet); box-shadow: 0 6px 16px rgba(109, 40, 217, .2); }
+    .tree-slot-input.color-amber { border-color: var(--amber); box-shadow: 0 6px 16px rgba(180, 83, 9, .2); }
+    .tree-slot-input:focus { outline: none; transform: scale(1.04); }
+
+    /* Interactive Cascade Board */
+    .cascade {
+      background:
+        radial-gradient(circle at 50% 0%, rgba(109, 40, 217, .04), transparent 60%),
+        #f8fbf9;
+      border: 2px dashed var(--teal-border);
+      border-radius: 20px;
+      padding: 18px 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .cascade-arrow {
+      color: var(--teal);
+      font-weight: 900;
+      font-size: 1rem;
+      line-height: 1;
+      opacity: .75;
+    }
+    .cascade-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: clamp(1.35rem, 3.6vw, 2.05rem);
+      font-weight: 900;
+      padding: 10px 16px;
+      border-radius: 16px;
+      max-width: 100%;
+    }
+    .cascade-row.past {
+      font-size: clamp(1rem, 2.3vw, 1.25rem);
+      color: var(--muted);
+      background: rgba(255, 255, 255, .75);
+      border: 1px solid #d7e7e2;
+      padding: 6px 14px;
+    }
+    .past-note {
+      font-size: .82rem;
+      font-weight: 800;
+      color: var(--teal);
+      background: var(--teal-soft);
+      padding: 2px 9px;
+      border-radius: 999px;
+      margin-left: 6px;
+    }
+    .cascade-row.active {
+      background: #fff;
+      border: 2px solid var(--teal-border);
+      box-shadow: 0 8px 22px rgba(19, 50, 64, .08);
+      padding: 14px 18px;
+    }
+    .cascade-row.done {
+      background: linear-gradient(135deg, #dcfce7 0%, #ecfdf5 100%);
+      color: var(--ok);
+      border: 2.5px solid var(--ok-border);
+      box-shadow: 0 8px 24px rgba(21, 128, 61, .16);
+      animation: popIn .32s cubic-bezier(.22, 1.28, .36, 1);
+    }
+
+    /* Visual tokens inside expression */
+    .num-tile {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 42px;
+      padding: 4px 10px;
+      border-radius: 12px;
+      background: #f1f6f5;
+      border: 1.5px solid #d5e5e1;
+      color: var(--ink);
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+    .num-tile.is-focus {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--ink);
+      transform: scale(1.06);
+    }
+    .paren-group {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 16px;
+      background: var(--violet-soft);
+      border: 2px solid var(--violet-border);
+    }
+    .expr-paren {
+      color: var(--violet);
+      font-weight: 900;
+      font-size: 1.12em;
+      user-select: none;
+    }
+    .op-btn {
+      min-width: 50px;
+      min-height: 50px;
+      padding: 4px 12px;
+      border-radius: 14px;
+      border: 2.5px solid var(--teal);
+      background: var(--teal-soft);
+      color: var(--teal-dark);
+      font-size: inherit;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 3px 0 rgba(5, 105, 101, .22);
+      transition: transform .12s, background .12s, border-color .12s, box-shadow .12s;
+    }
+    .op-btn.op-high {
+      background: var(--amber-soft);
+      border-color: var(--amber);
+      color: var(--amber);
+      box-shadow: 0 3px 0 rgba(180, 83, 9, .22);
+    }
+    .paren-group .op-btn {
+      background: #fff;
+      border-color: var(--violet);
+      color: var(--violet);
+      box-shadow: 0 3px 0 rgba(109, 40, 217, .22);
+    }
+    .op-btn:hover:enabled {
+      transform: translateY(-2px) scale(1.07);
+      background: var(--teal);
+      border-color: var(--teal);
+      color: #fff;
+    }
+    .op-btn.op-high:hover:enabled {
+      background: var(--amber);
+      border-color: var(--amber);
+      color: #fff;
+    }
+    .paren-group .op-btn:hover:enabled {
+      background: var(--violet);
+      border-color: var(--violet);
+      color: #fff;
+    }
+    .op-btn:active:enabled { transform: translateY(1px) scale(.98); }
+    .op-btn.chosen-ok {
+      background: var(--ok) !important;
+      border-color: var(--ok) !important;
+      color: #fff !important;
+      box-shadow: 0 0 0 4px rgba(21, 128, 61, .2);
+    }
+    .op-btn.chosen-err {
+      background: var(--err-soft) !important;
+      border-color: var(--err) !important;
+      color: var(--err) !important;
+      animation: shake .36s ease;
+    }
+    .op-btn.hint-glow {
+      animation: pulseGlow 1.1s infinite;
+    }
+
+    /* Calculation Panel */
+    .calc-panel {
+      background: linear-gradient(180deg, #ffffff 0%, #f5fbf9 100%);
+      border: 2px solid var(--teal);
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin-bottom: 14px;
+      text-align: center;
+      box-shadow: 0 10px 26px rgba(5, 105, 101, .12);
+      animation: popIn .22s ease;
+    }
+    .calc-title {
+      font-size: .85rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      color: var(--teal);
+      margin-bottom: 8px;
+    }
+    .calc-eq {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: clamp(1.5rem, 3.8vw, 2.15rem);
+      font-weight: 900;
+      margin-bottom: 14px;
+    }
+    .calc-chip {
+      background: var(--amber-soft);
+      border: 2px solid var(--amber-border);
+      padding: 4px 16px;
+      border-radius: 14px;
+      color: var(--ink);
+    }
+    .calc-input {
+      width: 122px;
+      height: 56px;
+      border: 2.5px solid var(--teal);
+      border-radius: 14px;
+      font-size: 1.65rem;
+      font-weight: 900;
+      text-align: center;
+      color: var(--ink);
+      background: #fff;
+      box-shadow: inset 0 2px 6px rgba(19, 50, 64, .06);
+    }
+    .calc-input:focus { outline: none; box-shadow: 0 0 0 4px rgba(5, 105, 101, .2); }
+    .keypad {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(46px, 1fr));
+      gap: 8px;
+      max-width: 440px;
+      margin: 0 auto;
+    }
+    .key-btn {
+      min-height: 48px;
+      border-radius: 13px;
+      border: 1.5px solid var(--teal-border);
+      background: #fff;
+      color: var(--ink);
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 2px 0 #cde4de;
+      transition: transform .08s, background .1s;
+    }
+    .key-btn:hover { background: var(--teal-soft); border-color: var(--teal); }
+    .key-btn:active { transform: translateY(1px); }
+    .key-btn.key-ok {
+      background: linear-gradient(135deg, var(--teal), #0d9488);
+      color: #fff;
+      border-color: transparent;
+      grid-column: span 2;
+      box-shadow: 0 3px 0 var(--teal-dark);
+    }
+    .key-btn.key-ok:hover { background: var(--teal-dark); }
+
+    .feedback {
+      padding: 12px 16px;
+      border-radius: 14px;
+      font-weight: 800;
+      font-size: .95rem;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .feedback.ok { background: var(--ok-soft); color: var(--ok); border: 1.5px solid var(--ok-border); }
+    .feedback.err { background: var(--err-soft); color: var(--err); border: 1.5px solid var(--err-border); }
+    .feedback.info { background: var(--amber-soft); color: var(--amber); border: 1.5px solid var(--amber-border); }
+
+    .actions-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .actions-left, .actions-right {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Summary */
+    .summary-hero {
+      text-align: center;
+      padding: 8px 0 6px;
+    }
+    .summary-trophy {
+      font-size: 3rem;
+      line-height: 1;
+      margin-bottom: 8px;
+    }
+    .summary-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 18px 0 22px;
+    }
+    .stat-box {
+      background: linear-gradient(180deg, #f8fbf9 0%, #fff 100%);
+      border: 1.5px solid var(--teal-border);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: center;
+    }
+    .stat-box strong { display: block; font-size: 1.8rem; color: var(--teal); }
+    .stat-box span { font-size: .84rem; color: var(--muted); font-weight: 700; }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(.94) translateY(6px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(109, 40, 217, .28); }
+      50% { box-shadow: 0 0 0 7px rgba(109, 40, 217, .42); }
+    }
+
+    @media (max-width: 720px) {
+      .hero-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .keypad { grid-template-columns: repeat(4, 1fr); }
+      .key-btn.key-ok { grid-column: span 2; }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">( )</div>
+        <div>
+          <small>Matemáticas · 3.º y 4.º de Primaria</small>
+          <h1 data-aula-read="1">Operaciones combinadas</h1>
+        </div>
+      </div>
+      <div class="actions-right">
+        <button id="customBtn" class="btn" type="button">✏️ Mi operación</button>
+        <button id="homeBtn" class="btn" type="button" hidden>← Inicio</button>
+      </div>
+    </header>
+
+    <!-- WELCOME SCREEN -->
+    <section id="welcomeScreen" class="card">
+      <div class="hero-grid">
+        <div class="hero-copy">
+          <h2 data-aula-read="1">Resuelve en árbol o en línea, paso a paso</h2>
+          <p data-aula-read="1">
+            Toca el signo de la operación que manda, calcula el resultado parcial y sigue las ramas del árbol (o la cascada en línea) hasta llegar al resultado final.
+          </p>
+        </div>
+        <div class="hero-demo" aria-hidden="true">
+          <div class="demo-line"><span>20</span><span>−</span><span class="demo-paren">(6 + 4)</span><span>:</span><span>2</span></div>
+          <div class="demo-arrow">│ &nbsp; ╲ ╱ &nbsp; │</div>
+          <div class="demo-line"><span>20</span><span>−</span><span style="color:var(--amber)">10 : 2</span></div>
+          <div class="demo-arrow">│ &nbsp; ╲ ╱</div>
+          <div class="demo-final">20 − 5 = 15 ✓</div>
+        </div>
+      </div>
+
+      <p class="section-title">1. Elige tu nivel</p>
+      <div class="level-grid" role="group" aria-label="Nivel de dificultad">
+        <button class="pick-card" type="button" data-level="inicial" aria-pressed="false">
+          <div class="pick-top"><span class="pick-badge">3.º Primaria</span></div>
+          <strong>Sumas, restas y ( )</strong>
+          <span>Solo paréntesis, sumas y restas. Ideal para empezar sin multiplicaciones ni divisiones.</span>
+          <div class="pick-example">24 − (8 + 6)</div>
+        </button>
+        <button class="pick-card" type="button" data-level="facil" aria-pressed="false">
+          <div class="pick-top"><span class="pick-badge">Iniciación × :</span></div>
+          <strong>Fácil</strong>
+          <span>2 pasos con números pequeños: un paréntesis sencillo o una multiplicación con suma/resta.</span>
+          <div class="pick-example">(8 + 2) : 2</div>
+        </button>
+        <button class="pick-card" type="button" data-level="medio" aria-pressed="true">
+          <div class="pick-top"><span class="pick-badge">4.º Primaria</span></div>
+          <strong>Medio</strong>
+          <span>2 y 3 pasos combinando paréntesis, multiplicaciones, divisiones exactas, sumas y restas.</span>
+          <div class="pick-example">20 − (6 + 4) : 2</div>
+        </button>
+        <button class="pick-card" type="button" data-level="dificil" aria-pressed="false">
+          <div class="pick-top"><span class="pick-badge">Reto avanzado</span></div>
+          <strong>Difícil</strong>
+          <span>3 pasos con varias operaciones dentro del paréntesis o dos paréntesis en la misma línea.</span>
+          <div class="pick-example">(24 − 6) : (3 + 3)</div>
+        </button>
+      </div>
+
+      <p class="section-title">2. Elige qué practicar</p>
+      <div id="welcomeModeGrid" class="mode-grid" role="group" aria-label="Modo de práctica"></div>
+
+      <p class="section-title">3. Forma de resolver</p>
+      <div class="view-toggle" role="group" aria-label="Forma de resolver">
+        <button class="view-btn" type="button" data-view-mode="arbol" aria-pressed="true">🌳 En árbol (con ramas)</button>
+        <button class="view-btn" type="button" data-view-mode="linea" aria-pressed="false">📝 En línea (cascada)</button>
+      </div>
+
+      <div class="actions-row">
+        <button id="startBtn" class="btn btn-primary" type="button">Empezar ronda (8 retos) →</button>
+      </div>
+    </section>
+
+    <!-- PRACTICE SCREEN -->
+    <section id="practiceScreen" class="card" hidden>
+      <div class="practice-hud">
+        <div class="hud-pills">
+          <span id="modeBadge" class="pill">Reto mixto</span>
+          <span id="progressPill" class="pill">Reto 1 / 8</span>
+          <span id="scorePill" class="pill">Aciertos: 0</span>
+          <span id="streakPill" class="pill pill-streak" hidden>🔥 Racha: 0</span>
+        </div>
+        <div class="hud-controls">
+          <div class="view-toggle compact" role="group" aria-label="Cambiar vista">
+            <button class="view-btn" type="button" data-view-mode="arbol" aria-pressed="true">🌳 Árbol</button>
+            <button class="view-btn" type="button" data-view-mode="linea" aria-pressed="false">📝 Línea</button>
+          </div>
+          <div class="level-inline" role="group" aria-label="Cambiar nivel">
+            <button class="mode-chip level-btn" type="button" data-pick="inicial" aria-pressed="false">3.º (+ −)</button>
+            <button class="mode-chip level-btn" type="button" data-pick="facil" aria-pressed="false">Fácil</button>
+            <button class="mode-chip level-btn" type="button" data-pick="medio" aria-pressed="true">Medio</button>
+            <button class="mode-chip level-btn" type="button" data-pick="dificil" aria-pressed="false">Difícil</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="roundDots" class="round-dots" aria-hidden="true"></div>
+
+      <div id="practiceModeGrid" class="mode-grid" role="group" aria-label="Cambiar modo"></div>
+
+      <div class="priority-bar" aria-label="Semáforo de prioridad de operaciones">
+        <div id="prio1" class="prio-card prio-1"><span class="prio-num">1.º</span><span>( ) Paréntesis</span></div>
+        <div id="prio2" class="prio-card prio-2"><span class="prio-num">2.º</span><span>× y : (izq. → der.)</span></div>
+        <div id="prio3" class="prio-card prio-3"><span id="prio3Num" class="prio-num">3.º</span><span>+ y − (izq. → der.)</span></div>
+      </div>
+
+      <div class="step-banner">
+        <span id="stepBadge" class="step-badge">Paso 1</span>
+        <p id="stepPrompt" class="step-prompt" data-aula-read="1">Toca el signo de la operación que hay que hacer primero.</p>
+      </div>
+
+      <div id="cascade" class="cascade" aria-live="polite"></div>
+
+      <div id="calcPanel" class="calc-panel" hidden>
+        <div id="calcTitle" class="calc-title">Calcula este paso parcial</div>
+        <div id="calcEqRow" class="calc-eq">
+          <span id="calcLeftExpr" class="calc-chip"></span>
+          <span>=</span>
+          <input id="calcInput" class="calc-input" type="text" inputmode="numeric" autocomplete="off" aria-label="Resultado del paso parcial">
+        </div>
+        <div id="keypad" class="keypad" aria-label="Teclado numérico"></div>
+      </div>
+
+      <div id="feedbackBox" class="feedback" hidden aria-live="polite"></div>
+
+      <div class="actions-row">
+        <div class="actions-left">
+          <button id="speakBtn" class="btn" type="button">🔊 Escuchar</button>
+          <button id="hintBtn" class="btn" type="button">💡 Pista</button>
+          <button id="revealBtn" class="btn" type="button">👁 Ver solución</button>
+        </div>
+        <div class="actions-right">
+          <button id="nextBtn" class="btn btn-primary" type="button" hidden>Siguiente reto →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SUMMARY SCREEN -->
+    <section id="summaryScreen" class="card" hidden>
+      <div class="summary-hero">
+        <div class="summary-trophy" aria-hidden="true">🏆</div>
+        <h2 style="margin:0 0 4px;">¡Ronda completada!</h2>
+        <p id="summarySub" style="margin:0;color:var(--muted);"></p>
+      </div>
+      <div class="summary-stats">
+        <div class="stat-box"><strong id="statOk">0</strong><span>Aciertos al 1.º</span></div>
+        <div class="stat-box"><strong id="statTotal">8</strong><span>Retos resueltos</span></div>
+        <div class="stat-box"><strong id="statBestStreak">0</strong><span>Mejor racha</span></div>
+        <div class="stat-box"><strong id="statHints">0</strong><span>Pistas usadas</span></div>
+      </div>
+      <div class="actions-row" style="justify-content:center;">
+        <button id="againBtn" class="btn btn-primary" type="button">Jugar otra ronda</button>
+        <button id="backHomeBtn" class="btn" type="button">Cambiar nivel o modo</button>
+      </div>
+    </section>
+
+    <dialog id="customCombDialog" style="border:1.5px solid var(--teal-border);border-radius:18px;padding:22px;max-width:460px;width:92vw;box-shadow:var(--shadow);">
+      <form id="customCombForm" method="dialog">
+        <h3 style="margin:0 0 6px;">✏️ Escribe tu operación combinada</h3>
+        <p style="margin:0 0 12px;font-size:.88rem;color:var(--muted);">Usa paréntesis y los signos <strong>+</strong>, <strong>−</strong>, <strong>×</strong> (o *) y <strong>:</strong> (o /).</p>
+        <input id="customCombInput" type="text" placeholder="Ej.: 20 - (6 + 4) : 2" style="width:100%;height:48px;border:2px solid var(--teal-border);border-radius:12px;padding:0 14px;font-size:1.15rem;font-weight:800;color:var(--ink);margin-bottom:10px;" required>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px;">
+          <button type="button" class="mode-chip" style="min-height:32px;padding:4px 10px;font-size:.8rem;" data-sample-expr="24 - (8 + 6)">24 − (8 + 6)</button>
+          <button type="button" class="mode-chip" style="min-height:32px;padding:4px 10px;font-size:.8rem;" data-sample-expr="20 - (6 + 4) : 2">20 − (6 + 4) : 2</button>
+          <button type="button" class="mode-chip" style="min-height:32px;padding:4px 10px;font-size:.8rem;" data-sample-expr="(18 - 6) : 3 + 4 * 2">(18 − 6) : 3 + 4 × 2</button>
+        </div>
+        <p id="customCombErr" class="feedback err" hidden></p>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+          <button id="cancelCustomCombBtn" class="btn" type="button">Cancelar</button>
+          <button class="btn btn-primary" type="submit">Resolver →</button>
+        </div>
+      </form>
+    </dialog>
+  </div>
+
+  <script src="/registro.js"></script>
+  <script>
+  (() => {
+    const $ = id => document.getElementById(id);
+
+    /* === GENERATOR_START === */
+    const LEVELS = {
+      inicial: { key: 'inicial', name: '3.º (+, − y paréntesis)', addSubOnly: true },
+      facil: { key: 'facil', name: 'Fácil', addSubOnly: false },
+      medio: { key: 'medio', name: 'Medio', addSubOnly: false },
+      dificil: { key: 'dificil', name: 'Difícil', addSubOnly: false }
+    };
+
+    const PRACTICE_MODES = [
+      { key: 'mixto', label: 'Reto mixto' },
+      { key: 'jerarquia', label: 'Sin paréntesis (× y :)', inicialLabel: 'Sin paréntesis (izq. → der.)' },
+      { key: 'parentesis', label: 'Con paréntesis' },
+      { key: 'completo', label: 'Paréntesis y jerarquía', inicialLabel: 'Dos paréntesis (+ y −)' },
+      { key: 'detecta', label: '¿Qué se hace primero?' }
+    ];
+
+    function getModeLabel(modeKey, levelKey = 'medio') {
+      const m = PRACTICE_MODES.find(x => x.key === modeKey) || PRACTICE_MODES[0];
+      if (levelKey === 'inicial' && m.inicialLabel) return m.inicialLabel;
+      return m.label;
+    }
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+    function pick(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    const N = value => ({ kind: 'num', value });
+    const G = (...items) => ({ kind: 'group', items });
+
+    function cloneNode(node) {
+      if (node.kind === 'num') return { kind: 'num', value: node.value };
+      return { kind: 'group', items: node.items.map(x => typeof x === 'string' ? x : cloneNode(x)) };
+    }
+
+    function formatNode(node, isRoot = true) {
+      if (node.kind === 'num') return String(node.value);
+      const inner = node.items.map(x => typeof x === 'string' ? x : formatNode(x, false)).join(' ');
+      return isRoot ? inner : `(${inner})`;
+    }
+
+    function evalOp(a, op, b) {
+      if (op === '+') return a + b;
+      if (op === '−') return a - b;
+      if (op === '×') return a * b;
+      if (op === ':') return a / b;
+      return NaN;
+    }
+
+    function findInnermostGroups(group, path = []) {
+      const childGroups = [];
+      group.items.forEach((item, idx) => {
+        if (typeof item === 'object' && item.kind === 'group') {
+          childGroups.push({ item, path: [...path, idx] });
+        }
+      });
+      if (childGroups.length === 0) {
+        return [{ group, path }];
+      }
+      return childGroups.flatMap(c => findInnermostGroups(c.item, c.path));
+    }
+
+    function getPriorityOpIndexInFlatGroup(group) {
+      for (let i = 1; i < group.items.length; i += 2) {
+        if (group.items[i] === '×' || group.items[i] === ':') return i;
+      }
+      return 1;
+    }
+
+    function getValidNextSteps(root) {
+      const leaves = findInnermostGroups(root);
+      return leaves
+        .filter(({ group }) => group.items.length >= 3)
+        .map(({ group, path }) => {
+          const opIdx = getPriorityOpIndexInFlatGroup(group);
+          const a = group.items[opIdx - 1].value;
+          const op = group.items[opIdx];
+          const b = group.items[opIdx + 1].value;
+          return {
+            path,
+            opIdx,
+            a,
+            op,
+            b,
+            result: evalOp(a, op, b),
+            inParen: path.length > 0,
+            expr: `${a} ${op} ${b}`
+          };
+        });
+    }
+
+    function getGroupAtPath(root, path) {
+      let cur = root;
+      for (const idx of path) cur = cur.items[idx];
+      return cur;
+    }
+
+    function applyStep(root, path, opIdx) {
+      const next = cloneNode(root);
+      const target = getGroupAtPath(next, path);
+      const a = target.items[opIdx - 1].value;
+      const op = target.items[opIdx];
+      const b = target.items[opIdx + 1].value;
+      const val = evalOp(a, op, b);
+      target.items.splice(opIdx - 1, 3, N(val));
+
+      function unwrap(node, isRoot) {
+        if (node.kind === 'num') return node;
+        node.items = node.items.map(x => typeof x === 'string' ? x : unwrap(x, false));
+        if (!isRoot && node.items.length === 1 && node.items[0].kind === 'num') {
+          return node.items[0];
+        }
+        return node;
+      }
+      return unwrap(next, true);
+    }
+
+    function solveAllSteps(root) {
+      const history = [];
+      let cur = cloneNode(root);
+      let guard = 0;
+      while (cur.items.length > 1 && guard < 12) {
+        const valid = getValidNextSteps(cur);
+        if (!valid.length) break;
+        const step = valid[0];
+        if (!Number.isInteger(step.result) || step.result < 0) return null;
+        history.push({
+          before: formatNode(cur, true),
+          step,
+          after: ''
+        });
+        cur = applyStep(cur, step.path, step.opIdx);
+        history[history.length - 1].after = formatNode(cur, true);
+        guard++;
+      }
+      if (cur.items.length !== 1 || cur.items[0].kind !== 'num') return null;
+      const answer = cur.items[0].value;
+      if (!Number.isInteger(answer) || answer < 0) return null;
+      return { answer, history };
+    }
+
+    function buildTemplate(levelKey, category) {
+      // 3.º de Primaria: SOLO paréntesis, sumas y restas (sin × ni :)
+      if (levelKey === 'inicial') {
+        if (category === 'jerarquia') {
+          const kind = pick(['a-b+c', 'a+b-c', 'a-b-c']);
+          if (kind === 'a-b+c') {
+            const b = randInt(4, 18);
+            const a = b + randInt(5, 25);
+            return G(N(a), '−', N(b), '+', N(randInt(3, 18)));
+          }
+          if (kind === 'a+b-c') {
+            const a = randInt(8, 25), b = randInt(5, 18);
+            return G(N(a), '+', N(b), '−', N(randInt(4, a + b - 3)));
+          }
+          const b = randInt(4, 12), c = randInt(3, 10);
+          return G(N(b + c + randInt(5, 22)), '−', N(b), '−', N(c));
+        }
+        if (category === 'completo') {
+          const kind = pick(['(a+b)+(c-d)', '(a+b)-(c+d)', '(a-b)+(c-d)']);
+          if (kind === '(a+b)+(c-d)') {
+            const d = randInt(3, 12), c = d + randInt(3, 14);
+            return G(G(N(randInt(5, 18)), '+', N(randInt(4, 15))), '+', G(N(c), '−', N(d)));
+          }
+          if (kind === '(a+b)-(c+d)') {
+            const c = randInt(3, 10), d = randInt(3, 10);
+            const right = c + d;
+            const a = randInt(Math.floor(right / 2) + 3, right + 12);
+            const b = randInt(4, 15);
+            return G(G(N(a), '+', N(b)), '−', G(N(c), '+', N(d)));
+          }
+          const b = randInt(3, 12), d = randInt(3, 10);
+          return G(G(N(b + randInt(4, 16)), '−', N(b)), '+', G(N(d + randInt(3, 14)), '−', N(d)));
+        }
+        // parentesis (y base de mixto/detecta)
+        const kind = pick(['a-(b+c)', 'a+(b-c)', '(a+b)-c', '(a-b)+c', 'a-(b-c)']);
+        if (kind === 'a-(b+c)') {
+          const b = randInt(4, 15), c = randInt(3, 14);
+          return G(N(b + c + randInt(5, 28)), '−', G(N(b), '+', N(c)));
+        }
+        if (kind === 'a+(b-c)') {
+          const c = randInt(4, 14), b = c + randInt(3, 18);
+          return G(N(randInt(6, 28)), '+', G(N(b), '−', N(c)));
+        }
+        if (kind === '(a+b)-c') {
+          const a = randInt(8, 25), b = randInt(5, 18);
+          return G(G(N(a), '+', N(b)), '−', N(randInt(4, a + b - 4)));
+        }
+        if (kind === '(a-b)+c') {
+          const b = randInt(4, 16), a = b + randInt(4, 22);
+          return G(G(N(a), '−', N(b)), '+', N(randInt(4, 20)));
+        }
+        const c = randInt(3, 12), diff = randInt(3, 14), b = c + diff;
+        return G(N(diff + randInt(5, 25)), '−', G(N(b), '−', N(c)));
+      }
+
+      if (levelKey === 'facil') {
+        if (category === 'jerarquia') {
+          const kind = pick(['a+bxc', 'axb+c', 'a-bxc', 'a+b:c', 'a-b:c']);
+          if (kind === 'a+bxc') return G(N(randInt(2, 15)), '+', N(randInt(2, 6)), '×', N(randInt(2, 6)));
+          if (kind === 'axb+c') return G(N(randInt(2, 6)), '×', N(randInt(2, 6)), '+', N(randInt(2, 15)));
+          if (kind === 'a-bxc') {
+            const b = randInt(2, 5), c = randInt(2, 5);
+            return G(N(b * c + randInt(2, 18)), '−', N(b), '×', N(c));
+          }
+          if (kind === 'a-b:c') {
+            const d = randInt(2, 5), q = randInt(2, 8);
+            return G(N(q + randInt(4, 18)), '−', N(d * q), ':', N(d));
+          }
+          const d = randInt(2, 5), q = randInt(2, 8);
+          return G(N(randInt(3, 15)), '+', N(d * q), ':', N(d));
+        }
+        const kind = pick(['(a+b):c', '(a-b):c', '(a-b)xc', '(a+b)xc', 'ax(b+c)', 'a-(b+c)']);
+        if (kind === '(a+b):c') {
+          const d = pick([2, 3, 4, 5]);
+          const sum = d * randInt(2, 8);
+          const a = randInt(2, sum - 2);
+          return G(G(N(a), '+', N(sum - a)), ':', N(d));
+        }
+        if (kind === '(a-b):c') {
+          const d = pick([2, 3, 4, 5]);
+          const diff = d * randInt(2, 7);
+          const b = randInt(3, 12);
+          return G(G(N(diff + b), '−', N(b)), ':', N(d));
+        }
+        if (kind === '(a-b)xc') {
+          const diff = randInt(2, 9), b = randInt(2, 9);
+          return G(G(N(diff + b), '−', N(b)), '×', N(randInt(2, 5)));
+        }
+        if (kind === '(a+b)xc') {
+          return G(G(N(randInt(2, 7)), '+', N(randInt(2, 7))), '×', N(randInt(2, 5)));
+        }
+        if (kind === 'ax(b+c)') {
+          return G(N(randInt(2, 5)), '×', G(N(randInt(2, 7)), '+', N(randInt(2, 7))));
+        }
+        const b = randInt(3, 9), c = randInt(2, 8);
+        return G(N(b + c + randInt(3, 18)), '−', G(N(b), '+', N(c)));
+      }
+
+      if (levelKey === 'medio') {
+        if (category === 'jerarquia') {
+          const kind = pick(['a:b+cxd', 'a-b:c+d', 'axb-c:d', 'a+bxc-d', 'a:bxc+d', 'axb:c+d']);
+          if (kind === 'a:bxc+d') {
+            const b = randInt(2, 6), q = randInt(2, 8);
+            return G(N(b * q), ':', N(b), '×', N(randInt(2, 5)), '+', N(randInt(3, 15)));
+          }
+          if (kind === 'axb:c+d') {
+            const c = pick([2, 3, 4]);
+            const a = c * randInt(2, 4);
+            return G(N(a), '×', N(randInt(2, 5)), ':', N(c), '+', N(randInt(3, 15)));
+          }
+          if (kind === 'a:b+cxd') {
+            const b = randInt(2, 6), q = randInt(2, 9);
+            return G(N(b * q), ':', N(b), '+', N(randInt(2, 7)), '×', N(randInt(2, 7)));
+          }
+          if (kind === 'a-b:c+d') {
+            const c = randInt(2, 6), q = randInt(2, 9);
+            return G(N(q + randInt(5, 25)), '−', N(c * q), ':', N(c), '+', N(randInt(3, 15)));
+          }
+          if (kind === 'axb-c:d') {
+            const d = randInt(2, 6), q = randInt(2, 6);
+            const a = randInt(4, 9), b = randInt(3, 8);
+            if (a * b > q) return G(N(a), '×', N(b), '−', N(d * q), ':', N(d));
+          }
+          const b = randInt(3, 8), c = randInt(3, 7), a = randInt(5, 20);
+          return G(N(a), '+', N(b), '×', N(c), '−', N(randInt(2, a + b * c - 2)));
+        }
+        if (category === 'parentesis') {
+          const kind = pick(['(a+b):c+d', 'a-(b+c):d', '(a-b)xc+d', 'a+(b-c)xd']);
+          if (kind === '(a+b):c+d') {
+            const c = pick([2, 3, 4, 5, 6]);
+            const sum = c * randInt(3, 9);
+            const a = randInt(3, sum - 3);
+            return G(G(N(a), '+', N(sum - a)), ':', N(c), '+', N(randInt(3, 18)));
+          }
+          if (kind === 'a-(b+c):d') {
+            const d = pick([2, 3, 4, 5]), q = randInt(2, 8), sum = d * q, b = randInt(2, sum - 2);
+            return G(N(q + randInt(5, 25)), '−', G(N(b), '+', N(sum - b)), ':', N(d));
+          }
+          if (kind === '(a-b)xc+d') {
+            const diff = randInt(3, 10), b = randInt(3, 12);
+            return G(G(N(diff + b), '−', N(b)), '×', N(randInt(2, 6)), '+', N(randInt(4, 20)));
+          }
+          const diff = randInt(2, 9), c = randInt(3, 12);
+          return G(N(randInt(5, 25)), '+', G(N(diff + c), '−', N(c)), '×', N(randInt(2, 6)));
+        }
+        const kind = pick(['a-(b+c):d', '(a+b):c+dxe', 'ax(b+c)-d', 'a-(bxc+d)']);
+        if (kind === 'a-(bxc+d)') {
+          const b = randInt(2, 5), c = randInt(2, 5), d = randInt(2, 9);
+          return G(N(b * c + d + randInt(5, 20)), '−', G(N(b), '×', N(c), '+', N(d)));
+        }
+        if (kind === 'a-(b+c):d') {
+          const d = pick([2, 3, 4, 5]), q = randInt(2, 9), sum = d * q, b = randInt(2, sum - 2);
+          return G(N(q + randInt(6, 30)), '−', G(N(b), '+', N(sum - b)), ':', N(d));
+        }
+        if (kind === '(a+b):c+dxe') {
+          const c = pick([2, 3, 4, 5]), sum = c * randInt(2, 9), a = randInt(2, sum - 2);
+          return G(G(N(a), '+', N(sum - a)), ':', N(c), '+', N(randInt(2, 6)), '×', N(randInt(2, 6)));
+        }
+        const a = randInt(3, 7), b = randInt(3, 9), c = randInt(2, 8);
+        return G(N(a), '×', G(N(b), '+', N(c)), '−', N(randInt(3, a * (b + c) - 3)));
+      }
+
+      // Difícil
+      if (category === 'jerarquia') {
+        const kind = pick(['a+bxc-d:e', 'axb+c:d-e', 'a:bxc+dxe']);
+        if (kind === 'a:bxc+dxe') {
+          const b = randInt(2, 6), q = randInt(2, 8);
+          return G(N(b * q), ':', N(b), '×', N(randInt(2, 6)), '+', N(randInt(3, 7)), '×', N(randInt(2, 6)));
+        }
+        if (kind === 'a+bxc-d:e') {
+          const e = randInt(2, 8), q = randInt(2, 9), b = randInt(3, 9), c = randInt(3, 8);
+          return G(N(randInt(8, 30)), '+', N(b), '×', N(c), '−', N(e * q), ':', N(e));
+        }
+        const d = randInt(2, 7), q = randInt(2, 9), a = randInt(4, 9), b = randInt(4, 9);
+        return G(N(a), '×', N(b), '+', N(d * q), ':', N(d), '−', N(randInt(5, a * b)));
+      }
+      const kind = pick(['a-(bxc+d)', '(a-b):(c+d)', '(a+b)x(c-d)', '(axb+c):d', 'a-(b:c+d)xe']);
+      if (kind === 'a-(b:c+d)xe') {
+        const c = pick([2, 3, 4, 5]), q = randInt(2, 7), d = randInt(2, 6), e = randInt(2, 4);
+        const sub = (q + d) * e;
+        return G(N(sub + randInt(6, 30)), '−', G(N(c * q), ':', N(c), '+', N(d)), '×', N(e));
+      }
+      if (kind === 'a-(bxc+d)') {
+        const b = randInt(3, 7), c = randInt(2, 6), d = randInt(3, 12), inside = b * c + d;
+        return G(N(inside + randInt(8, 35)), '−', G(N(b), '×', N(c), '+', N(d)));
+      }
+      if (kind === '(a-b):(c+d)') {
+        const c = randInt(2, 5), d = randInt(2, 5), divisor = c + d, q = randInt(2, 9), b = randInt(4, 15);
+        return G(G(N(divisor * q + b), '−', N(b)), ':', G(N(c), '+', N(d)));
+      }
+      if (kind === '(a+b)x(c-d)') {
+        const diff = randInt(2, 7), d = randInt(3, 12);
+        return G(G(N(randInt(3, 12)), '+', N(randInt(3, 12))), '×', G(N(diff + d), '−', N(d)));
+      }
+      const d = pick([2, 3, 4, 5]), a = randInt(2, 6), b = randInt(3, 7);
+      const rem = (a * b) % d;
+      const c = (rem === 0 ? d : d - rem) + d * randInt(0, 2);
+      return G(G(N(a), '×', N(b), '+', N(c)), ':', N(d));
+    }
+
+    function parseCustomExpression(raw) {
+      const cleaned = String(raw || '').trim()
+        .replace(/−|–/g, '-')
+        .replace(/×|\*|·|x|X/g, '×')
+        .replace(/÷|\//g, ':')
+        .replace(/-/g, '−');
+      if (!cleaned) throw new Error('Escribe una operación combinada.');
+      const tokens = cleaned.match(/\d+|[+−×:()]/g);
+      if (!tokens || tokens.join('') !== cleaned.replace(/\s+/g, '')) {
+        throw new Error('Usa solo números enteros, paréntesis ( ) y signos + − × :');
+      }
+      let pos = 0;
+      function parseGroup(isRoot) {
+        const items = [];
+        let expectOperand = true;
+        while (pos < tokens.length) {
+          const tk = tokens[pos];
+          if (tk === ')') {
+            if (isRoot) throw new Error('Sobra un paréntesis de cierre ).');
+            if (expectOperand || items.length === 0) throw new Error('Revisa el contenido del paréntesis.');
+            pos++;
+            return items.length === 1 ? items[0] : { kind: 'group', items };
+          }
+          if (expectOperand) {
+            if (tk === '(') {
+              pos++;
+              items.push(parseGroup(false));
+            } else if (/^\d+$/.test(tk)) {
+              const val = Number(tk);
+              if (val > 9999) throw new Error('Usa números de hasta 4 cifras (máx. 9999).');
+              items.push(N(val));
+              pos++;
+            } else {
+              throw new Error('Falta un número antes del signo ' + tk + '.');
+            }
+            expectOperand = false;
+          } else {
+            if (['+', '−', '×', ':'].includes(tk)) {
+              items.push(tk);
+              pos++;
+              expectOperand = true;
+            } else {
+              throw new Error('Falta un signo de operación antes de ' + tk + '.');
+            }
+          }
+        }
+        if (!isRoot) throw new Error('Falta cerrar un paréntesis ).');
+        if (expectOperand) throw new Error('La operación no puede terminar en un signo.');
+        return { kind: 'group', items };
+      }
+      const tree = parseGroup(true);
+      if (tree.kind !== 'group' || tree.items.length < 3) {
+        throw new Error('Escribe al menos dos operaciones (por ejemplo: 20 − (6 + 4) : 2).');
+      }
+      return tree;
+    }
+
+    function makeCustomChallenge(raw) {
+      const tree = parseCustomExpression(raw);
+      const solved = solveAllSteps(tree);
+      if (!solved) {
+        throw new Error('Usa divisiones exactas y restas que no den resultados negativos.');
+      }
+      const expr = formatNode(tree, true);
+      return {
+        id: 'comb-custom-' + Date.now().toString(36),
+        levelKey: 'medio',
+        levelName: 'Mi operación',
+        modeKey: 'custom',
+        detectOnly: false,
+        category: 'custom',
+        tree,
+        expr,
+        answer: solved.answer,
+        history: solved.history,
+        solutionText: solved.history.map(h => `${h.before} → ${h.after}`).join('  |  ') + `  =  ${solved.answer}`
+      };
+    }
+
+    function generateChallenge(levelKey, modeKey) {
+      const lvl = LEVELS[levelKey] ? levelKey : 'medio';
+      const detectOnly = modeKey === 'detecta';
+      const category = (modeKey === 'mixto' || detectOnly)
+        ? (lvl === 'inicial' ? pick(['parentesis', 'parentesis', 'jerarquia', 'completo']) : pick(['jerarquia', 'parentesis', 'completo']))
+        : (['jerarquia', 'parentesis', 'completo'].includes(modeKey) ? modeKey : 'completo');
+
+      for (let guard = 0; guard < 60; guard++) {
+        const tree = buildTemplate(lvl, category);
+        const solved = solveAllSteps(tree);
+        if (solved && solved.history.length >= 2) {
+          const expr = formatNode(tree, true);
+          return {
+            id: 'comb-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
+            levelKey: lvl,
+            levelName: LEVELS[lvl].name,
+            modeKey,
+            detectOnly,
+            category,
+            tree,
+            expr,
+            answer: solved.answer,
+            history: solved.history,
+            solutionText: solved.history.map(h => `${h.before} → ${h.after}`).join('  |  ') + `  =  ${solved.answer}`
+          };
+        }
+      }
+      const fallback = lvl === 'inicial'
+        ? G(N(20), '−', G(N(6), '+', N(4)))
+        : G(G(N(8), '+', N(2)), ':', N(2));
+      const solved = solveAllSteps(fallback);
+      return {
+        id: 'comb-fallback',
+        levelKey: lvl,
+        levelName: LEVELS[lvl].name,
+        modeKey,
+        detectOnly,
+        category: 'parentesis',
+        tree: fallback,
+        expr: formatNode(fallback, true),
+        answer: solved.answer,
+        history: solved.history,
+        solutionText: `${formatNode(fallback, true)} = ${solved.answer}`
+      };
+    }
+    /* === GENERATOR_END === */
+
+    // ---- APP STATE ----
+    const ROUND_SIZE = 8;
+    let levelKey = 'medio';
+    let modeKey = 'mixto';
+    let viewMode = 'arbol'; // 'arbol' | 'linea'
+    let roundIndex = 0;
+    let firstTryOk = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let hintsUsedRound = 0;
+    let roundResults = [];
+
+    let currentChallenge = null;
+    let currentTree = null;
+    let completedSteps = []; // { expr, note, treeBefore, step }
+    let selectedStep = null;
+    let challengeDone = false;
+    let challengeHadError = false;
+    let hintShown = false;
+    let tokenIdSeq = 0;
+
+    function tagTreeIds(node) {
+      if (node.kind === 'num') {
+        return { kind: 'num', value: node.value, _tid: `n${++tokenIdSeq}` };
+      }
+      return {
+        kind: 'group',
+        _tid: `g${++tokenIdSeq}`,
+        items: node.items.map(x => typeof x === 'string'
+          ? { kind: 'op', op: x, _tid: `o${++tokenIdSeq}` }
+          : tagTreeIds(x))
+      };
+    }
+
+    function stripOpWrappers(node) {
+      if (node.kind === 'num') return { kind: 'num', value: node.value };
+      if (node.kind === 'op') return node.op;
+      return { kind: 'group', items: node.items.map(stripOpWrappers) };
+    }
+
+    function cloneTagged(node) {
+      if (node.kind === 'num' || node.kind === 'op' || node.kind === 'slot') {
+        return { ...node, _from: node._from ? [...node._from] : undefined };
+      }
+      return { kind: 'group', _tid: node._tid, items: node.items.map(cloneTagged) };
+    }
+
+    function applyStepTagged(root, path, opIdx, replacementNode) {
+      const next = cloneTagged(root);
+      let target = next;
+      for (const idx of path) target = target.items[idx];
+      const leftNode = target.items[opIdx - 1];
+      const opNode = target.items[opIdx];
+      const rightNode = target.items[opIdx + 1];
+      const inParen = path.length > 0;
+      const isHigh = opNode.op === '×' || opNode.op === ':';
+      const color = inParen ? 'violet' : (isHigh ? 'amber' : 'teal');
+      const rep = {
+        ...replacementNode,
+        _from: [leftNode._tid, opNode._tid, rightNode._tid],
+        _color: color
+      };
+      target.items.splice(opIdx - 1, 3, rep);
+
+      function unwrap(node, isRoot) {
+        if (node.kind !== 'group') return node;
+        node.items = node.items.map(x => unwrap(x, false));
+        if (!isRoot && node.items.length === 1 && (node.items[0].kind === 'num' || node.items[0].kind === 'slot')) {
+          return node.items[0];
+        }
+        return node;
+      }
+      return unwrap(next, true);
+    }
+
+    function getPlainTree(tagged) {
+      return stripOpWrappers(tagged);
+    }
+
+    function speakText(text) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(
+          text.replace(/×/g, ' por ').replace(/:/g, ' entre ').replace(/−/g, ' menos ').replace(/\(/g, ' paréntesis ').replace(/\)/g, ' cierre ')
+        );
+        u.lang = 'es-ES';
+        u.rate = 0.94;
+        window.speechSynthesis.speak(u);
+      } catch {}
+    }
+
+    function renderModeSelectors() {
+      [$('welcomeModeGrid'), $('practiceModeGrid')].forEach(box => {
+        box.replaceChildren();
+        PRACTICE_MODES.forEach(m => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'mode-chip';
+          btn.dataset.mode = m.key;
+          btn.textContent = getModeLabel(m.key, levelKey);
+          btn.setAttribute('aria-pressed', String(m.key === modeKey));
+          btn.addEventListener('click', () => {
+            modeKey = m.key;
+            renderModeSelectors();
+            if (!$('practiceScreen').hidden) startRound();
+          });
+          box.append(btn);
+        });
+      });
+    }
+
+    function syncViewUi() {
+      document.querySelectorAll('[data-view-mode]').forEach(btn => {
+        btn.setAttribute('aria-pressed', String(btn.dataset.viewMode === viewMode));
+      });
+      if (!$('practiceScreen').hidden && currentTree) {
+        renderBoard();
+        if (selectedStep) {
+          const inp = getActiveCalcInput();
+          if (inp) inp.focus();
+        }
+      }
+    }
+
+    function syncLevelUi() {
+      document.querySelectorAll('.pick-card').forEach(c => {
+        c.setAttribute('aria-pressed', String(c.dataset.level === levelKey));
+      });
+      document.querySelectorAll('.level-btn').forEach(b => {
+        b.setAttribute('aria-pressed', String(b.dataset.pick === levelKey));
+      });
+      const isAddSubOnly = Boolean(LEVELS[levelKey]?.addSubOnly);
+      $('prio2').hidden = isAddSubOnly;
+      $('prio3Num').textContent = isAddSubOnly ? '2.º' : '3.º';
+      renderModeSelectors();
+    }
+
+    function updatePriorityHighlight() {
+      [$('prio1'), $('prio2'), $('prio3')].forEach(el => el.classList.remove('is-active', 'is-muted'));
+      if (!currentTree || challengeDone) return;
+      const valid = getValidNextSteps(getPlainTree(currentTree));
+      if (!valid.length) return;
+      if (hintShown || selectedStep) {
+        const ref = selectedStep || valid[0];
+        const activeId = ref.inParen ? 'prio1' : ((ref.op === '×' || ref.op === ':') ? 'prio2' : 'prio3');
+        ['prio1', 'prio2', 'prio3'].forEach(id => {
+          if (id === activeId) $(id).classList.add('is-active');
+          else $(id).classList.add('is-muted');
+        });
+      }
+    }
+
+    function showScreen(id) {
+      $('welcomeScreen').hidden = id !== 'welcomeScreen';
+      $('practiceScreen').hidden = id !== 'practiceScreen';
+      $('summaryScreen').hidden = id !== 'summaryScreen';
+      $('homeBtn').hidden = id === 'welcomeScreen';
+    }
+
+    function showFeedback(kind, msg) {
+      const fb = $('feedbackBox');
+      fb.className = `feedback ${kind}`;
+      fb.textContent = msg;
+      fb.hidden = false;
+    }
+
+    function explainWrongOperator(clickedPath, clickedOpIdx) {
+      const plain = getPlainTree(currentTree);
+      const valid = getValidNextSteps(plain);
+      const anyInParen = valid.some(v => v.inParen);
+      if (anyInParen && clickedPath.length === 0) {
+        return '¡Espera! Primero hay que resolver lo que está dentro del paréntesis ( ).';
+      }
+      const grp = getGroupAtPath(plain, clickedPath);
+      const clickedOp = grp.items[clickedOpIdx];
+      const hasHigh = grp.items.some((x, i) => i % 2 === 1 && (x === '×' || x === ':'));
+      if (hasHigh && (clickedOp === '+' || clickedOp === '−')) {
+        return 'Antes de sumar o restar, recuerda hacer primero las multiplicaciones (×) y divisiones (:).';
+      }
+      return 'Cuando dos operaciones tienen la misma prioridad, resolvemos siempre de izquierda a derecha.';
+    }
+
+    function getActiveCalcInput() {
+      if (viewMode === 'arbol' && selectedStep) {
+        const inlineInp = $('treeSlotInput');
+        if (inlineInp) return inlineInp;
+      }
+      return $('calcInput');
+    }
+
+    function renderTaggedRow(node, path, isRoot, opts) {
+      // opts: { interactive, validSteps, highlightStep }
+      const container = isRoot ? document.createDocumentFragment() : document.createElement('span');
+      if (!isRoot) {
+        container.className = 'paren-group' + (opts.interactive ? '' : ' is-past');
+        const open = document.createElement('span');
+        open.className = 'expr-paren';
+        open.textContent = '(';
+        container.append(open);
+      }
+
+      if (node.kind === 'num') {
+        const s = document.createElement('span');
+        s.className = 'num-tile' + (node._from ? ` tree-result-tile color-${node._color || 'teal'}` : '');
+        s.dataset.tid = node._tid;
+        if (node._from) {
+          s.dataset.from = node._from.join(',');
+          s.dataset.color = node._color || 'teal';
+        }
+        s.textContent = String(node.value);
+        container.append(s);
+        return container;
+      }
+
+      if (node.kind === 'slot') {
+        const inp = document.createElement('input');
+        inp.id = 'treeSlotInput';
+        inp.className = `tree-slot-input color-${node._color || 'teal'}`;
+        inp.type = 'text';
+        inp.inputMode = 'numeric';
+        inp.autocomplete = 'off';
+        inp.placeholder = '?';
+        inp.value = $('calcInput').value;
+        inp.setAttribute('aria-label', `Resultado de ${selectedStep ? selectedStep.expr : 'este paso'}`);
+        inp.dataset.tid = node._tid;
+        if (node._from) {
+          inp.dataset.from = node._from.join(',');
+          inp.dataset.color = node._color || 'teal';
+        }
+        inp.addEventListener('input', () => {
+          $('calcInput').value = inp.value;
+        });
+        inp.addEventListener('keydown', e => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            submitPartialCalc();
+          }
+        });
+        container.append(inp);
+        return container;
+      }
+
+      const pathStr = path.join(',');
+      node.items.forEach((item, idx) => {
+        if (item.kind === 'op') {
+          if (opts.interactive) {
+            const isSelected = selectedStep &&
+              selectedStep.opIdx === idx &&
+              selectedStep.path.join(',') === pathStr;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            const isHigh = item.op === '×' || item.op === ':';
+            btn.className = 'op-btn' + (isHigh ? ' op-high' : '') + (isSelected ? ' chosen-ok' : '');
+            btn.dataset.tid = item._tid;
+            btn.textContent = item.op;
+            btn.setAttribute('aria-label', `Elegir operación ${item.op}`);
+            if (hintShown && opts.validSteps.some(v => v.opIdx === idx && v.path.join(',') === pathStr)) {
+              btn.classList.add('hint-glow');
+            }
+            btn.disabled = Boolean(selectedStep) || challengeDone;
+            btn.addEventListener('click', () => handleOperatorClick(path, idx, btn));
+            container.append(btn);
+          } else {
+            const isStepOp = opts.highlightStep &&
+              opts.highlightStep.opIdx === idx &&
+              opts.highlightStep.path.join(',') === pathStr;
+            const sp = document.createElement('span');
+            sp.className = 'tree-op-static' + (isStepOp ? ' is-used' : '');
+            sp.dataset.tid = item._tid;
+            sp.textContent = item.op;
+            container.append(sp);
+          }
+        } else if (item.kind === 'num') {
+          const focusStep = opts.interactive ? selectedStep : opts.highlightStep;
+          const isFocus = focusStep &&
+            focusStep.path.join(',') === pathStr &&
+            (idx === focusStep.opIdx - 1 || idx === focusStep.opIdx + 1);
+          const s = document.createElement('span');
+          s.className = 'num-tile' +
+            (isFocus ? ' is-focus' : '') +
+            (item._from ? ` tree-result-tile color-${item._color || 'teal'}` : '');
+          s.dataset.tid = item._tid;
+          if (item._from) {
+            s.dataset.from = item._from.join(',');
+            s.dataset.color = item._color || 'teal';
+          }
+          s.textContent = String(item.value);
+          container.append(s);
+        } else if (item.kind === 'slot') {
+          container.append(renderTaggedRow(item, [...path, idx], true, opts));
+        } else {
+          container.append(renderTaggedRow(item, [...path, idx], false, opts));
+        }
+      });
+
+      if (!isRoot) {
+        const close = document.createElement('span');
+        close.className = 'expr-paren';
+        close.textContent = ')';
+        container.append(close);
+      }
+      return container;
+    }
+
+    function drawTreeConnectors() {
+      const stage = document.querySelector('#cascade .tree-stage');
+      if (!stage) return;
+      const svg = stage.querySelector('.tree-svg');
+      const rows = [...stage.querySelectorAll('.tree-row')];
+      if (!svg || rows.length < 2) {
+        if (svg) svg.replaceChildren();
+        return;
+      }
+      const sRect = stage.getBoundingClientRect();
+      if (sRect.width === 0 || sRect.height === 0) return;
+
+      svg.setAttribute('width', String(Math.ceil(sRect.width)));
+      svg.setAttribute('height', String(Math.ceil(sRect.height)));
+      svg.setAttribute('viewBox', `0 0 ${Math.ceil(sRect.width)} ${Math.ceil(sRect.height)}`);
+      svg.replaceChildren();
+
+      const ns = 'http://www.w3.org/2000/svg';
+      const COLORS = {
+        violet: '#6d28d9',
+        amber: '#d97706',
+        teal: '#056965'
+      };
+
+      function centerOf(el) {
+        const r = el.getBoundingClientRect();
+        return {
+          x: r.left - sRect.left + r.width / 2,
+          top: r.top - sRect.top,
+          bottom: r.bottom - sRect.top
+        };
+      }
+
+      for (let i = 0; i < rows.length - 1; i++) {
+        const prevMap = new Map();
+        rows[i].querySelectorAll('[data-tid]').forEach(el => prevMap.set(el.dataset.tid, el));
+
+        rows[i + 1].querySelectorAll('[data-tid]').forEach(childEl => {
+          const c = centerOf(childEl);
+          if (childEl.dataset.from) {
+            const [leftId, opId, rightId] = childEl.dataset.from.split(',');
+            const leftEl = prevMap.get(leftId);
+            const rightEl = prevMap.get(rightId);
+            const stroke = COLORS[childEl.dataset.color] || COLORS.teal;
+
+            if (leftEl && rightEl) {
+              const l = centerOf(leftEl);
+              const r = centerOf(rightEl);
+              const midY = (Math.max(l.bottom, r.bottom) + c.top) / 2;
+
+              // Left branch of V
+              const pL = document.createElementNS(ns, 'path');
+              pL.setAttribute('d', `M ${l.x} ${l.bottom + 2} C ${l.x} ${midY}, ${c.x} ${midY}, ${c.x} ${c.top - 4}`);
+              pL.setAttribute('fill', 'none');
+              pL.setAttribute('stroke', stroke);
+              pL.setAttribute('stroke-width', '3');
+              pL.setAttribute('stroke-linecap', 'round');
+              svg.append(pL);
+
+              // Right branch of V
+              const pR = document.createElementNS(ns, 'path');
+              pR.setAttribute('d', `M ${r.x} ${r.bottom + 2} C ${r.x} ${midY}, ${c.x} ${midY}, ${c.x} ${c.top - 4}`);
+              pR.setAttribute('fill', 'none');
+              pR.setAttribute('stroke', stroke);
+              pR.setAttribute('stroke-width', '3');
+              pR.setAttribute('stroke-linecap', 'round');
+              svg.append(pR);
+
+              // Converging dot right above result box
+              const dot = document.createElementNS(ns, 'circle');
+              dot.setAttribute('cx', String(c.x));
+              dot.setAttribute('cy', String(c.top - 3));
+              dot.setAttribute('r', '4');
+              dot.setAttribute('fill', stroke);
+              svg.append(dot);
+            }
+          } else {
+            const prevEl = prevMap.get(childEl.dataset.tid);
+            if (prevEl) {
+              const p = centerOf(prevEl);
+              const midY = (p.bottom + c.top) / 2;
+              const line = document.createElementNS(ns, 'path');
+              line.setAttribute('d', `M ${p.x} ${p.bottom + 3} C ${p.x} ${midY}, ${c.x} ${midY}, ${c.x} ${c.top - 3}`);
+              line.setAttribute('fill', 'none');
+              line.setAttribute('stroke', '#b7cfc9');
+              line.setAttribute('stroke-width', '2');
+              line.setAttribute('stroke-dasharray', '4 4');
+              line.setAttribute('stroke-linecap', 'round');
+              svg.append(line);
+            }
+          }
+        });
+      }
+    }
+
+    function renderTreeBoard() {
+      const box = $('cascade');
+      box.replaceChildren();
+
+      const stage = document.createElement('div');
+      stage.className = 'tree-stage';
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('class', 'tree-svg');
+      svg.setAttribute('aria-hidden', 'true');
+      const rowsWrap = document.createElement('div');
+      rowsWrap.className = 'tree-rows';
+
+      // Completed historical rows
+      completedSteps.forEach(item => {
+        const row = document.createElement('div');
+        row.className = 'tree-row is-past';
+        row.append(renderTaggedRow(item.treeBefore, [], true, {
+          interactive: false,
+          validSteps: [],
+          highlightStep: item.step
+        }));
+        rowsWrap.append(row);
+      });
+
+      // Current row (or final result)
+      const curRow = document.createElement('div');
+      if (challengeDone && currentTree.items.length === 1) {
+        curRow.className = 'tree-row is-done';
+        const finalNode = currentTree.items[0];
+        const badge = document.createElement('span');
+        badge.className = 'num-tile tree-final-tile';
+        badge.dataset.tid = finalNode._tid;
+        if (finalNode._from) {
+          badge.dataset.from = finalNode._from.join(',');
+          badge.dataset.color = finalNode._color || 'teal';
+        }
+        badge.textContent = `${finalNode.value} ✓`;
+        curRow.append(badge);
+        rowsWrap.append(curRow);
+      } else {
+        curRow.className = 'tree-row is-active';
+        const validSteps = getValidNextSteps(getPlainTree(currentTree));
+        curRow.append(renderTaggedRow(currentTree, [], true, {
+          interactive: true,
+          validSteps,
+          highlightStep: selectedStep
+        }));
+        rowsWrap.append(curRow);
+
+        // When an operator is selected, immediately show the next level of the tree with the live input slot!
+        if (selectedStep && !challengeDone) {
+          const previewTree = applyStepTagged(currentTree, selectedStep.path, selectedStep.opIdx, {
+            kind: 'slot',
+            _tid: 'slot-active'
+          });
+          const slotRow = document.createElement('div');
+          slotRow.className = 'tree-row is-slot-row';
+          slotRow.append(renderTaggedRow(previewTree, [], true, {
+            interactive: false,
+            validSteps: [],
+            highlightStep: null
+          }));
+          rowsWrap.append(slotRow);
+        }
+      }
+
+      stage.append(svg, rowsWrap);
+      box.append(stage);
+      requestAnimationFrame(() => drawTreeConnectors());
+    }
+
+    function renderLineCascade() {
+      const box = $('cascade');
+      box.replaceChildren();
+
+      completedSteps.forEach((item, idx) => {
+        if (idx > 0) {
+          const arr = document.createElement('div');
+          arr.className = 'cascade-arrow';
+          arr.setAttribute('aria-hidden', 'true');
+          arr.textContent = '↓';
+          box.append(arr);
+        }
+        const row = document.createElement('div');
+        row.className = 'cascade-row past';
+        row.append(document.createTextNode(item.expr));
+        if (item.note) {
+          const tag = document.createElement('span');
+          tag.className = 'past-note';
+          tag.textContent = item.note;
+          row.append(tag);
+        }
+        box.append(row);
+      });
+
+      if (completedSteps.length > 0) {
+        const arr = document.createElement('div');
+        arr.className = 'cascade-arrow';
+        arr.setAttribute('aria-hidden', 'true');
+        arr.textContent = '↓';
+        box.append(arr);
+      }
+
+      const activeRow = document.createElement('div');
+      if (challengeDone && currentTree.items.length === 1) {
+        activeRow.className = 'cascade-row done';
+        activeRow.textContent = `= ${currentTree.items[0].value} ✓`;
+      } else {
+        activeRow.className = 'cascade-row active';
+        const validSteps = getValidNextSteps(getPlainTree(currentTree));
+        activeRow.append(renderTaggedRow(currentTree, [], true, {
+          interactive: true,
+          validSteps,
+          highlightStep: selectedStep
+        }));
+      }
+      box.append(activeRow);
+    }
+
+    function renderBoard() {
+      if (viewMode === 'arbol') renderTreeBoard();
+      else renderLineCascade();
+      $('calcEqRow').hidden = viewMode === 'arbol';
+      updatePriorityHighlight();
+    }
+
+    function renderRoundDots() {
+      const wrap = $('roundDots');
+      wrap.replaceChildren();
+      for (let i = 0; i < ROUND_SIZE; i++) {
+        const dot = document.createElement('div');
+        dot.className = 'round-dot';
+        if (roundResults[i] === 'ok') dot.classList.add('ok');
+        else if (roundResults[i] === 'retry') dot.classList.add('retry');
+        else if (i === roundIndex) dot.classList.add('current');
+        wrap.append(dot);
+      }
+    }
+
+    function updateStatusBar() {
+      $('modeBadge').textContent = getModeLabel(modeKey, levelKey);
+      $('progressPill').textContent = `Reto ${Math.min(roundIndex + 1, ROUND_SIZE)} / ${ROUND_SIZE}`;
+      $('scorePill').textContent = `Aciertos: ${firstTryOk}`;
+      const sp = $('streakPill');
+      sp.hidden = streak < 2;
+      sp.textContent = `🔥 Racha: ${streak}`;
+      renderRoundDots();
+    }
+
+    function completeChallenge(ok, answerStr) {
+      challengeDone = true;
+      if (ok) {
+        firstTryOk++;
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+        roundResults[roundIndex] = 'ok';
+      } else {
+        streak = 0;
+        roundResults[roundIndex] = 'retry';
+      }
+      $('nextBtn').hidden = false;
+      $('hintBtn').disabled = true;
+      $('revealBtn').disabled = true;
+      updateStatusBar();
+      if (window.Aula) window.Aula.attempt(getModeLabel(modeKey, levelKey), ok, answerStr);
+    }
+
+    function handleOperatorClick(path, opIdx, btnEl) {
+      if (challengeDone || selectedStep) return;
+      const valid = getValidNextSteps(getPlainTree(currentTree));
+      const match = valid.find(v => v.opIdx === opIdx && v.path.join(',') === path.join(','));
+      if (!match) {
+        challengeHadError = true;
+        btnEl.classList.add('chosen-err');
+        setTimeout(() => btnEl.classList.remove('chosen-err'), 600);
+        showFeedback('err', explainWrongOperator(path, opIdx));
+        return;
+      }
+
+      if (currentChallenge.detectOnly) {
+        const beforeTree = cloneTagged(currentTree);
+        const beforeExpr = formatNode(getPlainTree(currentTree), true);
+        completedSteps.push({
+          expr: beforeExpr,
+          note: `1.º ${match.expr} = ${match.result}`,
+          treeBefore: beforeTree,
+          step: match
+        });
+        currentTree = applyStepTagged(currentTree, match.path, match.opIdx, {
+          kind: 'num',
+          value: match.result,
+          _tid: `n${++tokenIdSeq}`
+        });
+        completeChallenge(!challengeHadError, match.expr);
+        renderBoard();
+        showFeedback('ok', `¡Muy bien! Primero se hace ${match.expr} = ${match.result}.`);
+        $('stepBadge').textContent = '¡Listo!';
+        $('stepPrompt').textContent = 'Prioridad identificada correctamente.';
+        return;
+      }
+
+      selectedStep = match;
+      $('feedbackBox').hidden = true;
+      $('stepBadge').textContent = `Paso ${completedSteps.length + 1} · Calcula`;
+      $('stepPrompt').textContent = viewMode === 'arbol'
+        ? `¡Bien elegido! Escribe el resultado de ${match.expr} en la casilla del árbol:`
+        : `¡Bien elegido! Ahora calcula ${match.expr}:`;
+      $('calcTitle').textContent = `Calcula: ${match.expr}`;
+      $('calcLeftExpr').textContent = match.expr;
+      $('calcInput').value = '';
+      $('calcPanel').hidden = false;
+      renderBoard();
+      const inp = getActiveCalcInput();
+      if (inp) inp.focus();
+    }
+
+    function submitPartialCalc() {
+      if (!selectedStep || challengeDone) return;
+      const inp = getActiveCalcInput();
+      const raw = (inp ? inp.value : $('calcInput').value).trim();
+      if (raw === '') return;
+      const val = Number(raw);
+      if (val !== selectedStep.result) {
+        challengeHadError = true;
+        showFeedback('err', `Revisa el cálculo de ${selectedStep.expr}. ¡Inténtalo de nuevo!`);
+        if (inp) inp.select();
+        return;
+      }
+
+      const beforeTree = cloneTagged(currentTree);
+      const beforeExpr = formatNode(getPlainTree(currentTree), true);
+      completedSteps.push({
+        expr: beforeExpr,
+        note: `${selectedStep.expr} = ${selectedStep.result}`,
+        treeBefore: beforeTree,
+        step: selectedStep
+      });
+      currentTree = applyStepTagged(currentTree, selectedStep.path, selectedStep.opIdx, {
+        kind: 'num',
+        value: selectedStep.result,
+        _tid: `n${++tokenIdSeq}`
+      });
+      selectedStep = null;
+      hintShown = false;
+      $('calcInput').value = '';
+      $('calcPanel').hidden = true;
+
+      if (currentTree.items.length === 1) {
+        completeChallenge(!challengeHadError, String(currentChallenge.answer));
+        renderBoard();
+        showFeedback('ok', `¡Genial! Resultado final: ${currentChallenge.answer}.`);
+        $('stepBadge').textContent = '¡Completado!';
+        $('stepPrompt').textContent = viewMode === 'arbol'
+          ? '¡Árbol completado hasta el resultado final!'
+          : 'Has reducido toda la operación paso a paso.';
+      } else {
+        showFeedback('ok', '¡Paso correcto! Ahora elige la siguiente operación.');
+        $('stepBadge').textContent = `Paso ${completedSteps.length + 1}`;
+        $('stepPrompt').textContent = 'Toca el signo de la siguiente operación que toca resolver.';
+        renderBoard();
+      }
+    }
+
+    function loadChallenge() {
+      currentChallenge = generateChallenge(levelKey, modeKey);
+      tokenIdSeq = 0;
+      currentTree = tagTreeIds(currentChallenge.tree);
+      completedSteps = [];
+      selectedStep = null;
+      challengeDone = false;
+      challengeHadError = false;
+      hintShown = false;
+
+      $('calcPanel').hidden = true;
+      $('calcInput').value = '';
+      $('feedbackBox').hidden = true;
+      $('nextBtn').hidden = true;
+      $('hintBtn').disabled = false;
+      $('revealBtn').disabled = false;
+      $('stepBadge').textContent = 'Paso 1';
+      $('stepPrompt').textContent = 'Toca el signo de la operación que hay que hacer primero.';
+
+      updateStatusBar();
+      renderBoard();
+
+      if (window.Aula) {
+        const lbl = getModeLabel(modeKey, levelKey);
+        window.Aula.activate(lbl);
+        window.Aula.begin(lbl, currentChallenge.expr, currentChallenge.levelName);
+      }
+    }
+
+    function startRound() {
+      roundIndex = 0;
+      firstTryOk = 0;
+      streak = 0;
+      bestStreak = 0;
+      hintsUsedRound = 0;
+      roundResults = [];
+      showScreen('practiceScreen');
+      loadChallenge();
+    }
+
+    function finishRound() {
+      showScreen('summaryScreen');
+      $('summarySub').textContent = `Nivel ${LEVELS[levelKey].name} · ${getModeLabel(modeKey, levelKey)}`;
+      $('statOk').textContent = String(firstTryOk);
+      $('statTotal').textContent = String(ROUND_SIZE);
+      $('statBestStreak').textContent = String(bestStreak);
+      $('statHints').textContent = String(hintsUsedRound);
+    }
+
+    function buildKeypad() {
+      const keys = ['7', '8', '9', '4', '5', '6', '1', '2', '3', '0', '⌫', 'Comprobar'];
+      const pad = $('keypad');
+      pad.replaceChildren();
+      keys.forEach(k => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'key-btn' + (k === 'Comprobar' ? ' key-ok' : '');
+        b.textContent = k;
+        b.addEventListener('click', () => {
+          const inp = getActiveCalcInput();
+          if (!inp) return;
+          if (k === '⌫') inp.value = inp.value.slice(0, -1);
+          else if (k === 'Comprobar') {
+            submitPartialCalc();
+            return;
+          } else if (inp.value.length < 4) inp.value += k;
+          $('calcInput').value = inp.value;
+          inp.focus();
+        });
+        pad.append(b);
+      });
+    }
+
+    document.querySelectorAll('.pick-card').forEach(card => {
+      card.addEventListener('click', () => {
+        levelKey = card.dataset.level;
+        syncLevelUi();
+      });
+    });
+    document.querySelectorAll('.level-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        levelKey = btn.dataset.pick;
+        syncLevelUi();
+        startRound();
+      });
+    });
+    document.querySelectorAll('[data-view-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        viewMode = btn.dataset.viewMode;
+        syncViewUi();
+      });
+    });
+
+    $('startBtn').addEventListener('click', startRound);
+    $('againBtn').addEventListener('click', startRound);
+    $('homeBtn').addEventListener('click', () => showScreen('welcomeScreen'));
+    $('backHomeBtn').addEventListener('click', () => showScreen('welcomeScreen'));
+
+    $('speakBtn').addEventListener('click', () => {
+      if (currentTree) speakText(formatNode(getPlainTree(currentTree), true));
+    });
+
+    $('hintBtn').addEventListener('click', () => {
+      if (challengeDone || !currentTree) return;
+      hintShown = true;
+      hintsUsedRound++;
+      if (window.Aula) window.Aula.hint(getModeLabel(modeKey, levelKey));
+      if (selectedStep) {
+        showFeedback('info', `💡 Pista: calcula despacio ${selectedStep.expr}.`);
+        return;
+      }
+      const valid = getValidNextSteps(getPlainTree(currentTree));
+      if (valid.length) {
+        const v = valid[0];
+        const reason = v.inParen
+          ? 'porque está dentro del paréntesis'
+          : (v.op === '×' || v.op === ':')
+            ? 'porque las multiplicaciones y divisiones van antes que sumas y restas'
+            : 'porque vamos de izquierda a derecha';
+        showFeedback('info', `💡 Pista: toca el signo «${v.op}» de ${v.expr}, ${reason}.`);
+        renderBoard();
+      }
+    });
+
+    $('revealBtn').addEventListener('click', () => {
+      if (challengeDone || !currentChallenge) return;
+      challengeHadError = true;
+      challengeDone = true;
+      streak = 0;
+      roundResults[roundIndex] = 'retry';
+      selectedStep = null;
+      $('calcPanel').hidden = true;
+      // Rebuild full tagged step-by-step tree from the start so the solution renders with all branches!
+      tokenIdSeq = 0;
+      let walker = tagTreeIds(currentChallenge.tree);
+      completedSteps = [];
+      let guard = 0;
+      while (walker.items.length > 1 && guard < 12) {
+        const plain = getPlainTree(walker);
+        const valid = getValidNextSteps(plain);
+        if (!valid.length) break;
+        const st = valid[0];
+        completedSteps.push({
+          expr: formatNode(plain, true),
+          note: `${st.expr} = ${st.result}`,
+          treeBefore: cloneTagged(walker),
+          step: st
+        });
+        walker = applyStepTagged(walker, st.path, st.opIdx, {
+          kind: 'num',
+          value: st.result,
+          _tid: `n${++tokenIdSeq}`
+        });
+        guard++;
+      }
+      currentTree = walker;
+      renderBoard();
+      showFeedback('info', `Solución completa: ${currentChallenge.solutionText}`);
+      $('stepBadge').textContent = 'Solución';
+      $('stepPrompt').textContent = viewMode === 'arbol'
+        ? 'Observa cómo se unen las ramas del árbol hasta el resultado.'
+        : 'Observa cada paso de la cascada.';
+      $('nextBtn').hidden = false;
+      $('hintBtn').disabled = true;
+      $('revealBtn').disabled = true;
+      updateStatusBar();
+      if (window.Aula) window.Aula.reveal(getModeLabel(modeKey, levelKey));
+    });
+
+    $('nextBtn').addEventListener('click', () => {
+      roundIndex++;
+      if (roundIndex >= ROUND_SIZE) finishRound();
+      else loadChallenge();
+    });
+
+    $('calcInput').addEventListener('keydown', e => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        submitPartialCalc();
+      }
+    });
+
+    // Custom operation dialog ("Mi operación")
+    const customDlg = $('customCombDialog');
+    $('customBtn').addEventListener('click', () => {
+      $('customCombErr').hidden = true;
+      customDlg.showModal();
+      $('customCombInput').focus();
+    });
+    $('cancelCustomCombBtn').addEventListener('click', () => customDlg.close());
+    document.querySelectorAll('[data-sample-expr]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        $('customCombInput').value = btn.dataset.sampleExpr;
+        $('customCombErr').hidden = true;
+        $('customCombInput').focus();
+      });
+    });
+    $('customCombForm').addEventListener('submit', e => {
+      e.preventDefault();
+      try {
+        const customCh = makeCustomChallenge($('customCombInput').value);
+        customDlg.close();
+        showScreen('practiceScreen');
+        currentChallenge = customCh;
+        tokenIdSeq = 0;
+        currentTree = tagTreeIds(customCh.tree);
+        completedSteps = [];
+        selectedStep = null;
+        challengeDone = false;
+        challengeHadError = false;
+        hintShown = false;
+        $('calcPanel').hidden = true;
+        $('calcInput').value = '';
+        $('feedbackBox').hidden = true;
+        $('nextBtn').hidden = true;
+        $('hintBtn').disabled = false;
+        $('revealBtn').disabled = false;
+        $('stepBadge').textContent = 'Mi operación';
+        $('stepPrompt').textContent = 'Toca el signo de la operación que hay que hacer primero.';
+        $('modeBadge').textContent = 'Mi operación';
+        renderBoard();
+        if (window.Aula) {
+          window.Aula.activate('Mi operación');
+          window.Aula.begin('Mi operación', customCh.expr, 'Mi operación');
+        }
+      } catch (err) {
+        $('customCombErr').textContent = err.message || 'Revisa la operación escrita.';
+        $('customCombErr').hidden = false;
+      }
+    });
+
+    window.addEventListener('resize', () => {
+      if (viewMode === 'arbol') drawTreeConnectors();
+    });
+
+    buildKeypad();
+    syncLevelUi();
+    syncViewUi();
+  })();
+  </script>
+</body>
+</html>
