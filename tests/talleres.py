@@ -73,6 +73,40 @@ def run(browser, url):
     p.get_by_text('Vaciar',exact=True).click()
     assert tilt()==initial
     p.emulate_media(reduced_motion='no-preference')
+    p.click('button[data-mode=agua]')
+    def volume(ml):
+        p.locator('.bench46[data-rest=true]').wait_for(state='attached')
+        assert float(p.locator('.liquid46 rect').get_attribute('height'))==116*ml/1000
+        assert p.locator('.labels46 text').all_text_contents()==[f'Quedan {1000-ml} ml',f'Jarra · {ml} ml']
+    pour=p.get_by_text('+ 250 ml',exact=True)
+    pour.click()
+    volume(250)
+    for _ in range(3):pour.click()
+    volume(1000)
+    p.get_by_text('Deshacer',exact=True).click()
+    volume(750)
+    p.emulate_media(reduced_motion='reduce')
+    p.get_by_text('Vaciar',exact=True).click()
+    volume(0)
+    pour.click()
+    volume(250)
+    p.emulate_media(reduced_motion='no-preference')
+    p.click('button[data-mode=regla]')
+    tape=p.locator('.tape46')
+    box=p.locator('.measure46 svg').bounding_box()
+    x,y=box['x']+box['width']/3,box['y']+box['height']*.56
+    p.mouse.move(x,y)
+    p.mouse.down()
+    p.mouse.move(x+box['width']*.04,y,steps=4)
+    p.mouse.up()
+    assert tape.get_attribute('transform')=='translate(40 0)'
+    p.get_by_text('← 1 cm',exact=True).click()
+    assert tape.get_attribute('transform')=='translate(24 0)'
+    p.click('button[data-mode=estima]')
+    for _ in range(10):
+        assert p.locator('.bench46').count()==1
+        p.click('#skip46')
+    print('Trasvases, cinta y estimaciones OK',flush=True)
     p.goto(url+'/apps/diccionario/?libre=1')
     p.get_by_role('button',name='Ir a la letra A',exact=True).click()
     assert p.locator('.leaf46').count()==2

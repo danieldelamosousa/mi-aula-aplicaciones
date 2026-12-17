@@ -45,8 +45,7 @@ body:has([data-app=diccionario]){background:#f6f4fb}
 #mesa46{text-align:center}
 #lab46 .scene46{display:block;width:100%;max-width:540px;margin:auto;touch-action:pan-y}
 #lab46 .scene46>rect:first-child{fill:transparent}
-#lab46 #mesa46>div:has(>.scene46),#lab46 .emoji46{background:radial-gradient(#9fcac65c 1px,transparent 1.5px) 0 0/16px 16px,#eff9f7;border:1px solid var(--edge);border-radius:18px}
-#lab46 .emoji46{font-size:clamp(4rem,9vw,6rem);padding:10px}
+#lab46 #mesa46>div:has(>.scene46){background:radial-gradient(#9fcac65c 1px,transparent 1.5px) 0 0/16px 16px,#eff9f7;border:1px solid var(--edge);border-radius:18px}
 #lab46 .pad46,#msg46:not(:empty){border-radius:15px;padding:14px;background:var(--pale);margin:14px 0;text-align:left}
 #lab46 #msg46:empty{margin:0}
 #lab46 #msg46[data-kind=bad]{background:#fff1dc;color:#804310}
@@ -196,4 +195,18 @@ body:has(#lab46[data-app=diccionario]){background:#eee9de}
  #lab46 .alphabet46 button{min-width:0;min-height:34px;padding:0;border:1px solid #d5c6a9;border-radius:4px}
  #lab46 .line46.turn46{font-size:.88em;gap:4px}
  #lab46 .turn46 button{font-size:.94em;padding:6px}
+}
+
+/* Instrumentos de medida */
+#lab46 #mesa46>div:has(>.bench46){background:#e5efee;border:1px solid #bdd4d6;overflow:hidden}
+#lab46 .bench46{border-radius:0;max-width:none;display:block}
+#lab46 .measure46 .scene46{touch-action:pan-y;cursor:grab}
+#lab46 .measure46 .scene46:active{cursor:grabbing}
+#lab46 .adjust46{flex-basis:100%;margin:0 0 6px}
+#lab46 .adjust46 span{font-size:.92em;color:var(--muted)}
+#lab46 .measure46+.choices46 input{width:105px}
+#lab46[data-mode=razona] .bench46,#lab46[data-mode=estima] .bench46{max-height:300px}
+@media(max-width:480px){
+ #lab46 .adjust46{font-size:.91em;gap:6px}
+ #lab46 .adjust46 button{padding:7px}
 }

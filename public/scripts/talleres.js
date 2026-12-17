@@ -14,7 +14,7 @@ const glyphs={
   peso:'M12 3v17M6 21h12M3 7l18-2M5 7l-4 8h8L5 7m14-2-4 8h8l-4-8M1 15q4 6 8 0m6-2q4 6 8 0',
   agua:'M12 2C10 6 5 10 5 15a7 7 0 0 0 14 0c0-5-5-9-7-13ZM9 15q0 3 3 3',
   regla:'M2 16L16 2l6 6L8 22ZM6 12l3 3m0-6 2 2m1-5 3 3',
-  estima:'M3 12a9 9 0 1 0 18 0 9 9 0 1 0-18 0Zm9-6v6l4 2',
+  estima:'M1 12Q12-4 23 12Q12 28 1 12ZM9 12a3 3 0 1 0 6 0a3 3 0 1 0-6 0',
   crea:'M7 3h10M9 3v7l-6 9q-1 2 2 2h14q3 0 2-2l-6-9V3M7 14h10',
   razona:'M9 17c0-5-4-4-4-9a7 7 0 0 1 14 0c0 5-4 4-4 9ZM10 21h4',
   orden:'M3 11l3-8 3 8M4 8h4m-5 6h6l-6 7h6M17 3v17m-4-4 4 4 4-4',
@@ -251,36 +251,258 @@ function dictionary(){
     choices(item.options);
   }
 }
-const svg=(body,label)=>`<svg class="scene46" viewBox="0 0 360 180" role="img" aria-label="${label}" xmlns="http://www.w3.org/2000/svg"><rect width="360" height="180" rx="14" fill="#eef7f7"/><g stroke="#183e55" stroke-width="1.7" stroke-linejoin="round">${body}</g></svg>`;
 const txt=(x,y,s,size=12)=>`<text x="${x}" y="${y}" font-family="system-ui" text-anchor="middle" fill="#143a52" stroke="none" font-weight="700" font-size="${size}">${s}</text>`;
 const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
-function ruler(){
-  const area=el(desk,'div'),ctrl=el(desk,'div','','choices46');
-  let shift=0;
-  const draw=()=>{
-    area.innerHTML=svg(`<g transform="translate(${16+d.start*15} 42)"><rect width="${d.len*15-15}" height="18" fill="#f3bd46"/><path d="M0 5H${d.len*15-15}M0 13H${d.len*15-15}" stroke="#b48136"/><path d="M${d.len*15-15} 0l15 9 -15 9Z" fill="#fee2b5"/></g>
-      <g transform="translate(${16+shift*15} 72)"><rect x="-7" width="${(21-shift)*15+14}" height="52" rx="5" fill="#fff3c6"/>
-      ${repeat(22-shift,i=>`<path d="M${15*i} 0v15"/>`+txt(15*i,30,i,10))}${txt(22,46,'cm')}</g>`,'Lápiz de la marca '+(d.start-shift)+' a la '+(d.start+d.len-shift)+' cm');
+// All dimensions are in the same local coordinate system as the graduations.
+const gradient=(id,colors,vertical=false)=>`<linearGradient id="${id}" ${vertical?'x2="0" y2="1"':''}>${colors.map((c,i)=>`<stop offset="${i/(colors.length-1)}" stop-color="${c}"/>`).join('')}</linearGradient>`;
+function bench(body,label,h=240){
+  return `<svg class="scene46 bench46" role="img" aria-label="${label}" viewBox="0 0 400 ${h}" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    ${gradient('glass46',['#91bbc6','#ffffff','#b5deeb','#e4faff','#7bafbe','#d5faff'])}
+    ${gradient('water46',['#138bc6','#45c4ee','#8ae1fa','#34b5ed','#148ac4'])}
+    ${gradient('steel46',['#405968','#a6c1ca','#f5fafc','#7b95a1','#3d515c'])}
+    ${gradient('amber46',['#ffde81','#ffb915','#ffda65','#dc8509'],true)}
+    ${gradient('wood46',['#fff0d6','#e3b675','#f4c996'],true)}
+    ${gradient('wall46',['#e4f0f3','#fbfcf8'],true)}
+  </defs>
+  <rect width="400" height="${h}" fill="url(#wall46)"/>
+  <rect y="${h-57}" width="400" height="57" fill="#ead9bd"/>
+  ${repeat(8,i=>`<path d="M0 ${h-55+i*7}q110 -3 223 0t177 0" fill="none" stroke="#bb966e" opacity=".21"/>`)}
+  <g stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`;
+}
+const shadow=(x,y,r)=>`<ellipse cx="${x}" cy="${y}" rx="${r}" ry="5" fill="#503e30" opacity=".17"/>`;
+function glass(x,y,w,h,fill,graduated=false,handle=false){
+  const r=w/2, top=-fill*h;
+  return `<g transform="translate(${x} ${y})">${shadow(0,3,r+5)}
+    ${handle?`<path d="M${r} ${-h+7}q50 -10 23 43l-23 23" fill="none" stroke="#749ead" stroke-width="10"/><path d="M${r} ${-h+7}q50 -10 23 43l-23 23" fill="none" stroke="#d4f1f6" stroke-width="6"/>`:''}
+    <rect x="${-r}" y="${-h-10}" width="${w}" height="${h+13}" rx="5" fill="url(#glass46)" fill-opacity=".54" stroke="#6995a4" stroke-width="1.5"/>
+    <ellipse cy="${-h-10}" rx="${r}" ry="3" fill="#fff" fill-opacity=".42" stroke="#86aeb7"/>
+    <g class="liquid46" opacity="${fill?1:0}">
+      <rect x="${2-r}" y="${top}" width="${w-4}" height="${-top}" fill="url(#water46)" opacity=".86"/>
+      <ellipse cy="${top}" rx="${r-2}" ry="${Math.min(3,-top/2)}" fill="#91ebff" stroke="#138db9" stroke-width="1"/>
+    </g>
+    <path d="M${7-r} ${-h-5}V-5" stroke="white" opacity=".77" stroke-width="4"/>
+    <path d="M${r-6} ${-h-4}V-3M${4-r} 1H${r-5}" stroke="#fff" opacity=".75" stroke-width="2"/>
+    ${graduated?repeat(41,i=>`<path d="M${r-2} ${-i*h/40}h-${i%10===0?19:i%2?5:10}" stroke="#1b4858" stroke-width="${i%10===0?1.6:.8}"/>`+(i&&i%10===0?txt(r-40,4-i*h/40,i*25,12):'')):''}
+  </g>`;
+}
+function transfer(zone,target){
+  const height=116,base=210,lip=base-height*target/1000;
+  zone.innerHTML=bench(`<g transform="translate(0 28)">${shadow(88,213,55)}
+    ${glass(274,base,106,height,0,true,true)}
+    <path d="M213 ${lip}h122" stroke="#ae3924" stroke-width="2" stroke-dasharray="5 4"/>
+    <path d="M336 ${lip}l9 -5v10Z" fill="#ae3924"/>
+    <rect x="208" y="12" width="157" height="32" rx="16" fill="#fff1df" stroke="#db9b69"/>
+    ${txt(286,33,'Objetivo · '+target+' ml',14)}
+    <g class="pour46" fill="none" opacity="0"><path stroke="#26b6ea" stroke-width="7"/><path stroke="#a4efff" stroke-width="2" stroke-dasharray="8 10"/></g>
+    <g class="source46">
+      <path d="M-78 16C-115 -4 -100 63 -80 73" fill="none" stroke="#688f9e" stroke-width="10"/>
+      <path d="M-78 16C-115 -4 -100 63 -80 73" fill="none" stroke="#ddf8ff" stroke-width="6"/>
+      <path d="M-80 0H0V101Q0 106 -6 106H-74Q-80 106 -80 101Z" stroke="#5d94a6" stroke-width="2" fill="url(#glass46)" fill-opacity=".65"/>
+      <path class="supply46" fill="url(#water46)" opacity=".88"/>
+      <path class="surface46" stroke="#4abde0" stroke-width="2"/>
+      <path d="M-73 6V98M-7 11V98M-72 102H-6" fill="none" stroke="white" stroke-width="3" opacity=".75"/>
+      <path d="M-82 0H2" stroke="#699aab" stroke-width="4"/>
+      <path d="M-82 -1H2" stroke="#e4fbff" stroke-width="2"/>
+    </g>
+    <g class="labels46">${txt(92,239,'',14)}${txt(278,239,'',14)}</g></g>`,'Trasvase de agua',280);
+  const get=sel=>zone.querySelector(sel);
+  const jar=get('.source46'),flow=get('.pour46'),water=get('.liquid46'),labels=get('.labels46').children;
+  let amount=0,frame=0,currentLift=0;
+  // Clip a rectangular water column against the horizontal free surface.
+  // At pouring angle the surface passes exactly through the lip.
+  function draw(v,lift,stream,time){
+    const fraction=1-v/1000;
+    const W=80,H=104;
+    const slope=fraction>=.5?2*H*(1-fraction)/W:H/(2*W*Math.max(fraction,.001));
+    const a=lift*Math.atan(slope),m=Math.tan(a);
+    const depth=H*fraction;
+    const fall=m*W;
+    const offset=fall<=2*depth?H-depth-fall/2:H-Math.sqrt(2*fall*depth);
+    const edge=m>0?Math.min(W,Math.sqrt(2*W*depth/m)):W;
+    const end=offset+m*edge;
+    const x=128+69*lift,y=105-30*lift;
+    jar.setAttribute('transform',`translate(${x} ${y}) rotate(${a*180/Math.PI})`);
+    get('.supply46').setAttribute('d',`M0 ${offset}L${-edge} ${end}V${H}H0Z`);
+    get('.surface46').setAttribute('d',fraction?`M0 ${offset}L${-edge} ${end}`:'');
+    const h=height*v/1000,top=base-h;
+    water.setAttribute('opacity',v?1:0);
+    const [body,surface]=water.children;
+    body.setAttribute('y',-h);body.setAttribute('height',h);
+    surface.setAttribute('cy',-h);surface.setAttribute('ry',Math.min(h*.45,3+stream*Math.sin(time/48)));
+    flow.setAttribute('opacity',stream);
+    for(const path of flow.children)path.setAttribute('d',`M${x} ${y}Q228 ${y+1} 241 ${top}`);
+    flow.lastChild.setAttribute('stroke-dashoffset',-time/7);
+    labels[0].textContent='Quedan '+(1000-Math.round(v))+' ml';
+    labels[1].textContent='Jarra · '+Math.round(v)+' ml';
+  }
+  return value=>{
+    cancelAnimationFrame(frame);
+    const startLift=currentLift,from=amount,delta=value-from;
+    const scene=get('svg');
+    scene.setAttribute('aria-label',`Jarra de ${value} ml. Quedan ${1000-value} ml en la reserva. Objetivo de ${target} ml.`);
+    const duration=450+Math.abs(delta)*.85;
+    const instant=!delta||matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start=performance.now();
+    const ease=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x);};
+    function tick(now){
+      if(!zone.isConnected)return;
+      const t=instant?1:Math.min(1,(now-start)/duration);
+      const pouring=delta>0;
+      const f=pouring?ease((t-.28)/.46):ease(t);
+      currentLift=pouring?(startLift+(1-startLift)*ease(t/.28))*ease((1-t)/.26):startLift*(1-ease(t));
+      amount=t===1?value:from+delta*f;
+      draw(amount,currentLift,pouring?ease((t-.28)/.05)*ease((.74-t)/.05):0,now);
+      scene.dataset.rest=String(t===1);
+      if(t<1)frame=requestAnimationFrame(tick);
+    }
+    tick(start);
   };
-  draw();
-  const arrow=n=>{shift=Math.max(0,Math.min(d.start,shift+n));draw();};
-  if(d.start){btn(ctrl,'← Regla',()=>arrow(-1));btn(ctrl,'Regla →',()=>arrow(1));}
-  $('reto').textContent='Mide el lápiz en centímetros. Comprueba dónde empieza la regla.';
-  answer=String(d.len);help='Alinea el cero con el extremo izquierdo o resta las dos marcas.';
+}
+function containers(zone,pieces,count){
+  zone.innerHTML=bench(repeat(count,i=>{
+    const v=pieces[i]||0,x=200+(i-(count-1)/2)*94;
+    const scale=Math.cbrt(v/500);
+    return v?glass(x,175,84*scale,131*scale,1)+txt(x,204,v+' ml',15):
+      `<rect x="${x-36}" y="50" width="72" height="128" rx="12" fill="#fff" opacity=".6" stroke="#608da2" stroke-width="2" stroke-dasharray="5 5"/>${txt(x,117,i+1,19)}${txt(x,204,'Vacío')}`;
+  }),'Recipientes · '+pieces.join(', ')+' ml',220);
+}
+function capacity(zone,data){
+  const {pours,size,used}=data;
+  const cols=Math.min(5,pours),rows=Math.ceil(pours/cols);
+  zone.innerHTML=bench(glass(77,178,104,144,used/1000,true,true)+txt(77,209,used+' ml',15)+
+    repeat(pours,i=>{
+      const row=Math.floor(i/cols),n=Math.min(cols,pours-row*cols);
+      const x=278+(i%cols-(n-1)/2)*44;
+      const y=178-(rows-1-row)*79;
+      return `<g transform="translate(${x} ${y})">${glass(0,0,36,52,1)}</g>`;
+    })+txt(277,209,`${pours} ${pours===1?'vaso':'vasos'} de ${size} ml`,14),'Jarra y vasos de agua',225);
+}
+function pencil(length){
+  return `<rect x="0" y="-8" width="${length-14}" height="16" rx="3" fill="url(#amber46)" stroke="#99511d"/>
+    <path d="M12-3H${length-14}M12 4H${length-14}" stroke="#c67916" fill="none"/>
+    <rect x="0" y="-8" width="8" height="16" rx="2" fill="#dc716b"/>
+    <rect x="7" y="-8" width="7" height="16" fill="url(#steel46)"/>
+    <path d="M${length-15} -8L${length} 0l-15 8q-5-3 0-5q-5-3 0-6q-5-2 0-5" fill="#f3cf95" stroke="#a06a33"/>
+    <path d="M${length} 0l-6-3v6Z" fill="#293642"/>`;
+}
+function estimate(zone,icon){
+  const wheel=x=>`<g transform="translate(${x} 125)">
+    ${repeat(12,i=>`<path transform="rotate(${i*30})" d="M0 0V-44" stroke="#90a5ab"/>`)}
+    <circle r="46" stroke="#263846" stroke-width="8" fill="none"/>
+    <circle r="41" stroke="white" fill="none"/></g>`;
+  const objects={
+    '🍎':()=>`<defs><radialGradient id="apple46" cx=".28" cy=".29" r=".75"><stop stop-color="#ffab70"/><stop offset=".45" stop-color="#eb4335"/><stop offset=".85" stop-color="#ae1521"/><stop offset="1" stop-color="#741928"/></radialGradient></defs>
+      <path d="M200 57C134 27 117 107 160 161Q172 178 199 170C240 193 272 115 256 73Q240 38 200 57" fill="url(#apple46)"/>
+      <path d="M199 62q0-26 13-38" stroke="#694028" stroke-width="6" fill="none"/>
+      <path d="M201 46Q168 48 158 18Q196 16 201 46" fill="#498647"/>
+      <path d="M195 42l-29-20M159 96q0-14 11-22" fill="none" stroke="#fff" stroke-width="4" opacity=".48"/>`,
+    '🚲':()=>`${wheel(114)}${wheel(286)}
+      <g fill="none" stroke-width="7"><path d="M114 125L163 65L186 125ZM186 125L253 59L163 65M246 42L286 125" stroke="#117e87"/>
+      <path d="M254 58L240 27h25M162 64l-7-21M139 43h33M184 126l12 16h12" stroke="#354254"/>
+      <path d="M114 117L186 111a14 14 0 1 1 0 28L114 133a8 8 0 1 1 0-16" stroke="#516571" stroke-width="3"/></g>`,
+    '✏️':()=>`<g transform="translate(45 163) rotate(-21) scale(1.3)">${pencil(252)}</g>`,
+    '🚪':()=>`<path d="M149 173V14H251V173" stroke="#734933" stroke-width="9" fill="url(#wood46)"/>
+      <path d="M165 32h70v48h-70ZM165 98h70v59h-70Z" fill="#a9612922" stroke="#b17443" stroke-width="3"/>
+      <circle cx="238" cy="90" r="6" fill="#586572"/><path d="M238 90h-16" stroke="#fffde8" stroke-width="4"/>`,
+    '🥛':()=>glass(200,171,94,122,.89),
+    '🛁':()=>`<path d="M97 92V43q0-36 37-21v16M125 38h18M119 160v14M281 160v14" fill="none" stroke="#617c88" stroke-width="9"/>
+      <ellipse cx="200" cy="91" rx="137" ry="17" stroke="white" stroke-width="8" fill="url(#water46)"/>
+      <path d="M60 92Q200 111 340 92Q326 164 282 164H118Q78 164 60 92Z" stroke="#93b3bf" stroke-width="2" fill="url(#glass46)"/>
+      <path d="M59 93Q200 115 341 93" fill="none" stroke="white" stroke-width="10"/>`,
+    '📎':()=>`<g transform="translate(203 100) rotate(54)" fill="none" stroke="url(#steel46)" stroke-width="9"><path d="M-31 22V-48a31 31 0 0 1 62 0V53a23 23 0 0 1-46 0V-43a14 14 0 0 1 28 0v75"/></g>`,
+    '📚':()=>`<path d="M185 40a15 18 0 0 1 30 0M141 100Q110 183 159 158M259 100Q290 183 241 158" fill="none" stroke="#203e52" stroke-width="10"/>
+      <rect x="137" y="33" width="126" height="141" rx="40" fill="#18455e"/>
+      <rect x="149" y="37" width="102" height="135" rx="34" fill="#217583"/>
+      <rect x="158" y="104" width="84" height="56" rx="15" fill="#60acb6"/>
+      <path d="M161 119h78M174 120v11" stroke="#233f54" stroke-width="4"/>
+      <path d="M200 55l15 15-15 15-15-15Z" fill="url(#amber46)"/>`,
+    '🥄':()=>`<g transform="rotate(-16 200 110)">
+      <path d="M110 100Q165 113 323 99a13 13 0 0 1 0 26Q182 111 110 127" fill="url(#steel46)" stroke="#567484"/>
+      <ellipse cx="107" cy="113" rx="55" ry="33" fill="url(#steel46)"/>
+      <ellipse cx="107" cy="113" rx="47" ry="26" fill="url(#water46)"/>
+      <path d="M69 112q7-17 37-17" stroke="white" stroke-width="4" fill="none"/></g>`,
+    '⚽':()=>`<defs><radialGradient id="ball46" cx=".35" cy=".26" r=".78"><stop offset=".45" stop-color="white"/><stop offset="1" stop-color="#9daebd"/></radialGradient></defs>
+      <g transform="translate(200 98)"><circle r="76" stroke="#98abb4" fill="url(#ball46)"/>
+      ${repeat(5,i=>`<g transform="rotate(${72*i})"><path d="M0-26V-51L23-66L54-49" fill="none" stroke="#748698" stroke-width="2"/><path d="M0-51L-23-66L-15-74Q0-78 15-74L23-66Z" fill="#1c3246"/></g>`)}
+      <path d="M0-26L25-8L15 21H-15L-25-8Z" fill="#22384f"/></g>`
+  };
+  zone.innerHTML=bench(shadow(200,176,icon==='🚲'?145:65)+objects[icon](),'Objeto para estimar',207);
+}
+
+function ruler(){
+  const area=el(desk,'div','','measure46'),ctrl=el(desk,'div','','choices46');
+  const pitch=16,base=24,left=base+d.start*pitch,right=left+d.len*pitch;
+  const max=d.start+2;
+  let shift=0,drag;
+  area.innerHTML=bench(`<defs><clipPath id="strip46"><rect width="374" height="200"/></clipPath></defs>
+    ${shadow((left+right)/2,66,d.len*pitch*.5)}
+    <g transform="translate(${left} 55)">${pencil(d.len*pitch)}</g>
+    <g clip-path="url(#strip46)">
+      <g class="tape46">
+        <rect y="81" width="370" height="49" fill="#47350c" opacity=".22" rx="3"/>
+        <rect y="78" width="370" height="49" fill="url(#amber46)" stroke="#916029"/>
+        ${repeat(221,i=>{
+          const x=i*pitch/10;
+          const cm=i/10;
+          return `<path d="M${x} 78v${i%10===0?19:i%5===0?13:7}" stroke="#272417" stroke-width="${i%10===0?1.35:.65}"/>`+
+            (i%10===0?`<text x="${x}" y="112" font-family="system-ui" text-anchor="middle" fill="${cm%10===0?'#ab2820':'#172432'}" font-size="12" font-weight="800">${cm}</text>`:'');
+        })}
+        <path d="M0 78h12v19H0M0 78v49" stroke="#415464" fill="url(#steel46)" stroke-width="1.5"/>
+        <circle cx="6" cy="85" r="2" fill="#35444b"/>
+        ${txt(21,123,'cm',9)}
+      </g>
+    </g>
+    <g transform="translate(370 67)">
+      <path d="M0 8Q0 0 10 0H35V73H0Z" fill="#263949"/>
+      <path d="M6 17Q6 7 15 7H36V65H6Z" fill="url(#amber46)"/>
+      <path d="M13 25h10m-10 6h10m-10 6h10" stroke="#684612" stroke-width="3"/>
+    </g>
+    ${[left,right].map(v=>`<path d="M${v} 40V26M${v} 66V96" stroke="#ad3223" stroke-width="1.6" stroke-dasharray="3 2"/><path d="M${v-4} 37h8l-4 6Z" fill="#ad3223"/>`).join('')}
+    <path d="M${left} 27H${right}" stroke="#ad3223" stroke-width="1.5"/>
+    ${txt((left+right)/2,20,'? cm',13)}
+    ${txt(193,162,'Cada división pequeña es 1 mm',13)}`,'Cinta métrica y lápiz',184);
+  const scene=area.querySelector('svg'),tape=area.querySelector('.tape46');
+  const arrows=el(ctrl,'div','','choices46 adjust46');
+  const move=n=>{
+    if(done)return;
+    shift=Math.max(0,Math.min(max,Math.round(n)));
+    tape.setAttribute('transform',`translate(${base+shift*pitch} 0)`);
+    scene.setAttribute('aria-label',shift>d.start?'El cero está después del inicio del lápiz.':`Lápiz de la marca ${d.start-shift} a la ${d.start+d.len-shift} cm.`);
+    back.disabled=shift===0;forward.disabled=shift===max;
+  };
+  const back=btn(arrows,'← 1 cm',()=>move(shift-1));
+  el(arrows,'span','Arrastra la cinta');
+  const forward=btn(arrows,'1 cm →',()=>move(shift+1));
+  scene.onpointerdown=e=>{
+    if(done||e.button!==0)return;
+    drag={x:e.clientX,shift};scene.setPointerCapture(e.pointerId);
+  };
+  scene.onpointermove=e=>{
+    if(drag)move(drag.shift+(e.clientX-drag.x)*400/scene.getBoundingClientRect().width/pitch);
+  };
+  scene.onpointercancel=scene.onlostpointercapture=scene.onpointerup=()=>{drag=null;};
+  move(0);
+  $('reto').textContent='Mide el lápiz en centímetros. Alinea el cero con su extremo izquierdo.';
+  answer=String(d.len);help='Arrastra la cinta o usa las flechas. Lee la marca que coincide con la punta.';
   extra=`${d.start+d.len} − ${d.start} = ${d.len} cm.`;
-  const f=el(ctrl,'input');f.type='number';f.min=0;f.max=21;f.placeholder='cm';f.setAttribute('aria-label','Longitud en cm');
-  btn(ctrl,'Comprobar',()=>{if(f.value)check(f.value);},'primary46');
+  const f=el(ctrl,'input');f.type='number';f.min=0;f.max=21;f.inputMode='numeric';f.placeholder='cm';f.setAttribute('aria-label','Longitud en cm');
+  const submit=btn(ctrl,'Comprobar',()=>{
+    if(!f.value)return msg('Escribe la longitud en centímetros.');
+    check(f.value,null,shift===d.start?'Observa la marca de la punta del lápiz.':'Ajusta el cero al inicio del lápiz y vuelve a leer la marca de la punta.');
+  },'primary46');
+  f.onkeydown=e=>{if(e.key==='Enter')submit.click();};
 }
 // Equal arms with a damped restoring torque. Keep the angular velocity across
 // successive changes of load and constrain both trays to stay horizontal.
 function balance(zone,target){
   const arm=111,cx=180,cy=96,limit=.315;
-  zone.innerHTML=svg(`
+  zone.innerHTML=bench(`
     <defs>
       <linearGradient id="brass46"><stop stop-color="#ba742e"/><stop offset=".45" stop-color="#ffe1a0"/><stop offset="1" stop-color="#e49839"/></linearGradient>
       <linearGradient id="metal46"><stop stop-color="#165457"/><stop offset=".4" stop-color="#4caaa4"/><stop offset="1" stop-color="#146662"/></linearGradient>
     </defs>
-    <ellipse cx="180" cy="158" rx="120" ry="6" fill="#cfe2df" stroke="none"/>
+    <g transform="translate(20 0)"><ellipse cx="180" cy="158" rx="120" ry="6" fill="#cfe2df" stroke="none"/>
     <path d="M143 147L173 81Q180 70 187 81L217 147Z" fill="url(#brass46)"/>
     <rect x="131" y="146" width="98" height="11" rx="5" fill="#29475b"/>
     <path d="M147 40Q180 21 213 40L205 54Q180 41 155 54Z" fill="#fffdf3"/>
@@ -298,7 +520,7 @@ function balance(zone,target){
     </g>`).join('')}
     ${txt(69,153,'Paquete')}${txt(291,153,'Tus pesas')}
     <text class="total46" x="291" y="170" text-anchor="middle" fill="#075950" font-size="13" font-weight="800" stroke="none"></text>
-    <text class="stable46" x="180" y="18" text-anchor="middle" fill="#075950" font-size="12" font-weight="800" stroke="none"></text>`,'Balanza');
+    <text class="stable46" x="180" y="18" text-anchor="middle" fill="#075950" font-size="12" font-weight="800" stroke="none"></text></g>`,'Balanza',185);
   const beam=zone.querySelector('.beam46'),pans=zone.querySelectorAll('.pan46');
   const weights=zone.querySelector('.weights46'),stable=zone.querySelector('.stable46');
   let angle=0,velocity=0,goal=0,frame=0,last=0;
@@ -354,7 +576,7 @@ function instruments(){
   tray.classList.add('tools46');
   sum.classList.add('sum46');
   sum.setAttribute('aria-live','polite');
-  const moveScale=mass?balance(zone,d.target):null;
+  const update=mass?balance(zone,d.target):pour?transfer(zone,d.target):null;
   const pieces=[],unit=d.unit,target=d.target;
   const total=()=>pieces.reduce((a,b)=>a+b,0);
   answer=String(target);
@@ -366,17 +588,9 @@ function instruments(){
   if(d.containers)extra='Una posibilidad · '+d.containers.join(' + ')+' = '+target+' ml.';
   const draw=()=>{
     const v=total();
-    const jar=(x,ml,label)=>`<g transform="translate(${x} 23)"><rect y="${120-ml*.12}" width="88" height="${ml*.12}" rx="4" fill="#75d9f3" stroke="none"/><path d="M-5 -3L0 0V120H88V0L93 -3" fill="none"/>${repeat(11,i=>`<path d="M0 ${i*12}h${i%5?10:21}"/>`+(i%5?'':txt(43,i*12+4,1000-i*100,10)))}${txt(44,139,label)}</g>`;
-    if(mass)moveScale(v,pieces);
-    else zone.innerHTML=svg(jar(45,pour?1000-v:target,pour?'Reserva':'Objetivo')+jar(225,v,'Tu mezcla')+`<path d="M153 82h52l-12 -12m12 12 -12 12" fill="none"/>`,'Cantidad reunida '+v+' ml');
+    if(update)update(v,pieces);
+    else containers(zone,pieces,d.containers.length);
     desk.dataset.count=pieces.length;
-    if(d.containers){
-      zone.innerHTML=svg(repeat(d.containers.length,i=>{
-        const x=180+(i-(d.containers.length-1)/2)*82;
-        const v=pieces[i]||0;
-        return `<rect x="${x-31}" y="22" width="62" height="112" rx="8" fill="#fff"/><rect x="${x-30}" y="${133-v*.22}" width="60" height="${v*.22}" rx="7" fill="#64c8ed" stroke="none"/>`+txt(x,152,v?v+' ml':'Vacío');
-      }),'Recipientes utilizados '+pieces.length);
-    }
     sum.replaceChildren();
     const readout=el(sum,'div');
     el(readout,'small',mass?'Peso total':'Cantidad total');
@@ -419,12 +633,10 @@ function start(){
   else if(mode===2)ruler();
   else if(mode===5){
     const display=el(desk,'div');
-    display.innerHTML=svg(`<rect x="16" y="19" width="94" height="128" rx="5" fill="#fff"/><rect x="17" y="${146-d.used*.126}" width="92" height="${d.used*.126}" fill="#64c8ed" stroke="none"/>`+txt(63,12,'1 litro',10)+txt(63,163,d.used+' ml')+
-      repeat(d.pours,i=>{const x=137+i%5*44,y=28+Math.floor(i/5)*65;
-      return `<path d="M${x} ${y}h34l-4 36h-26Z" fill="#91d6f1"/>`+txt(x+17,y+25,d.size,10);})+txt(241,162,'Vasos de '+d.size+' ml'),'Jarra y vasos de agua');
+    capacity(display,d);
     extra=d.model;choices(item.options);
   }
-  else if(d.icon){el(desk,'div',d.icon,'emoji46');extra='Referencia aproximada · '+d.model+'. '+help;choices(item.options);}
+  else if(d.icon){estimate(el(desk,'div'),d.icon);extra='Referencia aproximada · '+d.model+'. '+help;choices(item.options);}
   else instruments();
   decorate();
   root.dataset.mode=keys[mode];
