@@ -775,12 +775,6 @@
             <button class="chip" type="button" data-share-mode="resto" aria-pressed="false">Con resto</button>
             <button class="chip" type="button" data-share-mode="libre" aria-pressed="false">✨ Reparto libre</button>
           </div>
-          <div class="chip-group" role="group" aria-label="Objeto a repartir">
-            <button class="chip" type="button" data-item-pick="monedas" aria-pressed="true">🪙 Monedas 1 €</button>
-            <button class="chip" type="button" data-item-pick="lapices" aria-pressed="false">✏️ Lápices</button>
-            <button class="chip" type="button" data-item-pick="pinturas" aria-pressed="false">🖍️ Pinturas</button>
-            <button class="chip" type="button" data-item-pick="auto" aria-pressed="false">🎲 Variado</button>
-          </div>
         </div>
 
         <div id="freeBar" class="free-bar" hidden>
@@ -1140,9 +1134,10 @@
     /* === GENERATOR_END === */
 
     // ---- APP STATE ----
+    const SHARE_ITEM_ORDER = ['monedas', 'lapices', 'pinturas', 'cromos', 'galletas', 'libros'];
+    let shareItemIdx = 0;
     let activeTab = 'reparto';
     let shareMode = 'mixto';
-    let itemPick = 'monedas'; // Starts with 1€ coins!
     let freeTotal = 14;
     let freePeople = 4;
     let current = null;
@@ -1816,8 +1811,10 @@
       if (window.Aula) window.Aula.attempt(getTabLabel(activeTab), ok && !challengeMissed, userAnswer);
     }
 
-    function loadChallenge() {
-      current = generateChallenge(activeTab, { shareMode, itemKey: itemPick, freeTotal, freePeople });
+    function loadChallenge(keepItem = false) {
+      const itemKey = SHARE_ITEM_ORDER[shareItemIdx % SHARE_ITEM_ORDER.length];
+      if (activeTab === 'reparto' && !keepItem) shareItemIdx++;
+      current = generateChallenge(activeTab, { shareMode, itemKey, freeTotal, freePeople });
       challengeDone = false;
       challengeMissed = false;
       $('feedbackBox').hidden = true;
@@ -1872,23 +1869,16 @@
         loadChallenge();
       });
     });
-    document.querySelectorAll('[data-item-pick]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        itemPick = btn.dataset.itemPick;
-        document.querySelectorAll('[data-item-pick]').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-        loadChallenge();
-      });
-    });
 
     $('freeTotalRange').addEventListener('input', e => {
       freeTotal = Number(e.target.value);
       $('freeTotalVal').textContent = String(freeTotal);
-      if (shareMode === 'libre') loadChallenge();
+      if (shareMode === 'libre') loadChallenge(true);
     });
     $('freePeopleRange').addEventListener('input', e => {
       freePeople = Number(e.target.value);
       $('freePeopleVal').textContent = String(freePeople);
-      if (shareMode === 'libre') loadChallenge();
+      if (shareMode === 'libre') loadChallenge(true);
     });
 
     $('dealRoundBtn').addEventListener('click', () => {
@@ -2023,7 +2013,7 @@
       showFeedback('info', `Solución: ${current.solutionText}`);
       if (window.Aula) window.Aula.reveal(getTabLabel(activeTab));
     });
-    $('nextBtn').addEventListener('click', loadChallenge);
+    $('nextBtn').addEventListener('click', () => loadChallenge());
 
     updateHud();
     loadChallenge();
