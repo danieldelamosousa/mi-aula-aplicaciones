@@ -893,7 +893,9 @@
       pinturas: { key: 'pinturas', label: 'pinturas', singular: 'pintura', container: 'caja', containerPl: 'cajas', emoji: '🖍️' },
       cromos: { key: 'cromos', label: 'cromos', singular: 'cromo', container: 'sobre', containerPl: 'sobres', emoji: '⭐' },
       galletas: { key: 'galletas', label: 'galletas', singular: 'galleta', container: 'bolsa', containerPl: 'bolsas', emoji: '🍪' },
-      libros: { key: 'libros', label: 'libros', singular: 'libro', container: 'lote', containerPl: 'lotes', emoji: '📘' }
+      libros: { key: 'libros', label: 'libros', singular: 'libro', container: 'lote', containerPl: 'lotes', emoji: '📘' },
+      gomas: { key: 'gomas', label: 'gomas', singular: 'goma', container: 'paquete', containerPl: 'paquetes', emoji: '🧽' },
+      rotuladores: { key: 'rotuladores', label: 'rotuladores', singular: 'rotulador', container: 'estuche', containerPl: 'estuches', emoji: '🖊️' }
     };
 
     const PEOPLE_POOL = [
@@ -902,7 +904,11 @@
       { name: 'Alba', avatar: '👧🏽' },
       { name: 'Hugo', avatar: '👦🏻' },
       { name: 'Sofía', avatar: '👧🏾' },
-      { name: 'Leo', avatar: '👦🏼' }
+      { name: 'Leo', avatar: '👦🏼' },
+      { name: 'Nora', avatar: '👧🏼' },
+      { name: 'Martín', avatar: '👦🏾' },
+      { name: 'Valeria', avatar: '👧🏻' },
+      { name: 'Diego', avatar: '👦🏽' }
     ];
 
     const TABS = [
@@ -927,10 +933,32 @@
       return a;
     }
 
-    function genShareChallenge(shareMode = 'mixto', itemKey = 'monedas', customTotal = 14, customPeople = 4) {
-      const item = itemKey === 'auto'
-        ? ITEMS[pick(Object.keys(ITEMS))]
-        : (ITEMS[itemKey] || ITEMS.monedas);
+    function makeBag(list) {
+      let bag = [];
+      let last = null;
+      return () => {
+        if (!bag.length) {
+          bag = shuffle(list);
+          if (bag.length > 1 && bag[bag.length - 1] === last) {
+            [bag[0], bag[bag.length - 1]] = [bag[bag.length - 1], bag[0]];
+          }
+        }
+        last = bag.pop();
+        return last;
+      };
+    }
+
+    const ALL_ITEM_KEYS = Object.keys(ITEMS);
+    const drawShareItem = makeBag(ALL_ITEM_KEYS);
+    const drawGroupItem = makeBag(ALL_ITEM_KEYS);
+    const drawTermKind = makeBag(['dragTerms', 'type', 'identifyValue', 'contextType']);
+    const drawRestoKind = makeBag(['validResto', 'maxResto', 'possibleRestos', 'findDividend', 'findRemainder', 'checkProof']);
+    let lastShareSig = '';
+    let lastGroupSig = '';
+
+    function genShareChallenge(shareMode = 'mixto', itemKey = 'auto', customTotal = 14, customPeople = 4) {
+      const chosenKey = itemKey === 'auto' ? drawShareItem() : itemKey;
+      const item = ITEMS[chosenKey] || ITEMS.monedas;
       let divisor, quotient, remainder, dividend;
       if (shareMode === 'libre') {
         divisor = Math.max(2, Math.min(6, Number(customPeople) || 4));
@@ -938,13 +966,22 @@
         quotient = Math.floor(dividend / divisor);
         remainder = dividend % divisor;
       } else {
-        divisor = randInt(2, 6);
-        quotient = randInt(2, divisor <= 4 ? 6 : 5);
-        const wantRem = shareMode === 'resto' ? true : (shareMode === 'exacta' ? false : Math.random() < 0.55);
-        remainder = wantRem ? randInt(1, divisor - 1) : 0;
-        dividend = divisor * quotient + remainder;
+        for (let tries = 0; tries < 8; tries++) {
+          divisor = randInt(2, 6);
+          quotient = randInt(2, divisor <= 4 ? 6 : 5);
+          const wantRem = shareMode === 'resto' ? true : (shareMode === 'exacta' ? false : Math.random() < 0.55);
+          remainder = wantRem ? randInt(1, divisor - 1) : 0;
+          dividend = divisor * quotient + remainder;
+          if (`${dividend}:${divisor}` !== lastShareSig) break;
+        }
+        lastShareSig = `${dividend}:${divisor}`;
       }
-      const people = PEOPLE_POOL.slice(0, divisor);
+      const people = shuffle(PEOPLE_POOL).slice(0, divisor);
+      const sharePrompts = [
+        `Reparte ${dividend} ${item.label} en partes iguales entre ${divisor} personas.`,
+        `En clase hay ${dividend} ${item.label} para repartir a partes iguales entre ${divisor} compañeros.`,
+        `Queremos dar la misma cantidad de ${dividend} ${item.label} a cada una de estas ${divisor} personas.`
+      ];
       return {
         tab: 'reparto',
         freeMode: shareMode === 'libre',
@@ -954,7 +991,9 @@
         quotient,
         remainder,
         people,
-        prompt: `Reparte ${dividend} ${item.label} en partes iguales entre ${divisor} personas.`,
+        prompt: shareMode === 'libre'
+          ? `Reparto libre: reparte ${dividend} ${item.label} entre ${divisor} personas.`
+          : pick(sharePrompts),
         expr: `${dividend} : ${divisor}`,
         hint: `Arrastra 1 ${item.singular} a cada persona por rondas hasta que queden menos de ${divisor} en la bandeja.`,
         solutionText: `${dividend} : ${divisor} = ${quotient}${remainder ? ` y sobran ${remainder}` : ' (reparto exacto, resto 0)'}.`
@@ -962,11 +1001,21 @@
     }
 
     function genGroupChallenge() {
-      const item = ITEMS[pick(['monedas', 'lapices', 'pinturas', 'galletas', 'cromos'])];
-      const divisor = randInt(2, 6);
-      const quotient = randInt(2, 6);
-      const remainder = Math.random() < 0.55 ? randInt(1, divisor - 1) : 0;
-      const dividend = divisor * quotient + remainder;
+      const item = ITEMS[drawGroupItem()] || ITEMS.monedas;
+      let divisor, quotient, remainder, dividend;
+      for (let tries = 0; tries < 8; tries++) {
+        divisor = randInt(2, 6);
+        quotient = randInt(2, 6);
+        remainder = Math.random() < 0.55 ? randInt(1, divisor - 1) : 0;
+        dividend = divisor * quotient + remainder;
+        if (`${dividend}:${divisor}` !== lastGroupSig) break;
+      }
+      lastGroupSig = `${dividend}:${divisor}`;
+      const groupPrompts = [
+        `Tienes ${dividend} ${item.label} y pones ${divisor} en cada ${item.container}. ¿Cuántos ${item.containerPl} completos formas y cuántos sobran?`,
+        `Queremos guardar ${dividend} ${item.label} metiendo ${divisor} en cada ${item.container}. ¿Cuántos ${item.containerPl} llenamos?`,
+        `Preparamos ${item.containerPl} de ${divisor} ${item.label} con un total de ${dividend}. ¿Cuántos ${item.containerPl} salen y cuántos quedan sueltos?`
+      ];
       return {
         tab: 'agrupar',
         item,
@@ -974,7 +1023,7 @@
         divisor,
         quotient,
         remainder,
-        prompt: `Tienes ${dividend} ${item.label} y pones ${divisor} en cada ${item.container}. ¿Cuántos ${item.containerPl} completos formas y cuántos sobran?`,
+        prompt: pick(groupPrompts),
         expr: `${dividend} : ${divisor}`,
         hint: `Arrastra ${divisor} ${item.label} al ${item.container} abierto para completarlo.`,
         solutionText: `Con ${dividend} ${item.label} en grupos de ${divisor} salen ${quotient} ${item.containerPl}${remainder ? ` y sobran ${remainder}` : ' exactos (resto 0)'}.`
@@ -982,14 +1031,21 @@
     }
 
     function genTermChallenge() {
-      const divisor = randInt(2, 9);
-      const quotient = randInt(3, 18);
-      const isExact = Math.random() < 0.45;
-      const remainder = isExact ? 0 : randInt(1, divisor - 1);
+      const kind = drawTermKind();
+      let divisor = randInt(2, 9);
+      let quotient = randInt(3, 18);
+      const isExact = kind === 'identifyValue' ? false : Math.random() < 0.48;
+      let remainder = isExact ? 0 : randInt(1, divisor - 1);
+      if (kind === 'identifyValue') {
+        while (quotient === divisor || quotient === remainder || divisor === remainder) {
+          divisor = randInt(3, 9);
+          quotient = randInt(4, 18);
+          remainder = randInt(1, divisor - 1);
+        }
+      }
       const dividend = divisor * quotient + remainder;
-      const askType = Math.random() < 0.42;
 
-      if (askType) {
+      if (kind === 'type') {
         const answer = isExact ? 'Exacta (resto = 0)' : 'Inexacta o entera (resto > 0)';
         return {
           tab: 'terminos',
@@ -1009,6 +1065,57 @@
         };
       }
 
+      if (kind === 'contextType') {
+        const item = ITEMS[pick(ALL_ITEM_KEYS)];
+        const dSmall = randInt(3, 7);
+        const qSmall = randInt(3, 8);
+        const rSmall = isExact ? 0 : randInt(1, dSmall - 1);
+        const DSmall = dSmall * qSmall + rSmall;
+        const answer = isExact ? 'Exacta (resto = 0)' : 'Inexacta o entera (resto > 0)';
+        return {
+          tab: 'terminos',
+          kind: 'contextType',
+          dividend: DSmall,
+          divisor: dSmall,
+          quotient: qSmall,
+          remainder: rSmall,
+          highlight: 'remainder',
+          prompt: isExact
+            ? `Al repartir ${DSmall} ${item.label} entre ${dSmall} personas tocan a ${qSmall} y no sobra ninguno. ¿Cómo es la división?`
+            : `Al repartir ${DSmall} ${item.label} entre ${dSmall} personas tocan a ${qSmall} y sobran ${rSmall}. ¿Cómo es la división?`,
+          options: ['Exacta (resto = 0)', 'Inexacta o entera (resto > 0)'],
+          answer,
+          hint: 'Si no sobra nada el resto es 0 (exacta); si sobra algo el resto es mayor que 0 (inexacta).',
+          solutionText: isExact
+            ? `Es exacta porque al repartir ${DSmall} entre ${dSmall} no sobra nada (r = 0).`
+            : `Es inexacta porque sobran ${rSmall} (resto > 0).`
+        };
+      }
+
+      if (kind === 'identifyValue') {
+        const terms = [
+          { key: 'dividend', name: 'Dividendo (D)', val: String(dividend) },
+          { key: 'divisor', name: 'Divisor (d)', val: String(divisor) },
+          { key: 'quotient', name: 'Cociente (c)', val: String(quotient) },
+          { key: 'remainder', name: 'Resto (r)', val: String(remainder) }
+        ];
+        const target = pick(terms);
+        return {
+          tab: 'terminos',
+          kind: 'identifyValue',
+          dividend,
+          divisor,
+          quotient,
+          remainder,
+          highlight: '',
+          prompt: `En esta división (${dividend} : ${divisor}), ¿qué número es el ${target.name}?`,
+          options: shuffle(terms.map(t => t.val)),
+          answer: target.val,
+          hint: 'Dividendo = total arriba a la izquierda; Divisor = dentro de la caja; Cociente = debajo de la caja; Resto = lo que sobra.',
+          solutionText: `El ${target.name} es ${target.val}.`
+        };
+      }
+
       return {
         tab: 'terminos',
         kind: 'dragTerms',
@@ -1025,7 +1132,7 @@
     }
 
     function genRestoChallenge() {
-      const kind = pick(['validResto', 'maxResto', 'findDividend', 'checkProof']);
+      const kind = drawRestoKind();
       if (kind === 'validResto') {
         const divisor = randInt(3, 8);
         const possible = Math.random() < 0.45;
@@ -1067,17 +1174,42 @@
           solutionText: `El resto máximo al dividir entre ${divisor} es ${maxR} (porque r < ${divisor}).`
         };
       }
+      if (kind === 'possibleRestos') {
+        const divisor = randInt(3, 6);
+        const fmt = (maxVal) => Array.from({ length: maxVal + 1 }, (_, i) => i).join(', ');
+        const answer = fmt(divisor - 1);
+        const opts = shuffle([
+          answer,
+          fmt(divisor),
+          Array.from({ length: divisor }, (_, i) => i + 1).join(', '),
+          fmt(divisor - 2)
+        ]);
+        return {
+          tab: 'resto',
+          kind,
+          dividend: '?',
+          divisor,
+          quotient: '?',
+          remainder: '?',
+          highlight: 'divisor',
+          prompt: `Al dividir entre ${divisor}, ¿qué restos pueden salir?`,
+          options: opts,
+          answer,
+          hint: `Puede quedar 0 (si es exacta) y cualquier número menor que ${divisor}.`,
+          solutionText: `Al dividir entre ${divisor} los restos posibles son ${answer} (siempre r < ${divisor}).`
+        };
+      }
       if (kind === 'findDividend') {
         const divisor = randInt(3, 9);
         const quotient = randInt(4, 15);
         const remainder = randInt(1, divisor - 1);
         const dividend = divisor * quotient + remainder;
-        const opts = shuffle([
+        const opts = [
           String(dividend),
           String(divisor * quotient),
           String(dividend + divisor),
           String(Math.max(1, dividend - remainder))
-        ].filter((v, i, a) => a.indexOf(v) === i));
+        ].filter((v, i, a) => a.indexOf(v) === i);
         while (opts.length < 4) opts.push(String(dividend + opts.length + 1));
         return {
           tab: 'resto',
@@ -1092,6 +1224,30 @@
           answer: String(dividend),
           hint: `Multiplica primero ${divisor} × ${quotient} = ${divisor * quotient} y después súmale el resto (${remainder}).`,
           solutionText: `D = ${divisor} × ${quotient} + ${remainder} = ${divisor * quotient} + ${remainder} = ${dividend}.`
+        };
+      }
+      if (kind === 'findRemainder') {
+        const divisor = randInt(3, 9);
+        const quotient = randInt(3, 12);
+        const remainder = randInt(0, divisor - 1);
+        const dividend = divisor * quotient + remainder;
+        const set = new Set([String(remainder)]);
+        for (const cand of [remainder + 1, remainder + 2, divisor, Math.max(0, remainder - 1), divisor - 1]) {
+          if (set.size < 4) set.add(String(cand));
+        }
+        return {
+          tab: 'resto',
+          kind,
+          dividend,
+          divisor,
+          quotient,
+          remainder: '?',
+          highlight: 'remainder',
+          prompt: `Si D = ${dividend}, d = ${divisor} y c = ${quotient}, ¿cuánto vale el resto?`,
+          options: shuffle([...set]),
+          answer: String(remainder),
+          hint: `Calcula ${divisor} × ${quotient} = ${divisor * quotient} y mira cuánto falta hasta ${dividend}.`,
+          solutionText: `${divisor} × ${quotient} = ${divisor * quotient}; ${dividend} − ${divisor * quotient} = ${remainder}.`
         };
       }
       const divisor = randInt(3, 8);
@@ -1125,7 +1281,7 @@
 
     function generateChallenge(tabKey, opts = {}) {
       if (tabKey === 'reparto') {
-        return genShareChallenge(opts.shareMode || 'mixto', opts.itemKey || 'monedas', opts.freeTotal, opts.freePeople);
+        return genShareChallenge(opts.shareMode || 'mixto', opts.itemKey || 'auto', opts.freeTotal, opts.freePeople);
       }
       if (tabKey === 'agrupar') return genGroupChallenge();
       if (tabKey === 'terminos') return genTermChallenge();
@@ -1134,8 +1290,8 @@
     /* === GENERATOR_END === */
 
     // ---- APP STATE ----
-    const SHARE_ITEM_ORDER = ['monedas', 'lapices', 'pinturas', 'cromos', 'galletas', 'libros'];
-    let shareItemIdx = 0;
+    let firstShareTurn = true;
+    let lastFreeItemKey = 'monedas';
     let activeTab = 'reparto';
     let shareMode = 'mixto';
     let freeTotal = 14;
@@ -1612,8 +1768,8 @@
       wrap.replaceChildren();
       opts.replaceChildren();
 
-      if (ch.kind === 'type') {
-        $('termBadge').textContent = 'Exacta / Inexacta';
+      if (ch.kind !== 'dragTerms') {
+        $('termBadge').textContent = ch.kind === 'identifyValue' ? 'Identifica el término' : 'Exacta / Inexacta';
         const show = document.createElement('div');
         show.className = 'div-showcase';
         renderDivisionShowcase(show, ch);
@@ -1633,7 +1789,9 @@
               b.disabled = true;
               challengeMissed = true;
               if (window.Aula) window.Aula.attempt(getTabLabel(activeTab), false, opt);
-              showFeedback('err', 'Fíjate en el resto: 0 = exacta, mayor que 0 = inexacta.');
+              showFeedback('err', ch.kind === 'identifyValue'
+                ? 'Fíjate en la posición de cada número dentro y fuera de la caja.'
+                : 'Fíjate en el resto: 0 = exacta, mayor que 0 = inexacta.');
             }
           });
           opts.append(b);
@@ -1812,9 +1970,17 @@
     }
 
     function loadChallenge(keepItem = false) {
-      const itemKey = SHARE_ITEM_ORDER[shareItemIdx % SHARE_ITEM_ORDER.length];
-      if (activeTab === 'reparto' && !keepItem) shareItemIdx++;
+      let itemKey = 'auto';
+      if (activeTab === 'reparto') {
+        if (keepItem) {
+          itemKey = lastFreeItemKey;
+        } else if (firstShareTurn) {
+          itemKey = 'monedas';
+          firstShareTurn = false;
+        }
+      }
       current = generateChallenge(activeTab, { shareMode, itemKey, freeTotal, freePeople });
+      if (activeTab === 'reparto' && current.item) lastFreeItemKey = current.item.key;
       challengeDone = false;
       challengeMissed = false;
       $('feedbackBox').hidden = true;
