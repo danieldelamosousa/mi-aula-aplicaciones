@@ -37,6 +37,9 @@
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
+    html {
+      overflow-x: clip;
+    }
     body {
       margin: 0;
       min-height: 100dvh;
@@ -48,12 +51,11 @@
       color: var(--ink);
       line-height: 1.45;
       font-variant-numeric: tabular-nums;
-      overscroll-behavior: contain;
     }
     .shell {
       max-width: 980px;
       margin: 0 auto;
-      padding: 16px 16px 48px;
+      padding: 14px 14px 56px;
     }
     .topbar {
       display: flex;
@@ -730,6 +732,13 @@
 
     @media (max-width: 720px) {
       .tabs-bar { grid-template-columns: repeat(2, 1fr); }
+      .tab-btn { min-height: 44px; padding: 8px 8px; font-size: .82rem; }
+      .coin-1e { width: 36px; height: 36px; font-size: .74rem; border-width: 3px; }
+      .emoji-tok { width: 35px; height: 35px; font-size: 1.2rem; }
+      .tray-box { padding: 10px 12px; }
+      .people-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+      .person-card { padding: 9px; }
+      .person-plate { min-height: 46px; padding: 6px; }
     }
   </style>
 </head>
@@ -1181,9 +1190,12 @@
 
       const startX = e.clientX;
       const startY = e.clientY;
+      let curX = startX;
+      let curY = startY;
       let dragging = false;
       let ghost = null;
       let lastZone = null;
+      let scrollRaf = 0;
 
       function clearHighlight() {
         if (lastZone) lastZone.classList.remove('is-drop-over');
@@ -1195,23 +1207,8 @@
         return under ? under.closest('.drop-zone') : null;
       }
 
-      function onMove(ev) {
-        if (ev.pointerId !== pointerId) return;
-        const dx = ev.clientX - startX;
-        const dy = ev.clientY - startY;
-        if (!dragging && Math.hypot(dx, dy) > 6) {
-          dragging = true;
-          sourceEl.classList.add('is-dragging');
-          ghost = document.createElement('div');
-          ghost.className = 'drag-ghost';
-          ghost.append(ghostNode);
-          document.body.append(ghost);
-        }
-        if (!dragging) return;
-        ghost.style.left = ev.clientX + 'px';
-        ghost.style.top = ev.clientY + 'px';
-
-        const zone = findDropZone(ev.clientX, ev.clientY);
+      function updateZoneAt(x, y) {
+        const zone = findDropZone(x, y);
         if (zone !== lastZone) {
           clearHighlight();
           if (zone) {
@@ -1221,8 +1218,44 @@
         }
       }
 
+      function autoScrollStep() {
+        if (!dragging) { scrollRaf = 0; return; }
+        const edge = 88;
+        const vh = window.innerHeight;
+        let dy = 0;
+        if (curY > vh - edge) dy = Math.ceil(((curY - (vh - edge)) / edge) * 14);
+        else if (curY < edge) dy = -Math.ceil(((edge - curY) / edge) * 14);
+        if (dy !== 0) {
+          window.scrollBy(0, dy);
+          updateZoneAt(curX, curY);
+        }
+        scrollRaf = requestAnimationFrame(autoScrollStep);
+      }
+
+      function onMove(ev) {
+        if (ev.pointerId !== pointerId) return;
+        curX = ev.clientX;
+        curY = ev.clientY;
+        const dx = curX - startX;
+        const dy = curY - startY;
+        if (!dragging && Math.hypot(dx, dy) > 6) {
+          dragging = true;
+          sourceEl.classList.add('is-dragging');
+          ghost = document.createElement('div');
+          ghost.className = 'drag-ghost';
+          ghost.append(ghostNode);
+          document.body.append(ghost);
+          if (!scrollRaf) scrollRaf = requestAnimationFrame(autoScrollStep);
+        }
+        if (!dragging) return;
+        ghost.style.left = curX + 'px';
+        ghost.style.top = curY + 'px';
+        updateZoneAt(curX, curY);
+      }
+
       function onUp(ev) {
         if (ev.pointerId !== pointerId) return;
+        if (scrollRaf) { cancelAnimationFrame(scrollRaf); scrollRaf = 0; }
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('pointercancel', onUp);
