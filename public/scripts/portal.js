@@ -280,6 +280,30 @@
           dot(68,54,14,gold)+rect(86,40,26,26,6,purple)+
           rect(178,40,42,28,7,ink)+label(199,60,'14',18,'white')+spark(228,34);
         break;
+      case 'combinadas':
+        bg='#eae4ff';
+        art=
+          path('M76 58L102 82M128 58L102 82M102 110L140 124M196 58V110L140 124','none',purple)+
+          rect(42,20,120,40,12,gold)+label(102,48,'(3 + 4)',24)+
+          rect(170,20,66,40,12,'#fffdf7')+label(203,48,'× 2',23,teal)+
+          rect(76,78,52,34,11,purple)+label(102,102,'7',22,'white')+
+          rect(108,116,64,34,12,teal)+label(140,140,'= 14',21,'white')+
+          spark(242,32)+spark(38,118);
+        break;
+      case 'division-share':
+        bg='#d9f4eb';
+        art=
+          rect(62,16,156,42,14,'#fffdf6',teal)+
+          repeat(4,i=>dot(92+i*32,37,13,gold)+dot(92+i*32,37,8,'#fff4c2',ink)+label(92+i*32,42,'€',12))+
+          path('M102 58L74 80M140 58V80M178 58L206 80','none',teal)+
+          repeat(3,i=>
+            rect(34+i*76,82,60,60,13,'#fffdf7',[pink,blue,teal][i])+
+            dot(64+i*76,100,11,[pink,blue,teal][i])+
+            dot(52+i*76,125,8,gold)+dot(76+i*76,125,8,gold)
+          )+
+          dot(232,34,16,purple)+label(232,42,'÷',24,'white')+
+          spark(44,32);
+        break;
       default: return '';
     }
     return `<div class="card-cover illustrated" style="background:${bg}" aria-hidden="true">
