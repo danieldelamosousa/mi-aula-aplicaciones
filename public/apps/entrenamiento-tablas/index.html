@@ -74,101 +74,139 @@ zoom.onclick=()=>zoom.setAttribute('aria-pressed',root.closest('main').classList
     check.setAttribute('aria-label', 'Comprobar');
     grid.append(check);
   }
-  function buildHands9Html(folded) {
-    const fingerBtn = (n) => {
-      const cls = n === folded ? 'is-down' : (n < folded ? 'is-tens' : 'is-ones');
-      return `<button type="button" class="finger9 ${cls}" data-finger="${n}" aria-label="Doblar dedo ${n}">${n}</button>`;
-    };
+  function buildHands9Html() {
+    const fingerBtn = (n) =>
+      `<button type="button" class="finger9" data-finger="${n}" aria-label="Doblar dedo ${n}">${n}</button>`;
     const left = [1, 2, 3, 4, 5].map(fingerBtn).join('');
     const right = [6, 7, 8, 9, 10].map(fingerBtn).join('');
-    const tens = folded - 1;
-    const ones = 10 - folded;
     return `<details class="hands9-wrap"><summary>🖐️ Truco de las manos (tabla del 9)</summary>` +
       `<div class="hands9">` +
       `<div style="font-size:.84rem;color:#3d566e;font-weight:700;">Toca el dedo que multiplicas por 9 para doblarlo:</div>` +
       `<div class="hands9-row"><div class="hand-group" aria-label="Mano izquierda">${left}</div><div class="hand-group" aria-label="Mano derecha">${right}</div></div>` +
       `<div class="hands9-legend">` +
-      `<span class="hands9-pill tens">Izquierda: <strong>${tens}</strong> D</span>` +
-      `<span class="hands9-pill fold">Dedo <strong>${folded}</strong> doblado</span>` +
-      `<span class="hands9-pill ones">Derecha: <strong>${ones}</strong> U</span>` +
+      `<span class="hands9-pill tens">Izquierda: <strong>—</strong> D</span>` +
+      `<span class="hands9-pill fold">Toca un dedo (1–10)</span>` +
+      `<span class="hands9-pill ones">Derecha: <strong>—</strong> U</span>` +
       `</div>` +
       `</div></details>`;
   }
-  function wireHands9($, initialFold) {
+  function wireHands9($) {
     const box = $('#work23 .hands9');
     if (!box) return;
-    let activeFold = initialFold;
     const paint = (f) => {
-      activeFold = f;
       box.querySelectorAll('.finger9').forEach((btn) => {
         const n = +btn.dataset.finger;
-        btn.className = 'finger9 ' + (n === f ? 'is-down' : (n < f ? 'is-tens' : 'is-ones'));
+        btn.className = 'finger9' + (f ? ' ' + (n === f ? 'is-down' : (n < f ? 'is-tens' : 'is-ones')) : '');
       });
-      const pills = box.querySelectorAll('.hands9-pill strong');
-      if (pills.length === 3) {
-        pills[0].textContent = String(f - 1);
-        pills[1].textContent = String(f);
-        pills[2].textContent = String(10 - f);
+      const pills = box.querySelectorAll('.hands9-pill');
+      if (pills.length === 3 && f) {
+        pills[0].innerHTML = `Izquierda: <strong>${f - 1}</strong> D`;
+        pills[1].innerHTML = `Dedo <strong>${f}</strong> doblado`;
+        pills[2].innerHTML = `Derecha: <strong>${10 - f}</strong> U`;
       }
     };
     box.querySelectorAll('.finger9').forEach((btn) => {
       btn.onclick = () => paint(+btn.dataset.finger);
     });
-    paint(activeFold);
+  }
+  function buildTableTrick(a, b, kind) {
+    const has9 = a === 9 || b === 9;
+    if (has9) return buildHands9Html();
+    if (kind !== 0) return '';
+    if (a === 6) {
+      return `<details><summary>✨ Truco: doble de la tabla del 3</summary><div class="tip6-box">3 × ${b} = ${3 * b} → el doble de ${3 * b} es 6 × ${b}</div></details>`;
+    }
+    if (a === 4) {
+      return `<details><summary>✨ Truco: doble del doble</summary><div class="tip6-box">2 × ${b} = ${2 * b} → el doble de ${2 * b} es 4 × ${b}</div></details>`;
+    }
+    if (a === 8) {
+      return `<details><summary>✨ Truco: doble de la tabla del 4</summary><div class="tip6-box">4 × ${b} = ${4 * b} → el doble de ${4 * b} es 8 × ${b}</div></details>`;
+    }
+    if (a === 5) {
+      return `<details><summary>✨ Truco de la tabla del 5</summary><div class="tip6-box">10 × ${b} = ${10 * b} → la mitad es 5 × ${b} (acaba en ${b % 2 === 0 ? '0' : '5'})</div></details>`;
+    }
+    if (a === 2) {
+      return `<details><summary>✨ Truco: el doble</summary><div class="tip6-box">2 × ${b} es sumar ${b} + ${b}</div></details>`;
+    }
+    return '';
   }
       let deck = [],
-        last = '';
+        kindBag = [],
+        lastKey = '',
+        lastTableVal = '';
       const topics = [
         'Producto',
         'Factor oculto',
         'División inversa',
         'Mezcla',
       ];
+      const TABLE_OPTIONS = [
+        { label: 'Todas las tablas (2 a 10)', tables: [2, 3, 4, 5, 6, 7, 8, 9, 10] },
+        { label: 'Tablas difíciles (6, 7, 8 y 9)', tables: [6, 7, 8, 9] },
+        { label: 'Tablas iniciales (2, 3, 4 y 5)', tables: [2, 3, 4, 5] },
+        ...Array.from({ length: 10 }, (_, i) => ({ label: 'Tabla del ' + (i + 1), tables: [i + 1] })),
+      ];
+      function buildDeck(tables) {
+        const pairs = [];
+        for (const t of tables) {
+          const minB = tables.length > 1 ? 2 : 1;
+          for (let b = minB; b <= 10; b++) pairs.push([t, b]);
+        }
+        const s = shuffle(pairs);
+        if (s.length > 1 && `${s[s.length - 1][0]}x${s[s.length - 1][1]}` === lastKey) {
+          [s[0], s[s.length - 1]] = [s[s.length - 1], s[0]];
+        }
+        return s;
+      }
       quiz(
         root,
         select('kind24', 'Actividad', topics) +
-          select('table24', 'Tabla', [
-            'Todas las tablas',
-            ...Array.from({ length: 10 }, (_, i) => 'Tabla del ' + (i + 1)),
-          ]),
+          select('table24', 'Tabla', TABLE_OPTIONS.map((t) => t.label)),
         ($, turn) => {
-          const table = +$('#table24').value,
-            k = +$('#kind24').value,
-            kind = k === 3 ? turn % 3 : k;
-          if (!deck.length || last !== table || turn === 0) {
-            deck = shuffle(
-              Array.from({ length: table ? 10 : 100 }, (_, i) => [
-                table || Math.floor(i / 10) + 1,
-                (i % 10) + 1,
-              ]),
-            );
-            last = table;
+          const tableIdx = +$('#table24').value,
+            k = +$('#kind24').value;
+          if (k === 3) {
+            if (!kindBag.length) kindBag = shuffle([0, 1, 2]);
+          }
+          const kind = k === 3 ? kindBag.pop() : k;
+          const opt = TABLE_OPTIONS[tableIdx] || TABLE_OPTIONS[0];
+          if (!deck.length || lastTableVal !== tableIdx || turn === 0) {
+            deck = buildDeck(opt.tables);
+            lastTableVal = tableIdx;
           }
           const [a, b] = deck.pop(),
             product = a * b;
-          const main = [
-            a + ' × ' + b + ' = □',
-            a + ' × □ = ' + product,
-            product + ' ÷ ' + a + ' = □',
-          ][kind];
-          const answer = kind === 0 ? product : b;
-          const extraTrick = a === 9
-            ? buildHands9Html(kind === 0 ? b : 1)
-            : a === 6 && kind === 0
-              ? `<details><summary>✨ Truco: doble de la tabla del 3</summary><div class="tip6-box">3 × ${b} = ${3 * b} → el doble de ${3 * b} es 6 × ${b}</div></details>`
-              : '';
+          lastKey = `${a}x${b}`;
+          const flipOrder = a !== b && Math.random() < 0.4;
+          let main, answer;
+          if (kind === 0) {
+            main = flipOrder ? `${b} × ${a} = □` : `${a} × ${b} = □`;
+            answer = product;
+          } else if (kind === 1) {
+            main = flipOrder ? `□ × ${a} = ${product}` : `${a} × □ = ${product}`;
+            answer = b;
+          } else {
+            const askDivisor = a !== b && Math.random() < 0.25;
+            main = askDivisor ? `${product} ÷ □ = ${b}` : `${product} ÷ ${a} = □`;
+            answer = askDivisor ? a : b;
+          }
+          const extraTrick = buildTableTrick(a, b, kind);
+          const has9 = a === 9 || b === 9;
+          const other9 = a === 9 ? b : a;
           return {
             topic: topics[kind],
             level: 'Tabla del ' + a,
             main,
-            prompt: kind
-              ? 'Encuentra el número que falta'
-              : 'Escribe el resultado',
+            prompt: kind === 0
+              ? 'Escribe el resultado'
+              : kind === 1
+                ? 'Encuentra el factor que falta'
+                : 'Resuelve la división inversa',
             answer,
             html: extraTrick + `<details><summary>Ver grupos de ${a}</summary><div class="pitch24" style="grid-template-columns:repeat(${a},1fr)">${'<span></span>'.repeat(product)}</div></details>`,
             setup: ($) => {
               keypad($);
-              if (a === 9) wireHands9($, kind === 0 ? b : 1);
+              if (has9) wireHands9($);
               $('#work23').querySelectorAll('details').forEach((det) => {
                 det.ontoggle = (e) => {
                   if (e.target.open && !$('#hint23').disabled)
@@ -176,35 +214,29 @@ zoom.onclick=()=>zoom.setAttribute('aria-pressed',root.closest('main').classList
                 };
               });
             },
-            hints: a === 9 && kind === 0
+            hints: has9 && kind === 0
               ? [
-                  'Dobla el dedo número ' + b + ' en el truco de las manos.',
-                  'A la izquierda quedan ' + (b - 1) + ' decenas y a la derecha ' + (10 - b) + ' unidades.',
-                  '9 × ' + b + ' = ' + (b - 1) + ' decenas y ' + (10 - b) + ' unidades.'
+                  'Abre el truco de las manos y dobla el dedo número ' + other9 + '.',
+                  'A la izquierda quedan ' + (other9 - 1) + ' decenas y a la derecha ' + (10 - other9) + ' unidades.',
+                  '9 × ' + other9 + ' = ' + (other9 - 1) + ' decenas y ' + (10 - other9) + ' unidades.'
                 ]
-              : kind
+              : b === 1
                 ? [
-                    'Piensa cuántos grupos de ' + a + ' necesitas.',
-                    'Cuenta de ' + a + ' en ' + a + ' hasta ' + product + '.',
-                    a +
-                      ' × ' +
-                      (b - 1) +
-                      ' = ' +
-                      (product - a) +
-                      '. Falta un grupo.',
+                    'Multiplicar por 1 deja el mismo número.',
+                    'Dividir un número entre sí mismo da 1.',
+                    `${a} × 1 = ${a}.`
                   ]
-                : [
-                    'Suma ' + a + ' un total de ' + b + ' veces.',
-                    'Usa la multiplicación anterior.',
-                    a +
-                      ' × ' +
-                      (b - 1) +
-                      ' = ' +
-                      (product - a) +
-                      '. Suma ' +
-                      a +
-                      '.',
-                  ],
+                : kind
+                  ? [
+                      'Piensa qué número multiplicado por ' + a + ' da ' + product + '.',
+                      'Cuenta de ' + a + ' en ' + a + ' hasta llegar a ' + product + '.',
+                      a + ' × ' + (b - 1) + ' = ' + (product - a) + '. Falta un grupo más.'
+                    ]
+                  : [
+                      'Suma ' + a + ' un total de ' + b + ' veces.',
+                      'Usa la multiplicación anterior: ' + a + ' × ' + (b - 1) + ' = ' + (product - a) + '.',
+                      'A ' + (product - a) + ' súmale ' + a + '.'
+                    ],
             solution:
               a +
               ' × ' +
