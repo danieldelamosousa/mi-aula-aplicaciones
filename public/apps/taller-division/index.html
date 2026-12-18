@@ -36,6 +36,7 @@
       --shadow-sm: 0 4px 12px rgba(20, 52, 68, .06);
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     body {
       margin: 0;
       min-height: 100dvh;
@@ -269,7 +270,11 @@
       background: transparent;
       cursor: grab;
       touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
+    .drag-token * { touch-action: none; pointer-events: none; }
     .drag-token:active { cursor: grabbing; }
     .drag-token:hover .token-item { transform: scale(1.12); }
     .drag-token.is-dragging { opacity: .28; }
@@ -1163,11 +1168,16 @@
     }
 
     // ---- UNIVERSAL POINTER DRAG & DROP (Touch, Stylus/PDI, Mouse) ----
+    let lastPointerActionAt = 0;
+
     function startPointerDrag(e, sourceEl, ghostNode, onDrop, onTap) {
       if (challengeDone) return;
       if (e.button && e.button !== 0) return;
       e.preventDefault();
       e.stopPropagation();
+
+      const pointerId = e.pointerId;
+      try { sourceEl.setPointerCapture(pointerId); } catch {}
 
       const startX = e.clientX;
       const startY = e.clientY;
@@ -1180,10 +1190,16 @@
         lastZone = null;
       }
 
+      function findDropZone(x, y) {
+        const under = document.elementFromPoint(x, y);
+        return under ? under.closest('.drop-zone') : null;
+      }
+
       function onMove(ev) {
+        if (ev.pointerId !== pointerId) return;
         const dx = ev.clientX - startX;
         const dy = ev.clientY - startY;
-        if (!dragging && Math.hypot(dx, dy) > 7) {
+        if (!dragging && Math.hypot(dx, dy) > 6) {
           dragging = true;
           sourceEl.classList.add('is-dragging');
           ghost = document.createElement('div');
@@ -1195,8 +1211,7 @@
         ghost.style.left = ev.clientX + 'px';
         ghost.style.top = ev.clientY + 'px';
 
-        const under = document.elementFromPoint(ev.clientX, ev.clientY);
-        const zone = under ? under.closest('.drop-zone') : null;
+        const zone = findDropZone(ev.clientX, ev.clientY);
         if (zone !== lastZone) {
           clearHighlight();
           if (zone) {
@@ -1207,17 +1222,20 @@
       }
 
       function onUp(ev) {
+        if (ev.pointerId !== pointerId) return;
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
         window.removeEventListener('pointercancel', onUp);
+        try { sourceEl.releasePointerCapture(pointerId); } catch {}
         sourceEl.classList.remove('is-dragging');
         if (ghost) ghost.remove();
-        const dropZone = lastZone;
+        const dropZone = dragging ? (findDropZone(ev.clientX, ev.clientY) || lastZone) : null;
         clearHighlight();
+        lastPointerActionAt = Date.now();
 
         if (dragging) {
           if (dropZone && onDrop) onDrop(dropZone);
-        } else if (onTap) {
+        } else if (ev.type === 'pointerup' && onTap) {
           onTap();
         }
       }
@@ -1228,10 +1246,15 @@
     }
 
     function speakText(text) {
+      const clean = String(text || '').replace(/:/g, ' entre ').replace(/×/g, ' por ').replace(/€/g, ' euros ');
+      if (window.AulaVoice && typeof window.AulaVoice.speak === 'function') {
+        window.AulaVoice.speak(clean);
+        return;
+      }
       if (!('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text.replace(/:/g, ' entre ').replace(/×/g, ' por ').replace(/€/g, ' euros '));
+        const u = new SpeechSynthesisUtterance(clean);
         u.lang = 'es-ES';
         u.rate = 0.94;
         window.speechSynthesis.speak(u);
@@ -1381,6 +1404,7 @@
               }
             );
           });
+          tBtn.addEventListener('click', e => e.stopPropagation());
           plate.append(tBtn);
         }
 
@@ -1390,7 +1414,7 @@
 
         card.append(head, plate, hint);
         card.addEventListener('click', () => {
-          if (challengeDone) return;
+          if (challengeDone || Date.now() - lastPointerActionAt < 250) return;
           const left = ch.dividend - peopleCounts.reduce((a, b) => a + b, 0);
           if (left <= 0) return;
           peopleCounts[idx]++;
@@ -1501,6 +1525,7 @@
               }
             );
           });
+          tBtn.addEventListener('click', e => e.stopPropagation());
           itemsWrap.append(tBtn);
         }
         for (let k = openGroupCount; k < ch.divisor; k++) {
@@ -1510,7 +1535,10 @@
           itemsWrap.append(slot);
         }
         openBag.append(title, itemsWrap);
-        openBag.addEventListener('click', addOneToOpenGroup);
+        openBag.addEventListener('click', () => {
+          if (Date.now() - lastPointerActionAt < 250) return;
+          addOneToOpenGroup();
+        });
         grid.append(openBag);
       }
     }
