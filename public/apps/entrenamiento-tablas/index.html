@@ -21,20 +21,32 @@ header small{display:block;color:#12654f;font-size:12px;letter-spacing:.08em;tex
 .t23 .pitch24 span{aspect-ratio:1;border-radius:50%;background:#167452;width:min(100%,22px);margin:auto}
 .t23 .pitch24 span:nth-child(even){background:#214d8a}
 .t23 .pitch24[hidden]{display:none}
-.hands9{margin:10px auto 4px;padding:12px 10px;background:#f4f8ff;border:1.5px solid #bdd4f6;border-radius:16px;max-width:430px;text-align:center}
-.hands9-row{display:flex;justify-content:center;align-items:flex-end;gap:12px;margin:8px 0;flex-wrap:wrap}
-.hand-group{display:flex;align-items:flex-end;gap:4px;padding:6px 8px;background:#fff;border:1px solid #d5e4fa;border-radius:14px}
-.t23 .hands9 .finger9{width:32px;min-width:32px;height:58px;min-height:0;padding:0 0 5px;border-radius:14px 14px 8px 8px;border:2px solid #9db7d8;background:#e8f1ff;color:#143755;font-weight:800;font-size:.82rem;line-height:1;white-space:nowrap;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;transition:transform .16s,height .16s,background .16s,border-color .16s}
-.t23 .hands9 .finger9.is-tens{background:#dbeafe;border-color:#2563eb;color:#1e40af}
-.t23 .hands9 .finger9.is-ones{background:#dcfce7;border-color:#16a34a;color:#166534}
-.t23 .hands9 .finger9.is-down{height:30px;background:#fef3c7;border-color:#d97706;color:#92400e;transform:translateY(4px)}
-.hands9-legend{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-size:.82rem;font-weight:800;margin-top:6px}
-.hands9-pill{padding:3px 9px;border-radius:999px}
+.hands9{margin:10px auto 4px;padding:14px 12px;background:linear-gradient(180deg,#f5f9ff 0%,#edf5ff 100%);border:1.5px solid #bdd4f6;border-radius:18px;max-width:470px;text-align:center}
+.hands9-row{display:flex;justify-content:center;align-items:flex-end;gap:18px;margin:12px 0 8px;flex-wrap:wrap}
+.hand-unit{display:flex;flex-direction:column;align-items:center}
+.hand-fingers{display:flex;align-items:flex-end;gap:5px;padding:0 6px;position:relative;z-index:2;margin-bottom:-8px}
+.hand-palm{width:176px;height:44px;border-radius:14px 14px 28px 28px;background:linear-gradient(180deg,#fde6d2 0%,#f7cfa9 100%);border:2px solid #c98f61;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:#8a552c;box-shadow:0 5px 10px rgba(138,85,44,.14);position:relative;z-index:1}
+.t23 .hands9 .finger9{position:relative;width:30px;min-width:30px;height:66px;min-height:0;padding:0 0 8px;border-radius:15px 15px 6px 6px;border:2px solid #c98f61;background:linear-gradient(180deg,#fff0e2 0%,#fbd9b8 100%);color:#6b3e1b;font-weight:900;font-size:.82rem;line-height:1;white-space:nowrap;cursor:pointer;display:flex;align-items:flex-end;justify-content:center;transform-origin:bottom center;box-shadow:inset 0 -3px 0 rgba(180,115,65,.18);transition:transform .2s cubic-bezier(.34,1.4,.64,1),height .2s ease,background .18s,border-color .18s,box-shadow .18s}
+.t23 .hands9 .finger9::before{content:'';position:absolute;top:5px;left:50%;transform:translateX(-50%);width:15px;height:11px;border-radius:7px 7px 4px 4px;background:rgba(255,255,255,.72);border:1px solid rgba(180,115,65,.28)}
+.t23 .hands9 .finger9[data-pos="pinky"]{height:50px}
+.t23 .hands9 .finger9[data-pos="ring"]{height:62px}
+.t23 .hands9 .finger9[data-pos="middle"]{height:70px}
+.t23 .hands9 .finger9[data-pos="index"]{height:62px}
+.t23 .hands9 .finger9[data-pos="thumb"]{height:44px;width:32px;min-width:32px;border-radius:16px 16px 8px 8px}
+.t23 .hands9 .finger9[data-finger="5"]{transform:rotate(10deg) translateY(6px)}
+.t23 .hands9 .finger9[data-finger="6"]{transform:rotate(-10deg) translateY(6px)}
+.t23 .hands9 .finger9:hover{filter:brightness(1.03);box-shadow:0 4px 10px rgba(20,55,85,.16)}
+.t23 .hands9 .finger9.is-tens{background:linear-gradient(180deg,#e0efff 0%,#bfdbfe 100%);border-color:#2563eb;color:#1e3a8a}
+.t23 .hands9 .finger9.is-ones{background:linear-gradient(180deg,#dcfce7 0%,#bbf7d0 100%);border-color:#16a34a;color:#14532d}
+.t23 .hands9 .finger9.is-down{height:28px !important;background:linear-gradient(180deg,#fef3c7 0%,#fde68a 100%);border-color:#d97706;color:#92400e;transform:translateY(10px) scaleY(.92) !important;box-shadow:inset 0 4px 6px rgba(180,83,9,.22)}
+.t23 .hands9 .finger9.is-down::before{opacity:.25;height:4px;top:6px}
+.hands9-legend{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;font-size:.82rem;font-weight:800;margin-top:8px}
+.hands9-pill{padding:4px 10px;border-radius:999px}
 .hands9-pill.tens{background:#dbeafe;color:#1e40af}
 .hands9-pill.ones{background:#dcfce7;color:#166534}
 .hands9-pill.fold{background:#fef3c7;color:#92400e}
 .tip6-box{margin:10px auto 4px;padding:10px 12px;background:#f2faf6;border:1.5px solid #b5dfd0;border-radius:14px;max-width:380px;font-size:.9rem;font-weight:700;color:#134e4a;text-align:center}
-@media(max-width:540px){main.t23{font-size:15px}.t23 .sheet23 h2{font-size:19px}.t23 .sheet23{margin:6px auto}.t23 .pad24{gap:4px;margin:6px auto}.t23 .row23 select{font-size:14px}.t23 .hands9 .finger9{width:28px;min-width:28px;height:50px;font-size:.75rem}.t23 .hands9 .finger9.is-down{height:26px}}
+@media(max-width:540px){main.t23{font-size:15px}.t23 .sheet23 h2{font-size:19px}.t23 .sheet23{margin:6px auto}.t23 .pad24{gap:4px;margin:6px auto}.t23 .row23 select{font-size:14px}.hand-palm{width:154px;height:38px;font-size:.66rem}.t23 .hands9 .finger9{width:26px;min-width:26px;font-size:.74rem}.t23 .hands9 .finger9[data-pos="thumb"]{width:28px;min-width:28px}.t23 .hands9 .finger9::before{width:12px;height:9px}.t23 .hands9 .finger9.is-down{height:24px !important}}
 </style></head>
 <body>
 <script src="/registro.js"></script>
@@ -75,14 +87,19 @@ zoom.onclick=()=>zoom.setAttribute('aria-pressed',root.closest('main').classList
     grid.append(check);
   }
   function buildHands9Html() {
-    const fingerBtn = (n) =>
-      `<button type="button" class="finger9" data-finger="${n}" aria-label="Doblar dedo ${n}">${n}</button>`;
-    const left = [1, 2, 3, 4, 5].map(fingerBtn).join('');
-    const right = [6, 7, 8, 9, 10].map(fingerBtn).join('');
+    const leftSpec = [[1,'pinky'],[2,'ring'],[3,'middle'],[4,'index'],[5,'thumb']];
+    const rightSpec = [[6,'thumb'],[7,'index'],[8,'middle'],[9,'ring'],[10,'pinky']];
+    const fingerBtn = ([n, pos]) =>
+      `<button type="button" class="finger9" data-finger="${n}" data-pos="${pos}" aria-label="Doblar dedo ${n}">${n}</button>`;
+    const left = leftSpec.map(fingerBtn).join('');
+    const right = rightSpec.map(fingerBtn).join('');
     return `<details class="hands9-wrap"><summary>🖐️ Truco de las manos (tabla del 9)</summary>` +
       `<div class="hands9">` +
       `<div style="font-size:.84rem;color:#3d566e;font-weight:700;">Toca el dedo que multiplicas por 9 para doblarlo:</div>` +
-      `<div class="hands9-row"><div class="hand-group" aria-label="Mano izquierda">${left}</div><div class="hand-group" aria-label="Mano derecha">${right}</div></div>` +
+      `<div class="hands9-row">` +
+      `<div class="hand-unit" aria-label="Mano izquierda"><div class="hand-fingers">${left}</div><div class="hand-palm">Izquierda</div></div>` +
+      `<div class="hand-unit" aria-label="Mano derecha"><div class="hand-fingers">${right}</div><div class="hand-palm">Derecha</div></div>` +
+      `</div>` +
       `<div class="hands9-legend">` +
       `<span class="hands9-pill tens">Izquierda: <strong>—</strong> D</span>` +
       `<span class="hands9-pill fold">Toca un dedo (1–10)</span>` +

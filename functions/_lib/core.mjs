@@ -76,7 +76,7 @@ export const BUILT_IN_APPS = [
     courses: ['3.º', '4.º'],
     unit: 'Operaciones',
     description: 'Elige qué operación va primero (desde paréntesis con sumas y restas en 3.º hasta jerarquía completa en 4.º) y reduce línea a línea.',
-    coverType: 'ops',
+    coverType: 'combinadas',
     position: 36
   },
   {
@@ -87,7 +87,7 @@ export const BUILT_IN_APPS = [
     courses: ['3.º', '4.º'],
     unit: 'Operaciones',
     description: 'Reparte monedas de 1 €, lápices o pinturas entre personas, forma agrupamientos, identifica los términos y comprueba la propiedad del resto (r < d).',
-    coverType: 'ops',
+    coverType: 'division-share',
     position: 37
   },
   {
