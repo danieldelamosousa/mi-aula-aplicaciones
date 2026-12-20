@@ -300,8 +300,7 @@ html.aula-dua-spacing #island :is(p, h2, button, .is-note) {
   line-height: 1.6;
 }
 #island .is-status:not(:empty) {
-  position: sticky;
-  bottom: 8px;
+  position: relative;
   z-index: 2;
   border: 1px solid #c9c4a0;
   box-shadow: 0 2px 6px #19383120;
@@ -311,4 +310,51 @@ html.aula-dua-spacing #island :is(p, h2, button, .is-note) {
 }
 #island .is-panel .is-balloon {
   white-space: pre-wrap;
+}
+
+#island .is-scene {
+  padding: 10px;
+  background: linear-gradient(#ddf0ff 0 64%, #eed6b4 64%);
+  border-radius: 16px;
+  align-items: stretch;
+}
+#island .is-scene button {
+  padding: 6px 2px;
+  min-height: 84px;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+}
+#island .is-scene button::first-line {
+  font-size: 1.55rem;
+}
+#island .is-tray button {
+  touch-action: none;
+}
+#island .is-tray button.on {
+  outline: 3px solid #e4a344;
+}
+#island .is-paper button:focus-visible {
+  outline: 3px solid #974507;
+  outline-offset: 2px;
+}
+#island .is-paper textarea {
+  line-height: 1.5;
+}
+#island .is-grid .flash {
+  background: #ffc547;
+  color: #153637;
+}
+#island .is-sky {
+  background: linear-gradient(#bedfee, #edf7ff);
+  border-radius: 16px;
+}
+#island .is-card {
+  background: #fffcf2;
+  border: 1px solid #dad0b6;
+  border-top: 5px solid #174b42;
+  border-radius: 4px;
+  padding: 1rem;
+}
+#island .is-card h2 {
+  font-family: Georgia, serif;
 }

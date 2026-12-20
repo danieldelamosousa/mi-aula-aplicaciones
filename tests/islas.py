@@ -96,6 +96,98 @@ def run(browser, url):
     assert not errors,errors
     print('Ruta compartida, geoplano, fracciones, ruleta, memoria y cómic OK')
 
+    p.reload()
+    p.wait_for_selector('#is-help')
+    assert p.locator('#island input').first.input_value()=='Paseo por el parque'
+    click('Duplicar viñeta')
+    assert p.locator('#island select').nth(1).input_value()=='4'
+    enter('gimnasio')
+    p.locator('#island select').first.select_option(index=3)
+    for aided in [True,False]:
+        for _ in range(3):
+            seq=p.inner_text('#island .is-big').split(' · ')
+            if aided:click('Volver a ver')
+            click('Ocultar y responder')
+            for word in seq:click(word)
+            click('Comprobar')
+            correct()
+            click('Otro reto →')
+        assert len(p.inner_text('#island .is-big').split(' · '))==(3 if aided else 4)
+    enter('mosaicos')
+    p.locator('#island select').first.select_option(index=2)
+    p.locator('#island select').first.select_option(index=0)
+    # Comprobar que todas las soluciones modelo cubren exactamente la silueta.
+    p.evaluate("""()=>{
+      const seen=new Set(),root=document.querySelector('#island');
+      function press(text){[...root.querySelectorAll('button')].find(x=>x.textContent===text).click()}
+      for(const [tab,n] of [[0,50],[1,12],[2,4],[3,4],[4,6]]){
+        for(let i=0;i<n;i++){
+          if(tab||i)root.querySelector('#is-mosaicos-'+tab).click();
+          if(!tab)seen.add(root.querySelector('.is-note').textContent);
+          const select=root.querySelector('.is-paper select');
+          for(let j=0;j<select.options.length;j++){
+            select.selectedIndex=j;select.dispatchEvent(new Event('change'));
+            press('Ayuda con esta pieza')
+          }
+          press('Comprobar');
+          if(!root.querySelector('.is-status.ok'))throw Error('Modelo sin solución '+tab+' '+i)
+        }
+      }
+      if(seen.size!==50)throw Error('Repeticiones en tangram '+seen.size)
+    }""")
+    enter('expresion-oral','consignas')
+    p.evaluate(r"""()=>{
+      const root=document.querySelector('#island');
+      function press(text){[...root.querySelectorAll('button')].find(x=>x.textContent===text).click()}
+
+      for(let i=0;i<5;i++){
+        const scenes=root.querySelector('.is-paper select');scenes.selectedIndex=i;scenes.dispatchEvent(new Event('change'));
+        root.querySelector('#is-consignas-1').click();
+        press('Ver instrucciones')
+        const steps=root.querySelector('.is-status').textContent.split('. ').map(x=>x.replace(/\.$/,''));
+        function place(step){
+          const choose=(cls,delimiter)=>[...root.querySelectorAll(cls+' button')].find(b=>step.includes(b.textContent.split(delimiter).slice(1).join(delimiter))).click();
+          choose('.is-tray',' ');choose('.is-scene','\n')
+        }
+        [...steps].reverse().forEach(place);press('Comprobar');
+        if(root.querySelector('.is-status.ok'))throw Error('Se aceptó el orden inverso')
+        press('Rehacer');steps.forEach(place);press('Comprobar');
+        if(!root.querySelector('.is-status.ok'))throw Error('Consigna '+i)
+      }
+    }""")
+    enter('argumenta')
+    click('Siempre')
+    p.locator('#island textarea').first.fill('.')
+    click('Contrastar')
+    assert 'completa las pruebas' in p.inner_text('.is-status')
+    enter('exploradores')
+    click('Plano del patio')
+    p.locator('#island [style*="crosshair"]').click()
+    p.on('dialog',lambda dialog:dialog.accept('4321'))
+    click('Iniciar recorrido')
+    p.reload()
+    click('Plano del patio')
+    assert p.locator('#island textarea').is_visible()
+    assert not p.locator('#island a[download]').count()
+    click('Volver a editar')
+    assert p.locator('#island a[download]').count()==1
+    p.route('**/api/apps',lambda r:r.fulfill(status=503,json={'error':'temporal'}))
+    p.evaluate("localStorage.removeItem('aula.publicCatalog')")
+    p.goto(url)
+    retry=p.get_by_role('button',name='Reintentar',exact=True)
+    retry.wait_for()
+    assert p.locator('#emptyState').is_hidden()
+    p.unroute('**/api/apps')
+    retry.click()
+    p.wait_for_selector('.app-card')
+    total=p.locator('.app-card').count()
+    p.route('**/api/apps',lambda r:r.fulfill(status=503,json={'error':'temporal'}))
+    p.reload()
+    retry.wait_for()
+    assert p.locator('.app-card').count()==total
+    assert not errors,errors
+    print('Guardado, adaptación, puzles, consignas, plano y recuperación del catálogo OK')
+
 with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0))

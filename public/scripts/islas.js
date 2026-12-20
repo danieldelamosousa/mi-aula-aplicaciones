@@ -126,6 +126,9 @@
       "Memoria de trabajo",
       "Planifica",
       "Doble tarea",
+      "Memoria espacial",
+      "Tinta y palabra",
+      "¿Qué ha cambiado?",
     ],
     exploradores: [
       "Coordenadas",
@@ -136,6 +139,7 @@
       "Balizas",
       "Diseña",
       "Plano del patio",
+      "Escala del plano",
     ],
     prensa: [
       "¿Verdad o bulo?",
@@ -156,7 +160,14 @@
       "Estudio libre",
       "Pieza oculta",
     ],
-    argumenta: ["Números", "Geometría", "Debate"],
+    argumenta: [
+      "Números",
+      "Geometría",
+      "Debate",
+      "Fracciones",
+      "Medida",
+      "Azar",
+    ],
     geoplano: [
       "Gomas libres",
       "Perímetro",
@@ -195,6 +206,9 @@
       "Invierte",
       "Une",
       "Distingue",
+      "Construye sílabas",
+      "Rimas",
+      "Añade una sílaba",
     ],
     bingo: ["Imágenes", "Sílabas", "Palabras", "Inicio", "Rimas", "Ortografía"],
     historieta: ["Crea tu cómic", "Revisa y entrega"],
@@ -265,15 +279,36 @@
     A.activate?.(task);
     A.begin?.(task, detail, ["Primeros pasos", "En marcha", "Desafío"][level]);
   }
+  const progress = new Map();
+  let errors = 0,
+    aids = 0;
+  function support() {
+    if (done) return;
+    clean = false;
+    streak = 0;
+    aids++;
+    if (auto) progress.set(key + ":" + mode, [level, 0]);
+    A.hint?.(task);
+  }
   function grade(ok, ans, feedback = "", explain = "") {
     if (done) return;
-    A.attempt?.(task, ok, String(ans));
+    A.attempt?.(
+      task,
+      ok,
+      String(ans) +
+        " · " +
+        (clean && ok
+          ? "Autónomo"
+          : "Ayudas " + aids + " · Errores " + (errors + Number(!ok))),
+    );
+    if (!ok) errors++;
     done = !!ok;
     if (!ok) {
       clean = false;
       streak = 0;
     }
     if (ok && clean) streak++;
+    if (auto) progress.set(key + ":" + mode, [level, streak]);
     if (ok) {
       score++;
       counter.textContent = "✓ " + score;
@@ -325,11 +360,13 @@
     };
   }
   function sample(items) {
-    let k = key + mode;
-    let i = rnd(items.length);
-    if (i === previous[k]) i = (i + 1) % items.length;
-    previous[k] = i;
-    return items[i];
+    const id = [key, mode, level, items.length].join("/");
+    let pool = previous[id];
+    if (!pool?.length) pool = previous[id] = shuffle(list(items.length));
+    return items[pool.pop()];
+  }
+  function substantial(value, min = 3) {
+    return (value.match(/[\p{L}\p{N}]/gu) || []).length >= min;
   }
   function field(p, t) {
     let e = el(p, "textarea");
@@ -340,6 +377,9 @@
   }
   function chooseTab(i) {
     mode = i;
+    if (auto) {
+      [level, streak] = progress.get(key + ":" + mode) || [0, 0];
+    }
     [...nav.children].forEach((b, j) =>
       b.setAttribute("aria-pressed", j === i),
     );
@@ -366,6 +406,7 @@
         auto = i === 3;
         streak = 0;
         level = auto ? 0 : i;
+        if (auto) [level, streak] = progress.get(key + ":" + mode) || [0, 0];
         play();
       },
       level,
@@ -394,7 +435,7 @@
     f.classList.add("is-footer");
     btn(f, "💡 Pista", () => {
       clean = false;
-      A.hint?.(task);
+      support();
       msg(hint);
     }).id = "is-help";
     btn(f, "🔊 Leer", () => say(prompt.textContent));
@@ -405,16 +446,18 @@
         if (key === "historieta") {
           if (!confirm("¿Empezar un cómic nuevo?")) return;
           comic = null;
+          storeDraft("comic", null);
           chooseTab(0);
         } else {
           if (auto) {
             if (streak >= 3) {
               level = Math.min(2, level + 1);
               streak = 0;
-            } else if (!clean) {
+            } else if (errors) {
               level = Math.max(0, level - 1);
               streak = 0;
             }
+            progress.set(key + ":" + mode, [level, streak]);
           }
           play();
         }
@@ -428,6 +471,7 @@
   function play() {
     pause();
     round++;
+    errors = aids = 0;
     clean = true;
     sayCount = 0;
     stage.replaceChildren();
@@ -566,7 +610,7 @@
         +!!settings.timed,
       );
     btn(controls, audio ? "▶ Escuchar" : "Volver a ver", () => {
-      if (sayCount++ || !audio) A.hint?.(task);
+      if (sayCount++ || !audio) support();
       clearTimeout(timer);
       reveal();
     });
@@ -587,6 +631,96 @@
         "pie",
       ],
       n = l + 3;
+    if (m === 8) {
+      const width = 3 + l,
+        seq = shuffle(list(width * width)).slice(0, n),
+        picked = [];
+      ask(
+        "Memoriza las casillas y repite la secuencia.",
+        "Sigue la posición de cada luz desde la primera.",
+        seq.map((i) => i + 1).join(", "),
+      );
+      const board = grid(p, width),
+        cells = list(width * width, (i) =>
+          btn(board, i + 1, () => {
+            if (done || cells[i].disabled) return;
+            picked.push(i);
+            cells[i].textContent = "● " + picked.length;
+            cells[i].disabled = true;
+            if (picked.length === n) {
+              grade(
+                same(picked, seq),
+                picked.map((i) => i + 1),
+                "Vuelve a intentarlo en el mismo orden.",
+              );
+              if (!done) reset();
+            }
+          }),
+        );
+      cells.forEach((c) => (c.disabled = true));
+      function reset() {
+        picked.length = 0;
+        cells.forEach((c, i) => {
+          c.disabled = false;
+          c.textContent = i + 1;
+          c.classList.remove("flash");
+        });
+      }
+      function show() {
+        if (done) return;
+        if (sayCount++) support();
+        clearTimeout(timer);
+        reset();
+        cells.forEach((c) => (c.disabled = true));
+        let i = 0;
+        function flash() {
+          cells.forEach((c) => c.classList.remove("flash"));
+          if (i === n) {
+            reset();
+            return;
+          }
+          cells[seq[i++]].classList.add("flash");
+          timer = setTimeout(flash, 1050 - l * 150);
+        }
+        flash();
+      }
+      return btn(p, "Mostrar secuencia", show, "gold");
+    }
+    if (m === 9) {
+      const inks = ["Azul", "Rojo", "Verde", "Morado", "Naranja"].slice(
+          0,
+          3 + l,
+        ),
+        ink = rnd(inks.length);
+      ask(
+        "Elige el color de la tinta.",
+        "Ignora lo que pone. Mira el color de las letras.",
+      );
+      const word = big(p, pick(inks.filter((_, i) => i !== ink)));
+      word.style.color = [
+        "#1347ba",
+        "#b12234",
+        "#10713a",
+        "#812890",
+        "#ae4800",
+      ][ink];
+      return choices(p, inks, inks[ink]);
+    }
+    if (m === 10) {
+      const shown = shuffle(things).slice(0, 4 + l * 2),
+        idx = rnd(shown.length);
+      ask(
+        "Memoriza la escena. ¿Qué producto desaparece?",
+        "Agrupa por colores o por familias.",
+      );
+      const board = grid(p, 3);
+      shown.forEach((t) => big(board, t.split(" ")[0]));
+      return btn(p, "Ocultar uno", (e) => {
+        board.children[idx].textContent = "?";
+        e.currentTarget.disabled = true;
+        choices(p, shown, shown[idx]);
+      });
+    }
     if ([0, 1, 5, 7].includes(m))
       return memory(
         p,
@@ -607,6 +741,62 @@
       );
     if (m === 6) {
       let plan = sample([
+        [
+          "Abrir el grifo",
+          "Mojar las manos",
+          "Enjabonar",
+          "Aclarar",
+          "Secar las manos",
+        ],
+        [
+          "Escoger una ruta",
+          "Marcarla en el mapa",
+          "Comenzar la marcha",
+          "Llegar al destino",
+          "Anotar la hora de llegada",
+        ],
+        [
+          "Preparar la cámara",
+          "Hacer una foto",
+          "Abrir la foto",
+          "Recortarla",
+          "Guardar el recorte",
+        ],
+        [
+          "Elegir un cuento",
+          "Leerlo",
+          "Resumirlo",
+          "Revisar el resumen",
+          "Entregar el resumen",
+        ],
+        [
+          "Preparar las piezas",
+          "Montar la base",
+          "Construir la torre",
+          "Poner el tejado",
+          "Fotografiar la torre terminada",
+        ],
+        [
+          "Elegir una receta",
+          "Leer los ingredientes",
+          "Comprar lo que falta",
+          "Preparar la receta",
+          "Servir el plato",
+        ],
+        [
+          "Abrir la mochila",
+          "Sacar el estuche",
+          "Abrir el estuche",
+          "Coger el lápiz",
+          "Escribir el nombre",
+        ],
+        [
+          "Elegir una canción",
+          "Escucharla entera",
+          "Ensayar el estribillo",
+          "Grabar el ensayo",
+          "Escuchar la grabación",
+        ],
         [
           "Buscar una maceta",
           "Llenarla de tierra",
@@ -704,6 +894,52 @@
       note(p, "Ronda " + (step + 1) + " de " + (5 + l * 2));
       big(p, x);
       let controls = row(p);
+      if (m === 3) {
+        select(
+          controls,
+          "Ritmo",
+          ["A mi ritmo", "Freno automático"],
+          (i) => {
+            settings.brake = i;
+            play();
+          },
+          settings.brake || 0,
+        );
+        if (settings.brake) {
+          note(p, "Si no cumple la regla, espera sin pulsar.");
+          const decide = (v) => {
+            if (done) return;
+            clearTimeout(timer);
+            grade(
+              v === yes,
+              v ? "Pulso" : "Espero",
+              "Revisa la regla. Inténtalo otra vez.",
+            );
+            if (!done) {
+              timer = setTimeout(go, 1300);
+              return;
+            }
+            if (++step < 5 + l * 2) timer = setTimeout(go, 700);
+          };
+          btn(
+            controls,
+            "Pulso",
+            (e) => {
+              e.currentTarget.disabled = true;
+              decide(true);
+            },
+            "gold",
+          );
+          timer = setTimeout(
+            () => {
+              controls.querySelector("button").disabled = true;
+              decide(false);
+            },
+            3500 - 500 * l,
+          );
+          return;
+        }
+      }
       [true, false].forEach((v) =>
         btn(controls, v ? "Pulso" : "Me freno", () => {
           if (done) return;
@@ -725,7 +961,7 @@
       need = products.map((_, i) =>
         i < count ? 1 + (m >= 3 ? rnd(2) : 0) : 0,
       ),
-      prices = products.map(() => 1 + rnd(3)),
+      prices = products.map(() => 1 + rnd(3) + (l && m >= 4 ? rnd(4) / 4 : 0)),
       cart = products.map(() => 0);
     let cost = need.reduce((s, n, i) => s + n * prices[i], 0),
       money = cost + rnd(6),
@@ -744,6 +980,8 @@
       "Comprueba producto por producto y cuenta las unidades.",
       sentence + " · " + money + " €",
     );
+    if (m >= 4)
+      note(p, "Presupuesto · " + money.toFixed(2).replace(".", ",") + " €");
     let label = note(p, m === 2 ? "Pulsa Escuchar" : sentence),
       zone = el(p, "div"),
       opened = false;
@@ -768,11 +1006,23 @@
         .sort(([x], [y]) => x.localeCompare(y))
         .forEach(([x, i]) =>
           btn(shelf, x + (m >= 4 ? " · " + prices[i] + " €" : ""), () => {
-            cart[i] = (cart[i] + 1) % 4;
+            cart[i] = Math.min(3, cart[i] + 1);
             draw();
           }),
         );
-      note(zone, "Cada toque añade una unidad. Después de tres vuelve a cero.");
+      note(
+        zone,
+        "Toca para añadir hasta tres unidades. Para quitar una unidad, usa el botón −.",
+      );
+      const remove = row(zone);
+      [...products.keys()]
+        .sort((a, b) => products[a].localeCompare(products[b]))
+        .forEach((i) =>
+          btn(remove, "− " + products[i], () => {
+            cart[i] = Math.max(0, cart[i] - 1);
+            draw();
+          }),
+        );
       draw();
       btn(zone, "Vaciar", () => {
         cart.fill(0);
@@ -781,6 +1031,8 @@
       let change = m >= 4 ? el(zone, "input") : null;
       if (change) {
         change.type = "number";
+        change.step = "0.01";
+        change.inputMode = "decimal";
         change.placeholder = "Cambio en €";
       }
       btn(
@@ -799,10 +1051,42 @@
         "gold",
       );
     }
+    if (m >= 4 && typeof piece === "function") {
+      const wallet = row(p);
+      let paid = 0;
+      const amount = note(p, "Pago en efectivo opcional · 0 €");
+      function tender(v) {
+        paid = v ? paid + v : 0;
+        amount.textContent =
+          "Pago · " +
+          (paid / 100).toFixed(2).replace(".", ",") +
+          " € de " +
+          money.toFixed(2).replace(".", ",") +
+          " €";
+      }
+      for (const value of [5, 10, 20, 50, 100, 200, 500, 1000, 2000]) {
+        let b = btn(wallet, "", () => tender(value));
+        b.setAttribute("aria-label", "Pagar " + value + " céntimos");
+        b.innerHTML = piece(value);
+        b.firstElementChild.style.maxWidth = value >= 500 ? "76px" : "44px";
+        b.firstElementChild.style.maxHeight = "46px";
+      }
+      btn(wallet, "Retirar efectivo", () => tender(0));
+      btn(wallet, "Comprobar efectivo", () =>
+        msg(
+          paid === money * 100
+            ? "Pago preparado. Calcula la vuelta."
+            : paid < money * 100
+              ? "Falta dinero."
+              : "Retira el dinero y prueba con menos.",
+          paid === money * 100,
+        ),
+      );
+    }
     if (m === 0) shop();
     else if (m === 2)
       btn(p, "🔊 Escuchar pedido", () => {
-        if (opened) A.hint?.(task);
+        if (opened) support();
         say(items.map((x) => x.split(" ")[1]).join(". "));
         shop();
       });
@@ -810,12 +1094,12 @@
       btn(p, "Ocultar / consultar lista", () => {
         if (opened) {
           label.hidden = !label.hidden;
-          A.hint?.(task);
+          support();
         } else shop();
       });
   };
   const lex =
-    "🐱 gato ga-to|🦆 pato pa-to|🌙 luna lu-na|🛏️ cama ca-ma|🧳 maleta ma-le-ta|🧀 queso que-so|👄 boca bo-ca|🐄 vaca va-ca|🦭 foca fo-ca|☀️ sol sol|🐌 caracol ca-ra-col|🐟 pez pez|🥖 pan pan|🚂 tren tren|🌸 flor flor|🍐 pera pe-ra|🪑 silla si-lla|🏠 casa ca-sa|👕 camisa ca-mi-sa|🐭 ratón ra-tón|🍋 limón li-món|🐶 perro pe-rro|🐸 rana ra-na|🌳 pino pi-no"
+    "🐱 gato ga-to|🦆 pato pa-to|🌙 luna lu-na|🛏️ cama ca-ma|🧳 maleta ma-le-ta|🧀 queso que-so|👄 boca bo-ca|🐄 vaca va-ca|🦭 foca fo-ca|☀️ sol sol|🐌 caracol ca-ra-col|🐟 pez pez|🥖 pan pan|🚂 tren tren|🌸 flor flor|🍐 pera pe-ra|🪑 silla si-lla|🏠 casa ca-sa|👕 camisa ca-mi-sa|🐭 ratón ra-tón|🍋 limón li-món|🐶 perro pe-rro|🐸 rana ra-na|🌳 pino pi-no|🦁 león le-ón|🦋 mariposa ma-ri-po-sa|🐘 elefante e-le-fan-te|🧤 guante guan-te|👒 sombrero som-bre-ro|🍅 tomate to-ma-te|🚲 bicicleta bi-ci-cle-ta|🐴 caballo ca-ba-llo|🐰 conejo co-ne-jo|🦒 jirafa ji-ra-fa|🎈 globo glo-bo|🍌 plátano plá-ta-no|🦖 dinosaurio di-no-sau-rio|🦉 búho bú-ho|🐝 abeja a-be-ja|🥕 zanahoria za-na-ho-ria|🐒 mono mo-no|🦓 cebra ce-bra|🦜 loro lo-ro|👟 zapato za-pa-to|🦴 hueso hue-so|🍨 helado he-la-do|🐢 tortuga tor-tu-ga|🍎 manzana man-za-na"
       .split("|")
       .map((s) => s.split(" "));
   const rimes = [
@@ -831,6 +1115,18 @@
     ["conejo", "espejo"],
     ["silla", "semilla"],
     ["flor", "tambor"],
+    ["ratita", "casita"],
+    ["cereza", "cabeza"],
+    ["melena", "arena"],
+    ["pescado", "tejado"],
+    ["maleta", "cometa"],
+    ["ventana", "campana"],
+    ["jardín", "calcetín"],
+    ["diente", "puente"],
+    ["lugar", "mar"],
+    ["sombrero", "viajero"],
+    ["tortuga", "lechuga"],
+    ["caracol", "sol"],
   ];
   handlers.sonidos = (p, m, l) => {
     let [icon, w] = sample(lex),
@@ -839,6 +1135,101 @@
       opts,
       clue,
       voice;
+    if (m === 8 || m === 6) {
+      const bank = lex.filter(
+        (x) => x[2].split("-").length === (l === 2 ? 4 : l + 2),
+      );
+      const [image, word, parts] = sample(bank),
+        syll = parts.split("-");
+      ask(
+        m === 8
+          ? "Ordena las sílabas para nombrar el dibujo."
+          : "Une las sílabas y elige la palabra.",
+        "Pronuncia cada golpe de voz.",
+        word,
+      );
+      big(p, m === 8 ? image : syll.join(" · "));
+      btn(p, "🔊 Escuchar", () => {
+        if (sayCount++) support();
+        say(m === 8 ? word : syll.join(". "));
+      });
+      if (m === 6)
+        return choices(
+          p,
+          [
+            word,
+            ...shuffle(bank.filter((x) => x[1] !== word))
+              .slice(0, 3)
+              .map((x) => x[1]),
+          ],
+          word,
+        );
+      let result = note(p, ""),
+        bar = row(p);
+      for (const token of shuffle(syll))
+        btn(bar, token, (e) => {
+          e.currentTarget.disabled = true;
+          result.textContent += token;
+        });
+      btn(p, "Borrar", () => {
+        result.textContent = "";
+        [...bar.children].forEach((b) => (b.disabled = false));
+      });
+      return btn(
+        p,
+        "Comprobar",
+        () =>
+          grade(
+            result.textContent === word,
+            result.textContent,
+            "Lee de nuevo las sílabas.",
+          ),
+        "gold",
+      );
+    }
+    if (m === 9) {
+      const [word, pair] = sample(rimes);
+      ask(
+        "¿Qué palabra rima con " + word + "?",
+        "Escucha desde la última vocal que suena con más fuerza.",
+      );
+      btn(p, "🔊 Escuchar", () => say(word));
+      return choices(
+        p,
+        [
+          pair,
+          ...shuffle(rimes.filter((x) => x[1] !== pair))
+            .slice(0, l + 2)
+            .map((x) => x[1]),
+        ],
+        pair,
+      );
+    }
+    if (m === 10) {
+      const [image, word, parts] = sample(
+        lex.filter((x) => x[2].includes("-")),
+      );
+      const [head, ...rest] = parts.split("-");
+      ask(
+        "¿Qué sílaba falta al principio?",
+        "Escucha el principio de la palabra.",
+        word,
+      );
+      big(p, image + "  …" + rest.join(""));
+      btn(p, "🔊 Escuchar", () => say(word));
+      return choices(
+        p,
+        [
+          head,
+          ...shuffle(
+            [...new Set(lex.map((x) => x[2].split("-")[0]))].filter(
+              (x) => x !== head,
+            ),
+          ).slice(0, l + 2),
+        ],
+        head,
+      );
+    }
     if (!m) {
       let phrase =
         pick([
@@ -860,7 +1251,7 @@
       icon = "🎧";
     } else if (m <= 2) {
       let i = m === 1 ? 0 : -1;
-      let bank = lex.filter((x) => !/[qvzr]/.test(x[1].at(i)));
+      let bank = lex.filter((x) => !/[qvzrhcg]/.test(x[1].at(i)));
       [icon, w] = pick(bank);
       ans = w.at(i);
       opts = shuffle(
@@ -875,6 +1266,23 @@
       let [base, instruction, right, other] = sample(
         [
           [
+            ...lex
+              .filter((x) => x[2].includes("-"))
+              .map(([, word, syl]) => {
+                const a = syl.split("-"),
+                  right = a.slice(1).join("");
+                return (
+                  word +
+                  "|Quita la primera sílaba (" +
+                  a[0] +
+                  ")|" +
+                  right +
+                  "|" +
+                  a[0] +
+                  "," +
+                  word
+                );
+              }),
             "camisa|Quita ca|misa|cama,casa",
             "paloma|Quita pa|loma|palo,oma",
             "zapato|Quita za|pato|paso,zapa",
@@ -883,6 +1291,27 @@
             "pelota|Quita ta|pelo|lota,pela",
           ],
           [
+            ..."mesa pesa|pino vino|boca bota|goma gota|loro toro|lata lana|capa cama|copa sopa|foca boca|moto foto|sol sal|rana rama|faro caro|río tío|tela vela|tapa mapa|peso beso|coro cono|pala bala|lana cana|pelo palo"
+              .split("|")
+              .flatMap((t) =>
+                t.split(" ").map((word, i, a) => {
+                  const other = a[1 - i],
+                    j = [...word].findIndex((v, k) => v !== other[k]);
+                  return (
+                    word +
+                    "|Cambia " +
+                    word[j] +
+                    " por " +
+                    other[j] +
+                    "|" +
+                    other +
+                    "|" +
+                    word +
+                    "," +
+                    word.slice(1)
+                  );
+                }),
+              ),
             "gato|Cambia g por p|pato|palo,gota",
             "pala|Cambia p por s|sala|sal,pasa",
             "luna|Cambia l por c|cuna|una,lupa",
@@ -890,6 +1319,24 @@
             "rosa|Cambia s por p|ropa|roca,risa",
           ],
           [
+            ..."ca-sa|ca-ma|lo-ma|la-ta|pa-la|co-pa|ta-pa|ra-ma|ma-pa|to-ca|li-ma|mo-to|pi-no|ga-to|bo-ca|go-ta|mi-sa|lu-na|fo-ca|sa-la|pe-so|co-la|no-ta|so-la|pe-ra|ra-na|to-ro|ma-no|me-sa|ve-la|pa-so|po-ca|ca-ra|mo-no"
+              .split("|")
+              .map((t) => {
+                const [a, b] = t.split("-");
+                return (
+                  a +
+                  b +
+                  "|Invierte las sílabas (puede salir una palabra inventada)|" +
+                  b +
+                  a +
+                  "|" +
+                  a +
+                  b +
+                  "," +
+                  b +
+                  b
+                );
+              }),
             "saco|Invierte las sílabas|cosa|casa,sopa",
             "toma|Invierte las sílabas|mato|mota,tomo",
             "pata|Invierte las sílabas|tapa|pala,tata",
@@ -919,20 +1366,20 @@
       ]).split(" ");
       ans = pick(pair);
       opts = pair;
-      icon = m === 6 ? ans.split("").join(" · ") : "👂";
-      q =
-        m === 6
-          ? "Une los sonidos y elige la palabra."
-          : "¿Qué palabra escuchas?";
-      voice = m === 6 ? ans.split("").join(". ") : ans;
+      icon = "👂";
+      q = "¿Qué palabra escuchas?";
+      voice = ans;
       clue = ans[0] + " … " + ans.at(-1);
     }
     ask(q, clue, q + " " + voice);
     big(p, icon);
-    btn(p, "🔊 Escuchar", () => say(voice));
+    btn(p, "🔊 Escuchar", () => {
+      if (sayCount++) support();
+      say(voice);
+    });
     if (m === 0 || m === 7)
       btn(p, "Ver texto", () => {
-        A.hint?.(task);
+        support();
         msg(voice);
       });
     choices(p, opts, ans, "La respuesta es " + ans + ".");
@@ -949,6 +1396,38 @@
       },
       teams - 1,
     );
+    const goal = settings.bingoGoal || 0;
+    select(
+      row(p),
+      "Objetivo",
+      ["Cartón completo", "Una línea", "Dos líneas"],
+      (i) => {
+        settings.bingoGoal = i;
+        play();
+      },
+      goal,
+    );
+    let winners = 0;
+    const required = new Set(),
+      misspellings = [
+        "uevo",
+        "girafa",
+        "varco",
+        "baca (animal)",
+        "gitarra",
+        "keso",
+        "ielo",
+        "zoro",
+        "yave",
+        "pero (animal)",
+        "jente",
+        "coxe",
+        "zanaoria",
+        "braso",
+        "arbol",
+        "raton",
+      ];
+    const spelling = el(p, "div");
     const bank = [
       lex.map(([icon, w]) => [icon, w]),
       [...new Set(lex.map((x) => x[2].split("-")[0]))].map((x) => [x, x]),
@@ -989,7 +1468,12 @@
         "Marca la inicial de la palabra.",
         "Busca la palabra que rima.",
         "Escucha y reconoce la escritura.",
-      ][m] + " Completa el cartón.",
+      ][m] +
+        [
+          " Completa el cartón.",
+          " Completa una fila horizontal.",
+          " Completa dos filas horizontales.",
+        ][goal],
       "Puedes repetir cada pista. Espera a que todos hayan marcado.",
     );
     btn(
@@ -999,23 +1483,44 @@
         if (!deck.length || done) return;
         let [x, y] = deck.pop();
         last = y;
-        drawn.add(x);
+        if (m === 5) {
+          buttons.firstElementChild.disabled = true;
+          spelling.replaceChildren();
+          note(spelling, "¿Qué forma está bien escrita para esta pista?");
+          let options = row(spelling);
+          for (const word of shuffle([
+            x,
+            misspellings[bank.findIndex((item) => item[0] === x)],
+          ]))
+            btn(options, word, () => {
+              if (word !== x)
+                return grade(false, word, "Fíjate en las letras y las tildes.");
+              drawn.add(x);
+              spelling.replaceChildren();
+              buttons.firstElementChild.disabled = false;
+              msg("Busca " + x + " en los cartones.");
+            });
+        } else drawn.add(x);
         box.textContent = [2, 5].includes(m) ? "🎧 " + drawn.size : y;
         say(y);
       },
       "gold",
     );
     btn(buttons, "Repetir", () => {
-      if (last) say(last);
+      if (last) {
+        support();
+        say(last);
+      }
     });
-    btn(buttons, "Ver pistas", () =>
+    btn(buttons, "Ver pistas", () => {
+      support();
       msg(
         bank
           .filter(([x]) => drawn.has(x))
           .map((x) => x[1])
           .join(" · "),
-      ),
-    );
+      );
+    });
     list(teams, (i) => {
       let board = el(boards, "div"),
         marked = 0;
@@ -1024,25 +1529,108 @@
       g.classList.add("is-bingo");
       shuffle(bank)
         .slice(0, size ** 2)
-        .forEach(([x]) =>
+        .forEach(([x]) => {
+          required.add(x);
           btn(g, x, (e) => {
             if (done) return;
-            if (!drawn.has(x)) return grade(false, x, "Todavía no ha salido.");
+            if (!drawn.has(x))
+              return teams > 1
+                ? msg("Todavía no ha salido.")
+                : grade(false, x, "Todavía no ha salido.");
             e.currentTarget.disabled = true;
             e.currentTarget.classList.add("on");
-            if (++marked === size ** 2)
-              grade(
-                true,
-                "Cartón " + (i + 1),
-                "",
-                "¡Bingo del cartón " + (i + 1) + "!",
-              );
-          }),
-        );
+            marked++;
+            const rows = list(size, (r) =>
+              list(size, (c) => g.children[r * size + c].disabled).every(
+                Boolean,
+              ),
+            ).filter(Boolean).length;
+            if (goal ? rows >= goal : marked === size ** 2) {
+              winners++;
+              [...g.children].forEach((b) => (b.disabled = true));
+              el(board, "strong", "✓ Objetivo conseguido");
+              if (winners === teams)
+                grade(
+                  true,
+                  teams + " cartones",
+                  "",
+                  "¡Bingo! Todos los cartones terminados.",
+                );
+              else
+                msg(
+                  "¡Bingo del cartón " + (i + 1) + "! Sigue con los demás.",
+                  true,
+                );
+            }
+          });
+        });
     });
+    deck = deck.filter(([x]) => required.has(x));
   };
   handlers.consignas = (p, m, l) => {
-    let names = [
+    const scenes = [
+      ["Dormitorio", ["🛏️", "🪑", "🚪", "🛏️", "🪑", "🧺"]],
+      [
+        "Aula",
+        ["📚", "🖥️", "🪟", "🧑‍🏫", "🎒", "🗑️"],
+        [
+          "sobre la estantería",
+          "a la izquierda del ordenador",
+          "junto a la ventana",
+          "delante de la pizarra",
+          "dentro de la mochila",
+          "junto a la papelera",
+        ],
+      ],
+      [
+        "Parque",
+        ["🌳", "⛲", "🌲", "🛝", "🪑", "🌷"],
+        [
+          "detrás del árbol",
+          "junto a la fuente",
+          "a la derecha del pino",
+          "debajo del tobogán",
+          "encima del banco",
+          "entre las flores",
+        ],
+      ],
+      [
+        "Mercado",
+        ["🍋", "⚖️", "🍞", "🛒", "🧺", "📦"],
+        [
+          "junto a los limones",
+          "sobre la báscula",
+          "detrás del pan",
+          "dentro del carro",
+          "en la cesta",
+          "a la izquierda de la caja",
+        ],
+      ],
+      [
+        "Ciudad",
+        ["🏫", "🏠", "🏥", "🚦", "🚲", "🚏"],
+        [
+          "delante del colegio",
+          "junto a la casa",
+          "a la izquierda del hospital",
+          "debajo del semáforo",
+          "detrás de la bicicleta",
+          "en la parada de autobús",
+        ],
+      ],
+    ];
+    const area = settings.scene || 0;
+    select(
+      row(p),
+      "Escenario",
+      scenes.map((x) => x[0]),
+      (i) => {
+        settings.scene = i;
+        play();
+      },
+      area,
+    );
+    let names = scenes[area][2] || [
         "encima de la cama",
         "sobre la mesa",
         "junto al armario",
@@ -1050,7 +1638,7 @@
         "debajo de la mesa",
         "dentro de la cesta",
       ],
-      icons = ["🛏️", "🪑", "🚪", "🛏️", "🪑", "🧺"],
+      icons = scenes[area][1],
       objs = shuffle([
         "🧸 oso",
         "⚽ balón",
@@ -1117,6 +1705,52 @@
       "Comprueba las posiciones y los objetos.",
       text,
     );
+    if (area === 2 || area === 4) {
+      const panorama = svg(p, 480, 100);
+      shape(panorama, "rect", { width: 480, height: 100, fill: "#cce9f5" });
+      shape(panorama, "circle", { cx: 440, cy: 24, r: 17, fill: "#ffc65c" });
+      shape(panorama, "rect", {
+        y: 76,
+        width: 480,
+        height: 24,
+        fill: "#89bd81",
+      });
+      for (let i = 0; i < 8; i++) {
+        const x = i * 59 + 8,
+          h = 30 + ((i * 19) % 34);
+        if (area === 4) {
+          shape(panorama, "rect", {
+            x,
+            y: 80 - h,
+            width: 53,
+            height: h,
+            fill: colors[i % 7],
+          });
+          for (let j = 0; j < 3; j++)
+            shape(panorama, "rect", {
+              x: x + 6 + j * 15,
+              y: 86 - h,
+              width: 10,
+              height: 13,
+              fill: "#285667",
+            });
+        } else {
+          shape(panorama, "rect", {
+            x: x + 17,
+            y: 80 - h / 2,
+            width: 8,
+            height: h / 2,
+            fill: "#8f572d",
+          });
+          shape(panorama, "circle", {
+            cx: x + 21,
+            cy: 76 - h / 2,
+            r: h / 3,
+            fill: i % 2 ? "#318054" : "#578d36",
+          });
+        }
+      }
+    }
     let r = row(p),
       listen = btn(
         r,
@@ -1125,7 +1759,7 @@
           say(text);
           sayCount++;
           listen.textContent = "🔊 Escuchar · " + sayCount;
-          if (sayCount > 1) A.hint?.(task);
+          if (sayCount > 1) support();
           if (settings.once) listen.disabled = true;
         },
         "gold",
@@ -1141,30 +1775,49 @@
       settings.once || 0,
     );
     btn(r, "Ver instrucciones", () => {
-      A.hint?.(task);
+      support();
       msg(text);
     });
+    const order = shuffle(list(objs.length));
     let tray = row(p),
       scene = grid(p, 3);
+    tray.classList.add("is-tray");
+    scene.classList.add("is-scene");
+    const steps = note(p, "");
     function draw() {
+      steps.textContent = placed
+        .map(([o, i], j) => j + 1 + ". " + objs[o] + " " + names[i])
+        .join(" · ");
       tray.replaceChildren();
       scene.replaceChildren();
-      objs.forEach((v, i) =>
-        btn(
+      order.forEach((i) => {
+        const item = btn(
           tray,
-          v,
+          objs[i],
           () => {
             sel = i;
             draw();
           },
           sel === i ? "on" : "",
-        ),
-      );
+        );
+        item.onpointerdown = (e) => {
+          item.setPointerCapture(e.pointerId);
+          item.onpointerup = (ev) => {
+            const dest = document
+              .elementFromPoint(ev.clientX, ev.clientY)
+              ?.closest("button");
+            if (scene.contains(dest)) {
+              sel = i;
+              dest.click();
+            }
+          };
+        };
+      });
       names.forEach((v, i) => {
         let o = placed.find((a) => a[1] === i);
         let b = btn(
           scene,
-          (o ? objs[o[0]].split(" ")[0] : icons[i]) + " " + v,
+          (o ? objs[o[0]].split(" ")[0] : icons[i]) + "\n" + v,
           () => {
             placed = placed.filter(
               (a) => a[1] !== i && (m === 5 || a[0] !== sel),
@@ -1179,8 +1832,14 @@
       });
     }
     draw();
+    btn(p, "Deshacer paso", () => {
+      placed.pop();
+      sel = null;
+      draw();
+    });
     btn(p, "Rehacer", () => {
       placed = [];
+      sel = null;
       draw();
     });
     btn(
@@ -1216,18 +1875,22 @@
         list(w * 2, (i) => (i < n ? "●" : "○"))
           .join("")
           .replace(new RegExp("^(.{" + w + "})"), "$1\n"),
-      hands = (i) => ["✊", "☝️", "✌️", "🤟", "4️⃣", "🖐️"][i];
+      hands = (i) => "●".repeat(i) + "○".repeat(Math.max(0, 5 - i));
     let t = [
       frame(n),
       dice(n),
       dice(Math.ceil(n / 2)) + " │ " + (n > 1 ? dice(Math.floor(n / 2)) : "□"),
       frame(n),
-      hands(Math.min(n, 5)) + " " + hands(Math.max(n - 5, 0)),
+      hands(Math.min(n, 5)) + " " + hands(clamp(n - 5, 0, 5)),
       list(Math.floor(n / 3), () => "●●●").join("   ") +
         "   " +
         "●".repeat(n % 3),
       frame(n) + "\n ─── \n" + frame(other),
-      n + " + ? = " + goal,
+      goal === 100
+        ? frame(n / 10) + "\n● = 10"
+        : goal === 20
+          ? frame(n) + "\n" + frame(0)
+          : frame(n),
     ][m];
     if (m === 0)
       t = shuffle(list(12, (i) => (i < n ? "●" : "·")))
@@ -1263,9 +1926,47 @@
       r,
       "Mostrar",
       () => {
-        if (sayCount++) A.hint?.(task);
+        if (sayCount++) support();
         clearTimeout(timer);
         face.textContent = t;
+        face.style.fontSize = "clamp(1rem,5vw,2rem)";
+        if (m === 4) {
+          face.replaceChildren();
+          let v = svg(face, 300, 155);
+          for (let j = 0; j < 2; j++) {
+            const palm = shape(v, "g", {
+              transform: j ? "translate(300 0) scale(-1 1)" : "translate(0 0)",
+            });
+            const tone = j ? "#ba7950" : "#efbd86";
+            for (let k = 0; k < 4; k++) {
+              const y = n > j * 5 + k ? [24, 9, 16, 34][k] : 73;
+              shape(palm, "rect", {
+                x: 22 + 22 * k,
+                y,
+                width: 19,
+                height: 106 - y,
+                rx: 10,
+                fill: tone,
+                stroke: "#6e4433",
+              });
+            }
+            shape(palm, "rect", {
+              x: 22,
+              y: 87,
+              width: 85,
+              height: 59,
+              rx: 22,
+              fill: tone,
+            });
+            if (n >= 5 * (j + 1))
+              shape(palm, "path", {
+                d: "M94 118L128 75",
+                stroke: tone,
+                "stroke-width": 22,
+                "stroke-linecap": "round",
+              });
+          }
+        }
         a.replaceChildren();
         function end() {
           if (dur) face.textContent = "¿?";
@@ -1297,7 +1998,7 @@
       whole = 360;
     ask(
       [
-        "Forma dos barras de la misma longitud.",
+        "Forma barras igual de largas con repartos diferentes.",
         "Construye " + n + "/" + d + " con piezas de otro tamaño.",
         "Completa la unidad a partir de " + n + "/" + d + ".",
         "Representa " +
@@ -1337,7 +2038,8 @@
       });
       el(box, "small", v.map((x) => "1/" + x).join(" + ") || "Vacía");
     }
-    const overlay = el(p, "div");
+    const scale = el(p, "div"),
+      overlay = el(p, "div");
     let overlayOn = false;
     btn(p, "Superponer / separar", () => {
       overlayOn = !overlayOn;
@@ -1346,6 +2048,37 @@
     function draw() {
       bar(a, top);
       bar(b, parts);
+      scale.replaceChildren();
+      const axis = svg(scale, 400, 72);
+      shape(axis, "path", {
+        d: "M20 33H380",
+        stroke: "#153d37",
+        "stroke-width": 2,
+      });
+      for (let i = 0; i <= 4; i++) {
+        shape(axis, "path", {
+          d: "M" + (20 + 90 * i) + " 28v12",
+          stroke: "#153d37",
+        });
+        shape(axis, "text", {
+          x: 20 + 90 * i,
+          y: 60,
+          "text-anchor": "middle",
+        }).textContent = ["0", "¼", "½", "¾", "1"][i];
+      }
+      for (const [v, y, color] of [
+        [top, 24, "#126b85"],
+        [parts, 41, "#a74300"],
+      ])
+        shape(axis, "circle", { cx: 20 + total(v), cy: y, r: 7, fill: color });
+      if (l === 2)
+        note(
+          scale,
+          "Superior ≈ " +
+            (total(top) / 360).toFixed(3).replace(".", ",") +
+            " · Inferior ≈ " +
+            (total(parts) / 360).toFixed(3).replace(".", ","),
+        );
       overlay.replaceChildren();
       if (!overlayOn) return;
       let g = svg(overlay, 360, 65);
@@ -1392,14 +2125,16 @@
         grade(
           total(parts) > 0 &&
             total(parts) === (m === 2 ? whole : total(top)) &&
+            (m !== 0 || !same([...parts].sort(), [...top].sort())) &&
             (m !== 3 || new Set(parts).size >= 2),
           b.textContent,
-          "Compara los extremos de las barras.",
+          "Compara los extremos de las barras. Usa piezas diferentes.",
         ),
       "gold",
     );
   };
   handlers.azar = (p, m, l) => {
+    const finish = [5, 10, 20][l];
     let n = settings.sides || 6,
       weights =
         m === 2 ? [settings.red || 3, 2, 1] : Array(m === 1 ? 2 : n).fill(1),
@@ -1490,8 +2225,7 @@
         let e = el(el(board, "div", "", "is-bar"), "span", m === 3 ? "🚗" : "");
         e.style.background = palette[i];
         e.style.width =
-          (100 * counts[i]) / Math.max(1, m === 3 ? Math.max(...counts) : sum) +
-          "%";
+          (100 * counts[i]) / Math.max(1, m === 3 ? finish : sum) + "%";
         e.style.justifyContent = "end";
       });
       hist.textContent =
@@ -1504,6 +2238,16 @@
               .join(", ") +
             ". En pocas tiradas puede ganar cualquiera."
           : "Haz tu predicción.");
+      if (m === 3)
+        hist.textContent +=
+          " Meta · " +
+          finish +
+          (counts.includes(finish)
+            ? " ¡Ha ganado el " +
+              labels[counts.indexOf(finish)] +
+              "! Reinicia para correr de nuevo."
+            : " pasos.");
+      if (sum) hist.textContent += " Predicción correcta · " + answer + ".";
     }
     draw();
     let opts = row(p);
@@ -1521,11 +2265,12 @@
           btn(panel, "+" + n, () => {
             let k;
             for (let j = 0; j < n; j++) {
+              if (m === 3 && counts.includes(finish)) break;
               let v = rnd(total);
               k = weights.findIndex((w) => (v -= w) < 0);
               counts[k]++;
             }
-            draw(k);
+            if (k != null) draw(k);
           });
         btn(panel, "Reiniciar", () => {
           counts.fill(0);
@@ -1586,6 +2331,12 @@
       area,
       len,
       valid;
+    let hide = !!settings.hideMeasures;
+    btn(p, "Ocultar / mostrar medidas", () => {
+      hide = !hide;
+      settings.hideMeasures = hide;
+      draw();
+    });
     function draw() {
       s.replaceChildren();
       area = 0;
@@ -1617,18 +2368,23 @@
       });
       area = Math.abs(area) / 2;
       valid = valid && area > 0;
-      info.textContent =
-        "Área " +
-        area +
-        " u² · Perímetro " +
-        len.toFixed(2) +
-        " u" +
-        (points.length >= 3 && !valid
-          ? " · Evita cruces o líneas superpuestas."
-          : "") +
-        (first
-          ? " · Guardada " + first.area + " u² / " + first.len.toFixed(2) + " u"
-          : "");
+      info.textContent = hide
+        ? "Predice el área y el perímetro antes de mostrar las medidas."
+        : "Área " +
+          area +
+          " u² · Perímetro " +
+          len.toFixed(2) +
+          " u" +
+          (points.length >= 3 && !valid
+            ? " · Evita cruces o líneas superpuestas."
+            : "") +
+          (first
+            ? " · Guardada " +
+              first.area +
+              " u² / " +
+              first.len.toFixed(2) +
+              " u"
+            : "");
       list(side * side, (i) => {
         let pt = [i % side, Math.floor(i / side)],
           [cx, cy] = xy(pt),
@@ -1644,6 +2400,19 @@
           role: "button",
           "aria-label": "Clavija " + pt.join(","),
         });
+        dot.onpointerdown = (e) => {
+          if (j < 0) return;
+          dot.setPointerCapture(e.pointerId);
+          dot.onpointerup = (ev) => {
+            const end = coords(ev, s).map((z) =>
+              clamp(Math.round((z - 25) / unit), 0, side - 1),
+            );
+            if (!points.some((a) => same(a, end))) {
+              points[j] = end;
+              draw();
+            }
+          };
+        };
         dot.onclick = () => {
           if (j < 0) points.push(pt);
           else points.splice(j, 1);
@@ -1693,14 +2462,31 @@
   };
   handlers.transforma = (p, m, l) => {
     const side = 9,
-      base = [
-        [0, 0],
-        [1, 0],
-        [0, 1],
-        [0, 2],
-        [1, 2],
-        [2, 2],
-      ].slice(0, 4 + l),
+      base = sample([
+        "013647",
+        "014785",
+        "034521",
+        "012457",
+        "143678",
+        "345178",
+        "013457",
+        "147025",
+        "034781",
+        "124567",
+        "345612",
+        "036741",
+        "410325",
+        "301456",
+        "415872",
+        "634125",
+        "014578",
+        "123467",
+        "134578",
+        "743021",
+      ])
+        .slice(0, 4 + l)
+        .split("")
+        .map((i) => [i % 3, Math.floor(i / 3)]),
       rot = pick([1, 2, 3]),
       axis = rnd(3),
       dx = 2 + rnd(3),
@@ -1776,9 +2562,26 @@
       "gold",
     );
   };
-  let patio = [],
-    studentMap = false,
-    photo = "",
+  const draftKey = (name) => "aula46." + name + "." + location.search;
+  function restore(name) {
+    try {
+      return JSON.parse(sessionStorage.getItem(draftKey(name)));
+    } catch {
+      return null;
+    }
+  }
+  function storeDraft(name, data) {
+    try {
+      sessionStorage.setItem(draftKey(name), JSON.stringify(data));
+    } catch {
+      msg("No hay espacio para guardar el borrador. Mantén abierta la página.");
+    }
+  }
+  const routeDraft = restore("patio");
+  let patio = routeDraft?.patio || [],
+    studentMap = !!routeDraft?.studentMap,
+    editorCode = routeDraft?.editorCode || "",
+    photo = routeDraft?.photo || "",
     comic = null;
   handlers.exploradores = (p, m, l) => {
     const side = [5, 6, 8][l],
@@ -1786,6 +2589,58 @@
       xy = (i) =>
         "(" + (1 + (i % side)) + ", " + (side - Math.floor(i / side)) + ")",
       format = m === 1 ? xy : code;
+    if (m === 8) {
+      const meters = pick(
+          [
+            [2, 5, 10],
+            [5, 10, 20, 25],
+            [25, 50, 100],
+          ][l],
+        ),
+        distance = 2 + rnd(4 + l),
+        extra = l ? 1 + rnd(4) : 0;
+      ask(
+        "¿Cuántos metros se recorren por el camino marcado?",
+        "Cuenta tramos, no marcas. Multiplica por los metros que representa cada tramo.",
+      );
+      const map = svg(p, 360, 235);
+      map.classList.add("is-sky");
+      for (let y = 0; y < 5; y++)
+        for (let x = 0; x < 8; x++)
+          shape(map, "circle", {
+            cx: 25 + x * 43,
+            cy: 24 + y * 43,
+            r: 3,
+            fill: "#608775",
+          });
+      shape(map, "path", {
+        d: "M25 24 h" + 43 * distance + " v" + 43 * extra,
+        stroke: "#a03c18",
+        "stroke-width": 5,
+        "stroke-dasharray": "9 5",
+        fill: "none",
+      });
+      for (const [x, y, t] of [
+        [25, 24, "A"],
+        [25 + 43 * distance, 24 + 43 * extra, "B"],
+      ])
+        shape(map, "text", {
+          x,
+          y: y + 22,
+          "text-anchor": "middle",
+        }).textContent = t;
+      note(
+        p,
+        "De una marca a la siguiente hay 1 cm en el plano. Cada centímetro representa " +
+          meters +
+          " m.",
+      );
+      return numeric(
+        p,
+        (distance + extra) * meters,
+        distance + extra + " tramos de " + meters + " m.",
+      );
+    }
     if (m === 7) {
       ask(
         studentMap
@@ -1793,6 +2648,7 @@
           : "Carga el plano del patio y toca cada punto de control en orden.",
         "Los códigos identifican balizas físicas. El plano se queda en esta pestaña.",
       );
+      storeDraft("patio", { photo, patio, studentMap, editorCode });
       let file = el(p, "input");
       file.hidden = studentMap;
       file.type = "file";
@@ -1800,10 +2656,29 @@
       file.onchange = () => {
         let f = file.files[0];
         if (!f) return;
-        if (photo) URL.revokeObjectURL(photo);
-        photo = URL.createObjectURL(f);
-        patio = [];
-        play();
+        if (!["image/jpeg", "image/png", "image/webp"].includes(f.type))
+          return msg("Elige una imagen PNG, JPG o WebP.");
+        const image = new Image(),
+          url = URL.createObjectURL(f);
+        image.onload = () => {
+          URL.revokeObjectURL(url);
+          if (!file.isConnected) return;
+          let canvas = document.createElement("canvas"),
+            ratio = Math.min(1, 1400 / Math.max(image.width, image.height));
+          canvas.width = Math.max(1, image.width * ratio);
+          canvas.height = Math.max(1, image.height * ratio);
+          canvas
+            .getContext("2d")
+            .drawImage(image, 0, 0, canvas.width, canvas.height);
+          photo = canvas.toDataURL("image/jpeg", 0.83);
+          patio = [];
+          play();
+        };
+        image.onerror = () => {
+          URL.revokeObjectURL(url);
+          msg("No se pudo leer la imagen.");
+        };
+        image.src = url;
       };
       note(
         p,
@@ -1825,6 +2700,17 @@
           controls,
           studentMap ? "Volver a editar" : "Iniciar recorrido",
           () => {
+            if (!studentMap) {
+              const value = window.prompt(
+                "Elige un código de 4 cifras para volver a editar en esta pestaña. Es un bloqueo de aula local.",
+              );
+              if (!/^\d{4}$/.test(value || ""))
+                return msg("Usa cuatro cifras para iniciar el recorrido.");
+              editorCode = value;
+            } else if (
+              window.prompt("Código de edición del recorrido") !== editorCode
+            )
+              return msg("Edición bloqueada.");
             studentMap = !studentMap;
             play();
           },
@@ -1847,6 +2733,14 @@
         btn(controls, "Deshacer", () => {
           patio.pop();
           play();
+        });
+      if (!studentMap)
+        btn(controls, "Borrar plano", () => {
+          if (confirm("¿Borrar plano y balizas?")) {
+            photo = "";
+            patio = [];
+            play();
+          }
         });
       if (!studentMap)
         btn(controls, "Cambiar orden", () => {
@@ -1955,14 +2849,20 @@
           [side, "sur"],
           [-1, "oeste"],
         ];
+      if (l > 0)
+        dirs.push(
+          [1 - side, "noreste"],
+          [-1 - side, "noroeste"],
+          [side + 1, "sureste"],
+          [side - 1, "suroeste"],
+        );
       list(m === 2 ? 1 : 3 + l * 2, () => {
         let [d, name] = pick(
           dirs.filter(
             ([d]) =>
               pos + d >= 0 &&
               pos + d < side * side &&
-              !(d === 1 && pos % side === side - 1) &&
-              !(d === -1 && pos % side === 0),
+              Math.abs(((pos + d) % side) - (pos % side)) <= 1,
           ),
         );
         steps.push(name);
@@ -1980,6 +2880,7 @@
     let shared = location.hash.match(/^#ruta=([568])((?:[0-9a-z]{2}){2,8})$/);
     if (m === 5) {
       if (shared && +shared[1] !== side) {
+        auto = false;
         level = [5, 6, 8].indexOf(+shared[1]);
         return open(key);
       }
@@ -1992,7 +2893,12 @@
     }
     if (custom) q = "Elige hasta ocho casillas y comparte tu ruta.";
     ask(q, tip);
-    let preview = note(p, "↑ Norte · Este →"),
+    let preview = note(
+        p,
+        l
+          ? "↖ NO · ↑ N · ↗ NE    /    ← O · E →    /    ↙ SO · ↓ S · ↘ SE"
+          : "↑ Norte · Este →",
+      ),
       g = grid(p, side + 1),
       chosen = [];
     list((side + 1) ** 2, (j) => {
@@ -2236,9 +3142,187 @@
       ],
     ],
   ];
+  // Los veredictos de cada caso se contrastan con las otras dos decisiones de su categoría.
+  const events = [
+    "la feria de ciencias",
+    "el mercadillo solidario",
+    "la exposición de dibujo",
+    "la ruta del río",
+    "el encuentro de atletismo",
+    "el club de ajedrez",
+    "el taller de robótica",
+    "la salida al museo",
+    "la sesión de cine",
+    "el concurso de cuentos",
+    "la visita al vivero",
+    "el torneo de baloncesto",
+  ];
+  events.forEach((event, i) => {
+    const kind = i % 3,
+      day = 10 + i,
+      n = 12 + i,
+      source = "Agenda escolar · " + day + " de mayo";
+    const add = (m, headline, src, evidence, which, why) =>
+      news[m].push([headline, src, evidence, news[m][which][3], why]);
+    add(
+      0,
+      "Se ha cancelado " + event,
+      "Mensaje reenviado · " + day + " de mayo",
+      [
+        "Nadie firma y aún no hay comunicado.",
+        "La organización anuncia hoy la cancelación.",
+        "El centro confirma hoy que se mantiene la actividad.",
+      ][kind],
+      kind,
+      [
+        "Falta una confirmación identificable.",
+        "La organización lo comunica directamente.",
+        "El aviso oficial mantiene la convocatoria.",
+      ][kind],
+    );
+    add(
+      1,
+      [
+        "Hubo " + n + " participantes en ",
+        "Nada fue tan divertido como ",
+        "El próximo curso irá más gente a ",
+      ][kind] + event,
+      source,
+      [
+        "Registro firmado con " + n + " asistentes.",
+        "Comentario personal en el diario de aula.",
+        "Aún no se han abierto las inscripciones.",
+      ][kind],
+      kind,
+      [
+        "Se puede consultar el registro.",
+        "La diversión depende de cada persona.",
+        "Habla de algo que todavía no ha sucedido.",
+      ][kind],
+    );
+    add(
+      2,
+      [
+        "Compra hoy la camiseta de ",
+        "Consulta el programa de ",
+        "Trae una cantimplora reutilizable a ",
+      ][kind] + event,
+      ["Tienda del barrio", "Tablón del centro", "Equipo verde"][kind],
+      [
+        "El anuncio incluye un descuento por compra.",
+        "Incluye solo horarios y lugares.",
+        "Campaña para reducir botellas de un solo uso.",
+      ][kind],
+      kind,
+      [
+        "El objetivo es una compra.",
+        "El programa ayuda a organizar la visita.",
+        "Se propone reducir residuos.",
+      ][kind],
+    );
+    add(
+      3,
+      [
+        "Para participar en " + event + " envíame tu contraseña.",
+        "¿Qué material hay que llevar a " + event + "?",
+        "¿Han cambiado el horario de " + event + "?",
+      ][kind],
+      [
+        "Remitente desconocido",
+        "Compañera del grupo",
+        "Conversación del recreo",
+      ][kind],
+      [
+        "La página enlazada pide tus claves.",
+        "El material aparece en la circular pública.",
+        "Hay dos mensajes con horas distintas.",
+      ][kind],
+      kind,
+      [
+        "Un extraño pide una clave privada.",
+        "Puedes indicar el material sin identificar a nadie.",
+        "El centro puede aclarar qué horario está vigente.",
+      ][kind],
+    );
+    add(
+      4,
+      [
+        "Una cuenta pública pide tu teléfono para " + event,
+        "Quieres compartir un vídeo de " + event,
+        "El juego de " + event + " necesita un alias",
+      ][kind],
+      source,
+      [
+        "No se conoce al destinatario.",
+        "Se reconocen compañeros del aula.",
+        "El formulario admite apodos inventados.",
+      ][kind],
+      kind,
+      [
+        "El teléfono es información personal.",
+        "Las personas que salen en el vídeo deben autorizarlo.",
+        "Se puede jugar con un apodo sin datos reales.",
+      ][kind],
+    );
+    add(
+      5,
+      [
+        "¿A qué hora comienza ",
+        "¿Cuánto cuesta ",
+        "¿En qué sala tendrá lugar ",
+      ][kind] +
+        event +
+        "?",
+      [
+        "Calendario anterior · 12 h",
+        "Comentario de un visitante · 6 €",
+        "Una amiga dice que en la sala azul.",
+      ][kind],
+      [
+        "Aviso actualizado de secretaría · 10 h.",
+        "Tarifa oficial de la organización · 3 €.",
+        "Otro alumno dice que en la verde. No hay cartel oficial.",
+      ][kind],
+      kind,
+      [
+        "El aviso de secretaría sustituye al calendario anterior.",
+        "La organización publica el precio vigente.",
+        "Ningún mensaje aporta una prueba verificable.",
+      ][kind],
+    );
+    const count = 2 + (i % 4);
+    add(
+      6,
+      (kind === 1 ? count + 1 : count) +
+        " participantes en la imagen de " +
+        event +
+        " de hoy",
+      "Ilustración del diario · " + day + " de mayo",
+      kind === 0
+        ? "El archivo es del curso anterior."
+        : "La escena completa es de hoy. Cuenta todas las personas.",
+      kind,
+      [
+        "El pie de archivo sitúa la escena en otra fecha.",
+        "Se ve una persona menos de lo anunciado.",
+        "El recuento y la fecha coinciden.",
+      ][kind],
+    );
+    news[6].at(-1).push(count);
+  });
   handlers.prensa = (p, m, l) => {
     if (m === 7) {
       let data = sample([
+        ...events.map(
+          (e, i) =>
+            10 +
+            i +
+            " de mayo · " +
+            e +
+            " · " +
+            (12 + i) +
+            " participantes de Primaria · Visita de las familias · Agenda escolar",
+        ),
         "Viernes · Biblioteca · 24 alumnos · Intercambio de libros · Boletín escolar",
         "Lunes · Patio · 3.º y 4.º · Plantación de seis árboles · Equipo de huerto",
         "Martes · Gimnasio · 4.º · Final de orientación · Profesor de EF",
@@ -2259,15 +3343,26 @@
         p,
         "Entregar para revisión",
         () => {
-          if ([title, body, source].some((x) => !x.value.trim()))
-            return msg("Completa los tres apartados.");
+          if (
+            !substantial(title.value, 5) ||
+            !substantial(body.value, 15 + 10 * l) ||
+            !substantial(source.value)
+          )
+            return msg(
+              "Escribe un titular, una noticia de al menos " +
+                (15 + 10 * l) +
+                " letras y su fuente.",
+            );
           written([title, body, source].map((x) => x.value).join("\n"));
         },
         "gold",
       );
     }
-    let bank = news[m],
-      [headline, src, proof, right, reason] = sample(bank),
+    let chosen = sample(news[m]),
+      [headline, src, proof, right, reason, people] = chosen,
+      bank = news[m]
+        .slice(0, 3)
+        .map((item) => (item[3] === right ? chosen : item)),
       seen = false;
     ask(
       "Investiga el caso y toma una decisión.",
@@ -2275,8 +3370,47 @@
       headline + " · " + src,
     );
     let paper = note(p, "EL OBSERVADOR  /  Simulación escolar");
+    paper.classList.add("is-card");
     el(paper, "h2", headline);
+    if (people) {
+      const scene = svg(paper, 340, 132);
+      shape(scene, "rect", { width: 340, height: 132, fill: "#cce5f6" });
+      shape(scene, "rect", { y: 93, width: 340, height: 39, fill: "#aed291" });
+      for (let i = 0; i < people; i++) {
+        const x = 170 + (i - (people - 1) / 2) * 55;
+        shape(scene, "path", {
+          d:
+            "M" +
+            (x - 12) +
+            " 111 l12 -33 12 33 M" +
+            (x - 21) +
+            " 78 l21 -20 21 20",
+          stroke: "#234052",
+          "stroke-width": 8,
+          fill: "none",
+        });
+        shape(scene, "rect", {
+          x: x - 14,
+          y: 48,
+          width: 28,
+          height: 36,
+          rx: 9,
+          fill: colors[i],
+        });
+        shape(scene, "circle", {
+          cx: x,
+          cy: 34,
+          r: 15,
+          fill: ["#a2633d", "#edbd8e", "#c98d5d"][i % 3],
+        });
+      }
+    }
     el(paper, "p", src);
+    if (l === 2)
+      note(
+        p,
+        "Anota la fecha y quién firma. Separa el titular de lo que puedes comprobar.",
+      );
     let inspect = btn(
       p,
       "Abrir evidencia",
@@ -2315,7 +3449,7 @@
                 "Explica cómo lo comprobarías fuera de clase",
               );
               btn(p, "Guardar explicación", () => {
-                if (text.value.trim()) {
+                if (substantial(text.value, 10)) {
                   ask(
                     "¿Cómo contrastarías esta información?",
                     reason,
@@ -2398,13 +3532,178 @@
       ],
     ],
   ];
+  const extensions = [[], [], []];
+  for (let n = 2; n <= 13; n++) {
+    const a = claims[0],
+      g = claims[1];
+    a.push(
+      [
+        "Sumar " + n + " a un número natural aumenta su valor.",
+        0,
+        "Añades " + n + " unidades, una cantidad positiva.",
+      ],
+      [
+        "Al sumar " + n + " a un natural se obtiene un número par.",
+        1,
+        n + " + " + n + " es par y " + n + " + " + (n + 1) + " es impar.",
+      ],
+      [
+        "Un múltiplo de " + n + " deja resto 1 al dividirlo entre " + n + ".",
+        2,
+        "El resto de una división exacta es cero.",
+      ],
+      [
+        "Multiplicar un natural por " + n + " da más de 30.",
+        1,
+        "Con 1 sale " + n + " y con 20 sale " + 20 * n + ".",
+      ],
+    );
+    g.push(
+      [
+        "Un cuadrado de lado " + n + " cm tiene perímetro " + 4 * n + " cm.",
+        0,
+        "Suma cuatro lados de " + n + " cm.",
+      ],
+      [
+        "Un rectángulo de base " + n + " cm tiene área " + 2 * n + " cm².",
+        1,
+        "Con altura 2 cm sí. Con altura 3 cm mide " + 3 * n + " cm².",
+      ],
+      [
+        "Un triángulo con dos lados de " +
+          n +
+          " cm puede tener el tercero de " +
+          (2 * n + 1) +
+          " cm.",
+        2,
+        "Los dos lados juntos miden " +
+          2 * n +
+          " cm y no alcanzan a cerrar la figura.",
+      ],
+      [
+        "Un rectángulo de altura " +
+          n +
+          " cm tiene un perímetro mayor que " +
+          (2 * n + 4) +
+          " cm.",
+        1,
+        "Prueba con bases de 1 y 3 cm. Los perímetros son " +
+          (2 * n + 2) +
+          " y " +
+          (2 * n + 6) +
+          " cm.",
+      ],
+    );
+    extensions[0].push(
+      [
+        "Una fracción de denominador " + n + " es menor que 1.",
+        1,
+        "1/" + n + " sí, pero " + n + "/" + n + " vale 1.",
+      ],
+      [
+        "Al duplicar las dos partes de la escritura " +
+          (n - 1) +
+          "/" +
+          n +
+          " se obtiene una fracción equivalente.",
+        0,
+        "Cada parte se divide en dos. Quedan " +
+          (2 * n - 2) +
+          "/" +
+          2 * n +
+          ".",
+      ],
+    );
+    extensions[1].push(
+      [
+        "Una cinta de " + n + " m mide " + 10 * n + " cm.",
+        2,
+        "Un metro equivale a cien centímetros. Son " + 100 * n + " cm.",
+      ],
+      [
+        "Un recipiente de " +
+          n +
+          " litros contiene más de " +
+          500 * n +
+          " ml de agua.",
+        1,
+        "Lleno sí. Vacío no. La capacidad es " + 1000 * n + " ml.",
+      ],
+    );
+    extensions[2].push(
+      [
+        "En una bolsa con " +
+          n +
+          " fichas rojas y una azul, al sacar una ficha sale roja.",
+        1,
+        "Puede salir cualquiera de los dos colores.",
+      ],
+      [
+        "En una bolsa con solo " +
+          n +
+          " fichas verdes, al sacar una ficha sale azul.",
+        2,
+        "Ninguna de las " + n + " fichas es azul.",
+      ],
+    );
+  }
   handlers.argumenta = (p, m, l) => {
-    let [claim, correct, why] = sample(m === 2 ? claims.flat() : claims[m]);
+    const pool =
+      m === 2
+        ? [...claims, ...extensions].flat()
+        : m > 2
+          ? extensions[m - 3]
+          : claims[m];
+    let [claim, correct, why] = sample(
+      pool.slice(
+        0,
+        [
+          Math.ceil(pool.length / 3),
+          Math.ceil((pool.length * 2) / 3),
+          pool.length,
+        ][l],
+      ),
+    );
     ask(claim, "Busca un caso que cumpla la regla y otro que la contradiga.");
     if (m === 2)
       note(
         p,
         "Debate · Un equipo defiende la idea, otro intenta refutarla y el portavoz recoge el acuerdo.",
+      );
+    if (m === 2) {
+      let poll = note(p, ""),
+        votes = [0, 0, 0],
+        phase = 0,
+        bar = row(p);
+      const show = () => {
+        poll.textContent =
+          (phase ? "Votación final" : "Votación inicial") +
+          " · Siempre " +
+          votes[0] +
+          " · A veces " +
+          votes[1] +
+          " · Nunca " +
+          votes[2];
+      };
+      ["Siempre", "A veces", "Nunca"].forEach((t, i) =>
+        btn(bar, "Voto · " + t, () => {
+          votes[i]++;
+          show();
+        }),
+      );
+      btn(bar, "Cerrar votación inicial", (e) => {
+        note(p, poll.textContent);
+        phase = 1;
+        votes = [0, 0, 0];
+        show();
+        e.currentTarget.disabled = true;
+      });
+      show();
+    }
+    if (!l)
+      note(
+        p,
+        "Siempre significa en todos los casos. A veces requiere un ejemplo y un contraejemplo. Nunca significa en ningún caso.",
       );
     let a = el(p, "div"),
       x = 2,
@@ -2426,7 +3725,7 @@
       select(
         r,
         "Filas",
-        list(10, (i) => i + 1),
+        list(13, (i) => i + 1),
         (i) => {
           x = i + 1;
           draw();
@@ -2436,7 +3735,7 @@
       select(
         r,
         "Columnas",
-        list(10, (i) => i + 1),
+        list(13, (i) => i + 1),
         (i) => {
           y = i + 1;
           draw();
@@ -2486,8 +3785,10 @@
       () => {
         if (
           choice < 0 ||
-          !evidence.value.trim() ||
-          (choice === 1 && !counterEx.value.trim())
+          !substantial(evidence.value, 2) ||
+          (choice === 1 &&
+            (!substantial(counterEx.value, 2) ||
+              counterEx.value.trim() === evidence.value.trim()))
         )
           return msg("Elige una opción y completa las pruebas.");
         if (done) return;
@@ -2498,6 +3799,11 @@
           why,
         );
         if (done) {
+          msg(
+            "Clasificación correcta. Justificación pendiente de revisión docente. " +
+              why,
+            true,
+          );
           let id = "Justificación";
           A.begin?.(id, claim);
           A.written?.(id, evidence.value + " / " + counterEx.value);
@@ -2580,6 +3886,106 @@
         }
     return out;
   }
+  // Cada terna codifica cuartos de vuelta, columna y fila de una pieza.
+  const silhouettes = [
+    "013311211103014110201",
+    "200102022230224251241",
+    "211113331110111001320",
+    "321201321000141201110",
+    "340220220012301123010",
+    "341221221313020002211",
+    "000211100232133302030",
+    "002300022330100251041",
+    "003301201040232100121",
+    "003301321000141142110",
+    "003301321033150120040",
+    "010010012140141001031",
+    "013301033120153131132",
+    "013311211043301200300",
+    "013311211303014001300",
+    "023321221300302113211",
+    "112032114000121002011",
+    "131313222130303121012",
+    "202122140301330314311",
+    "210112330200002314103",
+    "212010310231130002200",
+    "220112112033302042314",
+    "220122122250303340012",
+    "220122340223213101302",
+    "320200022030142320124",
+    "321201103024201100305",
+    "321201103100232120121",
+    "322202104221120032210",
+    "330210032140161102051",
+    "330210330000333252242",
+    "340220122310303320212",
+    "341220220312023001010",
+    "012300032224152223334",
+    "012320032002013314134",
+    "021301323051030142303",
+    "122020301030142320243",
+    "200102320203102250240",
+    "220122220012302233210",
+    "222114222304312110111",
+    "223103111210021001122",
+    "233113011001211132230",
+    "311111031123233120202",
+    "311313333210303001322",
+    "312112130133320002101",
+    "000220241323122140042",
+    "040320222001303202012",
+    "102021023320153325243",
+    "223021001020203210000",
+    "310312224120210014200",
+    "223021301042221031100",
+  ];
+  function silhouette(code) {
+    return tangram.map((piece, i) => {
+      let [turns, x, y] = [...code.slice(i * 3, i * 3 + 3)].map(Number);
+      while (turns--) piece = piece.map(([a, b]) => [-b, a]);
+      const [u, v] = bounds(piece);
+      return shift(piece, x - u, y - v);
+    });
+  }
+  // Recorrer el borde externo de las cinco celdas, cancelando lados comunes.
+  function outline(pattern) {
+    const edges = new Map();
+    pattern.split("/").forEach((line, y) =>
+      [...line].forEach((c, x) => {
+        if (c !== "X") return;
+        const corners = [
+          [x, y],
+          [x + 1, y],
+          [x + 1, y + 1],
+          [x, y + 1],
+        ];
+        corners.forEach((v, i) => {
+          const w = corners[(i + 1) % 4];
+          if (!edges.delete([w, v].join())) edges.set([v, w].join(), [v, w]);
+        });
+      }),
+    );
+    const next = new Map([...edges.values()].map(([v, w]) => [v.join(), w]));
+    let pt = next.values().next().value;
+    return list(next.size, () => {
+      pt = next.get(pt.join());
+      return pt;
+    });
+  }
+  const pentominoes = [
+    ".XX/XX./.X.",
+    "XXXXX",
+    "X/X/X/XX",
+    "XX/XX/X",
+    "XX../.XXX",
+    "XXX/.X./.X.",
+    "X.X/XXX",
+    "X/X/XXX",
+    "X../XX./.XX",
+    ".X./XXX/.X.",
+    ".X/XX/.X/.X",
+    "XX./.X./.XX",
+  ].map(outline);
   handlers.mosaicos = (p, m, l) => {
     const square = [
         [0, 0],
@@ -2587,25 +3993,10 @@
         [1, 1],
         [0, 1],
       ],
-      L = [
-        [0, 0],
-        [1, 0],
-        [1, 3],
-        [2, 3],
-        [2, 4],
-        [0, 4],
-      ],
-      other = [
-        [1, 0],
-        [3, 0],
-        [3, 4],
-        [2, 4],
-        [2, 1],
-        [1, 1],
-      ];
+      pent = sample(list(12));
     let models = [
       tangram,
-      [L, other, ...(l ? [shift(L, 3, 0), shift(other, 3, 0)] : [])],
+      [],
       list(6 + l * 3, (i) => shift(square, i % 3, Math.floor(i / 3))),
       tangram.slice(0, 2 + l),
       list(6 + l * 2, (i) =>
@@ -2628,39 +4019,66 @@
       tangram,
       tangram,
     ][m];
-    if (m === 0) {
-      const variant = sample([0, 1, 2, 3]);
-      // Se mueve cada pieza de la silueta completa sin alterar su superficie.
-      if (variant === 1)
-        models = models.map((v, i) =>
-          i === 0 ? v.map(([x, y]) => [x, 4 + y]) : v,
-        );
-      if (variant === 2)
-        models = models.map((v, i) =>
-          i === 1 ? v.map(([x, y]) => [4 + x, y]) : v,
-        );
-      if (variant === 3)
-        models = models.map((v, i) =>
-          i === 0 ? v.map(([x, y]) => [4 + y, x]) : v,
-        );
-    }
-    if (m === 1) {
-      // Dos pentominós L forman un rectángulo de cinco por dos.
-      const left = [
-        [0, 0],
-        [2, 0],
-        [2, 1],
-        [1, 1],
-        [1, 4],
-        [0, 4],
-      ];
-      const right = left.map(([x, y]) => [2 - x, 5 - y]);
-      models = list(2 * (l + 1), (i) =>
-        shift(i % 2 ? right : left, 2 * Math.floor(i / 2), 0),
+    if ([0, 6].includes(m)) {
+      const code = sample(silhouettes);
+      models = silhouette(code);
+      note(
+        p,
+        "Silueta " +
+          (1 + silhouettes.indexOf(code)) +
+          " de " +
+          silhouettes.length,
       );
     }
-    if (m === 2 && l)
-      models = models.map((v, i) => shift(v, Math.floor(i / 3) % 2, 0));
+    if (m === 1) {
+      let x = 0;
+      models = list(1 + l, (i) => {
+        const figure = pentominoes[(pent + i) % 12];
+        const poly = shift(figure, x, 0);
+        x += bounds(figure)[2];
+        return poly;
+      });
+      if (x > 12) models = models.map((v) => v.map(([a, b]) => [a - 1, b]));
+    }
+    if (m === 2) {
+      const offset = sample([0, 1, 2, 3]);
+      models = models.flatMap((v, i) => {
+        const [x, y] = bounds(v),
+          a = x + ((Math.floor(i / 3) + offset) % 2);
+        return (i + offset) % 3 === 0
+          ? [
+              shift(
+                [
+                  [0, 0],
+                  [1, 0],
+                  [1, 1],
+                ],
+                a,
+                y,
+              ),
+              shift(
+                [
+                  [0, 0],
+                  [1, 1],
+                  [0, 1],
+                ],
+                a,
+                y,
+              ),
+            ]
+          : [shift(square, a, y)];
+      });
+    }
+    if (m === 3) models = shuffle(tangram).slice(0, 2 + l);
+    if (m === 4) {
+      const variant = sample(list(8));
+      models = models.map((v, i) =>
+        v.map(([x, y]) => [
+          variant % 2 ? 4 - x : x,
+          y + Number((i + variant) % 3 === 0) * 3,
+        ]),
+      );
+    }
     const goals = models.map((v) => shift(v, 2, 1)),
       missing = rnd(goals.length),
       wanted = new Set(goals.flatMap(mask));
@@ -2675,6 +4093,14 @@
         u = u.map(([a, b]) => [-b, a]);
         u = shift(u, -bounds(u)[0], 0);
       }
+      if (m === 1) return shift(u, 1 + (i % 2) * 6, 8 + Math.floor(i / 2) * 5);
+      if (m === 2) return shift(u, 1 + (i % 6) * 2, 8 + Math.floor(i / 6) * 3);
+      if (m === 0 || m === 6 || m === 5)
+        return shift(
+          u,
+          [1, 7, 1, 5, 9, 1, 6][i],
+          [8, 8, 13, 13, 13, 16, 15][i],
+        );
       return shift(u, 1 + (i % 4) * 3, 8 + Math.floor(i / 4) * 4);
     });
     ask(
@@ -2791,9 +4217,15 @@
     ])
       btn(arrows, label, () => move(shift(pieces[active], x, y)));
     if (m !== 5)
+      btn(arrows, "Ayuda con esta pieza", () => {
+        support();
+        move(goals[active]);
+        msg("Observa su posición y cómo encajan los lados.");
+      });
+    if (m !== 5)
       btn(arrows, "Mostrar divisiones", () => {
         show = !show;
-        A.hint?.(task);
+        support();
         paint();
       });
     btn(
@@ -2833,6 +4265,10 @@
     return { bg: 0, items: [] };
   }
   handlers.historieta = (p, m, l) => {
+    if (!comic) comic = restore("comic");
+    function save() {
+      storeDraft("comic", comic);
+    }
     if (!comic) comic = { title: "", frames: list(3, newFrame), idx: 0 };
     ask(
       m
@@ -2842,11 +4278,107 @@
     );
     let title = el(p, "input");
     title.placeholder = "Título del cómic";
+    if (!m) {
+      const starter = note(
+        p,
+        [
+          "Inicio · ¿Quién aparece? Nudo · ¿Qué sucede? Final · ¿Cómo se resuelve?",
+          "Incluye un diálogo y un giro en la historia.",
+          "Cambia el punto de vista y utiliza un narrador.",
+        ][l],
+      );
+      btn(p, "Idea para empezar", () => {
+        support();
+        starter.textContent = sample([
+          "En el recreo aparece un mapa sin nombres.",
+          "Un robot se empeña en hacer los deberes al revés.",
+          "Al abrir la mochila sale una nube.",
+          "Dos rivales deben cruzar juntos un puente.",
+          "Desaparecen las vocales del periódico.",
+          "Un mensaje llega desde el futuro.",
+          "Hay huellas diminutas en la biblioteca.",
+          "La puerta del gimnasio lleva a otro planeta.",
+        ]);
+      });
+    }
     title.value = comic.title;
     title.maxLength = 60;
-    title.oninput = () => (comic.title = title.value);
+    title.oninput = () => {
+      comic.title = title.value;
+      save();
+    };
+    note(
+      p,
+      "Borrador en esta pestaña. Otro reto borra la historieta tras pedir confirmación.",
+    );
+    save();
     function panel(parent, f, editable) {
       let box = el(parent, "div", "", "is-panel");
+      const backdrop = svg(box, 400, 300);
+      backdrop.style.cssText =
+        "position:absolute;inset:0;width:100%;height:100%;background:none;border:none;pointer-events:none;margin:0";
+      backdrop.setAttribute("preserveAspectRatio", "none");
+      if (f.bg === 1 || f.bg === 4) {
+        shape(backdrop, "rect", {
+          x: 48,
+          y: 22,
+          width: 304,
+          height: 127,
+          rx: 4,
+          fill: f.bg === 4 ? "#25554f" : "#b9e2f5",
+          stroke: "#985d3e",
+          "stroke-width": 9,
+        });
+        if (f.bg === 1)
+          shape(backdrop, "path", {
+            d: "M200 25v120 M50 85h300",
+            stroke: "#fff",
+            "stroke-width": 7,
+          });
+        else
+          shape(backdrop, "path", {
+            d: "M80 114L124 55 155 114Z M222 59h72v55h-72Z",
+            fill: "none",
+            stroke: "#f5f7e7",
+            "stroke-width": 3,
+          });
+      } else {
+        shape(backdrop, "circle", {
+          cx: 320,
+          cy: 58,
+          r: 30,
+          fill: f.bg === 2 ? "#fffac9" : "#ffd566",
+        });
+        if (f.bg === 3)
+          shape(backdrop, "path", {
+            d: "M0 166 Q100 147 200 166T400 166V219Q250 200 0 217Z",
+            fill: "#469ec3",
+          });
+        else
+          for (let x of [38, 111, 340]) {
+            shape(backdrop, "rect", {
+              x,
+              y: 124,
+              width: 13,
+              height: 80,
+              fill: "#754225",
+            });
+            shape(backdrop, "circle", {
+              cx: x + 7,
+              cy: 111,
+              r: 38,
+              fill: f.bg === 2 ? "#244b49" : "#579957",
+            });
+          }
+        if (f.bg === 2)
+          for (let i = 0; i < 24; i++)
+            shape(backdrop, "circle", {
+              cx: 11 + i * 16,
+              cy: 12 + ((i * 47) % 74),
+              r: 2,
+              fill: "white",
+            });
+      }
       box.style.background = backgrounds[f.bg];
       f.items.forEach((item, i) => {
         let e = btn(box, item.text, () => {}, item.bubble ? "is-balloon" : "");
@@ -2890,7 +4422,10 @@
             );
             place();
           };
-          e.onlostpointercapture = () => (e.onpointermove = null);
+          e.onlostpointercapture = () => {
+            e.onpointermove = null;
+            save();
+          };
         };
       });
       return box;
@@ -2928,6 +4463,21 @@
         },
         f.bg,
       );
+      btn(r, "Duplicar viñeta", () => {
+        if (comic.frames.length >= 8) return msg("Máximo de ocho viñetas.");
+        comic.frames.splice(comic.idx + 1, 0, structuredClone(f));
+        comic.idx++;
+        play();
+      });
+      for (const d of [-1, 1])
+        btn(r, d < 0 ? "Mover antes" : "Mover después", () => {
+          const j = comic.idx + d;
+          if (!comic.frames[j]) return msg("Ya estás en el extremo.");
+          comic.frames[comic.idx] = comic.frames[j];
+          comic.frames[j] = f;
+          comic.idx = j;
+          play();
+        });
       let tabs = row(p);
       comic.frames.forEach((_, i) =>
         btn(
@@ -2942,6 +4492,7 @@
       );
       let view = el(p, "div");
       function draw() {
+        save();
         view.replaceChildren();
         let v = panel(view, f, true);
         v.style.minHeight = "320px";
