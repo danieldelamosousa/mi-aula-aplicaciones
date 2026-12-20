@@ -3,7 +3,8 @@ import {DatabaseSync} from 'node:sqlite';
 import {onRequest} from '../functions/api/[[route]].js';
 import {onRequestGet} from '../functions/codigo/[code].js';
 import {BUILT_IN_APPS, aggregateDashboard} from '../functions/_lib/core.mjs';
-import {ensureDb} from '../functions/_lib/db.js';
+import {SESSION_LIMITS} from "../functions/_lib/core.mjs";
+import {ensureDb,checkWindowRateLimit} from '../functions/_lib/db.js';
 import {assignment, evidence, reading, currentTask} from '../functions/_lib/plans.mjs';
 globalThis.window={};
 await import('../public/scripts/book.js');
@@ -88,6 +89,16 @@ const DB={
   batch(stmts){return stmts.map(stmt=>stmt.run());}
 };
 await ensureDb(DB);
+for (const kind of ['individual','batch']) {
+  const max = SESSION_LIMITS[kind];
+  const hit = () => checkWindowRateLimit(DB,kind,max,SESSION_LIMITS.windowMs);
+  const responses = await Promise.all(Array.from({length:max+3},hit));
+  assert.equal(responses.filter(r=>r.allowed).length,max);
+  assert.ok(responses.filter(r=>!r.allowed).every(r=>r.retryAfterSec>0));
+  mem.prepare('UPDATE auth_attempts SET updated_at=0 WHERE key=?').run(kind);
+  assert.ok((await hit()).allowed);
+}
+console.log('✓ Cuotas de aula en SQLite y reinicio de la ventana');
 mem.exec("UPDATE config SET value='false' WHERE key='pinEnabled'; DELETE FROM students; INSERT INTO students(name) VALUES ('Test A'),('Test B')");
 const url='https://aula.test';
 async function call(path,body,method=body?'PUT':'GET',expected=200){

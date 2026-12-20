@@ -1,4 +1,5 @@
 """Pruebas de interfaz en Chromium con una base de datos temporal."""
+from catalogo import catalogo
 import os, subprocess, tempfile, time, socket
 from playwright.sync_api import sync_playwright
 
@@ -11,8 +12,7 @@ def run(browser, url):
     p.route('https://**',lambda route:route.abort())
     p.goto(url)
     p.wait_for_selector('.card-link')
-    apps=p.evaluate("async()=> (await (await fetch('/api/apps')).json()).apps.filter(a=>a.builtIn).map(a=>a.id)")
-    assert len(apps)==37
+    apps=catalogo(p)
     shortcuts=p.evaluate('AulaCatalog.shortcuts')
     for app in apps:
         p.goto(url+'/apps/'+app+'/?libre=1')
@@ -62,6 +62,7 @@ def run(browser, url):
     tokens=[]
     for app in apps:
         data=p.request.post(url+'/api/sessions',data={'app':app,'students':['Lucía G.']}).json()
+        assert 'token' in data, (app,data.get('error'))
         token=data['token']
         tokens.append(token)
         p.goto(url+'/apps/'+app+'/?aula=1#sesion='+token)
@@ -118,7 +119,22 @@ def run(browser, url):
     offline.click('#freeBtn')
     offline.wait_for_selector('#active-shot-mode')
     assert 'Tabla del 8' in offline.inner_text('#active-shot-mode')
-    print('Práctica libre sin conexión OK',flush=True)
+    failures=[]
+    offline.on('pageerror',lambda e: failures.append(str(e)))
+    offline.on('requestfailed',lambda r: failures.append(r.url)
+               if r.url.startswith(url) and r.resource_type in ('document','script','stylesheet') else None)
+    for app in apps:
+        response=offline.goto(url+'/apps/'+app+'/?libre=1')
+        assert response and response.ok and response.from_service_worker, app
+        offline.wait_for_selector('#aula-bar',state='attached',timeout=5000)
+        assert not failures,(app,failures)
+    offline.goto(url+'/?q=diptongos')
+    offline.fill('#searchInput','diptongos')
+    offline.locator('#searchLinks a[href*="actividad=diptongos"]').first.click()
+    offline.click('#freeBtn')
+    offline.wait_for_selector('[data-stage=diptongos][aria-pressed=true]',state='attached')
+    assert not failures,failures
+    print(len(apps),'aperturas sin red y accesos de Lengua y Matemáticas OK',flush=True)
 
 with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     with socket.socket() as sock:

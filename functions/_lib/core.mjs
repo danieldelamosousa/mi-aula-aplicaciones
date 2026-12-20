@@ -1,6 +1,9 @@
 // Shared domain catalog & analytics core for Mi aula
 // Used by both Cloudflare Pages Functions (ESM) and local Node server.js (dynamic import).
 
+// Tres clases de 30 dispositivos en la misma red. Los lotes tienen su propia cuota.
+export const SESSION_LIMITS = Object.freeze({ individual: 90, batch: 15, windowMs: 600_000 });
+
 export const BUILT_IN_APPS = [
   {
     id: 'mercadito',

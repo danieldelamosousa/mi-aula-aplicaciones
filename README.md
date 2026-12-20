@@ -21,7 +21,7 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   - Control de visibilidad de aplicaciones y alta de recursos externos.
   - Exportación a CSV (compatible con Excel/LibreOffice) e impresión limpia.
 - `public/registro.js` — Puente `window.Aula` compatible con todas las aplicaciones integradas, con barra superior de estado, cronómetro activo, contador de aciertos, pantalla completa y cola offline.
-- `public/apps/` — Las 37 aplicaciones interactivas integradas, organizadas por bloques de contenido y limpias de scripts externos:
+- `public/apps/` — Las aplicaciones interactivas integradas, organizadas por bloques de contenido y limpias de scripts externos:
   1. `mercadito` — El mercadito
   2. `palabras` — Taller de palabras (prefijos, sufijos, polisémicas, sinónimos, aumentativos, diminutivos, compuestas y gentilicios)
   3. `ortografia` — Taller de ortografía (tildes, mayúsculas, puntos, letras dudosas y signos en listas)
@@ -59,6 +59,10 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   35. `entrenamiento-tablas` — Entrenamiento de tablas (producto, factor oculto, división inversa y mezcla)
   36. `laboratorio-medidas` — Laboratorio de medidas (báscula, trasvases, regla, estimación y capacidad)
   37. `diccionario` — Detectives del diccionario (orden, palabras guía, entradas, lemas, contexto y abreviaturas)
+  38. `operaciones-combinadas` — Operaciones combinadas en árbol o en línea
+  39. `taller-division` — Taller de la división
+  40. `comunicacion-lenguas` — Comunicación y lenguas
+  41. `taller-poesia` — Taller de poesía
 
 ## Fase 20.2 · Matemáticas competenciales
 
@@ -138,7 +142,7 @@ Las creaciones abiertas se mantienen en memoria por curso mientras la página si
 
 ## Tarjetas independientes de la fase 21.1
 
-El directorio reúne 37 aplicaciones. Cada tarjeta dispone de su propio identificador para enlaces, favoritos, sesiones y QR. Las plantillas antiguas de banco, agenda y talleres de detectives se actualizan al usarlas. Las sesiones ya emitidas mantienen su identificador. Los sellos del pasaporte corresponden a las 34 apps curriculares. Pizarra es de uso colectivo.
+El directorio usa el catálogo de `functions/_lib/core.mjs`. Cada tarjeta dispone de su propio identificador para enlaces, favoritos, sesiones y QR. Las plantillas antiguas de banco, agenda y talleres de detectives se actualizan al usarlas. Las sesiones ya emitidas mantienen su identificador. Los sellos del pasaporte corresponden a las 34 apps curriculares. Pizarra es de uso colectivo.
 
 | Bloque | Tarjetas añadidas |
 | --- | --- |
@@ -198,12 +202,30 @@ En práctica libre, abre **Ajustes → Mi progreso**. Puedes volver a intentar h
 
 Antes de restaurar, comprueba los recuentos y la fecha de la copia. Las copias parciales solo se pueden fusionar. Guarda los archivos de respaldo en un lugar privado. La sincronización de respuestas pendientes requiere abrir una sesión registrada en el mismo navegador y que la sesión anterior siga siendo válida.
 
+### Sesiones en redes compartidas
+
+Por red y ventana de 10 minutos se admiten 90 solicitudes individuales y 15 solicitudes de lotes, con contadores independientes. Una petición fallida tras el control de acceso también puede consumir cuota. Al agotarla, la API devuelve HTTP 429 y comunica los segundos de espera en `Retry-After`. Las sesiones abiertas siguen funcionando. La práctica libre no consume estas cuotas. Node y Pages usan `SESSION_LIMITS` en `functions/_lib/core.mjs`.
+
 ### Comprobaciones
 
-- Ejecuta `npm test` con Node 22 o superior. Incluye las rutas internas, la búsqueda y la recuperación de marcas de ayuda docente.
-- Para las pruebas de navegador instala Playwright para Python y Chromium con `python3 -m pip install playwright` y `python3 -m playwright install chromium`. Ejecuta `npm run test:browser`. La variable opcional `CHROMIUM` permite usar un navegador instalado.
-- Las pruebas usan datos temporales, cuatro anchos de pantalla y sesiones simuladas a través de la interfaz común. También abren accesos directos y prueban la recuperación de envíos pendientes.
+Usa Node 22 actualizado o superior y Python 3.12. Desde la raíz del proyecto, en un entorno virtual de Python, ejecuta
 
+```sh
+npm test
+python3 -m pip install -r tests/requirements.txt
+python3 -m playwright install chromium
+npm run test:browser
+```
+
+Puedes definir `CHROMIUM` con la ruta de un ejecutable local. GitHub Actions ejecuta las pruebas generales y tres grupos de Chromium independientes en las PR hacia `main` y en cada actualización de esa rama.
+
+- Navegación comprueba cuatro anchos, el registro, la recuperación de envíos pendientes y la apertura de cada aplicación sin red tras la primera carga. Las sesiones nuevas requieren conexión.
+- Recorridos comprueba tareas, historial, QR y una interacción de práctica libre por aplicación.
+- Talleres comprueba materiales, lectura y evidencias con datos temporales.
+
+### Incorporar una aplicación
+
+Registra su ID en `BUILT_IN_APPS`, crea su carpeta en `public/apps/` y añade su ficha a esta lista. Integra el acceso en el catálogo, los temas y los retos. Actualiza la precarga y la versión de `public/sw.js`. Añade una interacción real a `actions` en `tests/recorridos.py`. Los controles detectan automáticamente carpetas sin registrar, IDs repetidos, diferencias con la API y acciones ausentes. Solo las rutas auxiliares o de compatibilidad se declaran en `extra` de `tests/run.js`.
 
 ## Actividades de razonamiento y comprensión
 

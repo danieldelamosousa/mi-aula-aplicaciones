@@ -1,4 +1,5 @@
 """Pruebas de interfaz en Chromium con una base de datos temporal."""
+from catalogo import catalogo
 import os, subprocess, tempfile, time, socket
 from playwright.sync_api import sync_playwright
 
@@ -11,8 +12,7 @@ def run(browser, url):
     p.route('https://**',lambda route:route.abort())
     p.goto(url)
     p.wait_for_selector('.card-link')
-    apps=p.evaluate("async()=> (await (await fetch('/api/apps')).json()).apps.filter(a=>a.builtIn).map(a=>a.id)")
-    assert len(apps)==37
+    apps=catalogo(p)
     p.goto(url+'/demostracion')
     api=p.request
     assert api.post(url+'/api/teacher/login',data={'pin':'1234'}).ok

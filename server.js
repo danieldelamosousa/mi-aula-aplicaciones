@@ -659,7 +659,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 403, { error: 'Introduce la clave de aula antes de iniciar una sesión registrada.' });
       }
       const clientHash = getClientHash(req);
-      const rate = checkWindowRateLimit(`sess:${clientHash}`, 40, 10 * 60 * 1000);
+      const rate = checkWindowRateLimit(`sess:${clientHash}`, core.SESSION_LIMITS.individual, core.SESSION_LIMITS.windowMs);
       if (!rate.allowed) {
         return sendJson(res, 429, { error: 'Se han creado demasiadas sesiones seguidas desde esta red. Espera unos minutos.' }, { 'Retry-After': String(rate.retryAfterSec) });
       }
@@ -731,7 +731,7 @@ const server = http.createServer(async (req, res) => {
         return sendJson(res, 403, { error: 'Introduce la clave de aula antes de preparar sesiones.' });
       }
       const clientHash = getClientHash(req);
-      const rate = checkWindowRateLimit(`batch:${clientHash}`, 15, 10 * 60 * 1000);
+      const rate = checkWindowRateLimit(`batch:${clientHash}`, core.SESSION_LIMITS.batch, core.SESSION_LIMITS.windowMs);
       if (!rate.allowed) {
         return sendJson(res, 429, { error: 'Has preparado demasiados lotes seguidos desde esta red. Espera unos minutos.' }, { 'Retry-After': String(rate.retryAfterSec) });
       }
