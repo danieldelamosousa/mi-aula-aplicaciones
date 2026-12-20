@@ -1,6 +1,6 @@
-# Cómo publicar «Mi aula · Aplicaciones» gratis en Cloudflare Pages + D1
+# Publicar Mi aula en Cloudflare Pages y D1
 
-Esta guía te permite publicar la web completa (las **17 aplicaciones**, **códigos cortos + QR** y el **Panel docente sincronizado entre dispositivos**) **100 % gratis, sin tarjeta de crédito y sin que se duerma nunca**.
+El proyecto incluye el catálogo de aplicaciones, códigos cortos, QR y panel docente. Antes de fusionar una PR, revisa las cuatro comprobaciones de GitHub Actions y la vista previa de Pages. Para ejecutar las pruebas locales, consulta el [README](README.md#comprobaciones).
 
 > **Ventaja importante:** la base de datos se inicializa **automáticamente** en la primera visita. No necesitas ejecutar comandos ni escribir SQL a mano.
 
@@ -27,7 +27,7 @@ Esta guía te permite publicar la web completa (las **17 aplicaciones**, **códi
    - **Location:** *Western Europe (WEUR)* (la más rápida para España).
    - Pulsa **Create**.
 
-*(No hace falta crear tablas manualmente: la web las crea y carga las 17 aplicaciones automáticamente la primera vez que la abras.)*
+*(No hace falta crear tablas manualmente: la web las crea y carga el catálogo de aplicaciones automáticamente la primera vez que la abras.)*
 
 ---
 

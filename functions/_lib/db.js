@@ -154,19 +154,19 @@ export async function clearAuthFailures(db, keys) {
 
 export async function checkWindowRateLimit(db, key, maxHits, windowMs) {
   const now = Date.now();
-  const row = await db.prepare('SELECT failures, updated_at FROM auth_attempts WHERE key = ?').bind(key).first();
-  const inWindow = row && (now - Number(row.updated_at) < windowMs);
-  const count = inWindow ? Number(row.failures) : 0;
-  if (count >= maxHits) {
-    const retryAfterSec = Math.max(1, Math.ceil((Number(row.updated_at) + windowMs - now) / 1000));
-    return { allowed: false, retryAfterSec };
-  }
-  const nextCount = count + 1;
-  const windowStart = inWindow ? Number(row.updated_at) : now;
-  await db.prepare(
-    `INSERT OR REPLACE INTO auth_attempts (key, failures, locked_until, updated_at) VALUES (?, ?, 0, ?)`
-  ).bind(key, nextCount, windowStart).run();
-  return { allowed: true, retryAfterSec: 0 };
+  // Una única escritura evita perder incrementos si varias aulas empiezan a la vez.
+  const cutoff = now - windowMs;
+  const result = await db.prepare(`
+    INSERT INTO auth_attempts (key, failures, locked_until, updated_at) VALUES (?, 1, 0, ?)
+    ON CONFLICT(key) DO UPDATE SET
+      failures = CASE WHEN updated_at <= ? THEN 1 ELSE failures + 1 END,
+      updated_at = CASE WHEN updated_at <= ? THEN excluded.updated_at ELSE updated_at END
+    WHERE updated_at <= ? OR failures < ?
+  `).bind(key, now, cutoff, cutoff, cutoff, maxHits).run();
+  if (result.meta.changes > 0) return { allowed: true, retryAfterSec: 0 };
+  const row = await db.prepare('SELECT updated_at FROM auth_attempts WHERE key = ?').bind(key).first();
+  const remaining = Number(row?.updated_at ?? now) + windowMs - now;
+  return { allowed: false, retryAfterSec: Math.max(1, Math.ceil(remaining / 1000)) };
 }
 
 export async function generateShortCode(db) {

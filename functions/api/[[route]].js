@@ -31,6 +31,7 @@ import {
 import {
   aggregateDashboard,
   buildStudentReport,
+  SESSION_LIMITS,
   BUILT_IN_APPS,
   DEFAULT_STUDENTS,
   normalizeBackupPayload,
@@ -194,7 +195,7 @@ export async function onRequest(context) {
       }
 
       const clientHash = await getClientHash(request);
-      const rate = await checkWindowRateLimit(db, `sess:${clientHash}`, 40, 10 * 60 * 1000);
+      const rate = await checkWindowRateLimit(db, `sess:${clientHash}`, SESSION_LIMITS.individual, SESSION_LIMITS.windowMs);
       if (!rate.allowed) {
         return jsonResponse(
           { error: 'Se han creado demasiadas sesiones seguidas desde esta red. Espera unos minutos.' },
@@ -262,7 +263,7 @@ export async function onRequest(context) {
       }
 
       const clientHash = await getClientHash(request);
-      const rate = await checkWindowRateLimit(db, `batch:${clientHash}`, 15, 10 * 60 * 1000);
+      const rate = await checkWindowRateLimit(db, `batch:${clientHash}`, SESSION_LIMITS.batch, SESSION_LIMITS.windowMs);
       if (!rate.allowed) {
         return jsonResponse(
           { error: 'Has preparado demasiados lotes seguidos desde esta red. Espera unos minutos.' },

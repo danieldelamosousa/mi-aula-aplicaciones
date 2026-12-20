@@ -317,9 +317,15 @@ async function runTests() {
     const swText = fs.readFileSync(path.join(ROOT, 'public/sw.js'), 'utf8');
     const standaloneText = fs.readFileSync(path.join(ROOT, 'build-standalone.js'), 'utf8');
 
-    assert.equal(core.BUILT_IN_APPS.length,41);
-    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Matemáticas').length,23);
-    assert.equal(core.BUILT_IN_APPS.filter(a=>a.area==='Lengua').length,17);
+    const ids = core.BUILT_IN_APPS.map(app => app.id);
+    assert.ok(ids.length && new Set(ids).size === ids.length, 'Catálogo vacío o con IDs repetidos');
+    // Rutas auxiliares y enlaces antiguos que no tienen tarjeta propia.
+    const extra = ['abaco','bloques-base','guia','regletas','ruta','taller-lengua-u3','taller-multiplicacion'];
+    const folders = fs.readdirSync(path.join(ROOT,'public/apps'), {withFileTypes:true})
+      .filter(entry => entry.isDirectory()).map(entry => entry.name);
+    assert.deepEqual(folders.sort(), [...ids, ...extra].sort(), 'Revisar carpetas y catálogo de aplicaciones');
+    const docs = fs.readFileSync(path.join(ROOT,'README.md'),'utf8');
+    for (const id of ids) assert.ok(docs.includes('`'+id+'`'), 'Falta en README: '+id);
     assert.equal(core.BUILT_IN_APP_MAP.has('taller-multiplicacion'),false);
     assert.ok(fs.readFileSync(path.join(ROOT,'public/apps/penaltis-tablas/index.html'),'utf8').includes('id="tab-sums"'));
     assert.ok(!fs.readFileSync(path.join(ROOT,'public/index.html'),'utf8').includes('id="workshopView"'));
@@ -1221,6 +1227,19 @@ async function runTests() {
         headers: { Cookie: cookie }
       })).json();
       assert.strictEqual(repRestored.overview.attempts, 3);
+
+      // La cuota de lotes consumida antes no reduce la cuota individual.
+      const create = () => fetch(base+'/api/sessions', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({app:'mercadito',students:['Lucía G.']})
+      });
+      for (let i=0; i<core.SESSION_LIMITS.individual; i++) {
+        const res = await create();
+        assert.equal(res.status,201,await res.text());
+      }
+      const limited = await create();
+      assert.equal(limited.status,429);
+      assert.ok(Number(limited.headers.get('Retry-After'))>0);
     } finally {
       child.kill('SIGTERM');
       try { fs.unlinkSync(tmpDb); } catch {}
