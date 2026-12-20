@@ -3,7 +3,7 @@ import { BUILT_IN_APPS, BUILT_IN_APP_MAP, DEFAULT_STUDENTS, resolveDateCutoff } 
 
 export { BUILT_IN_APPS, DEFAULT_STUDENTS, resolveDateCutoff };
 
-const SCHEMA_STATEMENTS = [
+const TABLES = [
   "CREATE TABLE IF NOT EXISTS planning (kind TEXT, ref TEXT, payload TEXT NOT NULL, PRIMARY KEY(kind,ref))",
   `CREATE TABLE IF NOT EXISTS config (key TEXT PRIMARY KEY, value TEXT NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS students (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE COLLATE NOCASE, course TEXT NOT NULL DEFAULT '', position INTEGER NOT NULL DEFAULT 0)`,
@@ -13,6 +13,8 @@ const SCHEMA_STATEMENTS = [
   `CREATE TABLE IF NOT EXISTS teacher_tokens (sid TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS classroom_tokens (sid TEXT PRIMARY KEY, expires_at INTEGER NOT NULL)`,
   `CREATE TABLE IF NOT EXISTS auth_attempts (key TEXT PRIMARY KEY, failures INTEGER NOT NULL DEFAULT 0, locked_until INTEGER NOT NULL DEFAULT 0, updated_at INTEGER NOT NULL)`,
+];
+const INDEXES = [
   `CREATE INDEX IF NOT EXISTS idx_sessions_code ON sessions(code)`,
   `CREATE INDEX IF NOT EXISTS idx_sessions_created ON sessions(created_at DESC)`,
   `CREATE INDEX IF NOT EXISTS idx_sessions_app_created ON sessions(app_id, created_at DESC)`,
@@ -185,19 +187,49 @@ export async function generateShortCode(db) {
   return `AUL-${randomHex(2).toUpperCase()}`;
 }
 
+// En arranques posteriores solo se escriben los cambios del catálogo integrado.
+export async function syncCatalog(db) {
+  const {results} = await db.prepare(
+    'SELECT id, title, area, cycle, unit, description, cover_type, position FROM apps WHERE built_in = 1'
+  ).all();
+  const current = new Map(results.map(row => [row.id, row]));
+  const changes = [];
+  for (const app of BUILT_IN_APPS) {
+    const row = current.get(app.id);
+    current.delete(app.id);
+    if (row && row.title === app.title && row.area === app.area &&
+        row.cycle === app.cycle && row.unit === app.unit &&
+        row.description === app.description && row.cover_type === app.coverType &&
+        row.position === app.position) continue;
+    changes.push(db.prepare(`
+      INSERT INTO apps (id, title, area, cycle, unit, description, cover_type, position, built_in, visible)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, 1)
+      ON CONFLICT(id) DO UPDATE SET title=excluded.title, area=excluded.area,
+        cycle=excluded.cycle, unit=excluded.unit, description=excluded.description,
+        cover_type=excluded.cover_type, position=excluded.position
+      WHERE apps.built_in = 1
+    `).bind(app.id, app.title, app.area, app.cycle, app.unit, app.description, app.coverType, app.position));
+  }
+  for (const id of current.keys()) {
+    changes.push(db.prepare('DELETE FROM apps WHERE id = ? AND built_in = 1').bind(id));
+  }
+  if (changes.length) await db.batch(changes);
+}
+
 export async function ensureDb(db) {
   if (!db) {
     throw new Error('Base de datos D1 (binding "DB") no configurada en Cloudflare Pages.');
   }
   if (initialized) return;
 
-  for (const sql of SCHEMA_STATEMENTS) {
-    await db.prepare(sql).run();
-  }
-
-  // Seed default config if missing
-  const existingCfg = await db.prepare('SELECT value FROM config WHERE key = ?').bind('aulaName').first();
-  if (!existingCfg) {
+  // Las tablas deben existir antes de preparar las sentencias de índices.
+  await db.batch(TABLES.map(sql => db.prepare(sql)));
+  await db.batch(INDEXES.map(sql => db.prepare(sql)));
+  const {results: flags} = await db.prepare(
+    "SELECT key FROM config WHERE key IN ('aulaName','studentsSeeded')"
+  ).all();
+  const configured = new Set(flags.map(row => row.key));
+  if (!configured.has('aulaName')) {
     const salt = randomHex(16);
     const pinHash = await hashPin('1234', salt);
     const defaults = [
@@ -217,29 +249,9 @@ export async function ensureDb(db) {
     ));
   }
 
-  // Ensure all built-in apps exist, sync their catalog metadata, and remove deprecated built-in entries
-  const builtInIds = BUILT_IN_APPS.map(a => a.id);
-  await db.batch([
-    ...BUILT_IN_APPS.map(app =>
-      db.prepare(
-        `INSERT OR IGNORE INTO apps (id, title, area, cycle, unit, description, cover_type, external_url, visible, built_in, position)
-         VALUES (?, ?, ?, ?, ?, ?, ?, NULL, 1, 1, ?)`
-      ).bind(app.id, app.title, app.area, app.cycle, app.unit, app.description, app.coverType, app.position)
-    ),
-    ...BUILT_IN_APPS.map(app =>
-      db.prepare(
-        `UPDATE apps SET title = ?, area = ?, cycle = ?, unit = ?, description = ?, cover_type = ?, position = ?
-         WHERE id = ? AND built_in = 1`
-      ).bind(app.title, app.area, app.cycle, app.unit, app.description, app.coverType, app.position, app.id)
-    ),
-    db.prepare(
-      `DELETE FROM apps WHERE built_in = 1 AND id NOT IN (${builtInIds.map(() => '?').join(',')})`
-    ).bind(...builtInIds)
-  ]);
+  await syncCatalog(db);
 
-  // Seed default students only on very first init (when seeded flag not set)
-  const seeded = await db.prepare('SELECT value FROM config WHERE key = ?').bind('studentsSeeded').first();
-  if (!seeded) {
+  if (!configured.has('studentsSeeded')) {
     await db.batch([
       ...DEFAULT_STUDENTS.map((st, idx) =>
         db.prepare('INSERT OR IGNORE INTO students (name, course, position) VALUES (?, ?, ?)').bind(st.name, st.course, idx)

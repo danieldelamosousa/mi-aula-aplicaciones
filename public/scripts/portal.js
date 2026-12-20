@@ -529,20 +529,17 @@
     'logica-balanzas': 'Equilibra balanzas, ordena pistas y descubre reglas.'
   };
 
-  function buildCard(app) {
+  // Una tarjeta por objeto del catálogo. Al filtrar solo cambia su estado.
+  const cardsByApp = new WeakMap();
+  function createCard(app) {
     const slug = areaSlug(app.area);
     const article = document.createElement('article');
     article.className = `app-card area-${slug}`;
     article.dataset.app = app.id;
 
-    const isFav = favorites.has(app.id);
     const favBtn = document.createElement('button');
     favBtn.type = 'button';
     favBtn.className = 'fav-btn';
-    favBtn.setAttribute('aria-pressed', String(isFav));
-    favBtn.setAttribute('aria-label', isFav ? `Quitar ${app.title} de favoritas` : `Marcar ${app.title} como favorita`);
-    favBtn.title = isFav ? 'Quitar de favoritas' : 'Guardar en favoritas';
-    favBtn.textContent = isFav ? '★' : '☆';
     favBtn.addEventListener('click', e => {
       e.preventDefault();
       e.stopPropagation();
@@ -588,6 +585,33 @@
     `;
 
     article.append(favBtn, link);
+    return {article, favBtn, heading:link.querySelector('h2'), links:null};
+  }
+
+  function buildCard(app, grouped=false) {
+    let card = cardsByApp.get(app);
+    if (!card) {
+      card = createCard(app);
+      cardsByApp.set(app,card);
+    }
+    const {article,favBtn} = card;
+    const tag = grouped ? 'H4' : 'H2';
+    if (card.heading.tagName !== tag) {
+      const next = document.createElement(tag);
+      next.textContent = app.title;
+      card.heading.replaceWith(next);
+      card.heading = next;
+    }
+    const isFav = favorites.has(app.id);
+    if (card.favorite !== isFav) {
+      card.favorite = isFav;
+      favBtn.setAttribute('aria-pressed', String(isFav));
+      favBtn.setAttribute('aria-label', isFav ? `Quitar ${app.title} de favoritas` : `Marcar ${app.title} como favorita`);
+      favBtn.title = isFav ? 'Quitar de favoritas' : 'Guardar en favoritas';
+      favBtn.textContent = isFav ? '★' : '☆';
+    }
+    card.links?.remove();
+    card.links = null;
     const matches = activityMatches.get(app.id) || [];
     if (matches.length) {
       const box = document.createElement('div');
@@ -599,6 +623,7 @@
         a.addEventListener('click', () => recordRecent(app.id));
         box.append(a);
       }
+      card.links = box;
       article.append(box);
     }
     return article;
@@ -638,10 +663,7 @@
       const cards=document.createElement('div');
       cards.className='block-activities';
       for(const app of items.sort((a,b)=>Number(favorites.has(b.id))-Number(favorites.has(a.id))||block.ids.indexOf(a.id)-block.ids.indexOf(b.id))){
-        const card=buildCard(app);
-        const title=card.querySelector('.card-details h2');
-        const sub=document.createElement('h4');sub.textContent=title.textContent;title.replaceWith(sub);
-        cards.append(card);
+        cards.append(buildCard(app,true));
       }
       if(items.length>3)cards.classList.add('many');
       section.append(heading,cards);layout.append(section);
@@ -738,6 +760,7 @@
     }
   }
 
+  const searchTerms = new WeakMap();
   const activityMatches = new Map();
   function applyFilters() {
     activityMatches.clear();
@@ -751,7 +774,10 @@
       if (selectedCourse && !matchesCourse(app, selectedCourse)) return false;
       if (selectedUnit && (app.unit || '').trim() !== selectedUnit) return false;
       if (!query.active) return true;
-      const haystack = normalize([app.title, app.description, app.area, app.cycle, app.unit,blockOf(app)?.name,app.builtIn?keywords[app.id]:''].join(' '));
+      if (!searchTerms.has(app)) {
+        const text = normalize([app.title, app.description, app.area, app.cycle, app.unit,blockOf(app)?.name,app.builtIn?keywords[app.id]:''].join(' '));
+        searchTerms.set(app, window.AulaCatalog.words ? window.AulaCatalog.words(text) : text);
+      }
       if (app.builtIn) {
         const matches = query.activities(app.id,app.title);
         if (matches.length) {
@@ -759,7 +785,7 @@
           return true;
         }
       }
-      return query.fits(haystack);
+      return (query.fitsWords || query.fits)(searchTerms.get(app));
     });
 
     const links=$('searchLinks');

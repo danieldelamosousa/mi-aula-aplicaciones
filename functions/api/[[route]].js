@@ -96,9 +96,10 @@ export async function onRequest(context) {
 
     // ---- PUBLIC API ----
     if (method === 'GET' && pathname === '/api/apps') {
-      const cfg = await getConfig(db);
-      const showAll = url.searchParams.get('all') === '1' && await isTeacherAuthenticated(db, request, cfg);
-      const apps = await getApps(db, !showAll);
+      // El catálogo público no necesita esperar a la configuración para consultar las fichas.
+      const config = getConfig(db);
+      const showAll = url.searchParams.get('all') === '1' && await isTeacherAuthenticated(db, request, await config);
+      const [cfg, apps] = await Promise.all([config, getApps(db, !showAll)]);
       return jsonResponse({
         aulaName: cfg.aulaName,
         subtitle: cfg.subtitle,
