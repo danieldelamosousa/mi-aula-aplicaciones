@@ -4,7 +4,7 @@ import {onRequest} from '../functions/api/[[route]].js';
 import {onRequestGet} from '../functions/codigo/[code].js';
 import {BUILT_IN_APPS, aggregateDashboard} from '../functions/_lib/core.mjs';
 import {SESSION_LIMITS} from "../functions/_lib/core.mjs";
-import {ensureDb,checkWindowRateLimit} from '../functions/_lib/db.js';
+import {ensureDb,syncCatalog,checkWindowRateLimit} from '../functions/_lib/db.js';
 import {assignment, evidence, reading, currentTask} from '../functions/_lib/plans.mjs';
 globalThis.window={};
 await import('../public/scripts/book.js');
@@ -89,6 +89,25 @@ const DB={
   batch(stmts){return stmts.map(stmt=>stmt.run());}
 };
 await ensureDb(DB);
+const writes = () => mem.prepare('SELECT total_changes() AS n').get().n;
+const baseline = writes();
+await syncCatalog(DB);
+assert.equal(writes(),baseline,'El catálogo idéntico no requiere escrituras');
+mem.exec(`UPDATE apps SET visible=0,title='Anterior' WHERE id='mercadito';
+  INSERT INTO apps(id,title,area,built_in) VALUES ('externo','Recurso','Otros',0),('obsoleta','Antigua','Otros',1);
+  DELETE FROM apps WHERE id='lectura'`);
+const previous = writes();
+await syncCatalog(DB);
+assert.equal(writes()-previous,3);
+assert.equal(mem.prepare("SELECT visible FROM apps WHERE id='mercadito'").get().visible,0);
+assert.equal(mem.prepare("SELECT title FROM apps WHERE id='mercadito'").get().title,BUILT_IN_APPS.find(a=>a.id==='mercadito').title);
+assert.ok(mem.prepare("SELECT id FROM apps WHERE id='lectura'").get());
+assert.ok(mem.prepare("SELECT id FROM apps WHERE id='externo'").get());
+assert.ok(!mem.prepare("SELECT id FROM apps WHERE id='obsoleta'").get());
+const publicApps = await (await onRequest({request:new Request('https://aula.test/api/apps'),env:{DB}})).json();
+assert.ok(!publicApps.apps.some(a=>a.id==='mercadito'));
+mem.exec("DELETE FROM apps WHERE id='externo'; UPDATE apps SET visible=1 WHERE id='mercadito'");
+console.log('✓ Sincronización incremental, visibilidad y recursos externos');
 for (const kind of ['individual','batch']) {
   const max = SESSION_LIMITS[kind];
   const hit = () => checkWindowRateLimit(DB,kind,max,SESSION_LIMITS.windowMs);

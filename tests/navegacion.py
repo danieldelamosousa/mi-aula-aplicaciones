@@ -13,6 +13,19 @@ def run(browser, url):
     p.goto(url)
     p.wait_for_selector('.card-link')
     apps=catalogo(p)
+    first=p.locator('article[data-app="mercadito"]')
+    original=first.element_handle()
+    first.locator('.fav-btn').click()
+    p.fill('#searchInput','devolver el cambio')
+    assert first.locator('.activity-links a[href*="actividad=cambio"]').count()
+    p.fill('#searchInput','diptongos')
+    assert not first.count()
+    p.fill('#searchInput','')
+    assert original.evaluate('card=>card.isConnected')
+    assert not first.locator('.activity-links').count()
+    assert first.locator('.fav-btn').get_attribute('aria-pressed')=='true'
+    first.locator('.fav-btn').click()
+    assert first.locator('.fav-btn').get_attribute('aria-pressed')=='false'
     shortcuts=p.evaluate('AulaCatalog.shortcuts')
     for app in apps:
         p.goto(url+'/apps/'+app+'/?libre=1')

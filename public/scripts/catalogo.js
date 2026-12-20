@@ -123,25 +123,35 @@
     if(/^\d+$/.test(term))return w===term;
     return w.startsWith(term)||(term.length>3&&(term===w+'s'||term===w+'es'))||close(term,w);
   }
+  // Una sola entrada por actividad. Los términos que escribe el usuario no se guardan.
+  const indexedActivities = new WeakMap();
+  function activityWords(item,title){
+    let entry = indexedActivities.get(item);
+    if (!entry || entry.title !== title) {
+      const label = words(item.label+' '+item.aliases);
+      entry = {title, label, all:label.concat(words(title))};
+      indexedActivities.set(item,entry);
+    }
+    return entry;
+  }
   function query(value){
     const tokens=words(value).filter(t=>!ignored.has(t)).slice(0,12);
     const number=tokens.find(t=>/^\d+$/.test(t));
     const table=number&&tokens.some(t=>/^tablas?$/.test(t));
-    function fits(text){
-      const pool=words(text);
+    function fitsWords(pool){
       return tokens.every(t=>pool.some(w=>matches(t,w)));
     }
     function activities(id,title){
       return (shortcuts[id]||[]).filter(item=>{
         if(table&&id==='penaltis-tablas'&&!item.initialTable)return false;
-        if(item.initialTable)return !!table&&String(item.initialTable)===number&&fits(item.label+' '+item.aliases+' '+title);
-        const label=item.label+' '+item.aliases;
-        return fits(label+' '+title)&&tokens.some(t=>words(label).some(w=>matches(t,w)));
+        if(item.initialTable && (!table || String(item.initialTable)!==number))return false;
+        const {all,label}=activityWords(item,title);
+        return fitsWords(all) && (!!item.initialTable || tokens.some(t=>label.some(w=>matches(t,w))));
       });
     }
-    return {fits,activities,active:tokens.length>0};
+    return {fits:text=>fitsWords(words(text)),fitsWords,activities,active:tokens.length>0};
   }
-  const catalog = {blocks,keywords,shortcuts,query};
+  const catalog = {blocks,keywords,shortcuts,query,words};
   if (typeof module !== 'undefined' && module.exports) module.exports = catalog;
   else window.AulaCatalog = catalog;
 })();
