@@ -304,6 +304,26 @@
           dot(232,34,16,purple)+label(232,42,'÷',24,'white')+
           spark(44,32);
         break;
+      case 'gimnasio':
+        bg=['#e5e0ff','#ccf5ec','#ffedc8','#fbe1ed','#d5edff'][0];
+        art=dot(140,83,62,'#fffdf5')+label(140,110,'🧠',76)+spark(55,54)+spark(226,103);
+        break;
+      case 'exploradores':
+        bg=['#e5e0ff','#ccf5ec','#ffedc8','#fbe1ed','#d5edff'][1];
+        art=dot(140,83,62,'#fffdf5')+label(140,110,'🧭',76)+spark(55,54)+spark(226,103);
+        break;
+      case 'prensa':
+        bg=['#e5e0ff','#ccf5ec','#ffedc8','#fbe1ed','#d5edff'][2];
+        art=dot(140,83,62,'#fffdf5')+label(140,110,'🔎',76)+spark(55,54)+spark(226,103);
+        break;
+      case 'mosaicos':
+        bg=['#e5e0ff','#ccf5ec','#ffedc8','#fbe1ed','#d5edff'][3];
+        art=dot(140,83,62,'#fffdf5')+label(140,110,'🧩',76)+spark(55,54)+spark(226,103);
+        break;
+      case 'argumenta':
+        bg=['#e5e0ff','#ccf5ec','#ffedc8','#fbe1ed','#d5edff'][4];
+        art=dot(140,83,62,'#fffdf5')+label(140,110,'💡',76)+spark(55,54)+spark(226,103);
+        break;
       default: return '';
     }
     return `<div class="card-cover illustrated" style="background:${bg}" aria-hidden="true">

@@ -64,6 +64,26 @@ Por defecto se abre en `http://localhost:3000` (puedes cambiar el puerto con `PO
   40. `comunicacion-lenguas` — Comunicación y lenguas
   41. `taller-poesia` — Taller de poesía
 
+  42. `gimnasio` — Gimnasio de funciones ejecutivas. Recuerda secuencias, cambia de regla y organiza tareas con apoyos visuales y auditivos.
+
+  43. `exploradores` — Exploradores y orientación. Busca tesoros, usa la brújula y crea recorridos con balizas para el patio.
+
+  44. `prensa` — Detectives digitales. Contrasta fuentes y distingue noticias, opiniones, anuncios y mensajes engañosos.
+
+  45. `mosaicos` — Puzles geométricos. Gira, voltea y encaja las piezas del tangram, los pentominós y los mosaicos.
+
+  46. `argumenta` — ¿Siempre, a veces o nunca? Prueba afirmaciones con ejemplos y contraejemplos. Defiende tus ideas en equipo.
+
+## Talleres interactivos y orientación
+
+Las diez ampliaciones se abren en las tarjetas de Matemáticas manipulativas (Geoplano y De un vistazo), El mercadito (Recuerda la compra), Gráficos y datos (Laboratorio de azar), Fracciones y decimales (Construye equivalencias), Geometría y robot (Transformaciones), Laboratorio de lectura (Juega con sonidos y Bingo), Taller de escritura (Estudio de cómic) y Expresión oral (Escucha y coloca). El buscador abre directamente cada taller.
+
+En la práctica puedes ajustar el nivel o activar el modo adaptativo. Al pedir otro reto, tres éxitos seguidos sin ayuda permiten subir un nivel y un fallo facilita la ronda siguiente. Las consignas orales dependen de la voz española del dispositivo. Si falta, se ofrece texto. En tareas guiadas se usan preguntas breves del contenido. Para la actividad manipulativa completa, entra en la aplicación desde el catálogo y selecciona trabajo en el aula.
+
+En Exploradores, Diseña genera un enlace y un QR de práctica libre con la secuencia de casillas. Plano del patio permite cargar una imagen local, marcar controles, guardar el plano numerado y descargar el QR de cada control. Distribuye los QR, pulsa Iniciar recorrido e introduce las claves leídas en orden. El plano y las claves de edición se pierden al recargar la página.
+
+En el estudio de cómic guarda una copia local antes de cerrar. La sesión registrada recoge el guion para revisión docente. Los ejemplos y contraejemplos de razonamiento se revisan de forma separada del acierto en la clasificación.
+
 ## Fase 20.2 · Matemáticas competenciales
 
 Misiones propone quince situaciones encadenadas con documentos simulados. Arquitectos permite apilar cubos, comparar vistas y dibujar sobre cuadrícula. El banco del aula y Mi agenda tienen tarjetas propias. Los marcadores antiguos con `?seccion=banco` o `?seccion=agenda` llevan a su práctica libre. La cuenta ficticia dura hasta recargar la página.
@@ -217,7 +237,7 @@ python3 -m playwright install chromium
 npm run test:browser
 ```
 
-Puedes definir `CHROMIUM` con la ruta de un ejecutable local. GitHub Actions ejecuta las pruebas generales y tres grupos de Chromium independientes en las PR hacia `main` y en cada actualización de esa rama.
+Puedes definir `CHROMIUM` con la ruta de un ejecutable local. GitHub Actions ejecuta las pruebas generales y cuatro grupos de Chromium independientes en las PR hacia `main` y en cada actualización de esa rama.
 
 - Navegación comprueba cuatro anchos, el registro, la recuperación de envíos pendientes y la apertura de cada aplicación sin red tras la primera carga. Las sesiones nuevas requieren conexión.
 - Recorridos comprueba tareas, historial, QR y una interacción de práctica libre por aplicación.

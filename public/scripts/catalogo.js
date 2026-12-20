@@ -6,8 +6,8 @@
       {name:'Cálculo mental y tablas',ids:['calculo-mental','penaltis-tablas','entrenamiento-tablas','calculadora']},
       {name:'Operaciones y problemas',ids:['operaciones-caja','operaciones-combinadas','taller-division','detectives-error','taller-problemas']},
       {name:'Medidas, dinero y vida cotidiana',ids:['laboratorio-medidas','reloj-medidas','mi-agenda','mercadito','banco-aula','misiones']},
-      {name:'Geometría y espacio',ids:['geometria-robot','arquitectos']},
-      {name:'Lógica, datos y probabilidad',ids:['logica-balanzas','graficos-datos']}
+      {name:'Geometría y espacio',ids:['mosaicos','exploradores','geometria-robot','arquitectos']},
+      {name:'Lógica, datos y probabilidad',ids:['argumenta','logica-balanzas','graficos-datos']}
     ],
     lengua: [
       {name:'Palabras y gramática',ids:['diccionario','palabras','laboratorio-palabras','clases-palabras','constructor-oraciones','detectives-lengua']},
@@ -15,7 +15,7 @@
       {name:'Lectura',ids:['lectura','detectives-lectura','laboratorio-lectura']},
       {name:'Escritura',ids:['taller-escritura','de-palabras-a-texto']},
       {name:'Expresión oral',ids:['expresion-oral']},
-      {name:'Comunicación y lenguas',ids:['comunicacion-lenguas']},
+      {name:'Comunicación y lenguas',ids:['prensa','comunicacion-lenguas']},
       {name:'Poesía y literatura',ids:['taller-poesia']}
     ]
   };
@@ -107,6 +107,56 @@
     add('penaltis-tablas','tabla-'+n,'Tabla del '+n,'tablas multiplicar multiplicación '+n,'#mode-practice');
     shortcuts['penaltis-tablas'].at(-1).initialTable=n;
   }
+  add('matematicas-manipulativas','geoplano','Geoplano','gomas polígonos superficie','#is-geoplano');
+  add('matematicas-manipulativas','vistazo','De un vistazo','subitización cantidades dados palillos','#is-vistazo');
+  add('mercadito','recuerda','Recuerda la compra','memoria lista auditiva presupuesto','#is-recuerda');
+  add('graficos-datos','azar','Laboratorio de azar','probabilidad dados ruletas carrera monedas','#is-azar');
+  add('fracciones-decimales','equivalencias','Construye equivalencias','fracciones superponer completar unidad','#is-equivalencias');
+  add('geometria-robot','transforma','Transformaciones','traslaciones giros ampliaciones reducciones','#is-transforma');
+  add('laboratorio-lectura','sonidos','Juega con sonidos','conciencia fonológica fonemas omisión','#is-sonidos');
+  add('laboratorio-lectura','bingo','Bingo','sílabas sonidos rimas ortografía','#is-bingo');
+  add('taller-escritura','historieta','Estudio de cómic','viñetas bocadillos diálogo personajes','#is-historieta');
+  add('expresion-oral','consignas','Escucha y coloca','instrucciones comprensión oral consignas','#is-consignas');
+  [
+      "Coordenadas",
+      "Tesoro",
+      "Brújula",
+      "Leyenda",
+      "Sigue la ruta",
+      "Balizas",
+      "Diseña",
+      "Plano del patio",
+    ].forEach((name,i)=>add('exploradores','modo-'+i,name,'','#is-exploradores-'+i));
+  [
+      "Memoria visual",
+      "Memoria auditiva",
+      "Atención",
+      "Frena a tiempo",
+      "Cambia la regla",
+      "Memoria de trabajo",
+      "Planifica",
+      "Doble tarea",
+    ].forEach((name,i)=>add('gimnasio','modo-'+i,name,'','#is-gimnasio-'+i));
+  [
+      "Tangram",
+      "Pentominós",
+      "Mosaicos",
+      "Descomposición",
+      "Patrones",
+      "Estudio libre",
+      "Pieza oculta",
+    ].forEach((name,i)=>add('mosaicos','modo-'+i,name,'','#is-mosaicos-'+i));
+  ["Números", "Geometría", "Debate"].forEach((name,i)=>add('argumenta','modo-'+i,name,'','#is-argumenta-'+i));
+  [
+      "¿Verdad o bulo?",
+      "Hecho u opinión",
+      "Publicidad",
+      "Mensajes",
+      "Privacidad",
+      "Contrasta",
+      "Imagen y titular",
+      "Redacción",
+    ].forEach((name,i)=>add('prensa','modo-'+i,name,'','#is-prensa-'+i));
   const ignored=new Set('el la los las un una unos unas de del para por con y e en que es'.split(' '));
   function words(value){
     return String(value).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().match(/[a-z0-9]+/g)||[];
