@@ -309,7 +309,7 @@ async function runTests() {
       assert.equal(new Set(items.map(item=>item.key)).size,items.length);
       assert.ok(items.every(item=>item.label && item.selector && /^[a-z0-9-]+$/.test(item.key)));
     }
-    assert.equal(shortcuts['laboratorio-lectura'].length,12);
+    assert.equal(shortcuts['laboratorio-lectura'].length,14);
     assert.equal(shortcuts['penaltis-tablas'][0].selector,'#tab-sums');
   }));
 

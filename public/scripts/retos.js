@@ -480,7 +480,7 @@ zapato|s. m.|calzado que cubre el pie|zapatos|Me até los zapatos.
     const ask=['¿Cuántos vehículos hacen falta como mínimo?','¿Cuántos lotes completos se pueden hacer?','¿Cuántos objetos sobran?'][kind];
     return build(lines+' '+ask,[a+1,a,rest][kind],[a,a+1,rest,a+2,n],['Nadie puede quedarse sin plaza.','El último lote incompleto no cuenta.','Busca lo que queda fuera de los equipos.'][kind],{lines,ask,calc:`${n} ÷ ${b} = ${a} y sobran ${rest}`,follow:kind===2?'¿Cuántos recibe cada equipo?':'¿Cuánto vale el resto de esta división?',value:kind===2?a:rest});
   }
-  const topics={...labTopics,'laboratorio-medidas':measures,diccionario:wordModes,
+  const topics={'argumenta':['Reglas numéricas'],'mosaicos':['Piezas y superficies'],'prensa':['Fuentes fiables'],'exploradores':['Desplazamientos'],'gimnasio':['Memoria y orden'],...labTopics,'laboratorio-medidas':measures,diccionario:wordModes,
     'banco-aula':lifeTopics['banco-aula'],'mi-agenda':lifeTopics['mi-agenda'],
     'numeros-romanos':['Números romanos'],
     'laboratorio-palabras':['Prefijos','Familias de palabras','Diminutivos'],
@@ -510,6 +510,40 @@ zapato|s. m.|calzado que cubre el pie|zapatos|Me até los zapatos.
     'pizarra-aula':['Reto PDI · Mates','Reto PDI · Lengua'],
     'logica-balanzas':['Balanzas visuales','Patrones y reglas']
   };
+  // Las tareas breves se asignan desde Planes. La práctica táctil se abre desde cada taller.
+  const extensions = {
+    'matematicas-manipulativas':['Geoplano','De un vistazo'],
+    'mercadito':['Recuerda la compra'],
+    'graficos-datos':['Laboratorio de azar'],
+    'fracciones-decimales':['Construye equivalencias'],
+    'geometria-robot':['Transformaciones'],
+    'laboratorio-lectura':['Juega con sonidos','Bingo de rimas'],
+    'taller-escritura':['Estudio de cómic'],
+    'expresion-oral':['Escucha y coloca']
+  };
+  for (const [id,names] of Object.entries(extensions)) topics[id]=[...topics[id],...names];
+  function guidedExtension(topic,level,rnd,shuffle,index) {
+    const n=2+rnd(level+2),k=1+rnd(level+1),items=shuffle(['pera','manzana','pan','leche','queso','naranja','kiwi','tomate']);
+    const offset=1+rnd(2),rhyme=[['cuna','luna'],['mesa','fresa'],['gato','pato'],['camión','ratón'],['pino','vino'],['flor','tambor'],['espejo','conejo'],['silla','semilla']];
+    switch(topic){
+      case 'Geoplano': return ['Una goma rodea un rectángulo de '+n+' por '+k+' espacios. ¿Cuál es su perímetro?',2*(n+k),'Cuenta todos los bordes.'];
+      case 'De un vistazo': return [Array(n).fill('●'.repeat(k)).join('  ·  ')+'  ¿Cuántos círculos grandes ves?',n*k,'Cuenta los grupos y los círculos de cada grupo.'];
+      case 'Recuerda la compra': return ['Escucha la lista. ¿Qué producto aparece en la posición '+(offset+1)+'?',items[offset],'Cuenta desde el primer producto.',items.slice(0,5),items.slice(0,3+level).join('. ')];
+      case 'Laboratorio de azar':return ['Una ruleta tiene '+n+' sectores verdes y '+(n+k)+' azules iguales entre sí. ¿Qué color es más probable?','Azul','Compara cuántos sectores hay de cada color.',['Verde','Igual de probable','Azul']];
+      case 'Construye equivalencias':return ['¿Cuántas piezas de 1/'+(n*2)+' equivalen a '+k+'/'+n+'?',k*2,'Cada pieza original se divide en dos.'];
+      case 'Transformaciones':return ['Estás en la fila '+(n+k)+'. Bajas '+k+' filas y avanzas dos columnas. Si las filas se numeran desde arriba, ¿en qué fila estás?',n+2*k,'Bajar aumenta la fila. El desplazamiento lateral no la cambia.'];
+      case 'Juega con sonidos':return ['¿Qué palabra empieza por '+items[0][0].toUpperCase()+'?',items[0],'Compara el primer sonido.',items.filter(x=>x[0]!==items[0][0])];
+      case 'Bingo de rimas':{let [a,b]=rhyme[index%rhyme.length];return ['Busca una rima consonante para «'+a+'».',b,'Escucha el final desde la vocal tónica.',rhyme.map(x=>x[1])]}
+      case 'Estudio de cómic':return [
+        ['Quieres mostrar lo que piensa el personaje. ¿Qué eliges?','Bocadillo de pensamiento','Es una idea que no dice en voz alta.'],
+        ['¿Qué usarías para representar el sonido de una puerta?','Onomatopeya','Imita el sonido.'],
+        ['El narrador indica que han pasado dos años. ¿Dónde lo escribe?','Cartela narrativa','La voz del narrador está fuera del diálogo.'],
+        ['Una niña pregunta la hora en voz alta. ¿Dónde va su frase?','Bocadillo de diálogo','Habla con otro personaje.']
+      ][index%4].concat([['Bocadillo de pensamiento','Onomatopeya','Cartela narrativa','Bocadillo de diálogo']]);
+      case 'Escucha y coloca':{const places=shuffle(['en la cesta','sobre la mesa','junto a la puerta','bajo la cama']);return ['Escucha. ¿Dónde queda el libro?',places[1],'Recuerda la segunda instrucción.',places,'Pon el oso '+places[0]+'. Deja el libro '+places[1]+'. Coloca la pelota '+places[2]+'.']}
+    }
+  }
+
   const words={
     'Familias de palabras':['pan|panadero','flor|florista','mar|marino','libro|librería','jardín|jardinero','papel|papelería','zapato|zapatero','fruta|frutero','pescado|pescadería','reloj|relojero'],
     'Prefijos':['hacer|deshacer','ordenar|desordenar','atar|desatar','montar|desmontar','pegar|despegar','cubrir|descubrir','conectar|desconectar','enrollar|desenrollar','coser|descoser','cargar|descargar'],
@@ -663,7 +697,31 @@ zapato|s. m.|calzado que cubre el pie|zapatos|Me até los zapatos.
     // A plan already issued under an older identifier must still be playable.
     const lifeApp=p.app==='mercadito'?'banco-aula':p.app==='reloj-medidas'?'mi-agenda':p.app;
     let workshopData;
-    if([...reasoning,...wordModes,...measures].includes(t)){
+    if(extensions[p.app]?.includes(t)){
+      [q,answer,hint,pool,audio='']=guidedExtension(t,l,rnd,shuffle,index+seed);
+      if(!pool)pool=[answer+1,answer-1,answer+2,answer+3];
+    }else if(['gimnasio','argumenta','exploradores','prensa','mosaicos'].includes(p.app)){
+      const seq=shuffle(['sol','uva','flor','pez','mar','pino','tren','pan']).slice(0,2+l),pos=rnd(seq.length);
+      const sources=[
+        ['¿Qué fuente confirma si mañana hay clase?','Aviso firmado del centro','Busca a quien organiza la actividad.'],
+        ['¿Dónde confirmarías el horario de la biblioteca?','Web oficial de la biblioteca','Consulta a quien presta el servicio.'],
+        ['¿Qué confirma el resultado del torneo?','Acta de los árbitros','Busca el documento del partido.'],
+        ['¿Dónde comprobarías un aviso sobre el agua del pueblo?','Comunicado del ayuntamiento','Consulta a la administración local.'],
+        ['¿Qué confirma la fecha de la excursión?','Circular actual del colegio','Comprueba la fecha y la firma.'],
+        ['¿Dónde contrastas la predicción del tiempo?','Servicio meteorológico oficial','Busca el organismo especializado.']
+      ];
+      if(p.app==='gimnasio'){
+        q=seq.join(' · ')+'. ¿Qué palabra ocupa el lugar '+(pos+1)+' contando desde el final?';answer=seq[seq.length-1-pos];pool=seq;hint='Empieza a contar por la derecha.';
+      }else if(p.app==='exploradores'){
+        q='Desde la columna '+a+' avanzas '+b+' casillas al este y '+c+' al norte. ¿En qué columna acabas?';answer=a+b;hint='El este aumenta la columna. El norte solo cambia la fila.';pool=[a,b,a-b,a+b+c,a+b+1];
+      }else if(p.app==='prensa'){
+        [q,answer,hint]=row(sources);pool=['Mensaje sin firma','Cadena de hace años','Un anuncio','Comentario anónimo'];
+      }else if(p.app==='argumenta'){
+        q='Si sumas '+a+' a un número par, ¿el resultado es par siempre, a veces o nunca?';answer=a%2?'Nunca':'Siempre';hint='Prueba primero con 2 y con 4. Agrupa las unidades en parejas.';pool=['Siempre','A veces','Nunca'];
+      }else{
+        q='Un mosaico tiene '+c+' filas de '+b+' cuadrados. Si quitas '+(b-1)+', ¿cuántos quedan?';answer=c*b-b+1;pool=[c*b,c*b+1,c*b-b,c*b+2,c*b+3];hint='Multiplica filas por columnas y resta los cuadrados retirados.';
+      }
+    }else if([...reasoning,...wordModes,...measures].includes(t)){
       workshopData=workshop(t,l,index+seed,rnd,shuffle);
       ({q,answer,hint,pool}=workshopData);
       visual=workshopData.icon||'';

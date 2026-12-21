@@ -115,7 +115,7 @@ dialog{width:min(420px,92vw);border:1px solid var(--line);border-radius:20px;pad
 .shopBreakTip{margin:8px 0 0;font-size:12.5px;color:#3d5c4d}
 @media(max-width:940px){.shopGrid1,.shopGrid2,.shopPayTop{grid-template-columns:1fr}.shopCatalog{grid-template-columns:repeat(auto-fill,minmax(155px,1fr))}}
 @media(max-width:660px){.shopTopBar,.shopListCard,.shopCatalogCard,.shopCalcCard{padding:14px}.shopStep{font-size:12.5px;padding:6px 10px}.shopCatalog{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.shopItem{min-height:192px}.shopItemStage{height:94px}.shopItemStage img{height:74px}.shopItemName{font-size:14.5px}.shopPriceTag{font-size:13.5px;padding:3px 6px}.shopCoins{gap:6px 8px}.shopNotes{gap:8px}}
-</style></head>
+</style><link rel="stylesheet" href="/styles/islas.css"></head>
 <body><script src="/registro.js"></script>
 <header><div class="nav"><div class="brand"><span class="brandIcon" data-icon="store"></span>El mercadito</div><button class="help" id="help"><span data-icon="help"></span>Cómo jugar</button></div></header>
 <main>
@@ -1097,4 +1097,4 @@ document.addEventListener('keydown',e=>{
 });
 $('help').onclick=()=>$('guide').showModal();
 renderWallet();chooseRound();
-</script></body></html>
+</script><script data-isla="mercadito" src="/scripts/islas.js"></script></body></html>

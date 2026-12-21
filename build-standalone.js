@@ -26,6 +26,11 @@ const APP_IDS = [
   'clases-palabras',
   'expresion-oral',
   'comunicacion-lenguas',
+  'gimnasio',
+  'exploradores',
+  'prensa',
+  'mosaicos',
+  'argumenta',
   'taller-poesia',
   'calculo-mental',
   'operaciones-caja',
@@ -132,6 +137,10 @@ setInterval(()=>{tick();emit('heartbeat',null);},2000);
 function bundleApp(appId) {
   const dir = path.join(APPS_DIR, appId);
   let html = fs.readFileSync(path.join(dir, 'index.html'), 'utf8');
+  if (html.includes('data-isla=')) {
+    html=html.replace('<link rel="stylesheet" href="/styles/islas.css">',()=>'<style>'+fs.readFileSync(path.join(PUBLIC,'styles/islas.css'),'utf8')+'</style>');
+    for (const name of ['qrcode','islas']) html=html.replace(' src="/scripts/'+name+'.js"></script>',()=> '>'+fs.readFileSync(path.join(PUBLIC,'scripts/'+name+'.js'),'utf8')+'</script>');
+  }
   if(html.includes('id="vida20"')){
     html=html.replace('<link rel="stylesheet" href="/styles/vida.css">',()=>'<style>'+fs.readFileSync(path.join(PUBLIC,'styles/vida.css'),'utf8')+'</style>');
     for (const file of ['retos','vida']) html=html.replace('<script src="/scripts/'+file+'.js"></script>',()=>'<script>'+fs.readFileSync(path.join(PUBLIC,'scripts',file+'.js'),'utf8')+'</script>');
@@ -858,6 +867,11 @@ const finalHtml = `<!doctype html>
       { id: 'clases-palabras', title: 'Clases de palabras, verbos y oraciones', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Gramática', description: 'Clasifica palabras y trabaja concordancia, sujeto y predicado, tiempos verbales, conjugación y modalidades de oración.', cover: 'grammar', visible: true, builtIn: true },
       { id: 'expresion-oral', title: 'Taller de Expresión Oral', area: 'Lengua', cycle: '3.º y 4.º', unit: 'Expresión oral', description: 'Ocho estaciones para describir, jugar con palabras, contar historias, adivinar, dramatizar, recitar, escuchar y exponer.', cover: 'oral', visible: true, builtIn: true },
       { id: 'comunicacion-lenguas', title: 'Comunicación y lenguas', area: 'Lengua', cycle: '2.º ciclo', unit: 'Comunicación y lenguas', description: 'Elementos de la comunicación, lenguaje coloquial y formal, gestos, lengua de signos (LSE), Braille, lenguas de España, aragonés y variedades del español.', cover: 'oral', visible: true, builtIn: true },
+      {id: 'gimnasio', "title": "Gimnasio de funciones ejecutivas", "area": "Transversal", "cycle": "2.º ciclo", "courses": ["3.º", "4.º"], "unit": "Atención y memoria", "description": "Recuerda secuencias, cambia de regla y organiza tareas con apoyos visuales y auditivos.", "coverType": "gimnasio", "position": 42},
+      {id: 'exploradores', "title": "Exploradores y orientación", "area": "Matemáticas", "cycle": "2.º ciclo", "courses": ["3.º", "4.º"], "unit": "Mapas y orientación", "description": "Busca tesoros, usa la brújula y crea recorridos con balizas para el patio.", "coverType": "exploradores", "position": 43},
+      {id: 'prensa', "title": "Detectives digitales", "area": "Lengua", "cycle": "2.º ciclo", "courses": ["3.º", "4.º"], "unit": "Lectura crítica", "description": "Contrasta fuentes y distingue noticias, opiniones, anuncios y mensajes engañosos.", "coverType": "prensa", "position": 44},
+      {id: 'mosaicos', "title": "Puzles geométricos", "area": "Matemáticas", "cycle": "2.º ciclo", "courses": ["3.º", "4.º"], "unit": "Geometría y arte", "description": "Gira, voltea y encaja las piezas del tangram, los pentominós y los mosaicos.", "coverType": "mosaicos", "position": 45},
+      {id: 'argumenta', "title": "¿Siempre, a veces o nunca?", "area": "Matemáticas", "cycle": "2.º ciclo", "courses": ["3.º", "4.º"], "unit": "Razonamiento", "description": "Prueba afirmaciones con ejemplos y contraejemplos. Defiende tus ideas en equipo.", "coverType": "argumenta", "position": 46},
       { id: 'taller-poesia', title: 'Taller de poesía', area: 'Lengua', cycle: '2.º ciclo', unit: 'Poesía y literatura', description: 'Prosa y verso, estrofas, rimas consonantes y asonantes, ritmo, recursos literarios, laboratorio de estrofas y antología infantil con Gloria Fuertes, Lorca, Machado y canciones tradicionales.', cover: 'oral', visible: true, builtIn: true },
       { id: 'calculo-mental', title: 'Cálculo mental exprés', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Cálculo mental', description: 'Entrena estrategias de cálculo mental en tres niveles con trucos visuales paso a paso, teclado táctil u opciones y repaso de fallos.', cover: 'mental', visible: true, builtIn: true },
       { id: 'operaciones-caja', title: 'Operaciones y división en caja', area: 'Matemáticas', cycle: '2.º ciclo', unit: 'Operaciones', description: 'Sumas y restas con préstamo en columna, multiplicación por 1 y 2 cifras, división española en caja con resto y pruebas de la operación.', cover: 'ops-box', visible: true, builtIn: true },

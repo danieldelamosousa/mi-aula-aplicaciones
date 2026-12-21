@@ -1,5 +1,10 @@
 (() => {
   const apps=[
+  {"id": "argumenta","title":"¿Siempre, a veces o nunca?","area":"Matemáticas","builtIn":true},
+  {"id": "mosaicos","title":"Puzles geométricos","area":"Matemáticas","builtIn":true},
+  {"id": "prensa","title":"Detectives digitales","area":"Lengua","builtIn":true},
+  {"id": "exploradores","title":"Exploradores y orientación","area":"Matemáticas","builtIn":true},
+  {"id": "gimnasio","title":"Gimnasio de funciones ejecutivas","area":"Transversal","builtIn":true},
   {"id": "laboratorio-medidas","title":"Laboratorio de medidas","area":"Matemáticas","builtIn":true},
   {"id": "diccionario","title":"Detectives del diccionario","area":"Lengua","builtIn":true},
   {"id": "laboratorio-lectura","title":"Laboratorio de lectura","area":"Lengua","builtIn":true},

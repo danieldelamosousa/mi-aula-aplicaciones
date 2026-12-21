@@ -5,7 +5,7 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "test:browser": "python3 tests/navegacion.py && python3 tests/recorridos.py && python3 tests/talleres.py",
+    "test:browser": "python3 tests/navegacion.py && python3 tests/recorridos.py && python3 tests/talleres.py && python3 tests/islas.py",
     "test": "node tests/run.js && node tests/plans.mjs && node tests/panel.mjs"
   },
   "engines": {

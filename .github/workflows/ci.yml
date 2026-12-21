@@ -29,7 +29,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [navegacion, recorridos, talleres]
+        suite: [navegacion, recorridos, talleres, islas]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

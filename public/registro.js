@@ -6,7 +6,7 @@
   skin.rel='stylesheet';skin.href='/styles/practica.css';
   document.head.append(skin);
   document.documentElement.dataset.activity=app;
-  const language=['diccionario','laboratorio-lectura','detectives-lectura','laboratorio-palabras','constructor-oraciones','detectives-lengua','de-palabras-a-texto','ruta-acentuacion','lectura','palabras','ortografia','clases-palabras','expresion-oral','dictados','taller-escritura'].includes(app);
+  const language=['prensa','diccionario','laboratorio-lectura','detectives-lectura','laboratorio-palabras','constructor-oraciones','detectives-lengua','de-palabras-a-texto','ruta-acentuacion','lectura','palabras','ortografia','clases-palabras','expresion-oral','dictados','taller-escritura'].includes(app);
   document.documentElement.dataset.subject=language?'lengua':'mates';
   const params = new URLSearchParams(location.search);
   // Old bookmarks may open a free activity. Never transfer a classroom token.
@@ -81,6 +81,7 @@
     if(!attemptCount){window.mathLabSupport?.(p);window.vidaSupport?.(p);}
     if(lvl && !attemptCount){
       window.workshopSupport?.(lvl);
+      window.islasSupport?.(lvl);
       const tier=lvl<3?'facil':lvl===3?'medio':'dificil';
       const grade=lvl<3?'inicial':lvl;
       const button=document.querySelector('button.pick-card[data-level="'+tier+'"],button.pick-card[data-level="'+grade+'"],button[data-grade="'+Math.max(app==='numero-protagonista'?2:3,lvl)+'"]');
