@@ -259,11 +259,17 @@
       return;
     }
     speechSynthesis.cancel();
+    const spokenRound = round;
     let u = new SpeechSynthesisUtterance(t);
     u.lang = "es-ES";
     u.rate = 0.83;
     u.onerror = (e) => {
-      if (!["interrupted", "canceled"].includes(e.error)) msg(t);
+      if (
+        spokenRound === round &&
+        !done &&
+        !["interrupted", "canceled"].includes(e.error)
+      )
+        msg(t);
     };
     speechSynthesis.speak(u);
   }
@@ -882,6 +888,7 @@
       rules = ["es par", "es mayor que 5", "es impar", "es menor que 5"],
       fixed = rnd(4);
     function go() {
+      msg("");
       p.replaceChildren();
       let x = 1 + rnd(9),
         r = m === 3 ? fixed : (fixed + step) % 4,
@@ -1129,12 +1136,7 @@
     ["caracol", "sol"],
   ];
   handlers.sonidos = (p, m, l) => {
-    let [icon, w] = sample(lex),
-      q,
-      ans,
-      opts,
-      clue,
-      voice;
+    let icon, w, q, ans, opts, clue, voice;
     if (m === 8 || m === 6) {
       const bank = lex.filter(
         (x) => x[2].split("-").length === (l === 2 ? 4 : l + 2),
@@ -1231,18 +1233,30 @@
       );
     }
     if (!m) {
-      let phrase =
-        pick([
-          "Mi gato duerme",
-          "La rana salta",
-          "Un perro juega",
-          "La luna brilla",
-        ]) +
+      // Cambiar la longitud dentro de cada nivel evita que el nivel revele la respuesta.
+      const phrases = [
+        ["Llueve mucho", "Hoy nieva", "Ven aquí", "Tengo frío"],
+        ["Mi gato duerme", "La rana salta", "Un perro juega", "La luna brilla"],
         [
-          "",
-          pick([" hoy", " aquí", " allí"]),
-          pick([" en casa", " de noche", " por fin"]),
-        ][l];
+          "Hoy cantamos en clase",
+          "El tren llega pronto",
+          "La tortuga camina despacio",
+          "Marta dibuja una estrella",
+        ],
+        [
+          "Mi hermano prepara la mochila",
+          "La pelota rueda muy rápido",
+          "Hoy leemos un cuento juntos",
+          "Las nubes tapan el sol",
+        ],
+        [
+          "Las abejas vuelan entre las flores",
+          "Mi abuela cuenta historias de piratas",
+          "El gato duerme junto al fuego",
+          "Esta tarde vamos a la biblioteca",
+        ],
+      ];
+      const phrase = sample(phrases.slice(l, l + 3).flat());
       q = "¿Cuántas palabras oyes?";
       voice = phrase;
       ans = phrase.split(" ").length;
@@ -1252,7 +1266,7 @@
     } else if (m <= 2) {
       let i = m === 1 ? 0 : -1;
       let bank = lex.filter((x) => !/[qvzrhcg]/.test(x[1].at(i)));
-      [icon, w] = pick(bank);
+      [icon, w] = sample(bank);
       ans = w.at(i);
       opts = shuffle(
         [...new Set(bank.map((x) => x[1].at(i)))].filter((x) => x !== ans),
@@ -1483,6 +1497,7 @@
         if (!deck.length || done) return;
         let [x, y] = deck.pop();
         last = y;
+        msg("");
         if (m === 5) {
           buttons.firstElementChild.disabled = true;
           spelling.replaceChildren();
@@ -1497,11 +1512,14 @@
                 return grade(false, word, "Fíjate en las letras y las tildes.");
               drawn.add(x);
               spelling.replaceChildren();
-              buttons.firstElementChild.disabled = false;
+              buttons.firstElementChild.disabled = !deck.length;
               msg("Busca " + x + " en los cartones.");
             });
         } else drawn.add(x);
-        box.textContent = [2, 5].includes(m) ? "🎧 " + drawn.size : y;
+        box.textContent = [2, 5].includes(m)
+          ? "🎧 " + (drawn.size + Number(m === 5))
+          : y;
+        if (!deck.length) buttons.firstElementChild.disabled = true;
         say(y);
       },
       "gold",
@@ -1660,7 +1678,8 @@
         "🟩 cuadrado verde",
         "🟦 cuadrado azul",
       ];
-      answer = target.map((x, i) => [i + 1, x]);
+      const ids = shuffle(list(objs.length));
+      answer = target.map((x, i) => [ids[i], x]);
     }
     if (m === 5) answer = target.map((x, i) => [0, x]);
     let text =
@@ -1783,7 +1802,8 @@
       scene = grid(p, 3);
     tray.classList.add("is-tray");
     scene.classList.add("is-scene");
-    const steps = note(p, "");
+    const steps = note(p, ""),
+      history = [];
     function draw() {
       steps.textContent = placed
         .map(([o, i], j) => j + 1 + ". " + objs[o] + " " + names[i])
@@ -1819,6 +1839,8 @@
           scene,
           (o ? objs[o[0]].split(" ")[0] : icons[i]) + "\n" + v,
           () => {
+            if (sel === null && !o) return;
+            history.push(placed);
             placed = placed.filter(
               (a) => a[1] !== i && (m === 5 || a[0] !== sel),
             );
@@ -1833,12 +1855,13 @@
     }
     draw();
     btn(p, "Deshacer paso", () => {
-      placed.pop();
+      if (history.length) placed = history.pop();
       sel = null;
       draw();
     });
     btn(p, "Rehacer", () => {
       placed = [];
+      history.length = 0;
       sel = null;
       draw();
     });
@@ -2248,6 +2271,10 @@
               "! Reinicia para correr de nuevo."
             : " pasos.");
       if (sum) hist.textContent += " Predicción correcta · " + answer + ".";
+      if (m === 3)
+        for (const button of panel.children)
+          if (button.textContent.startsWith("+"))
+            button.disabled = counts.includes(finish);
     }
     draw();
     let opts = row(p);
@@ -2719,14 +2746,22 @@
       if (!studentMap)
         map.onclick = (e) => {
           let b = map.getBoundingClientRect();
+          if (!b.width || !b.height) return;
           if (patio.length >= 15) return msg("Máximo de 15 balizas.");
+          const nx = (e.clientX - b.left) / b.width,
+            ny = (e.clientY - b.top) / b.height;
+          if (
+            patio.some(
+              ([x, y]) =>
+                Math.hypot((nx - x) * b.width, (ny - y) * b.height) < 40,
+            )
+          )
+            return msg(
+              "Separa un poco las balizas para poder leer los números.",
+            );
           let code = 1000 + rnd(9000);
           while (patio.some((v) => v[2] === code)) code = 1000 + rnd(9000);
-          patio.push([
-            (e.clientX - b.left) / b.width,
-            (e.clientY - b.top) / b.height,
-            code,
-          ]);
+          patio.push([nx, ny, code]);
           play();
         };
       if (!studentMap)
@@ -2750,11 +2785,11 @@
       patio.forEach(([x, y, v], i) => {
         let point = el(map, "b", i + 1);
         point.style.cssText =
-          "position:absolute;transform:translate(-50%,-50%);background:#a03719;color:white;border-radius:50%;padding:4px 10px;left:" +
+          "position:absolute;transform:translate(-50%,-50%);background:#a03719;color:white;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;left:clamp(16px," +
           100 * x +
-          "%;top:" +
+          "%,100% - 16px);top:clamp(16px," +
           100 * y +
-          "%";
+          "%,100% - 16px)";
         if (studentMap) return;
         let c = note(cards, "Baliza " + (i + 1) + " · Clave " + v + "\n"),
           qr = window.renderQrSvg("Baliza " + (i + 1) + " · " + v, 156);
@@ -3448,15 +3483,16 @@
                 p,
                 "Explica cómo lo comprobarías fuera de clase",
               );
-              btn(p, "Guardar explicación", () => {
-                if (substantial(text.value, 10)) {
-                  ask(
-                    "¿Cómo contrastarías esta información?",
-                    reason,
-                    headline,
+              btn(p, "Guardar explicación", (event) => {
+                if (!substantial(text.value, 10))
+                  return msg(
+                    "Escribe al menos diez letras para explicar cómo lo comprobarías.",
                   );
-                  written(text.value);
-                }
+                event.currentTarget.disabled = true;
+                text.readOnly = true;
+
+                ask("¿Cómo contrastarías esta información?", reason, headline);
+                written(text.value);
               });
             }
           },
@@ -3863,6 +3899,15 @@
       ys = v.map((q) => q[1]);
     return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
   }
+  function insidePolygon(poly, x, y) {
+    let inside = false;
+    poly.forEach(([a, b], k) => {
+      const [c, d] = poly[(k + 1) % poly.length];
+      if (b > y !== d > y && x < ((c - a) * (y - b)) / (d - b) + a)
+        inside = !inside;
+    });
+    return inside;
+  }
   function mask(poly) {
     let out = [],
       [x0, y0, x1, y1] = bounds(poly);
@@ -3874,15 +3919,9 @@
           [0.1, 0.5],
           [0.9, 0.5],
         ]) {
-          let inside = false,
-            x = i + u,
+          const x = i + u,
             y = j + v;
-          poly.forEach(([a, b], k) => {
-            let [c, d] = poly[(k + 1) % poly.length];
-            if (b > y !== d > y && x < a + ((c - a) * (y - b)) / (d - b))
-              inside = !inside;
-          });
-          if (inside) out.push(x + "," + y);
+          if (insidePolygon(poly, x, y)) out.push(x + "," + y);
         }
     return out;
   }
@@ -3986,6 +4025,38 @@
     ".X/XX/.X/.X",
     "XX./.X./.XX",
   ].map(outline);
+  // El incentro deja la misma distancia a los tres lados, incluso al girar.
+  // En un pentominó la caja puede tener el centro en una celda vacía.
+  function pieceLabel(points) {
+    if (points.length === 3) {
+      const weights = points.map((_, i) => {
+        const [x, y] = points[(i + 1) % 3],
+          [u, v] = points[(i + 2) % 3];
+        return Math.hypot(x - u, y - v);
+      });
+      const perimeter = weights.reduce((a, b) => a + b, 0);
+      return [0, 1].map(
+        (axis) =>
+          points.reduce((sum, pt, i) => sum + pt[axis] * weights[i], 0) /
+          perimeter,
+      );
+    }
+    const [x, y, X, Y] = bounds(points),
+      cx = (x + X) / 2,
+      cy = (y + Y) / 2;
+    if (points.length === 4) return [cx, cy]; // Cuadrados y paralelogramos
+    let best,
+      dist = Infinity;
+    for (let i = x + 0.5; i < X; i++)
+      for (let j = y + 0.5; j < Y; j++) {
+        const d = (i - cx) ** 2 + (j - cy) ** 2;
+        if (d < dist && insidePolygon(points, i, j)) {
+          best = [i, j];
+          dist = d;
+        }
+      }
+    return best;
+  }
   handlers.mosaicos = (p, m, l) => {
     const square = [
         [0, 0],
@@ -3993,7 +4064,7 @@
         [1, 1],
         [0, 1],
       ],
-      pent = sample(list(12));
+      pent = m === 1 ? sample(list(12)) : 0;
     let models = [
       tangram,
       [],
@@ -4079,7 +4150,12 @@
         ]),
       );
     }
-    const goals = models.map((v) => shift(v, 2, 1)),
+    // Reservar dos unidades de lado para los triángulos con números de dos cifras.
+    const small = m === 2 || m === 4;
+    if (small) models = models.map((v) => v.map(([x, y]) => [2 * x, 2 * y]));
+    const columns = 14,
+      rows = m === 4 ? 20 : 18;
+    const goals = models.map((v) => shift(v, small ? 3 : 2, 1)),
       missing = rnd(goals.length),
       wanted = new Set(goals.flatMap(mask));
     let active = 0,
@@ -4094,14 +4170,16 @@
         u = shift(u, -bounds(u)[0], 0);
       }
       if (m === 1) return shift(u, 1 + (i % 2) * 6, 8 + Math.floor(i / 2) * 5);
-      if (m === 2) return shift(u, 1 + (i % 6) * 2, 8 + Math.floor(i / 6) * 3);
-      if (m === 0 || m === 6 || m === 5)
+      if (small) {
+        const perRow = m === 4 ? 5 : 6;
         return shift(
           u,
-          [1, 7, 1, 5, 9, 1, 6][i],
-          [8, 8, 13, 13, 13, 16, 15][i],
+          1 + (i % perRow) * 2,
+          (m === 4 ? 14 : 10) + Math.floor(i / perRow) * 3,
         );
-      return shift(u, 1 + (i % 4) * 3, 8 + Math.floor(i / 4) * 4);
+      }
+      if (m === 3) return shift(u, 1 + (i % 2) * 6, 8 + Math.floor(i / 2) * 5);
+      return shift(u, [1, 7, 1, 5, 9, 1, 6][i], [8, 8, 13, 13, 13, 16, 15][i]);
     });
     ask(
       m === 5
@@ -4114,14 +4192,30 @@
         : "Toca una pieza, gírala y arrástrala. También puedes usar las flechas.",
     );
     let r = row(p),
-      s = svg(p, 14 * step, 18 * step);
-    s.style.width = "min(100%,410px)";
+      s = svg(p, columns * step, rows * step);
+    s.style.width = "min(100%,480px)";
+    const labels = pieces.map(pieceLabel);
+    const selected = el(r, "strong");
+    selected.setAttribute("aria-live", "polite");
+    selected.hidden = m === 6;
+    function setPiece(index, points) {
+      pieces[index] = points;
+      labels[index] = pieceLabel(points);
+    }
     function paint() {
       s.replaceChildren();
-      for (let x = 0; x <= 14; x++)
-        shape(s, "path", { d: "M" + x * step + " 0v648", stroke: "#d7e6df" });
-      for (let y = 0; y <= 18; y++)
-        shape(s, "path", { d: "M0 " + y * step + "h504", stroke: "#d7e6df" });
+      if (m !== 6)
+        selected.textContent = "Pieza " + (active + 1) + " de " + pieces.length;
+      for (let x = 0; x <= columns; x++)
+        shape(s, "path", {
+          d: "M" + x * step + " 0v" + rows * step,
+          stroke: "#d7e6df",
+        });
+      for (let y = 0; y <= rows; y++)
+        shape(s, "path", {
+          d: "M0 " + y * step + "h" + columns * step,
+          stroke: "#d7e6df",
+        });
       let scale = (v) => v.map((pt) => pt.map((a) => a * step));
       if (m !== 5)
         goals.forEach((v, i) => {
@@ -4139,25 +4233,45 @@
         let pts = pieces[i],
           e = polygon(s, scale(pts), colors[i % 7]);
         e.dataset.piece = i;
-        e.style.cursor = "grab";
-        if (i === active) e.setAttribute("stroke-width", 5);
-        let [x, y, X, Y] = bounds(pts),
-          t = shape(s, "text", {
-            x: (x + X) * 18,
-            y: (y + Y) * 18 + 5,
-            "font-size": 16,
-            "text-anchor": "middle",
-            "pointer-events": "none",
-          });
+        e.style.cursor = m === 6 ? "pointer" : "grab";
+        e.setAttribute("fill-opacity", 1);
+        e.setAttribute("aria-label", "Pieza " + (i + 1));
+        if (m !== 6 && i === active) e.setAttribute("stroke-width", 4);
+        const [cx, cy] = labels[i],
+          x = cx * step,
+          y = cy * step;
+        const radius = m === 2 || m === 4 ? 16 : m === 1 ? 14 : 13;
+        shape(s, "circle", {
+          cx: x,
+          cy: y,
+          r: radius,
+          fill: m !== 6 && i === active ? "#133e39" : "#fffef7",
+          "pointer-events": "none",
+        });
+        const t = shape(s, "text", {
+          x,
+          y,
+          "data-label": i + 1,
+          "font-size": radius * 1.35,
+          "font-weight": 750,
+          "font-family": "Arial, sans-serif",
+          fill: m !== 6 && i === active ? "white" : "#133e39",
+          "dominant-baseline": "central",
+          "text-anchor": "middle",
+          "pointer-events": "none",
+        });
         t.textContent = i + 1;
       }
     }
     function move(v) {
       let [x, y, X, Y] = bounds(v);
-      pieces[active] = shift(
-        v,
-        x < 0 ? -x : X > 14 ? 14 - X : 0,
-        y < 0 ? -y : Y > 18 ? 18 - Y : 0,
+      setPiece(
+        active,
+        shift(
+          v,
+          x < 0 ? -x : X > columns ? columns - X : 0,
+          y < 0 ? -y : Y > rows ? rows - Y : 0,
+        ),
       );
       paint();
     }
@@ -4169,20 +4283,25 @@
       move(shift(z, x - a, y - b));
     }
     s.onpointerdown = (e) => {
-      if (e.target.dataset.piece == null || m === 6) return;
+      if (drag || e.target.dataset.piece == null || m === 6) return;
       active = +e.target.dataset.piece;
       r.querySelector("select").selectedIndex = active;
       s.setPointerCapture(e.pointerId);
-      drag = [coords(e, s), pieces[active]];
+      drag = [coords(e, s), pieces[active], e.pointerId];
       paint();
     };
     s.onpointermove = (e) => {
-      if (!drag) return;
+      if (!drag || drag[2] !== e.pointerId) return;
       let [x, y] = coords(e, s),
         [[a, b], v] = drag;
       move(shift(v, Math.round((x - a) / step), Math.round((y - b) / step)));
     };
-    s.onlostpointercapture = s.onpointerup = () => (drag = null);
+    s.onlostpointercapture =
+      s.onpointerup =
+      s.onpointercancel =
+        (e) => {
+          if (drag?.[2] === e.pointerId) drag = null;
+        };
     paint();
     if (m === 6) {
       let valid = goals.map(
@@ -4190,11 +4309,12 @@
           mask(v).length === mask(goals[missing]).length &&
           ([3, 6].includes(i) ? i === missing : ![3, 6].includes(missing)),
       );
-      list(goals.length, (i) =>
+      const answers = list(goals.length, (i) =>
         btn(r, i + 1, () =>
           grade(valid[i], i + 1, "Compara los lados y el tamaño."),
         ),
       );
+      s.onclick = (e) => answers[e.target.dataset.piece]?.click();
       return;
     }
     select(

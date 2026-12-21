@@ -135,6 +135,87 @@ def run(browser, url):
       }
       if(seen.size!==50)throw Error('Repeticiones en tangram '+seen.size)
     }""")
+    # Comprobar la caja real del número contra el contorno SVG después de transformar la pieza.
+    checked=p.evaluate("""() => {
+  const panel = document.querySelector('#island');
+  const select = (el,i) => {el.selectedIndex=i;el.dispatchEvent(new Event('change'))};
+  const action = text => [...panel.querySelectorAll('button')].find(b=>b.textContent===text).click();
+  let checked=0;
+  function verify(piece){
+    const number=Number(piece.dataset.piece)+1;
+    const label=panel.querySelector('[data-label="'+number+'"]');
+    if(label?.textContent!==String(number))throw Error('Número incorrecto '+number);
+    const {x,y,width,height}=label.getBBox();
+    const board=piece.ownerSVGElement.viewBox.baseVal;
+    for(const pt of piece.points)if(pt.x<0||pt.y<0||pt.x>board.width||pt.y>board.height)throw Error('Pieza fuera del tablero '+number);
+    for(const a of [x,x+width])for(const b of [y,y+height])
+      if(!piece.isPointInFill(new DOMPoint(a,b)))throw Error('Número fuera de la pieza '+number+' en '+panel.querySelector('[aria-pressed=true]').textContent);
+    checked++;
+  }
+  for(let l=0;l<3;l++){
+    select(panel.querySelector('.is-top select'),l);
+    for(const [tab,n] of [50,12,4,8,8,1,3].entries()){
+      for(let j=0;j<n;j++){
+        panel.querySelector('#is-mosaicos-'+tab).click();
+        const all=[...panel.querySelectorAll('polygon[data-piece]')];
+        all.forEach(verify);
+        if(tab===6||j>0&&tab!==1)continue;
+        const picker=panel.querySelector('.is-paper select');
+        for(let i=0;i<all.length;i++){
+          select(picker,i);
+          for(const op of ['Girar ↻','Girar ↻','Girar ↻','Voltear','→','↑']){
+            action(op);
+            verify(panel.querySelector('[data-piece="'+i+'"]'));
+          }
+        }
+      }
+    }
+  }
+  return checked;
+}
+""")
+    print(checked, 'comprobaciones de numeración')
+    # Tocar la etiqueta debe seleccionar la pieza real, incluso con dos cifras.
+    p.locator('#is-mosaicos-2').click()
+    p.locator('#island text[data-label="10"]').evaluate("e=>e.scrollIntoView({block:'center'})")
+    label=p.locator('#island text[data-label="10"]').bounding_box()
+    x,y=label['x']+label['width']/2,label['y']+label['height']/2
+    p.mouse.move(x,y)
+    p.mouse.down()
+    p.mouse.move(x,y-48,steps=4)
+    p.mouse.up()
+    assert p.locator('#island .is-paper select').input_value()=='10'
+    assert p.locator('#island text[data-label="10"]').bounding_box()['y'] < label['y']-15
+    enter('laboratorio-lectura','sonidos')
+    for level in range(3):
+        p.locator('#island select').first.select_option(index=level)
+        counts=set()
+        for i in range(12):
+            click('Ver texto')
+            n=len(p.inner_text('#island .is-status').split())
+            counts.add(n)
+            click(str(n))
+            correct()
+            click('Otro reto →')
+        assert counts=={2+level,3+level,4+level}
+    enter('expresion-oral','consignas')
+    tray=p.locator('.is-tray button')
+    scene=p.locator('.is-scene button')
+    tray.first.click()
+    scene.first.click()
+    before=scene.first.text_content()
+    tray.nth(1).click()
+    scene.first.click()
+    assert scene.first.text_content()!=before
+    click('Deshacer paso')
+    assert scene.first.text_content()==before
+    enter('graficos-datos','azar')
+    click('Carrera')
+    click('Todos por igual')
+    click('+1000')
+    assert p.get_by_role('button',name='+1000',exact=True).is_disabled()
+    click('Reiniciar')
+    assert p.get_by_role('button',name='+1000',exact=True).is_enabled()
     enter('expresion-oral','consignas')
     p.evaluate(r"""()=>{
       const root=document.querySelector('#island');
