@@ -216,6 +216,16 @@
     await checkAuth();
   });
 
+  // Las pestañas necesitan los datos de la primera carga. Actualizar queda disponible si falla.
+  function setInitialStatus(message, failed=false) {
+    const notice=$('dashNotice');
+    document.querySelectorAll('.tab-btn').forEach(button => {button.disabled=!!message;});
+    $('dashView').setAttribute('aria-busy',String(!!message && !failed));
+    notice.className=failed?'notice error':'notice';
+    notice.textContent=message;
+    notice.hidden=!message;
+  }
+
   // Load Dashboard
   async function loadDashboard() {
     const url = new URL('/api/teacher/dashboard', location.origin);
@@ -231,12 +241,26 @@
     url.searchParams.set('page', String(currentPage));
     url.searchParams.set('pageSize', String(pageSize));
 
-    const res = await fetch(url.pathname + url.search, { cache: 'no-store' });
-    if (res.status === 401) {
-      setLiveMode(false);
-      return checkAuth();
+    const initial=!state;
+    if(initial) setInitialStatus('Cargando los datos del aula…');
+    try {
+      const res = await fetch(url.pathname + url.search, { cache: 'no-store' });
+      if (res.status === 401) {
+        setLiveMode(false);
+        state=null;
+        return checkAuth();
+      }
+      if (!res.ok) throw Error('Carga incompleta');
+      const data=await res.json();
+      if (!Array.isArray(data?.apps) || !Array.isArray(data.students)) throw Error('Datos incompletos');
+      state=data;
+    } catch {
+      const message='No se pudieron cargar los datos. Pulsa Actualizar para reintentar.';
+      if(!state) setInitialStatus(message,true);
+      else showNotice(message,true);
+      return;
     }
-    state = await res.json();
+    if(initial) setInitialStatus('');
     if (state.pagination && state.pagination.page) {
       currentPage = state.pagination.page;
     }

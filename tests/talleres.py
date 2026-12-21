@@ -20,7 +20,14 @@ def run(browser, url):
         res=api.put(url+'/api/teacher/planning',data=dict(kind=kind,key=key,value=value))
         assert res.ok,res.text()
         return res.json()
+    # La pestaña no debe abrir un panel vacío antes de recibir los datos.
+    endpoint='**/api/teacher/dashboard?*'
+    p.route(endpoint,lambda route:route.fulfill(status=200,json={}))
     p.goto(url+'/docente')
+    p.locator('#dashNotice').filter(has_text='reintentar').wait_for()
+    assert p.locator('[data-tab=planes]').is_disabled()
+    p.unroute(endpoint)
+    p.click('#refreshBtn')
     p.click('[data-tab=planes]')
     p.select_option('#planForm [name=app]','lectura')
     assert p.locator('#stopsReading input:visible').count()==7
