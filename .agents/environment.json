@@ -1,0 +1,9 @@
+{
+  "install": "node -e \"if (Number(process.versions.node.split('.')[0]) < 22) process.exit(1)\" && (python3 -c \"import playwright\" >/dev/null 2>&1 || python3 -m pip install --no-input -r tests/requirements.txt) && (python3 -c \"import os, sys; from playwright.sync_api import sync_playwright; p = sync_playwright().start(); ok = os.path.exists(p.chromium.executable_path); p.stop(); sys.exit(0 if ok else 1)\" >/dev/null 2>&1 || DEBIAN_FRONTEND=noninteractive python3 -m playwright install --with-deps chromium || python3 -m playwright install chromium)",
+  "terminals": [
+    {
+      "name": "Mi aula (dev)",
+      "command": "npm start"
+    }
+  ]
+}
