@@ -1,5 +1,6 @@
 node_modules/
 .wrangler/
+wrangler.toml
 data/*.json
 data/*.tmp
 .DS_Store
