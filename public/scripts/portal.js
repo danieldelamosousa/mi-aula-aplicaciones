@@ -304,6 +304,26 @@
           dot(232,34,16,purple)+label(232,42,'÷',24,'white')+
           spark(44,32);
         break;
+      case 'gimnasio':
+        bg=['#e5e0ff','#ccf5ec','#ffedc8','#fbe1ed','#d5edff'][0];
+        art=dot(140,83,62,'#fffdf5')+label(140,110,'🧠',76)+spark(55,54)+spark(226,103);
+        break;
+      case 'exploradores':
+        bg=['#e5e0ff','#ccf5ec','#ffedc8','#fbe1ed','#d5edff'][1];
+        art=dot(140,83,62,'#fffdf5')+label(140,110,'🧭',76)+spark(55,54)+spark(226,103);
+        break;
+      case 'prensa':
+        bg=['#e5e0ff','#ccf5ec','#ffedc8','#fbe1ed','#d5edff'][2];
+        art=dot(140,83,62,'#fffdf5')+label(140,110,'🔎',76)+spark(55,54)+spark(226,103);
+        break;
+      case 'mosaicos':
+        bg=['#e5e0ff','#ccf5ec','#ffedc8','#fbe1ed','#d5edff'][3];
+        art=dot(140,83,62,'#fffdf5')+label(140,110,'🧩',76)+spark(55,54)+spark(226,103);
+        break;
+      case 'argumenta':
+        bg=['#e5e0ff','#ccf5ec','#ffedc8','#fbe1ed','#d5edff'][4];
+        art=dot(140,83,62,'#fffdf5')+label(140,110,'💡',76)+spark(55,54)+spark(226,103);
+        break;
       default: return '';
     }
     return `<div class="card-cover illustrated" style="background:${bg}" aria-hidden="true">
@@ -826,7 +846,7 @@
     if (selectedUnit) parts.push(selectedUnit);
     const suffix = parts.length ? ' · ' + parts.join(' · ') : '';
     $('resultCount').textContent = `${n} ${n === 1 ? 'aplicación' : 'aplicaciones'}${suffix}`;
-    $('emptyState').hidden = n !== 0;
+    $('emptyState').hidden = unavailable || n !== 0;
     const emptyFav=onlyFavorites&&!favorites.size;
     $('emptyState').querySelector('h2').textContent=emptyFav?'Tus favoritas aparecerán aquí':'No encontramos esa actividad';
     $('emptyState').querySelector('p').textContent=emptyFav?'Pulsa la estrella de una actividad para guardarla.':'Prueba con otras palabras o quita los filtros activos.';
@@ -1060,11 +1080,46 @@
     history.replaceState(null, '', '/');
   }
 
+  const outage = document.createElement('div');
+  outage.setAttribute('role','status');
+  outage.className='empty-state';
+  outage.hidden=true;
+  $('appsGrid').before(outage);
+  function showOutage(saved) {
+    outage.hidden=false;
+    outage.textContent=saved?'Sin conexión con el catálogo. Estás viendo la última copia disponible. ':'No se ha podido cargar el catálogo. ';
+    const retry=document.createElement('button');
+    retry.className='btn btn-primary';
+    retry.textContent='Reintentar';
+    retry.onclick=()=>{ retry.disabled=true; init(); };
+    outage.append(retry);
+  }
+  let unavailable=false;
   // Initial load
   async function init() {
+    const controller=new AbortController();
+    const timeout=setTimeout(()=>controller.abort(),10000);
+    let data;
     try {
-      const res = await fetch('/api/apps', { cache: 'no-store' });
-      const data = await res.json();
+      const res=await fetch('/api/apps',{cache:'no-store',signal:controller.signal});
+      if(!res.ok) throw Error();
+      data=await res.json();
+      if(!Array.isArray(data?.apps)) throw Error();
+      outage.hidden=true;
+      if(res.headers.get('X-Aula-Offline')) showOutage(true);
+      try { localStorage.setItem('aula.publicCatalog',JSON.stringify(data)); } catch {}
+    } catch {
+      try { data=JSON.parse(localStorage.getItem('aula.publicCatalog')); } catch { data=null; }
+      unavailable=!Array.isArray(data?.apps);
+      showOutage(!unavailable);
+      if(unavailable){
+        $('resultCount').textContent='Catálogo no disponible';
+        $('emptyState').hidden=true;
+        return;
+      }
+    } finally { clearTimeout(timeout); }
+    unavailable=false;
+    try {
       if (data.aulaName) {
         $('aulaName').textContent = data.aulaName;
         document.title = `${data.aulaName} · Aplicaciones`;
@@ -1078,7 +1133,7 @@
       applyFilters();
     } catch {
       $('resultCount').textContent = 'Error al cargar';
-      $('emptyState').hidden = false;
+      showOutage(false);
     }
   }
 

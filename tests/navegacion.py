@@ -79,7 +79,7 @@ def run(browser, url):
         token=data['token']
         tokens.append(token)
         p.goto(url+'/apps/'+app+'/?aula=1#sesion='+token)
-        p.wait_for_function("document.getElementById('aula-code-pill')?.hidden===false")
+        p.locator('#aula-code-pill:not([hidden])').wait_for(state='attached')
         assert 'Lucía G.' not in p.inner_text('#aula-bar')
         assert p.locator('#aula-help').count()
         p.evaluate("""() => {
@@ -101,14 +101,14 @@ def run(browser, url):
     sessions=p.request.post(url+'/api/sessions/batch',data={'app':'mercadito','groups':[['Lucía G.'],['Mateo R.']]}).json()['sessions']
     old,current=[s['token'] for s in sessions]
     p.goto(url+'/apps/mercadito/?aula=1#sesion='+old)
-    p.wait_for_function("document.getElementById('aula-code-pill')?.hidden===false")
+    p.locator('#aula-code-pill:not([hidden])').wait_for(state='attached')
     p.context.set_offline(True)
     p.evaluate("""() => {
       Aula.activate('Sin red');
       for(let i=0;i<36;i++){Aula.begin('Sin red','Reto '+i);Aula.attempt('Sin red',true,i)}
       Aula.finish();
     }""")
-    p.wait_for_function("document.getElementById('aula-end').textContent.includes('Reintentar')")
+    p.locator('#aula-end').filter(has_text='Reintentar').wait_for(state='attached')
     p.goto('about:blank')
     p.context.set_offline(False)
     p.goto(url+'/apps/mercadito/?aula=1#sesion='+current)

@@ -1,6 +1,12 @@
 // Service Worker para Mi aula · Aplicaciones (PWA + modo offline completo en el aula)
-const CACHE_NAME = 'mi-aula-v77';
+const CACHE_NAME = 'mi-aula-v80';
 const PRECACHE_URLS = [
+  '/styles/islas.css', '/scripts/islas.js',
+  '/apps/argumenta/',
+  '/apps/mosaicos/',
+  '/apps/prensa/',
+  '/apps/exploradores/',
+  '/apps/gimnasio/',
   '/',
   '/abrir',
   '/api/apps',
@@ -154,7 +160,11 @@ self.addEventListener('fetch', event => {
           }
           return resp;
         })
-        .catch(() => caches.match(catalogKey))
+        .catch(async () => {
+          const saved=await caches.match(catalogKey);
+          if(!saved) return Response.error();
+          return new Response(saved.body,{headers:{'Content-Type':'application/json','X-Aula-Offline':'1'}});
+        })
     );
     return;
   }

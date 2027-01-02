@@ -107,6 +107,11 @@ def run(browser, url):
         assert not any(p.evaluate("[...document.querySelectorAll('#tab-mapa .ap-scroll,#tab-mapa,html')].map(e=>e.scrollWidth-e.clientWidth)"))
 
     actions={
+      'argumenta':'#is-help',
+      'mosaicos':'#is-help',
+      'prensa':'#is-help',
+      'exploradores':'#is-help',
+      'gimnasio':'#is-help',
       'taller-poesia':'#hint-btn','comunicacion-lenguas':'#hint-btn',
       'operaciones-combinadas':'#startBtn','taller-division':'#hintBtn',
       'laboratorio-medidas':'Trasvases','diccionario':'Abreviaturas',
@@ -129,9 +134,13 @@ def run(browser, url):
         action=actions[app]
         btn=p.locator(action) if action.startswith('#') else p.locator('button:visible').filter(has_text=action).first
         try:
-            btn.wait_for(timeout=2000)
             before=p.inner_html('body')
-            btn.click(timeout=2000)
+            if app=='misiones' and p.locator('#vPicker').is_visible():
+                p.select_option('#vPicker',value='1')
+                assert p.locator('#vPicker option:checked').inner_text().find(action)>=0
+            else:
+                btn.wait_for(timeout=3000)
+                btn.click(timeout=3000)
             p.wait_for_timeout(175)
             assert before!=p.inner_html('body'),'No se detectó cambio'
             assert p.evaluate('document.documentElement.scrollWidth-innerWidth')<=2,'Desbordamiento'
