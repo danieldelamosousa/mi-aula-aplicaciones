@@ -80,7 +80,7 @@ Las diez ampliaciones se abren en las tarjetas de Matemáticas manipulativas (Ge
 
 En la práctica puedes ajustar el nivel o activar el modo adaptativo. Al pedir otro reto, tres éxitos seguidos sin ayuda permiten subir un nivel y un fallo facilita la ronda siguiente. Las consignas orales dependen de la voz española del dispositivo. Si falta, se ofrece texto. En tareas guiadas se usan preguntas breves del contenido. Para la actividad manipulativa completa, entra en la aplicación desde el catálogo y selecciona trabajo en el aula.
 
-En Exploradores, Diseña genera un enlace y un QR de práctica libre con la secuencia de casillas. Plano del patio permite cargar una imagen local, marcar controles, guardar el plano numerado y descargar el QR de cada control. Distribuye los QR, pulsa Iniciar recorrido e introduce las claves leídas en orden. El plano y las claves de edición se pierden al recargar la página.
+En Exploradores, Diseña genera un enlace y un QR de práctica libre con la secuencia de casillas. Plano del patio permite cargar una imagen local, marcar controles, guardar el plano numerado y descargar el QR de cada control. Distribuye los QR, pulsa Iniciar recorrido e introduce las claves leídas en orden. El plano y las claves de edición se guardan en esta pestaña (`sessionStorage`) y se pierden al cerrarla.
 
 En el estudio de cómic guarda una copia local antes de cerrar. La sesión registrada recoge el guion para revisión docente. Los ejemplos y contraejemplos de razonamiento se revisan de forma separada del acierto en la clasificación.
 

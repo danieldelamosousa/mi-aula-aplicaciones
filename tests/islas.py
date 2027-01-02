@@ -269,6 +269,119 @@ def run(browser, url):
     assert not errors,errors
     print('Guardado, adaptación, puzles, consignas, plano y recuperación del catálogo OK')
 
+    # Mosaicos: Reiniciar devuelve las piezas a su estado inicial y admite solución alternativa.
+    enter('mosaicos')
+    initial_pts=p.locator('#island polygon[data-piece="0"]').get_attribute('points')
+    sil_note=p.locator('#island .is-note').first.text_content()
+    click('↑')
+    click('→')
+    assert p.locator('#island polygon[data-piece="0"]').get_attribute('points')!=initial_pts
+    click('Reiniciar')
+    assert p.locator('#island polygon[data-piece="0"]').get_attribute('points')==initial_pts
+    assert p.locator('#island .is-note').first.text_content()==sil_note
+    p.evaluate(r"""()=>{
+      const root=document.querySelector('#island');
+      const press=t=>[...root.querySelectorAll('button')].find(x=>x.textContent===t).click();
+      const select=root.querySelector('.is-paper select');
+      for(let j=0;j<select.options.length;j++){
+        select.selectedIndex=j;select.dispatchEvent(new Event('change'));
+        press('Ayuda con esta pieza');
+      }
+      const bounds=pts=>{
+        const arr=pts.trim().split(/\s+/).map(q=>q.split(',').map(Number));
+        const xs=arr.map(q=>q[0]),ys=arr.map(q=>q[1]);
+        return [Math.round(Math.min(...xs)/36),Math.round(Math.min(...ys)/36),arr];
+      };
+      const sameShape=(a,b)=>{
+        const norm=arr=>{
+          const xs=arr.map(q=>q[0]),ys=arr.map(q=>q[1]);
+          const x0=Math.min(...xs),y0=Math.min(...ys);
+          return arr.map(([x,y])=>[Math.round(x-x0),Math.round(y-y0)].join(',')).sort().join('|');
+        };
+        return norm(a)===norm(b);
+      };
+      const target1=bounds(root.querySelector('polygon[data-piece="1"]').getAttribute('points'));
+      const target0=bounds(root.querySelector('polygon[data-piece="0"]').getAttribute('points'));
+      function place(idx,target){
+        select.selectedIndex=idx;select.dispatchEvent(new Event('change'));
+        for(let t=0;t<4;t++){
+          const cur=bounds(root.querySelector('polygon[data-piece="'+idx+'"]').getAttribute('points'));
+          if(sameShape(cur[2],target[2]))break;
+          press('Girar ↻');
+        }
+        let cur=bounds(root.querySelector('polygon[data-piece="'+idx+'"]').getAttribute('points'));
+        for(let dx=target[0]-cur[0];dx>0;dx--)press('→');
+        for(let dx=target[0]-cur[0];dx<0;dx++)press('←');
+        for(let dy=target[1]-cur[1];dy>0;dy--)press('↓');
+        for(let dy=target[1]-cur[1];dy<0;dy++)press('↑');
+      }
+      place(0,target1);
+      place(1,target0);
+      press('Comprobar');
+      if(!root.querySelector('.is-status.ok'))throw Error('Tangram alternativo rechazado');
+    }""")
+
+    # Prensa: Contrasta muestra 3 veredictos del caso real y nivel 2 no cambia el h2 al guardar explicación.
+    enter('prensa')
+    p.locator('#island select').first.select_option(index=2)
+    p.locator('#is-prensa-5').click()
+    for _ in range(6):
+        h=p.inner_text('#island .is-card h2')
+        click('Abrir evidencia')
+        opts=p.locator('#island .is-paper > div > .is-row').first.locator('button').all_inner_texts()
+        assert len(opts)==3,opts
+        if '¿Cuándo' in h or '¿A qué hora' in h:
+            assert all('€' not in o and 'sala' not in o and 'gimnasio' not in o for o in opts),opts
+        elif '¿Cuánto cuesta' in h:
+            assert all('h' not in o and 'sala' not in o and 'A las' not in o for o in opts),opts
+        else:
+            assert all('€' not in o and 'A las' not in o for o in opts),opts
+        click('Otro reto →')
+    h2_before=p.inner_text('#island h2')
+    click('Abrir evidencia')
+    p.evaluate("""()=>{
+      const root=document.querySelector('#island');
+      const card=root.querySelector('.is-card').textContent;
+      const btns=[...root.querySelectorAll('.is-paper > div > .is-row button')];
+      const match=btns.find(b=>
+        (card.includes('10 h')&&b.textContent==='A las 10')||
+        (card.includes('3 €')&&b.textContent==='3 €')||
+        (card.includes('Rumor')&&b.textContent==='No se puede saber')||
+        (card.includes('No hay cartel')&&b.textContent==='No se puede saber')
+      );
+      if(!match)throw Error('No se encontró veredicto correcto en '+card);
+      match.click();
+    }""")
+    p.locator('#island .is-paper > div > .is-row').last.locator('button').first.wait_for()
+    p.evaluate("""()=>{
+      const root=document.querySelector('#island');
+      const h=root.querySelector('.is-card h2').textContent;
+      const ev=root.querySelector('.is-card').textContent;
+      const opts=[...root.querySelectorAll('.is-paper > div > .is-row')].at(-1).querySelectorAll('button');
+      for(const b of opts){
+        b.click();
+        if(root.querySelector('textarea'))return;
+      }
+      throw Error('No se abrió la explicación escrita en nivel 2 para '+h+' / '+ev);
+    }""")
+    p.locator('#island textarea').first.fill('Contrastaría el aviso en la secretaría del colegio.')
+    click('Guardar explicación')
+    correct()
+    assert p.inner_text('#island h2')==h2_before
+
+    # Exploradores: tras #ruta=, Otro reto → y cambiar nivel limpian location.hash.
+    p.goto(link)
+    assert 'ruta=' in p.url
+    click('Otro reto →')
+    assert 'ruta=' not in p.url
+    p.goto(link)
+    assert 'ruta=' in p.url
+    p.locator('#island select').first.select_option(index=2)
+    assert 'ruta=' not in p.url
+    assert p.locator('#island .is-grid button').count()==64
+    assert not errors,errors
+    print('Mosaicos (reinicio/alternativo), Prensa (Contrasta/nivel 2) y Exploradores (#ruta=) OK')
+
 with tempfile.TemporaryDirectory() as temp, sync_playwright() as pw:
     with socket.socket() as sock:
         sock.bind(('127.0.0.1',0))

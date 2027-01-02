@@ -713,13 +713,14 @@ zapato|s. m.|calzado que cubre el pie|zapatos|Me até los zapatos.
       if(p.app==='gimnasio'){
         q=seq.join(' · ')+'. ¿Qué palabra ocupa el lugar '+(pos+1)+' contando desde el final?';answer=seq[seq.length-1-pos];pool=seq;hint='Empieza a contar por la derecha.';
       }else if(p.app==='exploradores'){
-        q='Desde la columna '+a+' avanzas '+b+' casillas al este y '+c+' al norte. ¿En qué columna acabas?';answer=a+b;hint='El este aumenta la columna. El norte solo cambia la fila.';pool=[a,b,a-b,a+b+c,a+b+1];
+        q='Desde la columna '+a+' avanzas '+b+' casillas al este y '+c+' al norte. ¿En qué columna acabas?';answer=a+b;hint='El este aumenta la columna. El norte solo cambia la fila.';pool=[a,b,a+c,a+b+c,a+b+1];
       }else if(p.app==='prensa'){
         [q,answer,hint]=row(sources);pool=['Mensaje sin firma','Cadena de hace años','Un anuncio','Comentario anónimo'];
       }else if(p.app==='argumenta'){
         q='Si sumas '+a+' a un número par, ¿el resultado es par siempre, a veces o nunca?';answer=a%2?'Nunca':'Siempre';hint='Prueba primero con 2 y con 4. Agrupa las unidades en parejas.';pool=['Siempre','A veces','Nunca'];
       }else{
-        q='Un mosaico tiene '+c+' filas de '+b+' cuadrados. Si quitas '+(b-1)+', ¿cuántos quedan?';answer=c*b-b+1;pool=[c*b,c*b+1,c*b-b,c*b+2,c*b+3];hint='Multiplica filas por columnas y resta los cuadrados retirados.';
+        const mb=Math.max(2,b);
+        q='Un mosaico tiene '+c+' filas de '+mb+' cuadrados. Si quitas '+(mb-1)+', ¿cuántos quedan?';answer=c*mb-mb+1;pool=[c*mb,c*mb+1,c*mb-mb,c*mb+2,c*mb+3];hint='Multiplica filas por columnas y resta los cuadrados retirados.';
       }
     }else if([...reasoning,...wordModes,...measures].includes(t)){
       workshopData=workshop(t,l,index+seed,rnd,shuffle);

@@ -126,6 +126,7 @@
       "Balizas",
       "Diseña",
       "Plano del patio",
+      "Escala del plano",
     ].forEach((name,i)=>add('exploradores','modo-'+i,name,'','#is-exploradores-'+i));
   [
       "Memoria visual",
@@ -136,6 +137,9 @@
       "Memoria de trabajo",
       "Planifica",
       "Doble tarea",
+      "Memoria espacial",
+      "Tinta y palabra",
+      "¿Qué ha cambiado?",
     ].forEach((name,i)=>add('gimnasio','modo-'+i,name,'','#is-gimnasio-'+i));
   [
       "Tangram",
@@ -146,7 +150,7 @@
       "Estudio libre",
       "Pieza oculta",
     ].forEach((name,i)=>add('mosaicos','modo-'+i,name,'','#is-mosaicos-'+i));
-  ["Números", "Geometría", "Debate"].forEach((name,i)=>add('argumenta','modo-'+i,name,'','#is-argumenta-'+i));
+  ["Números", "Geometría", "Debate", "Fracciones", "Medida", "Azar"].forEach((name,i)=>add('argumenta','modo-'+i,name,'','#is-argumenta-'+i));
   [
       "¿Verdad o bulo?",
       "Hecho u opinión",

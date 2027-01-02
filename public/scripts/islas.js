@@ -321,8 +321,8 @@
       msg("¡Conseguido! " + explain, true);
     } else msg(feedback || "Revisa tu respuesta y prueba otra vez.");
   }
-  function written(answer) {
-    if (!answer.trim() || done) return;
+  function written(answer, followUp = false) {
+    if (!answer.trim() || (done && !followUp)) return;
     A.written?.(task, answer);
     done = true;
     msg(
@@ -332,6 +332,10 @@
       true,
     );
   }
+  const clearSharedRoute = () => {
+    if (location.hash.startsWith("#ruta="))
+      history.replaceState(null, "", location.pathname + location.search);
+  };
   function choices(p, items, answer, why = "", after) {
     let r = row(p);
     for (let t of shuffle([...new Set(items)]))
@@ -408,6 +412,7 @@
       "Nivel",
       ["Inicial", "En marcha", "Desafío", "Adaptativo"],
       (i) => {
+        clearSharedRoute();
         settings.manualLevel = true;
         auto = i === 3;
         streak = 0;
@@ -429,7 +434,10 @@
     const body = el(root, "div", "", "is-paper");
     nav = row(body);
     modes[k].forEach((t, i) => {
-      const tab = btn(nav, t, () => chooseTab(i));
+      const tab = btn(nav, t, () => {
+        clearSharedRoute();
+        chooseTab(i);
+      });
       tab.id = "is-" + k + "-" + i;
     });
     prompt = el(body, "h2");
@@ -449,6 +457,7 @@
       f,
       "Otro reto →",
       () => {
+        clearSharedRoute();
         if (key === "historieta") {
           if (!confirm("¿Empezar un cómic nuevo?")) return;
           comic = null;
@@ -554,7 +563,8 @@
     );
     let show = big(p, audio ? "🎧" : seq.join(" · ")),
       controls = row(p),
-      area = el(p, "div");
+      area = el(p, "div"),
+      inExtra = false;
     function begin() {
       show.textContent = "¿Qué recuerdas?";
       area.replaceChildren();
@@ -578,6 +588,7 @@
         "Comprobar",
         () => {
           if (same(selected, target) && extraQ) {
+            inExtra = true;
             area.replaceChildren();
             extraQ(area, seq);
           } else
@@ -591,6 +602,14 @@
       );
     }
     function reveal() {
+      if (inExtra) {
+        show.textContent = seq.join(" · ");
+        if (settings.timed)
+          timer = setTimeout(() => {
+            show.textContent = "¿Qué recuerdas?";
+          }, 3500 + 500 * n);
+        return;
+      }
       area.replaceChildren();
       if (audio) {
         say(seq.join(". "));
@@ -620,6 +639,12 @@
       clearTimeout(timer);
       reveal();
     });
+    if (audio)
+      btn(controls, "Ver texto", () => {
+        support();
+        msg(seq.join(" · "));
+        if (!area.childElementCount) begin();
+      });
     if (!audio) reveal();
   }
   const taskName = () => modes[key][mode];
@@ -724,7 +749,10 @@
       return btn(p, "Ocultar uno", (e) => {
         board.children[idx].textContent = "?";
         e.currentTarget.disabled = true;
-        choices(p, shown, shown[idx]);
+        const distractors = shuffle(
+          things.filter((t) => !shown.includes(t)),
+        ).slice(0, 3 + l);
+        choices(p, [shown[idx], ...distractors], shown[idx]);
       });
     }
     if ([0, 1, 5, 7].includes(m))
@@ -1289,7 +1317,7 @@
                   word +
                   "|Quita la primera sílaba (" +
                   a[0] +
-                  ")|" +
+                  ") (puede salir una palabra inventada)|" +
                   right +
                   "|" +
                   a[0] +
@@ -1301,7 +1329,7 @@
             "paloma|Quita pa|loma|palo,oma",
             "zapato|Quita za|pato|paso,zapa",
             "caracol|Quita col|cara|caro,cola",
-            "maleta|Quita ma|leta|tela,mala",
+            "tomate|Quita to|mate|toma,mote",
             "pelota|Quita ta|pelo|lota,pela",
           ],
           [
@@ -1391,7 +1419,7 @@
       if (sayCount++) support();
       say(voice);
     });
-    if (m === 0 || m === 7)
+    if (m === 0 || m === 1 || m === 2 || m === 7)
       btn(p, "Ver texto", () => {
         support();
         msg(voice);
@@ -1587,7 +1615,7 @@
   };
   handlers.consignas = (p, m, l) => {
     const scenes = [
-      ["Dormitorio", ["🛏️", "🪑", "🚪", "🛏️", "🪑", "🧺"]],
+      ["Dormitorio", ["🛏️", "🍽️", "🗄️", "🛏️", "🍽️", "🧺"]],
       [
         "Aula",
         ["📚", "🖥️", "🪟", "🧑‍🏫", "🎒", "🗑️"],
@@ -2343,7 +2371,7 @@
         "Crea un polígono uniendo clavijas.",
         "Construye un perímetro de " + target + " unidades.",
         "Construye un área de " + target + " cuadrados.",
-        "Forma un triángulo de área " + k / 2 + ".",
+        "Forma un triángulo de área " + String(k / 2).replace(".", ",") + ".",
         "Cubre la mitad del tablero.",
         "Forma dos figuras de igual área y distinto perímetro.",
       ][m],
@@ -2398,7 +2426,7 @@
       info.textContent = hide
         ? "Predice el área y el perímetro antes de mostrar las medidas."
         : "Área " +
-          area +
+          String(area).replace(".", ",") +
           " u² · Perímetro " +
           len.toFixed(2) +
           " u" +
@@ -2407,7 +2435,7 @@
             : "") +
           (first
             ? " · Guardada " +
-              first.area +
+              String(first.area).replace(".", ",") +
               " u² / " +
               first.len.toFixed(2) +
               " u"
@@ -2427,20 +2455,30 @@
           role: "button",
           "aria-label": "Clavija " + pt.join(","),
         });
+        let skipClick = false;
         dot.onpointerdown = (e) => {
           if (j < 0) return;
+          skipClick = false;
           dot.setPointerCapture(e.pointerId);
           dot.onpointerup = (ev) => {
+            dot.onpointerup = null;
             const end = coords(ev, s).map((z) =>
               clamp(Math.round((z - 25) / unit), 0, side - 1),
             );
-            if (!points.some((a) => same(a, end))) {
-              points[j] = end;
-              draw();
+            if (!same(end, pt)) {
+              skipClick = true;
+              if (!points.some((a) => same(a, end))) {
+                points[j] = end;
+                draw();
+              }
             }
           };
         };
         dot.onclick = () => {
+          if (skipClick) {
+            skipClick = false;
+            return;
+          }
           if (j < 0) points.push(pt);
           else points.splice(j, 1);
           draw();
@@ -2669,17 +2707,176 @@
       );
     }
     if (m === 7) {
+      const updatePrompt = () => {
+        prompt.textContent = studentMap
+          ? "Busca las balizas y escribe sus claves en orden."
+          : "Carga el plano del patio y toca cada punto de control en orden.";
+      };
       ask(
         studentMap
           ? "Busca las balizas y escribe sus claves en orden."
           : "Carga el plano del patio y toca cada punto de control en orden.",
         "Los códigos identifican balizas físicas. El plano se queda en esta pestaña.",
       );
-      storeDraft("patio", { photo, patio, studentMap, editorCode });
       let file = el(p, "input");
       file.hidden = studentMap;
       file.type = "file";
       file.accept = "image/png,image/jpeg,image/webp";
+      note(
+        p,
+        "Usa una imagen sin datos personales. Guarda los QR para situarlos en el patio. El alumnado anota las claves en el orden de su recorrido.",
+      );
+      let map = el(p, "div");
+      map.style.cssText =
+        "position:relative;background:#d9ebd0;border-radius:12px;cursor:crosshair;";
+      let imgEl = null;
+      let controls = row(p),
+        cards = el(p, "div", "", "is-split"),
+        studentBox = el(p, "div");
+      const savePatio = () =>
+        storeDraft("patio", { photo, patio, studentMap, editorCode });
+      function addMarker(x, y, v, i) {
+        let point = el(map, "b", i + 1);
+        point.dataset.marker = i;
+        point.style.cssText =
+          "position:absolute;transform:translate(-50%,-50%);background:#a03719;color:white;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;left:clamp(16px," +
+          100 * x +
+          "%,100% - 16px);top:clamp(16px," +
+          100 * y +
+          "%,100% - 16px)";
+        if (studentMap) return;
+        let c = note(cards, "Baliza " + (i + 1) + " · Clave " + v + "\n"),
+          qr = window.renderQrSvg("Baliza " + (i + 1) + " · " + v, 156);
+        el(c, "div").innerHTML = qr;
+        let a = el(c, "a", "Guardar QR");
+        a.href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(qr);
+        a.download = "baliza-" + (i + 1) + ".svg";
+      }
+      function renderControls() {
+        controls.replaceChildren();
+        if (patio.length)
+          btn(
+            controls,
+            studentMap ? "Volver a editar" : "Iniciar recorrido",
+            () => {
+              if (!studentMap) {
+                const value = window.prompt(
+                  "Elige un código de 4 cifras para volver a editar en esta pestaña. Es un bloqueo de aula local.",
+                );
+                if (!/^\d{4}$/.test(value || ""))
+                  return msg("Usa cuatro cifras para iniciar el recorrido.");
+                editorCode = value;
+              } else if (
+                window.prompt("Código de edición del recorrido") !== editorCode
+              )
+                return msg("Edición bloqueada.");
+              studentMap = !studentMap;
+              renderPatio(false);
+            },
+            "gold",
+          );
+        if (!studentMap) {
+          btn(controls, "Deshacer", () => {
+            if (!patio.length) return;
+            patio.pop();
+            map.querySelectorAll("b[data-marker]").forEach((n) => n.remove());
+            cards.replaceChildren();
+            patio.forEach(([x, y, v], i) => addMarker(x, y, v, i));
+            if (!patio.length) renderControls();
+            savePatio();
+          });
+          btn(controls, "Borrar plano", () => {
+            if (confirm("¿Borrar plano y balizas?")) {
+              photo = "";
+              patio = [];
+              renderPatio(true);
+            }
+          });
+          btn(controls, "Cambiar orden", () => {
+            patio = shuffle(patio);
+            map.querySelectorAll("b[data-marker]").forEach((n) => n.remove());
+            cards.replaceChildren();
+            patio.forEach(([x, y, v], i) => addMarker(x, y, v, i));
+            savePatio();
+          });
+        }
+        if (patio.length && photo)
+          btn(controls, "Guardar plano", async () => {
+            const img = map.querySelector("img");
+            try {
+              await img.decode();
+            } catch {
+              return msg("Elige otro archivo de imagen.");
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.min(2200, img.naturalWidth);
+            canvas.height = Math.round(
+              (canvas.width * img.naturalHeight) / img.naturalWidth,
+            );
+            const ctx = canvas.getContext("2d"),
+              r = Math.max(9, Math.min(canvas.width, canvas.height) * 0.026);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            ctx.textAlign = "center";
+            ctx.textBaseline = "middle";
+            ctx.font = "bold " + Math.round(r) + "px sans-serif";
+            patio.forEach(([x, y], i) => {
+              let a = clamp(x * canvas.width, r, canvas.width - r),
+                b = clamp(y * canvas.height, r, canvas.height - r);
+              ctx.beginPath();
+              ctx.arc(a, b, r, 0, Math.PI * 2);
+              ctx.fillStyle = "#a03719";
+              ctx.fill();
+              ctx.strokeStyle = "white";
+              ctx.lineWidth = 2;
+              ctx.stroke();
+              ctx.fillStyle = "white";
+              ctx.fillText(String(i + 1), a, b);
+            });
+            const link = document.createElement("a");
+            link.download = "recorrido.png";
+            link.href = canvas.toDataURL();
+            link.click();
+          });
+      }
+      function renderPatio(rebuildImg = false) {
+        updatePrompt();
+        file.hidden = studentMap;
+        map.style.aspectRatio = photo ? "" : "1.6";
+        if (rebuildImg) {
+          if (imgEl) {
+            imgEl.remove();
+            imgEl = null;
+          }
+          if (photo) {
+            imgEl = el(map, "img");
+            imgEl.src = photo;
+            imgEl.style.cssText = "display:block;width:100%;height:auto";
+            map.prepend(imgEl);
+          }
+        }
+        map.querySelectorAll("b[data-marker]").forEach((n) => n.remove());
+        cards.replaceChildren();
+        patio.forEach(([x, y, v], i) => addMarker(x, y, v, i));
+        renderControls();
+        studentBox.replaceChildren();
+        if (patio.length && studentMap) {
+          let answer = field(studentBox, "Claves separadas por espacios");
+          btn(
+            studentBox,
+            "Validar recorrido",
+            () =>
+              grade(
+                same(
+                  answer.value.trim().split(/\s+/),
+                  patio.map((v) => v[2]),
+                ),
+                answer.value,
+              ),
+            "gold",
+          );
+        }
+        savePatio();
+      }
       file.onchange = () => {
         let f = file.files[0];
         if (!f) return;
@@ -2699,7 +2896,7 @@
             .drawImage(image, 0, 0, canvas.width, canvas.height);
           photo = canvas.toDataURL("image/jpeg", 0.83);
           patio = [];
-          play();
+          renderPatio(true);
         };
         image.onerror = () => {
           URL.revokeObjectURL(url);
@@ -2707,150 +2904,31 @@
         };
         image.src = url;
       };
-      note(
-        p,
-        "Usa una imagen sin datos personales. Guarda los QR para situarlos en el patio. El alumnado anota las claves en el orden de su recorrido.",
-      );
-      let map = el(p, "div");
-      map.style.cssText =
-        "position:relative;background:#d9ebd0;border-radius:12px;cursor:crosshair;" +
-        (photo ? "" : "aspect-ratio:1.6");
-      if (photo) {
-        let img = el(map, "img");
-        img.src = photo;
-        img.style.cssText = "display:block;width:100%;height:auto";
-      }
-      let controls = row(p),
-        cards = el(p, "div", "", "is-split");
-      if (patio.length)
-        btn(
-          controls,
-          studentMap ? "Volver a editar" : "Iniciar recorrido",
-          () => {
-            if (!studentMap) {
-              const value = window.prompt(
-                "Elige un código de 4 cifras para volver a editar en esta pestaña. Es un bloqueo de aula local.",
-              );
-              if (!/^\d{4}$/.test(value || ""))
-                return msg("Usa cuatro cifras para iniciar el recorrido.");
-              editorCode = value;
-            } else if (
-              window.prompt("Código de edición del recorrido") !== editorCode
-            )
-              return msg("Edición bloqueada.");
-            studentMap = !studentMap;
-            play();
-          },
-          "gold",
-        );
-      if (!studentMap)
-        map.onclick = (e) => {
-          let b = map.getBoundingClientRect();
-          if (!b.width || !b.height) return;
-          if (patio.length >= 15) return msg("Máximo de 15 balizas.");
-          const nx = (e.clientX - b.left) / b.width,
-            ny = (e.clientY - b.top) / b.height;
-          if (
-            patio.some(
-              ([x, y]) =>
-                Math.hypot((nx - x) * b.width, (ny - y) * b.height) < 40,
-            )
-          )
-            return msg(
-              "Separa un poco las balizas para poder leer los números.",
-            );
-          let code = 1000 + rnd(9000);
-          while (patio.some((v) => v[2] === code)) code = 1000 + rnd(9000);
-          patio.push([nx, ny, code]);
-          play();
-        };
-      if (!studentMap)
-        btn(controls, "Deshacer", () => {
-          patio.pop();
-          play();
-        });
-      if (!studentMap)
-        btn(controls, "Borrar plano", () => {
-          if (confirm("¿Borrar plano y balizas?")) {
-            photo = "";
-            patio = [];
-            play();
-          }
-        });
-      if (!studentMap)
-        btn(controls, "Cambiar orden", () => {
-          patio = shuffle(patio);
-          play();
-        });
-      patio.forEach(([x, y, v], i) => {
-        let point = el(map, "b", i + 1);
-        point.style.cssText =
-          "position:absolute;transform:translate(-50%,-50%);background:#a03719;color:white;border-radius:50%;width:32px;height:32px;display:grid;place-items:center;left:clamp(16px," +
-          100 * x +
-          "%,100% - 16px);top:clamp(16px," +
-          100 * y +
-          "%,100% - 16px)";
+      map.onclick = (e) => {
         if (studentMap) return;
-        let c = note(cards, "Baliza " + (i + 1) + " · Clave " + v + "\n"),
-          qr = window.renderQrSvg("Baliza " + (i + 1) + " · " + v, 156);
-        el(c, "div").innerHTML = qr;
-        let a = el(c, "a", "Guardar QR");
-        a.href = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(qr);
-        a.download = "baliza-" + (i + 1) + ".svg";
-      });
-      if (patio.length && photo)
-        btn(controls, "Guardar plano", async () => {
-          const img = map.querySelector("img");
-          try {
-            await img.decode();
-          } catch {
-            return msg("Elige otro archivo de imagen.");
-          }
-          const canvas = document.createElement("canvas");
-          canvas.width = Math.min(2200, img.naturalWidth);
-          canvas.height = Math.round(
-            (canvas.width * img.naturalHeight) / img.naturalWidth,
+        let b = map.getBoundingClientRect();
+        if (!b.width || !b.height) return;
+        if (patio.length >= 15) return msg("Máximo de 15 balizas.");
+        const nx = (e.clientX - b.left) / b.width,
+          ny = (e.clientY - b.top) / b.height;
+        if (
+          patio.some(
+            ([x, y]) =>
+              Math.hypot((nx - x) * b.width, (ny - y) * b.height) < 40,
+          )
+        )
+          return msg(
+            "Separa un poco las balizas para poder leer los números.",
           );
-          const ctx = canvas.getContext("2d"),
-            r = Math.max(9, Math.min(canvas.width, canvas.height) * 0.026);
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          ctx.textAlign = "center";
-          ctx.textBaseline = "middle";
-          ctx.font = "bold " + Math.round(r) + "px sans-serif";
-          patio.forEach(([x, y], i) => {
-            let a = clamp(x * canvas.width, r, canvas.width - r),
-              b = clamp(y * canvas.height, r, canvas.height - r);
-            ctx.beginPath();
-            ctx.arc(a, b, r, 0, Math.PI * 2);
-            ctx.fillStyle = "#a03719";
-            ctx.fill();
-            ctx.strokeStyle = "white";
-            ctx.lineWidth = 2;
-            ctx.stroke();
-            ctx.fillStyle = "white";
-            ctx.fillText(String(i + 1), a, b);
-          });
-          const link = document.createElement("a");
-          link.download = "recorrido.png";
-          link.href = canvas.toDataURL();
-          link.click();
-        });
-      if (patio.length && studentMap) {
-        let answer = field(p, "Claves separadas por espacios");
-        btn(
-          p,
-          "Validar recorrido",
-          () =>
-            grade(
-              same(
-                answer.value.trim().split(/\s+/),
-                patio.map((v) => v[2]),
-              ),
-              answer.value,
-            ),
-          "gold",
-        );
-      }
+        let code = 1000 + rnd(9000);
+        while (patio.some((v) => v[2] === code)) code = 1000 + rnd(9000);
+        const idx = patio.length;
+        patio.push([nx, ny, code]);
+        addMarker(nx, ny, code, idx);
+        if (patio.length === 1) renderControls();
+        savePatio();
+      };
+      renderPatio(true);
       return;
     }
     let points = shuffle(list(side * side)),
@@ -3137,6 +3215,10 @@
         "Corrección de la organización de hoy · 10 h.",
         "A las 10",
         "La corrección es más reciente.",
+        [
+          ["A las 9", "El cartel antiguo quedó desactualizado."],
+          ["No se puede saber", "La organización ya ha publicado la hora vigente."],
+        ],
       ],
       [
         "¿Cuánto cuesta entrar?",
@@ -3144,6 +3226,10 @@
         "Mensaje sin firma · 5 €.",
         "3 €",
         "El precio procede del museo.",
+        [
+          ["5 €", "El mensaje no está firmado ni verificado."],
+          ["No se puede saber", "Sí existe una tarifa oficial del museo."],
+        ],
       ],
       [
         "¿Dónde será la final?",
@@ -3151,6 +3237,10 @@
         "Rumor del patio · pista.",
         "No se puede saber",
         "Falta una fuente fiable.",
+        [
+          ["En el gimnasio", "Un audio sin autor no confirma el lugar."],
+          ["En la pista", "Un rumor del patio no es una fuente oficial."],
+        ],
       ],
     ],
     [
@@ -3325,6 +3415,22 @@
         "Ningún mensaje aporta una prueba verificable.",
       ][kind],
     );
+    news[5].at(-1).push(
+      [
+        [
+          ["A las 12", "El calendario anterior quedó desactualizado."],
+          ["No se puede saber", "Existe un aviso actualizado de secretaría."],
+        ],
+        [
+          ["6 €", "El comentario de un visitante no es oficial."],
+          ["No se puede saber", "La organización ha publicado la tarifa oficial."],
+        ],
+        [
+          ["En la sala azul", "Una opinión suelta no confirma la sala."],
+          ["En la sala verde", "No hay cartel oficial que confirme esa sala."],
+        ],
+      ][kind],
+    );
     const count = 2 + (i % 4);
     add(
       6,
@@ -3394,10 +3500,14 @@
       );
     }
     let chosen = sample(news[m]),
-      [headline, src, proof, right, reason, people] = chosen,
-      bank = news[m]
-        .slice(0, 3)
-        .map((item) => (item[3] === right ? chosen : item)),
+      [headline, src, proof, right, reason, extra] = chosen,
+      people = m === 6 ? extra : 0,
+      bank =
+        m === 5 && extra
+          ? [chosen, ...extra.map(([v, r]) => ["", "", "", v, r])]
+          : news[m]
+              .slice(0, 3)
+              .map((item) => (item[3] === right ? chosen : item)),
       seen = false;
     ask(
       "Investiga el caso y toma una decisión.",
@@ -3490,9 +3600,7 @@
                   );
                 event.currentTarget.disabled = true;
                 text.readOnly = true;
-
-                ask("¿Cómo contrastarías esta información?", reason, headline);
-                written(text.value);
+                written(text.value, true);
               });
             }
           },
@@ -3684,22 +3792,20 @@
     );
   }
   handlers.argumenta = (p, m, l) => {
-    const pool =
-      m === 2
-        ? [...claims, ...extensions].flat()
-        : m > 2
-          ? extensions[m - 3]
-          : claims[m];
-    let [claim, correct, why] = sample(
-      pool.slice(
+    const sliceByLevel = (items) =>
+      items.slice(
         0,
         [
-          Math.ceil(pool.length / 3),
-          Math.ceil((pool.length * 2) / 3),
-          pool.length,
+          Math.ceil(items.length / 3),
+          Math.ceil((items.length * 2) / 3),
+          items.length,
         ][l],
-      ),
-    );
+      );
+    const pool =
+      m === 2
+        ? [...claims, ...extensions].flatMap(sliceByLevel)
+        : sliceByLevel(m > 2 ? extensions[m - 3] : claims[m]);
+    let [claim, correct, why] = sample(pool);
     ask(claim, "Busca un caso que cumpla la regla y otro que la contradiga.");
     if (m === 2)
       note(
@@ -3842,7 +3948,12 @@
           );
           let id = "Justificación";
           A.begin?.(id, claim);
-          A.written?.(id, evidence.value + " / " + counterEx.value);
+          A.written?.(
+            id,
+            choice === 1
+              ? evidence.value + " / " + counterEx.value
+              : evidence.value,
+          );
           note(
             p,
             "Compara tu explicación con el modelo. La justificación la revisa el docente.",
@@ -4181,6 +4292,7 @@
       if (m === 3) return shift(u, 1 + (i % 2) * 6, 8 + Math.floor(i / 2) * 5);
       return shift(u, [1, 7, 1, 5, 9, 1, 6][i], [8, 8, 13, 13, 13, 16, 15][i]);
     });
+    const initial = pieces.map((v) => v.map((pt) => [...pt]));
     ask(
       m === 5
         ? "Compón un dibujo libre."
@@ -4191,9 +4303,10 @@
         ? "Compara la forma gris con las piezas numeradas."
         : "Toca una pieza, gírala y arrástrala. También puedes usar las flechas.",
     );
-    let r = row(p),
-      s = svg(p, columns * step, rows * step);
-    s.style.width = "min(100%,480px)";
+    let r = row(p);
+    r.classList.add("is-mosaicos-bar");
+    let s = svg(p, columns * step, rows * step);
+    s.classList.add("is-mosaicos-board");
     const labels = pieces.map(pieceLabel);
     const selected = el(r, "strong");
     selected.setAttribute("aria-live", "polite");
@@ -4202,10 +4315,21 @@
       pieces[index] = points;
       labels[index] = pieceLabel(points);
     }
+    const trayY = (m === 4 ? 13.5 : m === 2 ? 9.5 : 7.5) * step;
     function paint() {
       s.replaceChildren();
       if (m !== 6)
         selected.textContent = "Pieza " + (active + 1) + " de " + pieces.length;
+      if (m !== 5) {
+        shape(s, "rect", {
+          x: 0,
+          y: trayY,
+          width: columns * step,
+          height: rows * step - trayY,
+          fill: "#edf3ef",
+          "pointer-events": "none",
+        });
+      }
       for (let x = 0; x <= columns; x++)
         shape(s, "path", {
           d: "M" + x * step + " 0v" + rows * step,
@@ -4216,13 +4340,22 @@
           d: "M0 " + y * step + "h" + columns * step,
           stroke: "#d7e6df",
         });
+      if (m !== 5) {
+        shape(s, "path", {
+          d: "M0 " + trayY + "h" + columns * step,
+          stroke: "#8aaea1",
+          "stroke-width": 2,
+          "stroke-dasharray": "8 6",
+          "pointer-events": "none",
+        });
+      }
       let scale = (v) => v.map((pt) => pt.map((a) => a * step));
       if (m !== 5)
         goals.forEach((v, i) => {
           let e = polygon(
             s,
             scale(v),
-            m === 6 && i !== missing ? colors[i % 7] : "#b5c8c0",
+            m === 6 && i !== missing ? "#6c9a8b" : "#b5c8c0",
           );
           if (!show && m !== 6) e.setAttribute("stroke", "none");
         });
@@ -4287,14 +4420,19 @@
       active = +e.target.dataset.piece;
       r.querySelector("select").selectedIndex = active;
       s.setPointerCapture(e.pointerId);
-      drag = [coords(e, s), pieces[active], e.pointerId];
+      drag = [coords(e, s), pieces[active], e.pointerId, 0, 0];
       paint();
     };
     s.onpointermove = (e) => {
       if (!drag || drag[2] !== e.pointerId) return;
       let [x, y] = coords(e, s),
-        [[a, b], v] = drag;
-      move(shift(v, Math.round((x - a) / step), Math.round((y - b) / step)));
+        [[a, b], v] = drag,
+        dx = Math.round((x - a) / step),
+        dy = Math.round((y - b) / step);
+      if (dx === drag[3] && dy === drag[4]) return;
+      drag[3] = dx;
+      drag[4] = dy;
+      move(shift(v, dx, dy));
     };
     s.onlostpointercapture =
       s.onpointerup =
@@ -4329,6 +4467,7 @@
     btn(r, "Girar ↻", () => change(([a, b]) => [-b, a]));
     btn(r, "Voltear", () => change(([a, b]) => [-a, b]));
     let arrows = row(p);
+    arrows.classList.add("is-mosaicos-bar");
     for (let [label, x, y] of [
       ["←", -1, 0],
       ["↑", 0, -1],
@@ -4336,6 +4475,13 @@
       ["→", 1, 0],
     ])
       btn(arrows, label, () => move(shift(pieces[active], x, y)));
+    btn(arrows, "Reiniciar", () => {
+      initial.forEach((v, i) => setPiece(i, v.map((pt) => [...pt])));
+      active = 0;
+      r.querySelector("select").selectedIndex = 0;
+      msg("");
+      paint();
+    });
     if (m !== 5)
       btn(arrows, "Ayuda con esta pieza", () => {
         support();
@@ -4348,16 +4494,19 @@
         support();
         paint();
       });
+    let downloadLink = null;
     btn(
       arrows,
       m === 5 ? "Guardar diseño" : "Comprobar",
       () => {
         if (m === 5) {
-          let a = el(p, "a", "Descargar mi diseño");
-          a.href =
+          if (!downloadLink) {
+            downloadLink = el(p, "a", "Descargar mi diseño");
+            downloadLink.download = "mosaico.svg";
+          }
+          downloadLink.href =
             "data:image/svg+xml;charset=utf-8," +
             encodeURIComponent(new XMLSerializer().serializeToString(s));
-          a.download = "mosaico.svg";
           written(JSON.stringify(pieces));
           return;
         }

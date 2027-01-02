@@ -358,3 +358,13 @@ html.aula-dua-spacing #island :is(p, h2, button, .is-note) {
 #island .is-card h2 {
   font-family: Georgia, serif;
 }
+#island .is-mosaicos-board {
+  width: auto;
+  max-width: min(100%, 480px);
+  max-height: min(60vh, 520px);
+  margin: 6px auto;
+}
+#island .is-mosaicos-bar {
+  padding: 4px 0;
+  gap: 6px;
+}
